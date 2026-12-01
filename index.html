@@ -152,6 +152,7 @@ a{color:inherit}
 .zgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);align-items:start}
 .zkpi{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
 .kpi{padding:14px 16px;border-radius:var(--r,18px);background:var(--card);border:1px solid var(--line)}
+.upnext{grid-column:1/-1;border-color:rgba(236,68,61,.7)!important;box-shadow:0 0 0 1px rgba(236,68,61,.55),0 0 26px rgba(236,68,61,.35)}.upnext .upk{font-weight:800;font-size:16px;color:var(--cream)}.upnext .upt{font-size:20px;font-weight:700;margin-top:2px}
 .kpi.hi{background:linear-gradient(135deg,rgba(99,166,221,.28),rgba(99,166,221,.08))}
 .kpi .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}.kpi .v{font-size:26px;font-weight:700;line-height:1.15;margin:4px 0 2px}.kpi .s{font-size:12px;opacity:.7}
 .zA{grid-column:span 7}.zB{grid-column:span 5}.zC{grid-column:span 5}.zD{grid-column:span 7}.zE,.zF{grid-column:span 6}
@@ -452,7 +453,7 @@ const shortDay=k=>/^\d{4}-/.test(k)?new Date(k+'T12:00:00Z').toLocaleDateString(
 const COL=['#63a6dd','#ec443d','#eae6ca','#d8737c'];
 
 /* ---------- data + derived ---------- */
-let D=null,M=null,R=null,P=[],PALT={},SK=[],GK=[],MS=[],LOG={},SESS=[],S={};
+let D=null,M=null,R=null,SEA=null,P=[],PALT={},SK=[],GK=[],MS=[],LOG={},SESS=[],S={};
 const BENCH=()=>(M&&M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{};
 
 function result(m){const base=n(m.us.result)%16384;const ot=base===5||base===6;const us=n(m.us.score),th=n(m.opp.score);
@@ -904,7 +905,10 @@ function vHome(){
   const go=[['🎙️','Coach','coach'],['🧑‍🚀','Players','players'],['🏒','Games','games'],['⚔️','Compare','compare'],['⚡','Lineups','lineups'],['📈','Ratings','ratings'],['🏆','Club & trophies','club'],['📊','Stat tables','stats']];
   const deep=`<section class="card" id="cDeep"><div class="h"><h2>Dive deeper</h2><span class="small muted">Charts, every stat, player compare</span></div><div class="deep">${go.map(([e,l,h])=>`<a href="#${h}"><span aria-hidden="true">${e}</span>${l}</a>`).join('')}</div></section>`;
   const kpi=(k,v,sub,cls)=>`<div class="kpi${cls?' '+cls:''}"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${sub}</div></div>`;
-  const kpis=`<section class="zkpi" aria-label="Key numbers">${kpi('Last '+last10.length,recText(t10),f1(pct)+'% wins')}${kpi('Goals a game',f1(t10.gf/c)+'–'+f1(t10.ga/c),'for–against, last '+last10.length)}${kpi('Club record',n(cs.wins)+'–'+n(cs.losses)+(n(cs.otl)?'–'+n(cs.otl):''),'EA, all games')}${kpi('Division',n(cs.currentDivision)||'–','1 is the best')}</section>`;
+  const dr=SEA&&SEA.divisionRecord,up=SEA&&SEA.upcoming,upK=up&&(up.type==='title'?'Division title game':'Promotion game');
+  const drTxt=dr?`${n(dr.w)}–${n(dr.l)}${n(dr.otl)?'–'+n(dr.otl):''}`:'–',drSub=dr?(dr.note||`Division ${n(cs.currentDivision)||'–'} this season`):'Not set yet';
+  const banner=up?`<section class="card upnext" aria-label="${esc(upK)}"><div class="upk">${up.type==='title'?'🏆':'⬆️'} ${esc(upK)}</div><div class="upt">${esc(up.opp?'vs '+up.opp:'Coming up')}${up.date?' · '+esc(up.date):''}</div>${up.note?`<div class="small">${esc(up.note)}</div>`:''}</section>`:'';
+  const kpis=`${banner}<section class="zkpi" aria-label="Season at a glance">${kpi('Club record',n(cs.wins)+'–'+n(cs.losses)+(n(cs.otl)?'–'+n(cs.otl):''),'EA, all games','hi')}${kpi('Division',n(cs.currentDivision)||'–','1 is the best')}${kpi('Division record',drTxt,drSub,up?'hi':'')}${kpi('Last '+last10.length,recText(t10),f1(pct)+'% wins')}</section>`;
   /* Z reading order: KPIs across the top, main visual and coach top-left to top-right, then down-left to the detail and across to the summary bottom-right */
   return `<div class="zgrid">${kpis}<div class="zA">${hero}</div><div class="zB">${coach}</div><div class="zC">${snap}</div><div class="zD">${cards}</div><div class="zE">${earl}</div><div class="zF">${deep}</div></div>`;
 }
@@ -2237,8 +2241,9 @@ function load(){
   return Promise.all([
     fetch('data.json'+q,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('data.json '+r.status);return r.json()}),
     fetch('matches.json'+q,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('matches.json '+r.status);return r.json()}),
-    fetch('reports.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
-  ]).then(([d,m,r])=>{D=d;M=m;R=r;prep();render(true)});
+    fetch('reports.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch('season.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+  ]).then(([d,m,r,se])=>{D=d;M=m;R=r;SEA=se;prep();render(true)});
 }
 navHtml();officeInit();
 const btn=$('#refreshBtn');

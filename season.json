@@ -1,0 +1,5 @@
+{
+  "_help": "Edit this file to update the top-of-page season strip. divisionRecord is the current division season (EA does not send it). upcoming.type is 'promotion' or 'title' (division champ game); leave upcoming null when there is none.",
+  "divisionRecord": null,
+  "upcoming": null
+}
