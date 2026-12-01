@@ -282,8 +282,12 @@ td.best{color:var(--cream);font-weight:700}
 .staffu:first-of-type{border-top:0}.staffu p{margin:0;color:var(--body);line-height:1.5;font-size:13.5px}
 .stfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .stf{display:flex;gap:10px;align-items:center;background:var(--chip);border-radius:14px;padding:10px 12px}
+.snote .sn{display:block;padding:0;border-bottom:1px solid var(--line)}.snote .sn:last-child{border-bottom:0}
+.snote .sn>summary{list-style:none;display:flex;gap:10px;align-items:center;padding:10px 0;cursor:pointer;font-size:13px;min-height:0}.snote .sn summary::-webkit-details-marker{display:none}
+.snote .sn summary::before,.snote .sn[open] summary::before{content:none;display:none}.snote .sn .sn-t{flex:1;min-width:0;font-weight:400}.snote .sn .sn-t b{font-weight:700}.snote .sn .sn-c{opacity:.6;transition:transform .15s}.snote .sn[open] .sn-c{transform:rotate(90deg)}
+.snote .sn .blt{margin:0 0 10px 38px;color:var(--body);font-size:13px}.tkt .blt{margin:6px 0 0}
 .snote{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
-.snote .sn{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:13px;line-height:1.45}
+.snote .sn{display:block;padding:0;font-size:13px;line-height:1.45}
 .snote .sn p{margin:2px 0 0;color:var(--body)}
 .sbadge.sm{width:28px;height:28px;font-size:10.5px}
 .stat{position:relative}
@@ -1525,10 +1529,11 @@ function takeFor(label){try{return takeMap()[label]||null}catch(e){return null}}
 function tkBtn(label){const t=takeFor(label);if(!t)return '';const S_=STAFF[t.k];
   return `<button class="tkb" style="background:${S_.col}" aria-label="${esc(S_.name)} on ${esc(label)}" title="${esc(S_.name)}">${S_.ini}</button>`}
 function tkBody(label){const t=takeFor(label);if(!t)return '';const S_=STAFF[t.k];
-  return `<div class="tkt"><b>${esc(S_.name)}</b> <span class="muted">· ${esc(S_.title)}</span><br>${esc(t.text)}</div>`}
+  return `<div class="tkt"><b>${esc(S_.name)}</b> <span class="muted">· ${esc(S_.title)}</span>${bulletize(t.text)}</div>`}
+const bulletize=t=>{const ss=String(t||'').split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean).slice(0,4);return `<ul class="blt">${ss.map(x=>`<li>${esc(x.replace(/\.$/,''))}</li>`).join('')}</ul>`};
 function snote(items){
   if(!items||!items.length)return '';
-  return `<div class="snote">${items.map(u=>{const S_=STAFF[u.k];return `<div class="sn">${'<span class="sbadge sm" style="background:'+S_.col+'">'+S_.ini+'</span>'}<div><b>${esc(S_.name)}</b> <span class="muted">· ${esc(u.title)}</span><p>${esc(u.body)}</p></div></div>`}).join('')}</div>`;
+  return `<div class="snote">${items.map(u=>{const S_=STAFF[u.k];return `<details class="sn"><summary><span class="sbadge sm" style="background:${S_.col}">${S_.ini}</span><span class="sn-t"><b>${esc(u.title)}</b><span class="muted"> · ${esc(S_.name)}</span></span><span class="sn-c" aria-hidden="true">▸</span></summary>${bulletize(u.body)}</details>`}).join('')}</div>`;
 }
 function upsFor(keys){try{return staffUpdates().filter(u=>keys.includes(u.k))}catch(e){return []}}
 /* put html at the end of the card whose heading (or id) matches */
