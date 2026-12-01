@@ -135,6 +135,15 @@ a{color:inherit}
 .tile .k{font-size:11px;color:rgba(255,255,255,.75)}
 .tile .v{font-size:15px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note{margin:10px 0 0;font-size:12px;color:rgba(255,255,255,.7)}
+.zgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);align-items:start}
+.zkpi{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap)}
+.kpi{padding:14px 16px;border-radius:var(--r,18px);background:var(--card);border:1px solid var(--line)}
+.kpi.hi{background:linear-gradient(135deg,rgba(99,166,221,.28),rgba(99,166,221,.08))}
+.kpi .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}.kpi .v{font-size:26px;font-weight:700;line-height:1.15;margin:4px 0 2px}.kpi .s{font-size:12px;opacity:.7}
+.zA{grid-column:span 7}.zB{grid-column:span 5}.zC{grid-column:span 5}.zD{grid-column:span 7}.zE,.zF{grid-column:span 6}
+.zA>.card,.zB>.card,.zC>.card,.zD>.card,.zE>.card,.zF>.card{height:100%}
+@media (max-width:1100px){.zkpi{grid-template-columns:repeat(3,minmax(0,1fr))}.zA,.zB,.zC,.zD,.zE,.zF{grid-column:1/-1}}
+@media (max-width:700px){.zkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.zkpi .kpi:first-child{grid-column:1/-1}}
 .homegrid{display:flex;flex-direction:column;gap:var(--gap)}
 .homegrid .col{display:contents}
 #cRes{order:1}#cCoach{order:2}#cPlayers{order:3}#cSnap{order:4}#cEarlier{order:5}#cDeep{order:6}
@@ -750,12 +759,15 @@ function vHome(){
    <div class="snaprow">${ring(pct,'var(--ice)','Win rate, last '+last10.length+' games')}<div><div style="font-size:26px;font-weight:700" class="num">${recText(t10)}</div><div class="small muted">Goals ${t10.gf}–${t10.ga} · ${f1(t10.gf/c)} for, ${f1(t10.ga/c)} against a game</div></div></div>
    <div class="pips" aria-label="Results, oldest to newest">${ordered.map(g=>`<span class="pip ${g.res.cls}" title="${esc(g.opp)} ${g.us}–${g.th}">${g.res.code==='OTW'?'W':g.res.code==='OTL'?'OL':g.res.code}</span>`).join('')}</div>
    <div class="small muted" style="margin-top:6px">Oldest on the left, newest on the right</div>${spark(ordered.map(g=>g.us-g.th))}
-   <div class="stats" style="margin-top:14px"><div class="stat"><div class="k">Club record (EA)</div><div class="v num">${n(cs.wins)}–${n(cs.losses)}${n(cs.otl)?'–'+n(cs.otl):''}</div></div><div class="stat"><div class="k">Club goals (EA)</div><div class="v num">${n(cs.goals)}–${n(cs.goalsAgainst)}</div></div><div class="stat"><div class="k">Division</div><div class="v num">${n(cs.currentDivision)}</div></div></div></section>`;
+</section>`;
   const earlier=SESS.slice(1,5);
   const earl=earlier.length?`<section class="card" id="cEarlier"><div class="h"><h2>Earlier sessions</h2><a class="link" href="#games" style="color:var(--goodText);font-weight:700;font-size:13px">All games →</a></div>${earlier.map((s,gi)=>{const l=slabel(s),tt=tally(s.games);return `<details class="sess"><summary><span>${esc(l.title)}</span><span class="pill num">${recText(tt)} · ${tt.gf}–${tt.ga}</span></summary><div class="games" style="padding:4px 0 12px">${s.games.map((g,i)=>gameRow(g,`h${gi+1}-${i}`)).join('')}</div></details>`}).join('')}</section>`:'';
   const go=[['🎙️','Coach','coach'],['🧑‍🚀','Players','players'],['🏒','Games','games'],['⚔️','Compare','compare'],['⚡','Lineups','lineups'],['📈','Ratings','ratings'],['🏆','Club & trophies','club'],['📊','Stat tables','stats']];
   const deep=`<section class="card" id="cDeep"><div class="h"><h2>Dive deeper</h2><span class="small muted">Charts, every stat, player compare</span></div><div class="deep">${go.map(([e,l,h])=>`<a href="#${h}"><span aria-hidden="true">${e}</span>${l}</a>`).join('')}</div></section>`;
-  return `<div class="homegrid"><div class="col">${hero}${snap}${earl}</div><div class="col">${coach}${cards}${deep}</div></div>`;
+  const kpi=(k,v,sub,cls)=>`<div class="kpi${cls?' '+cls:''}"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${sub}</div></div>`;
+  const kpis=`<section class="zkpi" aria-label="Key numbers">${kpi('Last night',recText(t),t.n+(t.n===1?' game':' games')+' · '+t.gf+'–'+t.ga+' goals','hi')}${kpi('Last '+last10.length,recText(t10),f1(pct)+'% wins')}${kpi('Goals a game',f1(t10.gf/c)+'–'+f1(t10.ga/c),'for–against, last '+last10.length)}${kpi('Club record',n(cs.wins)+'–'+n(cs.losses)+(n(cs.otl)?'–'+n(cs.otl):''),'EA, all games')}${kpi('Division',n(cs.currentDivision)||'–','1 is the best')}</section>`;
+  /* Z reading order: KPIs across the top, main visual and coach top-left to top-right, then down-left to the detail and across to the summary bottom-right */
+  return `<div class="zgrid">${kpis}<div class="zA">${hero}</div><div class="zB">${coach}</div><div class="zC">${snap}</div><div class="zD">${cards}</div><div class="zE">${earl}</div><div class="zF">${deep}</div></div>`;
 }
 
 /* ---------- COACH tab ---------- */
