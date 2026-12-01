@@ -12,7 +12,7 @@ const ME = 'Astroneers';
   try {
     const p = await b.newPage({userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'});
     await p.goto('https://chelhead.com/view-club/common-gen5/69789', {waitUntil: 'domcontentloaded', timeout: 45000});
-    await p.getByText('Matches', {exact: true}).first().click({timeout: 15000}).catch(e => console.log('DTW: could not open the Matches tab (' + e.message.split('\n')[0] + ')'));
+    await p.evaluate(() => { const c = [...document.querySelectorAll('*')].filter(e => e.children.length === 0 && e.textContent.trim() === 'Matches'); c.forEach(e => { try { e.click(); (e.closest('ion-segment-button,button,[role=tab]') || e).click(); } catch (_) {} }); });
     await p.waitForFunction(() => /Deserve to Win: \d+%/.test(document.body.innerText + [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join(' ')), null, {timeout: 40000}).catch(() => {});
     const txt = await p.evaluate(() => document.body.innerText + '\n' + [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join('\n'));
     const seen = new Set(), found = [];
