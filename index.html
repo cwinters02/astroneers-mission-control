@@ -964,16 +964,21 @@ function askWork(p){
   return [`${p.nick} · work on:`,...worst.map(x=>`• ${x.l} ${askSign(x.pts)}: ${ASK_TIPS[x.l]||''}`)].join('\n')}
 function askStat(p,q){
   const L=q.toLowerCase();
+  /* show both totals and per-game, but lead with whichever the question asked for */
+  const wantPG=/per game|a game|each game|average|avg|per night|pace|rate|\/g\b/.test(L),wantTot=/total|how many|altogether|all.?time|combined|so far/.test(L)&&!wantPG;
+  const two=(tot,pg)=>wantPG?`${pg} (${tot} total)`:`${tot} (${pg})`;
   if(p.isG){
-    if(/save|sv/.test(L))return `${p.nick} career: ${f0(p.sv)} saves on ${f0(p.sa)} shots, ${f1(p.svp)}%.`;
-    if(/against|gaa|allow/.test(L))return `${p.nick} career: ${f0(p.ga)} goals against, ${f2(p.gaa)} a game.`;
-    if(/shutout|so\b/.test(L))return `${p.nick} has ${f0(p.so)} shutouts.`;
-    if(/win|record/.test(L))return `${p.nick} is ${f0(p.glw)}-${f0(p.gll)}${n(p.glotl)?'-'+f0(p.glotl):''} in net.`;
-    return [`${p.nick} · goalie career`,`• ${f1(p.svp)}% on ${f0(p.sa)} shots`,`• ${f0(p.ga)} goals against · ${f0(p.so)} shutouts`,`• ${f0(p.glw)}-${f0(p.gll)} record`].join('\n')}
-  const m=[[/goal(?!s? against)/,`${f0(p.g)} goals (${f2(p.gpg)} a game)`],[/assist/,`${f0(p.a)} assists (${f2(p.apg)} a game)`],[/point|pts/,`${f0(p.pts)} points in ${f0(p.gp)} games (${f2(p.ppg)} a game)`],[/shot/,`${f0(p.shots)} shots (${f1(p.spg)} a game, ${f1(p.shp)}% shooting)`],[/hit/,`${f0(p.hits)} hits (${f1(p.hpg)} a game)`],[/block/,`${f0(p.bs)} blocked shots (${f1(p.bpg)} a game)`],[/takeaway/,`${f0(p.tk)} takeaways (${f1(p.tkpg)} a game)`],[/giveaway|turnover/,`${f0(p.gv)} giveaways (${f1(p.gvpg)} a game)`],[/pass/,`${f1(p.pass)}% passing`],[/faceoff|face off/,`${f1(p.fo)}% on faceoffs`],[/penalt|pim/,`${f0(p.pim)} penalty minutes, ${f0(p.pd)} penalties drawn`]];
+    const gg=n(p.glgp)||n(p.gp)||1,pgv=(v,d)=>f1(v/gg)+(d||'');
+    if(/save|sv/.test(L))return `${p.nick} career: ${two(`${f0(p.sv)} saves on ${f0(p.sa)} shots`,`${pgv(p.sv)} saves on ${pgv(p.sa)} shots a game`)}, ${f1(p.svp)}%.`;
+    if(/against|gaa|allow/.test(L))return `${p.nick} career: ${two(`${f0(p.ga)} goals against`,`${f2(p.gaa)} a game`)}.`;
+    if(/shutout|so\b/.test(L))return `${p.nick} has ${f0(p.so)} shutouts in ${f0(gg)} games (${f1(p.so/gg*100)}% of his starts).`;
+    if(/win|record/.test(L))return `${p.nick} is ${f0(p.glw)}-${f0(p.gll)}${n(p.glotl)?'-'+f0(p.glotl):''} in net (${f1(p.glw/gg*100)}% wins).`;
+    return [`${p.nick} · goalie career`,`• ${f1(p.svp)}% on ${f0(p.sa)} shots (${pgv(p.sa)} a game)`,`• ${f0(p.ga)} goals against (${pgv(p.ga)} a game) · ${f0(p.so)} shutouts`,`• ${f0(p.glw)}-${f0(p.gll)} record in ${f0(gg)} games`].join('\n')}
+  const m=[[/goal(?!s? against)/,two(`${f0(p.g)} goals in ${f0(p.gp)} games`,`${f2(p.gpg)} a game`)],[/assist/,two(`${f0(p.a)} assists`,`${f2(p.apg)} a game`)],[/point|pts/,two(`${f0(p.pts)} points in ${f0(p.gp)} games`,`${f2(p.ppg)} a game`)],[/shot/,`${two(`${f0(p.shots)} shots`,`${f1(p.spg)} a game`)}, ${f1(p.shp)}% shooting`],[/hit/,two(`${f0(p.hits)} hits`,`${f1(p.hpg)} a game`)],[/block/,two(`${f0(p.bs)} blocked shots`,`${f1(p.bpg)} a game`)],[/takeaway/,two(`${f0(p.tk)} takeaways`,`${f1(p.tkpg)} a game`)],[/giveaway|turnover/,two(`${f0(p.gv)} giveaways`,`${f1(p.gvpg)} a game`)],[/pass/,`${f1(p.pass)}% passing`],[/faceoff|face off/,`${f1(p.fo)}% on faceoffs`],[/penalt|pim/,two(`${f0(p.pim)} penalty minutes`,`${f2(p.pimpg)} a game`)+`, ${f0(p.pd)} penalties drawn`]];
   const hit=m.find(([r])=>r.test(L));
   if(hit)return `${p.nick} career: ${hit[1]}.`;
-  return [`${p.nick} · skater career`,`• ${f0(p.pts)} pts (${f0(p.g)}G, ${f0(p.a)}A) in ${f0(p.gp)} GP`,`• ${f2(p.ppg)} pts/game`,`• ${f0(p.tk)} takeaways · ${f0(p.gv)} giveaways`].join('\n')}
+  const ov=[`• ${f0(p.pts)} pts (${f0(p.g)}G, ${f0(p.a)}A) in ${f0(p.gp)} GP · ${f2(p.ppg)} a game (${f2(p.gpg)}G, ${f2(p.apg)}A)`,`• ${f0(p.tk)} takeaways (${f1(p.tkpg)}/g) · ${f0(p.gv)} giveaways (${f1(p.gvpg)}/g)`];
+  return [`${p.nick} · skater career`,...(wantPG?ov.map(x=>x):ov)].join('\n')}
 function askLastNight(){
   const G=computeGrades();if(!G.length)return 'No games on record yet.';
   const g=G[G.length-1],s=SESS.find(x=>x.key===g.night);
