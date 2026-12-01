@@ -31,8 +31,14 @@ jobs:
             echo "Source: EA direct" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "EA direct failed, falling back to ChelHead"
-            node tools/pull_feed_node.cjs "$RUNNER_TEMP/feed.json"
-            echo "Source: ChelHead (EA direct failed)" >> "$GITHUB_STEP_SUMMARY"
+            if node tools/pull_feed_node.cjs "$RUNNER_TEMP/feed.json"; then
+              echo "Source: ChelHead (EA direct failed)" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "ChelHead failed too, last resort: the ea.com match history page"
+              npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+              NODE_PATH="$PWD/node_modules" node tools/pull_feed_eapage.cjs "$RUNNER_TEMP/feed.json" .
+              echo "Source: ea.com match history page (EA API and ChelHead both failed; basic stats only)" >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
       - name: Merge into the site data
         run: node tools/update.cjs "$RUNNER_TEMP/feed.json" .

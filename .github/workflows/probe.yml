@@ -11,3 +11,4 @@ jobs:
           npm install --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
       - run: NODE_PATH="$PWD/node_modules" node tools/pull_dtw.cjs .
+      - run: NODE_PATH="$PWD/node_modules" node tools/pull_feed_eapage.cjs "$RUNNER_TEMP/eapage.json" . && head -c 1500 "$RUNNER_TEMP/eapage.json"
