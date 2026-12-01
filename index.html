@@ -1249,8 +1249,13 @@ function vCompare(){
   if(!gnames.includes(S.cgrp))S.cgrp='Overview';
   const gchips=chipsOf('cg',gnames.map(g=>[g,g]),S.cgrp);
   const PG=S.cmode==='pg',modeBar=`<div class="toolbar"><div class="chips" role="group" aria-label="Totals or per game"><button class="chip" data-cmode="tot" aria-pressed="${!PG}">Totals</button><button class="chip" data-cmode="pg" aria-pressed="${PG}">Per game</button></div></div>`;
-  const cnt=m=>m.type==='n'&&m.key!=='gamesCompleted'&&m.key!=='wins'&&m.key!=='playerQuitDisc';
-  const mt=m=>PG&&cnt(m)?'r':m.type,mval=(m,p)=>{const v=m.get(p);return PG&&cnt(m)?v/(p.gp||1):v};
+  const SKIPPG=['gamesCompleted','wins','playerQuitDisc','glgp','glwins','gllosses'];
+  const cnt=m=>m.type==='n'&&!SKIPPG.includes(m.key);
+  const glRows=p=>(!p.isG?((LOG[p.key]||{}).gl||[]).filter(x=>n(x.r.glshots)>0):[]);
+  const glTrk=(m,p,rows)=>{const S_=f=>rows.reduce((t,x)=>t+n(x.r[f]),0),sv=S_('glsaves'),sh=S_('glshots'),ga=S_('glga'),gp=rows.length,w=rows.filter(x=>x.g.res.w).length,bs=S_('glbrkshots');
+    const mp={'Games in net':gp,'Wins':w,'Losses':gp-w,'Save %':sh?sv/sh*100:0,'Saves':sv,'Shots against':sh,'Goals against':ga,'Goals against avg':gp?ga/gp:0,'Shutouts':rows.filter(x=>n(x.r.glga)===0).length,'Win %':gp?w/gp*100:0,'Breakaway saves':S_('glbrksaves'),'Breakaway save %':bs?S_('glbrksaves')/bs*100:0,'Penalty shot saves':S_('glpensaves'),'Desperation saves':S_('gldsaves'),'Poke checks':S_('glpokechecks'),'Goalie DNF %':0};return mp[m.label]??0};
+  const mt=m=>PG&&cnt(m)?'r':m.type,mval=(m,p)=>{const gr=glRows(p),isGm=GLG.some(x=>x[1].includes(m));if(isGm&&gr.length){const v=glTrk(m,p,gr);return PG&&cnt(m)?v/gr.length:v}const v=m.get(p);if(!(PG&&cnt(m)))return v;const d=/^gl/.test(m.key||'')?n(p.raw.glgp):(p.gp||1);return d?v/d:0};
+  const HEAD=['Points','Goals','Assists','Points / GP','Goals / GP','Assists / GP','Save %','Goals against avg','Saves','Shots against','Goals against','Shots on goal','Shooting %','Hits','Takeaways','Giveaways'],hr=m=>{const i=HEAD.indexOf(m.label);return i<0?99:i};
   if(sel.length<2)return `<div class="ph"><h2>Compare</h2><p>Pick two or more players to put them side by side.</p></div><div class="toolbar">${picker}</div><div class="card"><div class="empty">Choose at least two players above.</div></div>`;
   let body='';
   if(S.cgrp==='Overview'){
@@ -1265,8 +1270,9 @@ function vCompare(){
        <div class="eyebrow" style="margin:16px 0 4px">Headline numbers</div>${key.map(([l,f,t])=>{const vals=sel.map(f),mxv=Math.max(...vals,1e-9);return `<div class="cm"><div class="ml"><span>${l}</span></div>${bars(sel.map((p,i)=>({label:p.nick,value:vals[i],color:p.color,text:fmtV(t,vals[i])})),{max:mxv})}${cmTake(l)}</div>`}).join('')}</section></div>`;
   }else{
     let g=groups.find(x=>x[0]===S.cgrp);
-    if(PG){const bases=new Set(g[1].map(m=>m.label));g=[g[0],g[1].filter(m=>!(/ \/ GP$/.test(m.label)&&bases.has(m.label.replace(/ \/ GP$/,''))))]}
-    body=`<section class="card"><div class="h"><h2>${esc(g[0])}</h2>${legend(sel.map(p=>({name:p.nick,color:p.color})))}</div>${g[1].map(m=>{const vals=sel.map(p=>mval(m,p));const best=m.lower?Math.min(...vals):Math.max(...vals);const mxv=Math.max(...vals.map(Math.abs),1e-9);const uniq=vals.filter(v=>v===best).length===1;
+    if(PG){const bases=new Set(g[1].map(m=>m.label));g=[g[0],g[1].filter(m=>!(/ \/ GP$/.test(m.label)&&bases.has(m.label.replace(/ \/ GP$/,'')))&&!SKIPPG.includes(m.key))]}
+    g=[g[0],g[1].map((m,i)=>[m,i]).sort((a,b)=>hr(a[0])-hr(b[0])||a[1]-b[1]).map(x=>x[0])];
+    body=`<section class="card"><div class="h"><h2>${esc(g[0])}</h2>${legend(sel.map(p=>({name:p.nick,color:p.color})))}</div>${(GLG.some(x=>x[0]===g[0])&&sel.some(p=>glRows(p).length)?'<p class="small muted" style="margin:-4px 0 10px">Skaters who also play goalie (like Moose) show their tracked games in net.</p>':'')}${g[1].map(m=>{const vals=sel.map(p=>mval(m,p));const best=m.lower?Math.min(...vals):Math.max(...vals);const mxv=Math.max(...vals.map(Math.abs),1e-9);const uniq=vals.filter(v=>v===best).length===1;
       return `<div class="cm"><div class="ml"><span>${esc(m.label)}${PG&&cnt(m)?' <small>per game</small>':''}${m.lower?' <small>lower is better</small>':''}</span><small>${uniq?'Leader: <b class="lead">'+esc(sel[vals.indexOf(best)].nick)+'</b>':'Tied'}</small></div>${bars(sel.map((p,i)=>({label:p.nick,value:Math.abs(vals[i]),color:p.color,text:fmtV(mt(m),vals[i])})),{max:mxv})}${cmTake(m.label)}</div>`}).join('')}</section>`;
   }
   const lg=sel.map(p=>({p,rows:LOG[p.key].sk.slice(-8)})).filter(x=>x.rows.length);
