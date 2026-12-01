@@ -1851,7 +1851,7 @@ function overallRaw(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v26';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v28';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -1951,7 +1951,7 @@ function buildReport(night){
     const top=by(pts),worstGv=by(x=>n(x.r.skgiveaways)),mostSh=by(x=>n(x.r.skshots)),bestPm=by(x=>n(x.r.skplusmin)),worstPm=by(x=>-n(x.r.skplusmin));
     if(top&&pts(top)>=2)C.push({k:'best',t:1,w:3+pts(top),s:`${pts(top)} points in the ${score(top.gm)} ${wlw(top.gm)} vs ${top.gm.opp} (${n(top.r.skgoals)}G, ${n(top.r.skassists)}A)`});
     if(G_>=2)C.push({k:'goals',t:1,w:2.5+G_,s:`${f1(G_/gp)} goals a game on ${f1(sh/gp)} shots (${sh?Math.round(G_/sh*100):0}% shooting)`});
-    else if(G_===0&&sh>=5)C.push({k:'fin',t:-1,w:3+sh/3,s:`0 goals on ${f1(sh/gp)} shots a game. He's getting looks but not finishing in tight. Get to the crease, stay on the rebound and pick a corner`});
+    else if(G_===0&&sh>=5)C.push({k:'fin',t:-1,w:3+sh/3,s:sh/gp>=4?`0 goals on ${f1(sh/gp)} shots a game. That is volume from the outside, not quality. We need him working it into the slot and making the extra pass before he shoots`:`0 goals on ${f1(sh/gp)} shots a game. He's getting looks but not finishing. Get to the dirty areas, stay on the rebound and pick a corner`});
     if(A_>=3)C.push({k:'ast',t:1,w:2+A_/2,s:`${f1(A_/gp)} assists a game. He made plays for his linemates`});
     if(!pts(top)&&gp>=2)C.push({k:'best',t:-1,w:3,s:`No points in ${gp} games${sh?`, ${f1(sh/gp)} shots a game`:''}. We have to get to the net front sooner`});
     if(n(worstGv.r.skgiveaways)>=4&&(!bk||n(worstGv.r.skgiveaways)>bk*touchF(worstGv.r,worstGv.gm,role)*1.3))C.push({k:'gv',t:-1,w:2+n(worstGv.r.skgiveaways)/1.5,s:`${n(worstGv.r.skgiveaways)} giveaways vs ${worstGv.gm.opp} (${score(worstGv.gm)} ${wlw(worstGv.gm).charAt(0).toUpperCase()})`});
@@ -1969,12 +1969,14 @@ function buildReport(night){
     if(role==='center'&&fw+fl>=8){const fp=fw/(fw+fl)*100;if(fp>=58)C.push({k:'fo',t:1,w:1.6,s:`Faceoffs ${fw}-${fl} (${f1(fp)}%)`});else if(fp<45)C.push({k:'fo',t:-1,w:2,s:`${fw}-${fl} on faceoffs (${f1(fp)}%). We have to win more of those draws`})}
     if(pim>=4)C.push({k:'pim',t:-1,w:1.5+pim/4,s:`${f1(pim/gp)} penalty minutes a game. We can't keep giving them power plays`});
     if(hs&&hs.ppg>0&&gp>=1){const pg=(G_+A_)/gp,d=pg-hs.ppg;if(Math.abs(d)>=hs.ppg*.35&&Math.abs(d)>=.7)C.push({k:'cmp',t:d>0?1:-1,w:1.6+Math.abs(d),s:`${f1(pg)} points a game vs ${f1(hs.ppg)} for his career`})}
-    if(sh>=gp*4)C.push({k:'sv',t:1,w:1.5+sh/10,s:`${f1(sh/gp)} shots a game. He kept shooting`});
+    if(sh>=gp*4&&sh&&G_/sh>=.2)C.push({k:'sv',t:1,w:1.5+sh/10,s:`${f1(sh/gp)} shots a game and ${Math.round(G_/sh*100)}% went in. Good looks, and he finished them`});
     if(hit>=5&&hs&&hs.hpg>0&&hit/gp>=hs.hpg*1.5)C.push({k:'hit',t:1,w:1.6,s:`${f1(hit/gp)} hits a game vs ${f1(hs.hpg)} career`});
     /* what a coach sees in the tape: finishing, getting pucks on net, net-front work, reads and drawing penalties */
     const sat=T('skshotattempts'),ints=T('skinterceptions'),pd=T('skpenaltiesdrawn'),ppg=T('skppg'),spc=sh?G_/sh:0;
     const finBad=sh>=5&&spc<.15;
-    if(finBad)C.push({k:'fin',t:-1,w:2.8+sh/8,s:`Getting looks (${f1(sh/gp)} shots a game) but only ${Math.round(spc*100)}% are going in. We need him getting to the dirty areas for rebounds, shooting through traffic, and picking a corner instead of just putting it on the goalie`});
+    const volumeBad=finBad&&sh/gp>=4;/* a lot of shots that mostly don't go in = outside, low-quality looks. In 3v3 that hurts us */
+    if(volumeBad)C.push({k:'fin',t:-1,w:3.4+sh/8,s:`${f1(sh/gp)} shots a game but only ${Math.round(spc*100)}% are going in. Too many of those are from the outside, and in 3v3 we need high-quality looks. Work it below the circles, make the extra pass to the slot and attack the middle before he shoots`});
+    else if(finBad)C.push({k:'fin',t:-1,w:2.8+sh/8,s:`Getting some looks (${f1(sh/gp)} shots a game) but only ${Math.round(spc*100)}% are going in. We need him getting to the dirty areas for rebounds, shooting through traffic, and picking a corner instead of just putting it on the goalie`});
     else if(sh>=6&&spc>=.3&&G_>=2)C.push({k:'fin',t:1,w:2.2+G_/3,s:`${G_} goals on ${sh} shots (${Math.round(spc*100)}%). He finished the chances he got`});
     if(sat>=8&&sh/sat<.6)C.push({k:'net',t:-1,w:2.3+(sat-sh)/6,s:`Only ${sh} of ${sat} shot attempts got to the net (${Math.round(sh/sat*100)}%). Too many are missing or getting blocked, so pick a spot and hit the target`});
     if(ints>=gp*3)C.push({k:'int',t:1,w:1.6+ints/10,s:`${f1(ints/gp)} interceptions a game. He read the passing lanes well`});
@@ -1983,7 +1985,8 @@ function buildReport(night){
     const bul=pushTop('sk',C).map(x=>x.s);
     /* next-game target, tied to the weakest number */
     let nx;
-    if(finBad&&!(exp&&gv>exp*1.2))nx=`get to the crease and finish: ${G_}/${sh} on the shots (${Math.round(spc*100)}%), look for the second rebound and the tip`;
+    if(volumeBad&&!(exp&&gv>exp*1.2))nx=`cut the outside shots and build high-quality looks: ${G_}/${sh} (${Math.round(spc*100)}%) on ${f1(sh/gp)} shots a game, so make the extra pass to the slot`;
+    else if(finBad&&!(exp&&gv>exp*1.2))nx=`get to the dirty areas and finish: ${G_}/${sh} on the shots (${Math.round(spc*100)}%), look for the second rebound`;
     else if(exp&&gv>exp*1.2)nx=`keep giveaways near ${f1(exp/gp)} a game, which is par for this pace (had ${f1(perG)})`;
     else if(G_===0&&pts(top)===0)nx=`get a puck to the slot: ${Math.max(3,Math.round(sh/gp)+2)}+ shots a game`;
     else if(sh<=gp&&!defn)nx=`3+ shots a game, you had ${f1(sh/gp)}`;
