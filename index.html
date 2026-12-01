@@ -466,7 +466,7 @@ const gdate=g=>/^\d{4}-/.test(g.dk)?shortDay(g.dk):'';
 /* ---------- metrics catalog (used by Players, Compare, Stats) ---------- */
 const MET=(label,get,type,o)=>{const base=typeof get==='function'?get:(p=>n(p.raw[get]));
   const m=Object.assign({label,type,lower:false,key:typeof get==='string'?get:null},o||{});
-  m.get=p=>{if(!S||S.scope==='career'||!p||!p.raw)return base(p);const sp=scopedP(p,metNeedsFull(m,p));if(!sp)return NaN;return metAvail(m,sp)?base(sp):NaN};
+  m.get=p=>{if(!S||!p||!p.raw||(S.scope==='career'&&!posSel(p)))return base(p);const sp=scopedP(p,metNeedsFull(m,p));if(!sp)return NaN;return metAvail(m,sp)?base(sp):NaN};
   return m};
 const SKG=[
  ['Scoring',[MET('Goals','skgoals','n'),MET('Assists','skassists','n'),MET('Points','skpoints','n'),MET('Points / GP',p=>p.ppg,'r'),MET('Goals / GP',p=>p.gpg,'r'),MET('Assists / GP',p=>p.apg,'r'),MET('Plus / minus','skplusmin','n'),MET('Game-winning goals','skgwg','n'),MET('Hat tricks','skhattricks','n'),MET('Power-play goals','skppg','n'),MET('Short-handed goals','skshg','n')]],
@@ -1030,7 +1030,7 @@ function vCoach(){
 
 /* ---------- state ---------- */
 S={tab:'home',sel:null,zmode:'shots',cmp:[],cgrp:'Overview',gfilter:'all',gq:'',sgrp:'Scoring',sq:'',pgrp:'Last games'};
-const mtile=(m,p,peers)=>{const v=m.get(p),rk=rankOf(m,p,peers);
+const mtile=(m,p,peers)=>{const v=m.get(p),rk=posSel(p)?null:rankOf(m,p,peers);
   return `<div class="stat"><div class="k">${esc(m.label)}</div><div class="v num">${fmtV(m.type,v)}</div>${rk?`<div class="rk">${rk===1?'<b>Best on team</b>':'#'+rk+' of '+peers.length}</div>`:''}${tkBtn(m.label)}${tkBody(m.label)}</div>`};
 const cmTake=l=>{const t=takeFor(l);if(!t)return '';const S_=STAFF[t.k];return `<div class="cmt"><span class="sbadge sm" style="background:${S_.col}">${S_.ini}</span><span>${esc(t.text)}</span></div>`};
 const chipsOf=(attr,items,cur)=>`<div class="chips" role="group">${items.map(([k,l,c])=>`<button class="chip" data-${attr}="${esc(k)}" aria-pressed="${String(k)===String(cur)}">${c?`<span class="cdot" style="background:${c}"></span>`:''}${esc(l)}</button>`).join('')}</div>`;
@@ -1056,6 +1056,14 @@ function roleBar(p){
     return `<button class="rtile${on?' on':''}" type="button" data-role="${isG?'G':'S'}" aria-pressed="${on}"><span class="rt-h">${isG?'🥅 Goalie':'🏒 Skater'}</span>${g?`<span class="rt-g"><span class="grade ${gcls(g.row.grade)}">${esc(g.row.grade)}</span><span class="rt-s"><b>${g.ov??'–'}</b> overall<br>${esc(shortDay(g.night))}: ${g.row.score}</span></span>`:'<span class="rt-s">No graded nights yet</span>'}</button>`};
   const base=P.find(x=>x.key===p.key),skater=base.isG?alt:base,goalie=base.isG?base:alt;
   return `<section class="card rolebar"><div class="h"><h2>${esc(base.nick.split(' ')[0])} plays both</h2><span class="pill i">Tap to flip</span></div><div class="rtiles">${tile(skater,cur==='S')}${tile(goalie,cur==='G')}</div></section>`}
+function posBar(p){
+  if(p.isG)return '';
+  const L=LOG[p.key]||{sk:[]},cnt={};L.sk.filter(x=>isActive(x.r)).forEach(x=>{cnt[x.r.position]=(cnt[x.r.position]||0)+1});
+  const keys=['center','leftWing','rightWing','defenseMen'].filter(k=>cnt[k]);
+  if(!keys.length)return '';
+  const cur=(S.pos&&S.pos[p.key])||'';
+  const chip=(k,l)=>`<button class="chip" type="button" data-pos="${k}" aria-pressed="${cur===k}">${l}</button>`;
+  return `<section class="card posbar"><div class="h"><h2>Stats by position</h2><span class="pill i">Tracked games</span></div><div class="chips" role="group" aria-label="Position">${chip('','All positions')}${keys.map(k=>chip(k,POSLBL[k]+' · '+cnt[k])).join('')}</div><div class="chips" role="group" aria-label="Stat range" style="margin-top:8px">${['l5','l10','career'].map(k=>`<button class="chip" type="button" data-sc="${k}" aria-pressed="${S.scope===k}">${SCOPE_LBL[k]}</button>`).join('')}</div><p class="small muted" style="margin:8px 0 0">${cur?`${esc(POSFULL[POSLBL[cur]])} only, from ${S.scope==='career'?'every':'the '+SCOPE_LBL[S.scope].toLowerCase()}`+' tracked 3v3 game at that spot. A dash means EA did not record it. Radar and league bars stay career.':'Pick a spot to see only the games played there.'}</p></section>`}
 function vPlayers(){
   if(!S.sel||!P.find(x=>x.key===S.sel))S.sel=(SK.slice().sort((a,b)=>b.pts-a.pts)[0]||P[0]).key;
   const p=viewP(S.sel),L=LOG[p.key],peers=p.isG?GK:SK;const fin=!!S.flipIn;S.flipIn=false;
@@ -1105,7 +1113,7 @@ function vPlayers(){
   const zones=(p.isG?n(p.raw.glshots):n(p.raw.skshots))?`<section class="card s4"><div class="h"><h2>${p.isG?'Shots against map':'Shot map'}</h2>${chipsOf('zmode',p.isG?[['shots','Shots against'],['goals','Goals against'],['pct','Goal % against']]:[['shots','Shots'],['goals','Goals'],['pct','Shooting %']],S.zmode)}</div>${playerZones(p,S.zmode)}<p class="small muted" style="margin:10px 0 0">Darker zones have more. Shooting % only shows for zones with 8 or more shots. ChelHead sometimes logs a goal without a matching shot in the same zone, so a zone never shows more than 100%. Tap or hover a zone for the exact numbers.</p></section>`:'';
   const groups=(p.isG?GLG.concat(SKG):SKG.concat(GLG.slice(0,0))).map(([name,ms],gi)=>`<details class="sess" ${gi===0?'open':''}><summary><span>${esc(name)}</span></summary><div class="stats" style="padding:2px 0 14px">${ms.map(m=>mtile(m,p,(p.isG&&GLG.some(g=>g[1].includes(m)))?GK:SK)).join('')}</div></details>`).join('');
   const all=`<section class="card s4"><div class="h"><h2>Every stat</h2><span class="small muted">Rank is among ${peers.length} ${p.isG?'goalie':'skaters'}${p.isG?'':' on the club'}</span></div>${groups}</section>`;
-  return `<div class="ph"><h2>Players</h2><p>Pick a player to see how they play, how they compare, and every number EA tracks.</p></div><div class="toolbar">${picker}</div><div class="flipwrap${fin?' fin':''}">${roleBar(p)}<div class="grid">${head}${radarCard}${benchCard}${posCard}${trend}${zones}${all}</div></div>`;
+  return `<div class="ph"><h2>Players</h2><p>Pick a player to see how they play, how they compare, and every number EA tracks.</p></div><div class="toolbar">${picker}</div><div class="flipwrap${fin?' fin':''}">${roleBar(p)}${posBar(p)}<div class="grid">${head}${radarCard}${benchCard}${posCard}${trend}${zones}${all}</div></div>`;
 }
 
 /* ---------- GAMES ---------- */
@@ -1412,12 +1420,15 @@ let SCACHE={};
 const NUMF=['skgoals','skassists','skshots','skshotattempts','skplusmin','skppg','skshg','skgwg','skpasses','skpassattempts','sksaucerpasses','skhits','skbs','sktakeaways','skgiveaways','skinterceptions','skdeflections','skpim','skpenaltiesdrawn','skpossession','skfow','skfol','glsaves','glshots','glga','glbrksaves','glbrkshots','gldsaves','glpensaves','glpenshots','glpokechecks'];
 const SYNDEP={skpoints:['skgoals','skassists'],skshotpct:['skgoals','skshots'],skshotonnetpct:['skshots','skshotattempts'],skpasspct:['skpasses','skpassattempts'],skfop:['skfow','skfol'],skfo:['skfow','skfol'],skhattricks:['skgoals'],glso:['glga','glshots'],glgaa:['glga'],glwinpct:[],glwins:[],gllosses:[],glotl:[],glgp:[],skgp:[]};
 const DEPF={'Points / GP':['skgoals','skassists'],'Goals / GP':['skgoals'],'Assists / GP':['skassists'],'Shots / GP':['skshots'],'Hits / GP':['skhits'],'Blocks / GP':['skbs'],'Takeaways / GP':['sktakeaways'],'Giveaways / GP':['skgiveaways'],'Takeaway : giveaway':['sktakeaways','skgiveaways'],'Possession / GP':['skpossession'],'Save %':['glsaves','glshots'],'Breakaway save %':['glbrksaves','glbrkshots'],'PIM / GP':['skpim']};
+/* position view (Players tab only): stats rebuilt from tracked games played at one position */
+function posSel(p){return S.tab==='players'&&p&&!p.isG&&S.pos&&S.pos[p.key]||null}
 function scopedP(p,full){
-  if(S.scope==='career'||!p.raw)return p;
-  const key=p.key+(p.isG?'|G|':'|S|')+S.scope+(full?'|f':'');if(SCACHE[key]!==undefined)return SCACHE[key];
-  const N=SCOPE_N[S.scope];const L=LOG[p.key]||{sk:[],gl:[]};
-  const all=p.isG?L.gl.filter(x=>n(x.r.glshots)>0&&(!full||x.r.glbrkshots!=null)):L.sk.filter(x=>isActive(x.r)&&(!full||x.r.skpasses!=null));
-  const ent=all.slice(-N);
+  const ps=posSel(p);
+  if((S.scope==='career'&&!ps)||!p.raw)return p;
+  const key=p.key+(p.isG?'|G|':'|S|')+S.scope+(ps?'|'+ps:'')+(full?'|f':'');if(SCACHE[key]!==undefined)return SCACHE[key];
+  const N=S.scope==='career'?1e9:SCOPE_N[S.scope];const L=LOG[p.key]||{sk:[],gl:[]};
+  const all=p.isG?L.gl.filter(x=>n(x.r.glshots)>0&&(!full||x.r.glbrkshots!=null)):L.sk.filter(x=>isActive(x.r)&&(!ps||x.r.position===ps)&&(!full||x.r.skpasses!=null));
+  const ent=N>=1e9?all:all.slice(-N);
   if(!ent.length){SCACHE[key]=null;return null}
   const raw={name:p.key},cov={};
   NUMF.forEach(k=>{let t=0,c=0;ent.forEach(({r})=>{if(r[k]!=null&&r[k]!==''){t+=n(r[k]);c++}});raw[k]=t;cov[k]=c});
@@ -2044,6 +2055,7 @@ document.addEventListener('click',e=>{
   if(d.cl){S.club=d.cl;render(true);return}
   if(d.pm){S.pairm=d.pm;render(true);return}
   if(d.psel){S.sel=d.psel;render(true);return}
+  if(d.pos!=null){S.pos=S.pos||{};S.pos[S.sel]=d.pos||null;render(true);return}
   if(d.role){const fw=document.querySelector('.flipwrap'),go=()=>{S.role=S.role||{};S.role[S.sel]=d.role;S.flipIn=true;render(true)};
     if(fw&&!matchMedia('(prefers-reduced-motion: reduce)').matches){fw.classList.add('fout');setTimeout(go,170)}else go();return}
   if(d.zmode){S.zmode=d.zmode;render(true);return}
