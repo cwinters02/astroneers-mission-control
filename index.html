@@ -64,6 +64,7 @@ a{color:inherit}
 .eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--chip);color:var(--body);white-space:nowrap}
 .pill.i{background:rgba(99,166,221,.14);color:var(--goodText)}
+.pill.hot{background:rgba(236,118,61,.2);color:#f0a070}.pill.cold{background:rgba(99,166,221,.2);color:#9fcdf0}
 .pill.o{background:rgba(234,230,202,.14);color:var(--cream)}
 .pill.l{background:rgba(236,68,61,.18);color:var(--badText)}
 .pill.w{background:rgba(99,166,221,.18);color:var(--goodText)}
@@ -1865,29 +1866,38 @@ function putIn(h,marker,html){if(!html)return h;const i=h.indexOf(marker);if(i<0
 /* ---------- COACH FINKLESTEIN report builder (same format the Coach tab already reads) ---------- */
 /* Overall moves gently: each night can shift it by at most 2, or 4 after a big production jump or drop (night grade 90+ or under 65). */
 let _ovc=null,_ovG=null;
-function overallAt(p,night){
+/* Overall is a base rating that updates every OVR_STEP games (like a Madden or 2K ratings update), moving at most a few points each time.
+   Form (hot or cold) is separate: the last 5 games against the base rating. */
+const OVR_STEP=5;
+function overallState(p,night){
   if(!_ovc)_ovc={};
   const ck=(p.isG?'G':'S')+p.key+'|'+night;if(ck in _ovc)return _ovc[ck];
   const G=_ovG||(_ovG=computeGrades()),ks=G.map(x=>x.night).filter(k=>k<=night);
-  let cur=null;
-  ks.forEach(k=>{const raw=overallRaw(p,k);if(raw==null){return}
+  let cur=null,lastN=0,form=null;
+  ks.forEach(k=>{const c=overallCalc(p,k);if(c.raw==null){return}
     const res=G.find(x=>x.night===k),want=p.isG?'G':'S';
     const row=res&&(res.rows[p.key]&&res.rows[p.key].role===want?res.rows[p.key]:(res.alt&&res.alt[p.key]&&res.alt[p.key].role===want?res.alt[p.key]:null));
-    if(cur==null){cur=raw;return}
+    form=c.form;
+    if(cur==null){cur=c.raw;lastN=c.n;return}
     if(!row)return;/* did not play this role that night: rating holds */
-    const cap=row.score>=90||row.score<65?5:3;
-    cur=clamp(cur+clamp(raw-cur,-cap,cap),25,99)});
-  _ovc[ck]=cur;return cur}
+    if(c.n-lastN<OVR_STEP)return;/* the base rating only updates every few games */
+    const cap=row.score>=90||row.score<65?6:4;
+    cur=clamp(cur+clamp(c.raw-cur,-cap,cap),25,99);lastN=c.n});
+  return _ovc[ck]={ovr:cur,form:form!=null&&cur!=null?form-cur:null}}
+const overallAt=(p,night)=>overallState(p,night).ovr;
+/* hot or cold: last 5 games vs the base rating */
+function formAt(p,night){const d=overallState(p,night).form;if(d==null)return null;return d>=6?{t:'Hot',d:Math.round(d)}:d<=-6?{t:'Cold',d:Math.round(d)}:null}
 /* Overall works like a Madden or 2K rating: anchored on career play across every game, with the last 10 games counting 35% so it moves as the season goes on */
 const OVR_RECENT=10,OVR_MIN_RECENT=6,OVR_FORM=.35;
-function overallRaw(p,night){
+function overallRaw(p,night){return overallCalc(p,night).raw}
+function overallCalc(p,night){
   if(p.isG){const it=[];SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===p.key&&r.position==='goalie'&&n(r.glshots)>0)it.push({r,g})}))});
-    if(it.length<3)return null;const GB_=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},sg=goalieSignal(it,GB_);if(sg==null)return null;it.sort((a,b)=>(b.g.m.ts||0)-(a.g.m.ts||0));const rc=it.length>=OVR_MIN_RECENT?goalieSignal(it.slice(0,OVR_RECENT),GB_):null;return clamp(Math.round(70+25*(rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc)),25,99)}
+    if(it.length<3)return {raw:null};const GB_=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},sg=goalieSignal(it,GB_);if(sg==null)return {raw:null};it.sort((a,b)=>(b.g.m.ts||0)-(a.g.m.ts||0));const rc=it.length>=OVR_MIN_RECENT?goalieSignal(it.slice(0,OVR_RECENT),GB_):null;const f5=it.length>=OVR_STEP?goalieSignal(it.slice(0,5),GB_):null;return {raw:clamp(Math.round(70+25*(rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc)),25,99),n:it.length,form:f5==null?null:clamp(Math.round(70+25*f5),25,99)}}
   const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{};const items=[];
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
-  if(items.length<3)return null;const sg=skaterSignal(items);if(sg==null)return null;items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;return clamp(Math.round(70+25*(rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc)),25,99);
+  if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(70+25*(rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc)),25,99),n:items.length,form:f5==null?null:clamp(Math.round(70+25*f5),25,99)};
 }
-const GRADING_VERSION='v33';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v34';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -2236,7 +2246,7 @@ function vRatings(){
     let rov=null;if(alt){rov=when?overallAt(p,when):null}else Object.keys(RG).sort().forEach(k=>{if(RG[k][p.key]&&RG[k][p.key].overall!=null)rov=RG[k][p.key].overall});
     const sat=lastNight&&when!==lastNight.night;
     return `<section class="card s2"><div class="h" style="margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center;min-width:0"><span class="cdot" style="background:${p.color};width:12px;height:12px"></span><div style="min-width:0"><h2 style="font-size:16px">${esc(p.nick)}${PALT[p.key]?` <span class="pill">${p.isG?'Goalie':'Skater'}</span>`:''}</h2><div class="small muted">${esc(p.role)}${p.style?' · '+esc(p.style):''}</div></div></div>${latest?`<div style="text-align:right;flex:none"><div class="small muted" style="margin-bottom:4px">Night of ${esc(shortDay(when))}</div>${gradeChip(nightLetter(when,p,alt))}</div>`:''}</div>
-     <div class="stats"><div class="stat"><div class="k">Astroneers Overall (all nights)</div><div class="v num">${rov!=null?rov:'–'}</div></div></div>
+     <div class="stats"><div class="stat"><div class="k">Astroneers Overall (all nights)</div><div class="v num">${rov!=null?rov:'–'}${(()=>{const f=when?formAt(p,when):null;return f?` <span class="pill ${f.t==='Hot'?'hot':'cold'}" title="Last 5 games vs his rating" style="font-size:11px;vertical-align:middle">${f.t==='Hot'?'🔥 Hot':'🥶 Cold'} ${f.d>0?'+':''}${f.d}</span>`:''})()}</div></div></div>
      <p class="small muted" style="margin:10px 0 0">${latest?esc(latest.detail)+(latest.prov?'. Provisional, fewer than 5 games.':'.'):'No graded night yet.'}${sat?' Did not play the latest night ('+esc(shortDay(lastNight.night))+').':''}</p>${latest?gbreak(latest.parts):''}</section>`}).join('');
   const sery=ents.map(e=>({name:e.p.nick+(PALT[e.p.key]?(e.p.isG?' (G)':' (S)'):''),color:e.p.color,dash:e.alt,vals:G.map(x=>GNUM[nightLetter(x.night,e.p,e.alt)]??null)}));
   const chart=G.length>1?lineChart({labels:lab,series:sery,min:0,max:4,yfmt:v=>'FDCBA'[v]||'',fmt:v=>'FDCBA'[v],tipTitle:i=>'Night of '+fmtDay(G[i].night,true),aria:'Night grade by night'}):'<div class="empty">Need two graded nights for a chart.</div>';
