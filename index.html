@@ -150,20 +150,24 @@ a{color:inherit}
 .tile .v{font-size:15px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note{margin:10px 0 0;font-size:12px;color:rgba(255,255,255,.7)}
 .zgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);align-items:start}
-.zkpi{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.zkpi{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
 .kpi{padding:14px 16px;border-radius:var(--r,18px);background:var(--card);border:1px solid var(--line)}
 .divcard{grid-column:1/-1}.dstats{display:flex;gap:26px;margin:4px 0 14px;flex-wrap:wrap}.dstats b{display:block;font-size:30px;line-height:1.1}.dstats span{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .dbar{position:relative;height:12px;border-radius:99px;background:rgba(255,255,255,.12);margin:6px 0 10px}.dbar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--ice),var(--cream))}.dbar u{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:var(--cream);border-radius:2px}
 .dleg{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;font-size:13px}.dleg em{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--muted);margin-right:6px}.dleg .got em{background:#6fd06f;border-color:#6fd06f}
 .dstrip{display:flex;gap:6px}.dstrip span{flex:1;min-width:0;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px;position:relative}.dstrip .w{background:rgba(63,160,90,.35);color:#9be39b}.dstrip .l{background:rgba(236,68,61,.3);color:#ff9a94}.dstrip .o{background:rgba(232,190,70,.3);color:#f0d27a}.dstrip .e{background:rgba(255,255,255,.1);height:8px;align-self:center}.dstrip .k{outline:2px solid var(--cream)}.dstrip .k small{position:absolute;top:-9px;right:-3px;font-size:11px}
+.bx .grade,.star .grade{width:30px;height:30px;min-width:30px;font-size:14px;border-radius:9px}.stars{margin:4px 0 10px}.star{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.star .sn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;border:1.5px solid var(--cream);flex:none}.star .small{flex:1;min-width:0}
+.bx{padding:8px 0;border-top:1px solid var(--line)}.bxh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.bxh .small{flex:1}.gsc{display:inline-flex;align-items:center;gap:6px}.sts{display:flex;flex-wrap:wrap;gap:5px}
+.st{display:inline-flex;align-items:baseline;gap:5px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.09);font-size:13px;font-weight:600}.st i{font-style:normal;font-size:10px;letter-spacing:.05em;text-transform:uppercase;opacity:.72;font-weight:500}
+.st.g1{background:rgba(63,170,95,.30);color:#b4f2c2}.st.g2{background:rgba(52,200,96,.58);color:#f0fff0;font-weight:800}.st.r1{background:rgba(236,68,61,.30);color:#ffbab5}.st.r2{background:rgba(236,68,61,.62);color:#fff;font-weight:800}.bxn{margin:10px 0 0}
 .gmark{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(236,68,61,.22);color:var(--cream);border:1px solid rgba(236,68,61,.55)}.gmark.t{background:rgba(234,230,202,.2)}
 .upnext{grid-column:1/-1;border-color:rgba(236,68,61,.7)!important;box-shadow:0 0 0 1px rgba(236,68,61,.55),0 0 26px rgba(236,68,61,.35)}.upnext .upk{font-weight:800;font-size:16px;color:var(--cream)}.upnext .upt{font-size:20px;font-weight:700;margin-top:2px}
 .kpi.hi{background:linear-gradient(135deg,rgba(99,166,221,.28),rgba(99,166,221,.08))}
 .kpi .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}.kpi .v{font-size:26px;font-weight:700;line-height:1.15;margin:4px 0 2px}.kpi .s{font-size:12px;opacity:.7}
 .zA{grid-column:span 7}.zB{grid-column:span 5}.zC{grid-column:span 5}.zD{grid-column:span 7}.zE,.zF{grid-column:span 6}
 .zA>.card,.zB>.card,.zC>.card,.zD>.card,.zE>.card,.zF>.card{height:100%}
-@media (max-width:1100px){.zkpi{grid-template-columns:repeat(3,minmax(0,1fr))}.zA,.zB,.zC,.zD,.zE,.zF{grid-column:1/-1}}
-@media (max-width:700px){.zkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.zkpi .kpi:last-child{grid-column:1/-1}}
+@media (max-width:1100px){.zkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.zA,.zB,.zC,.zD,.zE,.zF{grid-column:1/-1}}
+@media (max-width:700px){.zkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .homegrid{display:flex;flex-direction:column;gap:var(--gap)}
 .homegrid .col{display:contents}
 #cRes{order:1}#cCoach{order:2}#cPlayers{order:3}#cSnap{order:4}#cEarlier{order:5}#cDeep{order:6}
@@ -772,12 +776,51 @@ function priorities(p){
 }
 
 /* ---------- shared bits ---------- */
+/* ---- Box score colours and three stars (per game) ----
+   Green/red compare one player's game with the 3v3 average for his role. The gap is measured in standard
+   deviations (counts like goals vary like Poisson counts, so one SD = sqrt(average)). 0.75 SD = green or red, 1.5 SD = bright.
+   Giveaways and penalty minutes flip (fewer is good). Goalie save % uses the binomial SD for that many shots.
+   Stars use the same game score as the night grades (78 + 25 x the role signal), so they agree with the report cards. */
+let _trk=null;
+function trkAvg(role,k){
+  if(!_trk){const a={};MS.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'||!isActive(r))return;const o=a[rkey(r.position)]=a[rkey(r.position)]||{c:0,sh:0,hit:0};o.c++;o.sh+=n(r.skshots);o.hit+=n(r.skhits)}));
+    _trk={};Object.keys(a).forEach(x=>{_trk[x]={sh:a[x].sh/a[x].c,hit:a[x].hit/a[x].c}})}
+  return (_trk[role]||{})[k]}
+const zTone=(z,flip)=>{const v=flip?-z:z;return v>=1.5?'g2':v>=.75?'g1':v<=-1.5?'r2':v<=-.75?'r1':''};
+const cntZ=(x,b)=>b>0?(x-b)/Math.sqrt(Math.max(b,.6)):0;
+function skTones(r){
+  const B=(BENCH()||{})[rkey(r.position)]||{},role=rkey(r.position),sh=trkAvg(role,'sh'),hi=trkAvg(role,'hit'),pm=n(r.skplusmin),pim=n(r.skpim);
+  return {g:B.goals!=null?zTone(cntZ(n(r.skgoals),B.goals)):'',a:B.assists!=null?zTone(cntZ(n(r.skassists),B.assists)):'',tk:B.takeaways!=null?zTone(cntZ(n(r.sktakeaways),B.takeaways)):'',
+    gv:B.giveaways!=null?zTone(cntZ(n(r.skgiveaways),B.giveaways),true):'',bs:B.blocks!=null?zTone(cntZ(n(r.skbs),B.blocks)):'',
+    sh:sh?zTone(cntZ(n(r.skshots),sh)):'',hit:hi?zTone(cntZ(n(r.skhits),hi)):'',pm:pm>=4?'g2':pm>=2?'g1':pm<=-4?'r2':pm<=-2?'r1':'',pim:pim>=4?'r2':pim>=2?'r1':''}}
+function glTone(r){const sh=n(r.glshots),sv=n(r.glsaves),b=(((BENCH()||{}).goalie)||{}).savePct||.704;if(!sh)return '';return zTone(((sv/sh)-b)/Math.sqrt(b*(1-b)/sh))}
+const _gsc=new Map();
+function gameScores(g){
+  if(_gsc.has(g)) return _gsc.get(g);
+  const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},out=[];
+  g.rows.forEach(r=>{
+    if(!P.find(p=>p.key===r.name))return;
+    if(r.position==='goalie'){if(n(r.glshots)>0){const sig=goalieSignal([{r,g}],B,[])??0;out.push({r,name:r.name,goalie:true,score:clamp(Math.round(78+25*sig),0,99)})}}
+    else if(isActive(r)){const role=rkey(r.position),b=B[role];if(!b)return;
+      const sig=skaterSignal([{r,b,role,f:gameCtx(g).f*gameEnv(g),sw:slotMult(r.name),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,role)}]);
+      if(sig!=null)out.push({r,name:r.name,goalie:false,score:clamp(Math.round(78+25*sig),0,99)})}});
+  out.sort((x,y)=>y.score-x.score||(n(y.r.skgoals)+n(y.r.skassists))-(n(x.r.skgoals)+n(x.r.skassists)));
+  out.forEach((o,i)=>{o.star=i<3?i+1:0;o.grade=letter(o.score)});
+  _gsc.set(g,out);return out}
+const stT=(l,v,t)=>`<span class="st ${t||''}"><i>${l}</i>${v}</span>`;
 function playerLines(g){
   if(!g.rows.length)return `<p class="small" style="margin:6px 0 0">No player lines were captured for this game.</p>`;
-  return [...g.rows].sort((x,y)=>((x.position==='goalie')-(y.position==='goalie'))).map(p=>{
-    const goalie=p.position==='goalie';
-    const txt=goalie?`${nz(p.glsaves)}/${nz(p.glshots)} saves · ${n(p.glshots)?f1(n(p.glsaves)/n(p.glshots)*100)+'%':'–'} · ${nz(p.glga)} GA`:`${nz(p.skgoals)} G · ${nz(p.skassists)} A · ${nz(p.skshots)} SOG · ${nz(p.skgiveaways)} GV`;
-    return `<div class="pl"><b>${esc(dn(p.name))}</b><span class="num">${txt}</span></div>`}).join('');
+  const sc=gameScores(g),by=new Map(sc.map(o=>[o.r,o]));
+  const stars=sc.filter(o=>o.star).map(o=>{const r=o.r,line=o.goalie?`${nz(r.glsaves)}/${nz(r.glshots)} saves, ${f1(n(r.glsaves)/n(r.glshots)*100)}%`:`${nz(r.skgoals)} G, ${nz(r.skassists)} A, ${nz(r.skshots)} SOG`;
+    return `<div class="star"><span class="sn">${o.star}</span><b>${esc(dn(o.name))}</b><span class="small">${line}</span><span class="grade ${gcls(o.grade)}">${o.grade}</span></div>`}).join('');
+  const rows=[...g.rows].sort((x,y)=>((x.position==='goalie')-(y.position==='goalie'))).map(p=>{
+    const goalie=p.position==='goalie',o=by.get(p),pos=POSNAME[p.position]||'',
+      badge=o?`<span class="gsc"><span class="grade ${gcls(o.grade)}">${o.grade}</span>${o.star?`<span class="gstar" title="Star ${o.star} of the game">${'⭐'.repeat(4-o.star)}</span>`:''}</span>`:'';
+    let cells;
+    if(goalie){const t=glTone(p);cells=stT('Saves',`${nz(p.glsaves)}/${nz(p.glshots)}`,t)+stT('Save %',n(p.glshots)?f1(n(p.glsaves)/n(p.glshots)*100)+'%':'–',t)+stT('Goals against',nz(p.glga),t)}
+    else{const t=skTones(p);cells=stT('Goals',nz(p.skgoals),t.g)+stT('Assists',nz(p.skassists),t.a)+stT('Shots',nz(p.skshots),t.sh)+stT('Hits',nz(p.skhits),t.hit)+stT('Takeaways',nz(p.sktakeaways),t.tk)+stT('Giveaways',nz(p.skgiveaways),t.gv)+stT('Blocks',nz(p.skbs),t.bs)+stT('+/-',(n(p.skplusmin)>0?'+':'')+nz(p.skplusmin),t.pm)+stT('PIM',nz(p.skpim),t.pim)}
+    return `<div class="bx"><div class="bxh"><b>${esc(dn(p.name))}</b><span class="small">${esc(pos)}</span>${badge}</div><div class="sts">${cells}</div></div>`}).join('');
+  return `${stars?`<div class="stars"><div class="eyebrow">Three stars of the game</div>${stars}</div>`:''}${rows}<p class="small bxn">Green means better than the 3v3 average for that position, red means worse. Light shades are clearly off the average (three-quarters of a standard deviation), dark shades are far off (one and a half). Giveaways and penalty minutes are flipped. Stars use the game grade (the same formula as the night grades).</p>`;
 }
 function divSeason(){
   const cs=(D&&D.clubStats)||{},rr=cs.recentResults||[],cfg=(SEA&&SEA.race)||{},tot=n(cfg.total)||n(SEA&&SEA.divisionRecord&&SEA.divisionRecord.total)||10;
@@ -937,7 +980,7 @@ function vHome(){
     <p class="small" style="margin:10px 0">${DV.pts>=DV.title?'Title clinched.':DV.pts>=DV.promo?`Promotion clinched. Needs ${DV.title-DV.pts} pts of the ${DV.left*2} left for the title.`:`Needs ${DV.promo-DV.pts} pts of the ${DV.left*2} left for promotion, ${DV.title-DV.pts} pts for the title.`}</p>
     <div class="dstrip">${DV.rows.map(r=>`<span class="${r.lab==='wins'?'w':r.lab==='otl'?'o':'l'}${r.mark?' k':''}" title="${esc((r.opp||'')+' '+r.score)}">${r.lab==='wins'?'W':r.lab==='otl'?'OT':'L'}${r.mark?'<small>'+(r.mark==='title'?'🏆':'⬆️')+'</small>':''}</span>`).join('')}${Array.from({length:DV.left},()=>'<span class="e"></span>').join('')}</div>
   </section>`:'';
-  const kpis=`${banner}<section class="zkpi" aria-label="Season at a glance">${kpi('Club record',n(cs.wins)+'–'+n(cs.losses)+(n(cs.otl)?'–'+n(cs.otl):''),'EA, all games','hi')}${kpi('Division',n(cs.currentDivision)||'–','1 is the best')}${kpi('Last '+last10.length,recText(t10),f1(pct)+'% wins')}</section>${divCard}`;
+  const kpis=`${banner}<section class="zkpi" aria-label="Season at a glance">${kpi('Club record',n(cs.wins)+'–'+n(cs.losses)+(n(cs.otl)?'–'+n(cs.otl):''),'EA, all games','hi')}${kpi('Division',n(cs.currentDivision)||'–','1 is the best')}</section>${divCard}`;
   /* Z reading order: KPIs across the top, main visual and coach top-left to top-right, then down-left to the detail and across to the summary bottom-right */
   return `<div class="zgrid">${kpis}<div class="zA">${hero}</div><div class="zB">${coach}</div><div class="zC">${snap}</div><div class="zD">${cards}</div><div class="zE">${earl}</div><div class="zF">${deep}</div></div>`;
 }
