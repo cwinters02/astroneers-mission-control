@@ -22,7 +22,7 @@ const ME = 'Astroneers';
       else if (bn.trim() === ME) found.push({opp: a.trim(), us: +sb, th: +sa, dtw: +d});
     }
     console.log('DTW: read ' + found.length + ' games from ChelHead');
-    if (!found.length) return;
+    if (!found.length) { console.log('DTW debug: title=' + (await p.title()) + ' len=' + txt.length + ' hasDeserve=' + /Deserve/.test(txt) + ' sample=' + JSON.stringify(txt.slice(0, 300)) + ' dtwline=' + JSON.stringify((txt.match(/.{0,80}Deserve to Win.{0,40}/) || [''])[0])); return; }
     const M = JSON.parse(fs.readFileSync(mp)); let set = 0;
     found.forEach(f => {
       const g = M.matches.find(x => x.opp && x.opp.name === f.opp && Number(x.us.score) === f.us && Number(x.opp.score) === f.th && x.dtw == null);

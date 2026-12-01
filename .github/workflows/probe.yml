@@ -1,4 +1,4 @@
-name: Probe ChelHead fields
+name: Probe ChelHead page
 on: workflow_dispatch
 jobs:
   probe:
@@ -7,4 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: node tools/probe_chelhead.cjs
+      - run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: NODE_PATH="$PWD/node_modules" node tools/pull_dtw.cjs .
