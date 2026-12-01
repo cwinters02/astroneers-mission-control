@@ -32,6 +32,11 @@ function allKeys(raw) {
   raw.forEach(arr => (arr || []).forEach(m => Object.values((m.players && m.players[ME]) || {}).forEach(p => Object.keys(p).forEach(k => { if (!KEYS.includes(k) && !DROP.has(k)) extra.add(k); }))));
   return [...KEYS, ...[...extra].sort()];
 }
+// ChelHead's Deserve to Win %. Reads it only if the feed carries a DTW-like number for our side; otherwise null.
+function dtwOf(m, us, th) {
+  for (const o of [m, us]) for (const k of Object.keys(o || {})) if (/dtw|deserve/i.test(k)) { const v = Number(o[k]); if (Number.isFinite(v) && v >= 0 && v <= 100) return v; }
+  return null;
+}
 function gamesFrom(raw, cols) {
   cols = cols || KEYS;
   const games = [];
@@ -46,13 +51,14 @@ function gamesFrom(raw, cols) {
       us: Number(us.score), th: Number(th.score), usShots: Number(us.shots), thShots: Number(th.shots),
       usDivision: Number(us.clubDivision), oppDivision: Number(th.clubDivision),
       usDnfWin: Number(us.winnerByDnf || 0), oppDnfWin: Number(th.winnerByDnf || 0),
+      dtw: dtwOf(m, us, th),
       oppGoalie: g ? {shots: Number(g.glshots), saves: Number(g.glsaves), toi: Number(g.toiseconds)} : null, oppPlayers: oppRows.length,
       rows: Object.values((m.players && m.players[ME]) || {}).map(p => [MAP[p.playername] || 'Astroneers guest', ...cols.map(k => num(p[k]))])
     });
   }));
   return games;
 }
-module.exports = {parseNgState, clubFrom, gamesFrom, allKeys};
+module.exports = {parseNgState, clubFrom, gamesFrom, allKeys, dtwOf};
 if (require.main === module) (async () => {
   const r = await fetch(`https://stats.chelhead.com/club-matches?platform=common-gen5&clubId=${ME}&matchType=all`, {headers: H});
   if (!r.ok) { console.error('FAILED matches feed HTTP ' + r.status); process.exit(1); }

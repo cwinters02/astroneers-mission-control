@@ -1,6 +1,6 @@
 name: Update stats
 
-# Pulls the newest games from ChelHead, merges them, writes the morning report draft, and pushes to main.
+# Pulls the newest games from EA directly (ChelHead is the backup), merges them, writes the morning report draft, and pushes to main.
 # Times are UTC: 01:13-07:13 covers 9:13 PM to 2:13 AM Eastern in winter (and 8:13 PM to 3:13 AM in summer).
 # The 15:13 run catches anything missed overnight, because ChelHead only keeps the newest ~10 games.
 on:
@@ -25,8 +25,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Pull ChelHead feed
-        run: node tools/pull_feed_node.cjs "$RUNNER_TEMP/feed.json"
+      - name: Pull the feed (EA directly first, ChelHead as the backup)
+        run: |
+          if node tools/pull_feed_ea.cjs "$RUNNER_TEMP/feed.json"; then
+            echo "Source: EA direct" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "EA direct failed, falling back to ChelHead"
+            node tools/pull_feed_node.cjs "$RUNNER_TEMP/feed.json"
+            echo "Source: ChelHead (EA direct failed)" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Merge into the site data
         run: node tools/update.cjs "$RUNNER_TEMP/feed.json" .
       - name: Install a headless browser for the report and smoke test

@@ -793,7 +793,7 @@ function gameMark(g){const dm=divSeason().rows.find(r=>r.id&&String(r.id)===Stri
   const mk=(SEA&&SEA.marks||[]).find(x=>String(x.id)===String(g.m&&g.m.id||g.id));return mk?`<span class="gmark ${mk.kind==='title'?'t':'p'}">${mk.kind==='title'?'🏆 Title game':'⬆️ Promotion game'}</span>`:''}
 function gameRow(g,id){
   const r=g.res;
-  return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}</b><small>${gdate(g)?gdate(g)+' · ':''}Shots ${g.sf}–${g.sa}${r.dnf?' · DNF':''}</small>${gameMark(g)}</span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden>${playerLines(g)}</div></div>`}
+  return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}</b><small>${gdate(g)?gdate(g)+' · ':''}Shots ${g.sf}–${g.sa}${g.m&&g.m.dtw!=null?` · <span title="Deserve to Win, from ChelHead: how well we played, ignoring goals and saves. 50% is even.">DTW ${f0(n(g.m.dtw))}%</span>`:''}${r.dnf?' · DNF':''}</small>${gameMark(g)}</span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden>${playerLines(g)}</div></div>`}
 function sessionBox(games){
   const agg={};let withStats=0,partial=false;
   games.forEach(g=>{if(g.rows.length)withStats++;g.rows.forEach(p=>{

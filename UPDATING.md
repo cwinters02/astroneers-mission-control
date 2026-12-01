@@ -24,3 +24,9 @@ A scheduled task runs the pull, merge, report and smoke test, then pushes to `ma
 
 ## Automatic updates without the Mac (GitHub Actions)
 `.github/workflows/update.yml` runs on GitHub's servers every hour from about 9 PM to 2 AM Eastern, plus one catch-up run at about 10 AM. It runs `tools/pull_feed_node.cjs` (the same pull as `pull_feed.js`, but without a browser), `update.cjs`, `gen_report.cjs` and the smoke test, then pushes to `main`. Run it by hand from the repo's Actions tab with "Run workflow". If ChelHead refuses requests from GitHub's servers, the run fails at the first step and the Mac routine above is the fallback.
+
+## Data source order (EA direct, ChelHead backup)
+The workflow tries `tools/pull_feed_ea.cjs` first (EA's own club endpoints), and only if that fails runs `tools/pull_feed_node.cjs` (ChelHead). The run summary says which one was used. EA's endpoints are unofficial, so they can break or block GitHub's servers without notice; the backup keeps the site updating when that happens. The EA puller keeps only games where each side has 4 or fewer players, so 6v6 games are not mixed in.
+
+## DTW (Deserve to Win)
+ChelHead calculates DTW from shots, possession, passing, faceoffs, takeaways/giveaways, defensive plays and discipline, and does not publish the formula. The dashboard shows ChelHead's number on a game when `matches.json` has it (`dtw`). The pullers store it automatically if the feed carries a DTW field; otherwise it has to be copied from ChelHead's match list. We do not estimate it ourselves, because we lack the opponent's side of those stats.
