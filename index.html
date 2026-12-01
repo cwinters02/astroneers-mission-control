@@ -712,7 +712,7 @@ function priorities(p){
 /* ---------- shared bits ---------- */
 function playerLines(g){
   if(!g.rows.length)return `<p class="small" style="margin:6px 0 0">No player lines were captured for this game.</p>`;
-  return g.rows.map(p=>{
+  return [...g.rows].sort((x,y)=>((x.position==='goalie')-(y.position==='goalie'))).map(p=>{
     const goalie=p.position==='goalie';
     const txt=goalie?`${nz(p.glsaves)}/${nz(p.glshots)} saves · ${n(p.glshots)?f1(n(p.glsaves)/n(p.glshots)*100)+'%':'–'} · ${nz(p.glga)} GA`:`${nz(p.skgoals)} G · ${nz(p.skassists)} A · ${nz(p.skshots)} SOG · ${nz(p.skgiveaways)} GV`;
     return `<div class="pl"><b>${esc(dn(p.name))}</b><span class="num">${txt}</span></div>`}).join('');
