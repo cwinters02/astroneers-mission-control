@@ -152,6 +152,7 @@ a{color:inherit}
 .zgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);align-items:start}
 .zkpi{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
 .kpi{padding:14px 16px;border-radius:var(--r,18px);background:var(--card);border:1px solid var(--line)}
+.gmark{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(236,68,61,.22);color:var(--cream);border:1px solid rgba(236,68,61,.55)}.gmark.t{background:rgba(234,230,202,.2)}
 .upnext{grid-column:1/-1;border-color:rgba(236,68,61,.7)!important;box-shadow:0 0 0 1px rgba(236,68,61,.55),0 0 26px rgba(236,68,61,.35)}.upnext .upk{font-weight:800;font-size:16px;color:var(--cream)}.upnext .upt{font-size:20px;font-weight:700;margin-top:2px}
 .kpi.hi{background:linear-gradient(135deg,rgba(99,166,221,.28),rgba(99,166,221,.08))}
 .kpi .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}.kpi .v{font-size:26px;font-weight:700;line-height:1.15;margin:4px 0 2px}.kpi .s{font-size:12px;opacity:.7}
@@ -774,9 +775,10 @@ function playerLines(g){
     const txt=goalie?`${nz(p.glsaves)}/${nz(p.glshots)} saves · ${n(p.glshots)?f1(n(p.glsaves)/n(p.glshots)*100)+'%':'–'} · ${nz(p.glga)} GA`:`${nz(p.skgoals)} G · ${nz(p.skassists)} A · ${nz(p.skshots)} SOG · ${nz(p.skgiveaways)} GV`;
     return `<div class="pl"><b>${esc(dn(p.name))}</b><span class="num">${txt}</span></div>`}).join('');
 }
+function gameMark(g){const mk=(SEA&&SEA.marks||[]).find(x=>String(x.id)===String(g.m&&g.m.id||g.id));return mk?`<span class="gmark ${mk.kind==='title'?'t':'p'}">${mk.kind==='title'?'🏆 Title game':'⬆️ Promotion game'}</span>`:''}
 function gameRow(g,id){
   const r=g.res;
-  return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}</b><small>${gdate(g)?gdate(g)+' · ':''}Shots ${g.sf}–${g.sa}${r.dnf?' · DNF':''}</small></span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden>${playerLines(g)}</div></div>`}
+  return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}</b><small>${gdate(g)?gdate(g)+' · ':''}Shots ${g.sf}–${g.sa}${r.dnf?' · DNF':''}</small>${gameMark(g)}</span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden>${playerLines(g)}</div></div>`}
 function sessionBox(games){
   const agg={};let withStats=0,partial=false;
   games.forEach(g=>{if(g.rows.length)withStats++;g.rows.forEach(p=>{
@@ -905,13 +907,14 @@ function vHome(){
   const go=[['🎙️','Coach','coach'],['🧑‍🚀','Players','players'],['🏒','Games','games'],['⚔️','Compare','compare'],['⚡','Lineups','lineups'],['📈','Ratings','ratings'],['🏆','Club & trophies','club'],['📊','Stat tables','stats']];
   const deep=`<section class="card" id="cDeep"><div class="h"><h2>Dive deeper</h2><span class="small muted">Charts, every stat, player compare</span></div><div class="deep">${go.map(([e,l,h])=>`<a href="#${h}"><span aria-hidden="true">${e}</span>${l}</a>`).join('')}</div></section>`;
   const kpi=(k,v,sub,cls)=>`<div class="kpi${cls?' '+cls:''}"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${sub}</div></div>`;
-  const dr=SEA&&SEA.divisionRecord,up=SEA&&SEA.upcoming,upK=up&&(up.type==='title'?'Division title game':'Promotion game');
-  const drTxt=dr?`${n(dr.w)}–${n(dr.l)}${n(dr.otl)?'–'+n(dr.otl):''}`:'–',drSub=dr?(dr.note||`${n(dr.pts)} pts · ${n(dr.gp)} of ${n(dr.total)} played`):'Not set yet';
-  const rc=SEA&&SEA.race,pl=rc&&dr?Math.max(0,n(rc.promotion)-n(dr.pts)):null,tl=rc&&dr?Math.max(0,n(rc.title)-n(dr.pts)):null,left=rc?n(rc.ptsLeft):0;
-  const raceTxt=rc&&dr?`${n(rc.promotion)>0&&pl===0?'Promotion locked in':`Promotion: ${n(rc.promotion)} pts, needs ${pl} of the ${left} left`} · ${n(rc.title)>0&&tl===0?'Title locked in':`Title: ${n(rc.title)} pts, needs ${tl} of the ${left} left`}`:'';
-  const race=rc&&dr&&!up?`<section class="card upnext" aria-label="Promotion and title race"><div class="upk">⬆️ Promotion and 🏆 title still in play</div><div class="upt">${n(dr.total)-n(dr.gp)} games left in Division ${n(SEA.division)||n(cs.currentDivision)}</div><div class="small">${raceTxt}</div></section>`:'';
-  const banner=up?`<section class="card upnext" aria-label="${esc(upK)}"><div class="upk">${up.type==='title'?'🏆':'⬆️'} ${esc(upK)}</div><div class="upt">${esc(up.opp?'vs '+up.opp:'Coming up')}${up.date?' · '+esc(up.date):''}</div>${up.note?`<div class="small">${esc(up.note)}</div>`:''}</section>`:race;
-  const kpis=`${banner}<section class="zkpi" aria-label="Season at a glance">${kpi('Club record',n(cs.wins)+'–'+n(cs.losses)+(n(cs.otl)?'–'+n(cs.otl):''),'EA, all games','hi')}${kpi('Division',n(cs.currentDivision)||'–','1 is the best')}${kpi('Division record',drTxt,drSub,up||race?'hi':'')}${kpi('Last '+last10.length,recText(t10),f1(pct)+'% wins')}</section>`;
+  const dr=SEA&&SEA.divisionRecord,up=SEA&&SEA.upcoming;
+  const rc=SEA&&SEA.race,pts=dr?n(dr.pts):0,left=dr?n(dr.total)-n(dr.gp):0;
+  let nxt=up;
+  if(!nxt&&rc&&dr&&left>0){if(n(rc.title)>pts&&pts+2>=n(rc.title))nxt={type:'title'};else if(n(rc.promotion)>pts&&pts+2>=n(rc.promotion))nxt={type:'promotion'}}
+  const upK=nxt&&(nxt.type==='title'?'Division title game':'Promotion game');
+  const banner=nxt?`<section class="card upnext" aria-label="${esc(upK)}"><div class="upk">${nxt.type==='title'?'🏆':'⬆️'} Next game is a ${esc(upK.toLowerCase())}</div><div class="upt">${esc(nxt.opp?'vs '+nxt.opp:'A win clinches it')}${nxt.date?' · '+esc(nxt.date):''}</div>${nxt.note?`<div class="small">${esc(nxt.note)}</div>`:''}</section>`:'';
+  const drTxt=dr?`${n(dr.w)}–${n(dr.l)}${n(dr.otl)?'–'+n(dr.otl):''}`:'–',drSub=dr?(dr.note||`${pts} pts · ${n(dr.gp)} of ${n(dr.total)} played`):'Not set yet';
+  const kpis=`${banner}<section class="zkpi" aria-label="Season at a glance">${kpi('Club record',n(cs.wins)+'–'+n(cs.losses)+(n(cs.otl)?'–'+n(cs.otl):''),'EA, all games','hi')}${kpi('Division',n(cs.currentDivision)||'–','1 is the best')}${kpi('Division record',drTxt,drSub,nxt?'hi':'')}${kpi('Last '+last10.length,recText(t10),f1(pct)+'% wins')}</section>`;
   /* Z reading order: KPIs across the top, main visual and coach top-left to top-right, then down-left to the detail and across to the summary bottom-right */
   return `<div class="zgrid">${kpis}<div class="zA">${hero}</div><div class="zB">${coach}</div><div class="zC">${snap}</div><div class="zD">${cards}</div><div class="zE">${earl}</div><div class="zF">${deep}</div></div>`;
 }

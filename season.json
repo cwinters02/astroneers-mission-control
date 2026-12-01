@@ -1,8 +1,21 @@
 {
-  "_help": "Top-of-page season strip. Source: ChelHead club page. divisionRecord = current division season. race = points needed; set to null when no promotion/title is in play. upcoming = a specific game ('promotion' or 'title'), or null.",
+  "_help": "Top-of-page season strip. Source: ChelHead club page. divisionRecord = current division season. race = points needed; set to null when no promotion/title is in play. upcoming = a specific game ('promotion' or 'title'), or null. marks = past games to badge, as [{id:<match id>,kind:'promotion'|'title'}].",
   "asOf": "2026-12-01",
   "division": 5,
-  "divisionRecord": {"w": 3, "l": 3, "otl": 1, "pts": 7, "gp": 7, "total": 10},
-  "race": {"safe": 7, "promotion": 11, "title": 13, "ptsLeft": 6},
-  "upcoming": null
+  "divisionRecord": {
+    "w": 3,
+    "l": 3,
+    "otl": 1,
+    "pts": 7,
+    "gp": 7,
+    "total": 10
+  },
+  "race": {
+    "safe": 7,
+    "promotion": 11,
+    "title": 13,
+    "ptsLeft": 6
+  },
+  "upcoming": null,
+  "marks": []
 }
