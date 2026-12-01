@@ -488,7 +488,7 @@ function derive(r,asG){
   o.tk=g('sktakeaways');o.gv=g('skgiveaways');o.tkpg=o.tk/sk;o.gvpg=o.gv/sk;o.tkgv=o.gv?o.tk/o.gv:0;
   o.pass=g('skpasspct');o.fo=g('skfop');
   o.dekesPG=g('skdekes')/sk;o.dekePct=g('skdekes')?g('skdekesmade')/g('skdekes')*100:0;
-  o.poss=g('skpossession')/sk;
+  o.poss=g('skpossession')/sk;o.gv5=g('skpossession')>0?g('skgiveaways')/(g('skpossession')/300):0;
   o.pim=g('skpim');o.pimpg=o.pim/sk;o.pd=g('skpenaltiesdrawn');o.pm=g('skplusmin');o.gwg=g('skgwg');o.hat=g('skhattricks');
   o.dnf=g('playerDNF');o.quits=g('playerQuitDisc');
   o.sv=g('glsaves');o.sa=g('glshots');o.svp=o.sa?o.sv/o.sa*100:0;o.gaa=g('glgaa');o.ga=g('glga');o.so=g('glso');
@@ -539,9 +539,9 @@ const MET=(label,get,type,o)=>{const base=typeof get==='function'?get:(p=>n(p.ra
 const SKG=[
  ['Scoring',[MET('Goals','skgoals','n'),MET('Assists','skassists','n'),MET('Points','skpoints','n'),MET('Points / GP',p=>p.ppg,'r'),MET('Goals / GP',p=>p.gpg,'r'),MET('Assists / GP',p=>p.apg,'r'),MET('Plus / minus','skplusmin','n'),MET('Game-winning goals','skgwg','n'),MET('Hat tricks','skhattricks','n'),MET('Power-play goals','skppg','n'),MET('Short-handed goals','skshg','n')]],
  ['Shooting',[MET('Shots on goal','skshots','n'),MET('Shot attempts','skshotattempts','n'),MET('Shooting %','skshotpct','p'),MET('On-net %','skshotonnetpct','p'),MET('Shots / GP',p=>p.spg,'r'),MET('Deflections','skdeflections','n'),MET('Screen chances','skscrnchances','n'),MET('Breakaways','skbreakaways','n'),MET('Breakaway goals','skbrkgoals','n'),MET('Breakaway %','skbreakawaypct','p'),MET('Penalty shot %','skpenaltyshotpct','p')]],
- ['Playmaking and possession',[MET('Completed passes','skpasses','n'),MET('Pass attempts','skpassattempts','n'),MET('Pass %','skpasspct','p'),MET('Saucer passes','sksaucerpasses','n'),MET('Dekes made','skdekesmade','n'),MET('Deke success %',p=>p.dekePct,'p'),MET('Dekes / GP',p=>p.dekesPG,'r'),MET('Possession / GP',p=>p.poss,'sec')]],
+ ['Playmaking and possession',[MET('Puck time / GP (min:sec)',p=>p.poss,'sec'),MET('Share of team puck time',p=>{const t=SK.reduce((a,q)=>a+q.poss,0);return t?p.poss/t*100:0},'p'),MET('Completed passes','skpasses','n'),MET('Pass attempts','skpassattempts','n'),MET('Pass %','skpasspct','p'),MET('Saucer passes','sksaucerpasses','n'),MET('Dekes made','skdekesmade','n'),MET('Deke success %',p=>p.dekePct,'p'),MET('Dekes / GP',p=>p.dekesPG,'r')]],
  ['Faceoffs',[MET('Faceoffs taken','skfo','n'),MET('Faceoffs won','skfow','n'),MET('Faceoffs lost','skfol','n',{lower:true}),MET('Faceoff %','skfop','p')]],
- ['Defense and puck care',[MET('Hits','skhits','n'),MET('Hits / GP',p=>p.hpg,'r'),MET('Blocked shots','skbs','n'),MET('Blocks / GP',p=>p.bpg,'r'),MET('Takeaways','sktakeaways','n'),MET('Takeaways / GP',p=>p.tkpg,'r'),MET('Giveaways','skgiveaways','n',{lower:true}),MET('Giveaways / GP',p=>p.gvpg,'r',{lower:true}),MET('Takeaway : giveaway',p=>p.tkgv,'r'),MET('Interceptions','skinterceptions','n')]],
+ ['Defense and puck care',[MET('Hits','skhits','n'),MET('Hits / GP',p=>p.hpg,'r'),MET('Blocked shots','skbs','n'),MET('Blocks / GP',p=>p.bpg,'r'),MET('Takeaways','sktakeaways','n'),MET('Takeaways / GP',p=>p.tkpg,'r'),MET('Giveaways','skgiveaways','n',{lower:true}),MET('Giveaways / GP',p=>p.gvpg,'r',{lower:true}),MET('Giveaways per 5 min of puck time',p=>p.gv5,'r',{lower:true}),MET('Takeaway : giveaway',p=>p.tkgv,'r'),MET('Interceptions','skinterceptions','n')]],
  ['Discipline',[MET('Penalty minutes','skpim','n',{lower:true}),MET('PIM / GP',p=>p.pimpg,'r',{lower:true}),MET('Penalties drawn','skpenaltiesdrawn','n'),MET('Offsides','skoffsides','n',{lower:true}),MET('Fights won','skfightswon','n')]],
  ['Reliability',[MET('Games completed','gamesCompleted','n'),MET('DNF %','playerDNF','p',{lower:true}),MET('Quits and disconnects','playerQuitDisc','n',{lower:true}),MET('Wins','wins','n'),MET('Win %','skwinpct','p')]]
 ];
@@ -822,8 +822,8 @@ function playerLines(g){
     let cells,sec='';
     if(goalie){const t=glTone(p);cells=stT('Saves',`${nz(p.glsaves)}/${nz(p.glshots)}`,t)+stT('Save %',n(p.glshots)?f1(n(p.glsaves)/n(p.glshots)*100)+'%':'–',t)+stT('Goals against',nz(p.glga),t)}
     else{const t=skTones(p);cells=stT('Goals',nz(p.skgoals),t.g)+stT('Assists',nz(p.skassists),t.a)+stT('Shots',nz(p.skshots),t.sh)+stT('Shooting %',n(p.skshots)?Math.round(n(p.skgoals)/n(p.skshots)*100)+'%':'–',t.shp)+stT('Hits',nz(p.skhits),t.hit)+stT('Takeaways',nz(p.sktakeaways),t.tk)+stT('Giveaways',nz(p.skgiveaways),t.gv);
-      const sc=(l,v)=>`<span class="sc"><i>${l}</i><b>${v}</b></span>`;
-      sec=`<div class="sec">${sc('Blocks',nz(p.skbs))}${sc('+/-',(n(p.skplusmin)>0?'+':'')+nz(p.skplusmin))}${sc('PIM',nz(p.skpim))}${sc('Interceptions',nz(p.skinterceptions))}${sc('Penalties drawn',nz(p.skpenaltiesdrawn))}</div>`}
+      const sc=(l,v)=>`<span class="sc"><i>${l}</i><b>${v}</b></span>`,po=n(p.skpossession),tp=g.rows.reduce((a,x)=>a+(x.position==='goalie'||!isActive(x)?0:n(x.skpossession)),0),pt=po>0?Math.floor(Math.round(po)/60)+':'+String(Math.round(po)%60).padStart(2,'0'):'–';
+      sec=`<div class="sec">${sc('Puck time',pt)}${sc('Puck share',po>0&&tp?Math.round(po/tp*100)+'%':'–')}${sc('Blocks',nz(p.skbs))}${sc('+/-',(n(p.skplusmin)>0?'+':'')+nz(p.skplusmin))}${sc('PIM',nz(p.skpim))}${sc('Interceptions',nz(p.skinterceptions))}${sc('Penalties drawn',nz(p.skpenaltiesdrawn))}</div>`}
     return `<div class="bx"><div class="bxh">${o&&o.star?`<span class="gsn s${o.star}" title="Star ${o.star} of the game">${o.star}</span>`:''}<b>${esc(dn(p.name))}</b><span class="small">${esc(pos)}</span>${badge}</div><div class="hcs${goalie?' n3':' n4'}">${cells}</div>${sec}</div>`}).join('');
   return `${stars?`<div class="gsts"><div class="eyebrow">Three stars of the game</div>${stars}</div>`:''}${rows}`;
 }
@@ -1504,16 +1504,17 @@ const involve=(r,g)=>{const G=teamGoals(g);return G>0?Math.min(1,(n(r.skgoals)+n
 /* own-team role averages for passing %, shooting % and penalty balance (drawn minus minors taken) */
 let _xb=null;
 function extraBench(role){
-  if(!_xb){const a={};SESS.forEach(s=>s.games.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'||!isActive(r))return;const k=rkey(r.position);const o=a[k]=a[k]||{ps:0,pa:0,g:0,sh:0,pen:0,c:0};o.ps+=n(r.skpasses);o.pa+=n(r.skpassattempts);o.g+=n(r.skgoals);o.sh+=n(r.skshots);o.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;o.c++})));
-    _xb={};Object.keys(a).forEach(k=>{const o=a[k];_xb[k]={pp:o.pa?o.ps/o.pa:0,sp:o.sh?o.g/o.sh:0,pen:o.c?o.pen/o.c:0,pag:o.c?o.pa/o.c:0}})}
+  if(!_xb){const a={};SESS.forEach(s=>s.games.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'||!isActive(r))return;const k=rkey(r.position);const o=a[k]=a[k]||{ps:0,pa:0,g:0,sh:0,pen:0,c:0,po:0,pc:0};if(n(r.skpossession)>0){o.po+=n(r.skpossession);o.pc++}o.ps+=n(r.skpasses);o.pa+=n(r.skpassattempts);o.g+=n(r.skgoals);o.sh+=n(r.skshots);o.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;o.c++})));
+    _xb={};Object.keys(a).forEach(k=>{const o=a[k];_xb[k]={pp:o.pa?o.ps/o.pa:0,sp:o.sh?o.g/o.sh:0,pen:o.c?o.pen/o.c:0,pag:o.c?o.pa/o.c:0,pos:o.pc?o.po/o.pc:0}})}
   return _xb[role]||{pp:0,sp:0,pen:0}}
 /* puck-care context: giveaways scale with how much the puck is on your stick and how fast the game is.
    touchF = (your pass attempts vs a typical game for your role) x (game pace: total shots vs average). 1 = normal. */
 let _pace=null;
 function paceOf(g){if(_pace==null){let t=0,c=0;SESS.forEach(s=>s.games.forEach(x=>{if(x.sf+x.sa>0){t+=x.sf+x.sa;c++}}));_pace=c?t/c:0}
   return _pace&&g&&g.sf+g.sa>0?clamp(.6+.4*(g.sf+g.sa)/_pace,.8,1.3):1}
-function touchF(r,g,role){const X=extraBench(role),pa=n(r.skpassattempts);
-  const pf=pa>0&&X.pag>0?clamp(.6+.4*pa/X.pag,.7,1.5):1;return pf*paceOf(g)}
+function touchF(r,g,role){const X=extraBench(role),pa=n(r.skpassattempts),po=n(r.skpossession);
+  /* puck time is the real measure of how much he had it: giveaways scale with it (pass attempts are the fallback) */
+  const pf=po>0&&X.pos>0?clamp(.25+.75*po/X.pos,.45,2.4):pa>0&&X.pag>0?clamp(.6+.4*pa/X.pag,.7,1.5):1;return pf*paceOf(g)}
 const winOf=g=>g.res?(g.res.w?1:g.res.ot?0:-1):null;
 /* items: [{r, b:{goals,assists,takeaways,giveaways,blocks}}] -> signal in [-1,1] or null */
 function skaterSignal(items,out){
@@ -1531,7 +1532,7 @@ function skaterSignal(items,out){
   const ar=T.gv/Math.max(1,T.a),er=T.e>0?T.egv/Math.max(1,T.e):null;
   const gv=er?clamp((er-ar)/er/.60,-1,1):null;
   const defense=items[0].role==='defender';
-  const W=defense?[[sc,.24,'Scoring'],[inv,.04,'Goal involvement'],[chn,.08,'Scoring chances'],[ta,.20,'Takeaways'],[bl,.08,'Blocks'],[gv,.12,'Puck care'],[win,.10,'Win bonus'],[pas,.06,'Passing %'],[shp,.02,'Shooting %'],[pen,.06,'Penalties']]:[[sc,.33,'Scoring'],[inv,.06,'Goal involvement'],[chn,.12,'Scoring chances'],[ta,.15,'Takeaways'],[gv,.12,'Puck care'],[win,.08,'Win bonus'],[pas,.04,'Passing %'],[shp,.04,'Shooting %'],[pen,.06,'Penalties']];
+  const W=defense?[[sc,.22,'Scoring'],[inv,.04,'Goal involvement'],[chn,.08,'Scoring chances'],[ta,.18,'Takeaways'],[bl,.08,'Blocks'],[gv,.18,'Puck care'],[win,.10,'Win bonus'],[pas,.06,'Passing %'],[shp,.02,'Shooting %'],[pen,.04,'Penalties']]:[[sc,.30,'Scoring'],[inv,.06,'Goal involvement'],[chn,.12,'Scoring chances'],[ta,.14,'Takeaways'],[gv,.18,'Puck care'],[win,.08,'Win bonus'],[pas,.04,'Passing %'],[shp,.04,'Shooting %'],[pen,.04,'Penalties']];
   let w=0,s=0;W.forEach(([v,x])=>{if(v!=null){w+=x;s+=v*x}});
   if(w<.5)return null;
   if(out)W.forEach(([v,x,l])=>{if(v!=null)out.push({l,v,w:x/w})});
@@ -1877,7 +1878,7 @@ function overallRaw(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v30';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v31';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -2013,6 +2014,11 @@ function buildReport(night){
     else if(sh>=6&&spc>=.3&&G_>=2)C.push({k:'fin',t:1,w:2.2+G_/3,s:`${G_} goals on ${sh} shots (${Math.round(spc*100)}%). He finished the chances he got`});
     if(sat>=8&&sh/sat<.6)C.push({k:'net',t:-1,w:2.3+(sat-sh)/6,s:`Only ${sh} of ${sat} shot attempts got to the net (${Math.round(sh/sat*100)}%). Too many are missing or getting blocked, so pick a spot and hit the target`});
     if(ints>=gp*3)C.push({k:'int',t:1,w:1.6+ints/10,s:`${f1(ints/gp)} interceptions a game. He read the passing lanes well`});
+    const poT=T('skpossession'),xb=extraBench(role);
+    if(poT>0&&xb.pos>0&&gp>=2){const pg=poT/gp,mm=v=>Math.floor(Math.round(v)/60)+':'+String(Math.round(v)%60).padStart(2,'0'),g5=gv/(poT/300);
+      if(pg>=xb.pos*1.2&&exp&&gv<=exp)C.push({k:'puck',t:1,w:2.3,s:`Carried the puck ${mm(pg)} a game (${Math.round(pg/xb.pos*100)}% of a typical ${role==='defenseMen'?'defenseman':'forward'}) and only gave it away ${f1(g5)} times per 5 minutes with it. That's a lot of puck for few mistakes`});
+      else if(pg>=xb.pos*1.2&&exp&&gv>exp*1.2)C.push({k:'puck',t:-1,w:2.5,s:`Had the puck ${mm(pg)} a game but gave it away ${f1(g5)} times per 5 minutes with it. When it's on his stick that much, we need smarter decisions: simple plays under pressure`});
+      else if(pg<=xb.pos*.7&&gp>=3)C.push({k:'puck',t:-1,w:1.6,s:`Only ${mm(pg)} of puck time a game. We want him calling for it and getting involved with the puck`})}
     if(pd>=2)C.push({k:'draw',t:1,w:1.5+pd/2,s:`Drew ${pd} penalties. Kept his feet moving and forced them to take it`});
     if(ppg>=1)C.push({k:'ppg',t:1,w:2.4,s:`${ppg} power-play goal${ppg===1?'':'s'}. He made them pay`});
     const bul=pushTop('sk',C).map(x=>x.s);
