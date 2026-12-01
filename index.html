@@ -1875,17 +1875,19 @@ function overallAt(p,night){
     const row=res&&(res.rows[p.key]&&res.rows[p.key].role===want?res.rows[p.key]:(res.alt&&res.alt[p.key]&&res.alt[p.key].role===want?res.alt[p.key]:null));
     if(cur==null){cur=raw;return}
     if(!row)return;/* did not play this role that night: rating holds */
-    const cap=row.score>=90||row.score<65?4:2;
+    const cap=row.score>=90||row.score<65?5:3;
     cur=clamp(cur+clamp(raw-cur,-cap,cap),25,99)});
   _ovc[ck]=cur;return cur}
+/* Overall works like a Madden or 2K rating: anchored on career play across every game, with the last 10 games counting 35% so it moves as the season goes on */
+const OVR_RECENT=10,OVR_MIN_RECENT=6,OVR_FORM=.35;
 function overallRaw(p,night){
   if(p.isG){const it=[];SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===p.key&&r.position==='goalie'&&n(r.glshots)>0)it.push({r,g})}))});
-    if(it.length<3)return null;const sg=goalieSignal(it,(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{});return sg==null?null:clamp(Math.round(70+25*sg),25,99)}
+    if(it.length<3)return null;const GB_=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},sg=goalieSignal(it,GB_);if(sg==null)return null;it.sort((a,b)=>(b.g.m.ts||0)-(a.g.m.ts||0));const rc=it.length>=OVR_MIN_RECENT?goalieSignal(it.slice(0,OVR_RECENT),GB_):null;return clamp(Math.round(70+25*(rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc)),25,99)}
   const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{};const items=[];
-  SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
-  if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
+  SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
+  if(items.length<3)return null;const sg=skaterSignal(items);if(sg==null)return null;items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;return clamp(Math.round(70+25*(rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc)),25,99);
 }
-const GRADING_VERSION='v32';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v33';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
