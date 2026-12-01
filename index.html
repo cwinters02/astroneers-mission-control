@@ -1067,7 +1067,7 @@ function recapText(rep){
   return lines.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
 }
 /* ---------- COACH'S OFFICE (ask-the-coach bot): answers from the site's own data, no outside service ---------- */
-const ASK_TIPS={'Scoring':'Get to the slot and finish what you start. One more shot on net each game.','Goal involvement':'Be on the ice for goals: support the puck and go to the net.','Scoring chances':'Shoot from the slot and the crease, tip pucks, screen the goalie.','Takeaways':'Stick on stick, cut passing lanes, be first to loose pucks.','Blocks':'Get in lanes and block more shots.','Puck care':'Chip it deep instead of forcing the middle. Take the simple first pass.','Win bonus':'Wins move the grade. Finish games and play to the horn.','Passing %':'Find the short outlet, make the safe pass first.','Shooting %':'Pick your spots, put it on net before you shoot from the perimeter.','Penalties':'Stay out of the box and draw penalties by keeping your feet moving.','Save %':'Control rebounds and track the puck all the way in.','Saves above average':'Stay square and cut off the high-danger shots.','Goals against':'Talk to the D so we clear the slot.','Special saves':'Stay patient on breakaways and desperation chances.','Pokechecks':'Use the poke check when the shooter is too close to read.','Shutout':'Nothing to fix, just keep the door closed.'};
+const ASK_TIPS={'Scoring':'Get to the slot and finish what you start. One more shot on net each game.','Goal involvement':'Be on the ice for goals: support the puck and go to the net.','Scoring chances':'Shoot from the slot and the crease, tip pucks, screen the goalie.','Takeaways':'Stick on stick, cut passing lanes, be first to loose pucks.','Blocks':'Get in lanes and block more shots.','Puck battles':'Win the 50/50s: strip the carrier before you have it, then protect it once it is yours.','Puck impact':'When the puck is on your stick a lot, make it count: scoring plays, clean exits, few turnovers.','Puck care':'Chip it deep instead of forcing the middle. Take the simple first pass.','Win bonus':'Wins move the grade. Finish games and play to the horn.','Passing %':'Find the short outlet, make the safe pass first.','Shooting %':'Pick your spots, put it on net before you shoot from the perimeter.','Penalties':'Stay out of the box and draw penalties by keeping your feet moving.','Save %':'Control rebounds and track the puck all the way in.','Saves above average':'Stay square and cut off the high-danger shots.','Goals against':'Talk to the D so we clear the slot.','Special saves':'Stay patient on breakaways and desperation chances.','Pokechecks':'Use the poke check when the shooter is too close to read.','Shutout':'Nothing to fix, just keep the door closed.'};
 const ASK_SUGG=['How was last night?','Why is Flappy a C?','Gumbo skater grade','What should Moose work on?','How many goals does Moose have?','Who was the star last night?','How do grades work?','Gumbo save percentage','What is our next game focus?'];
 function askFindPlayer(q){q=q.toLowerCase();const p=P.find(p=>q.includes(p.nick.split(' ')[0].toLowerCase())||q.includes(p.key.replace('astroneer_','')));if(!p)return null;
   const alt=PALT[p.key];if(alt){const wantG=/goalie|in net|between the pipes|save|saves|\bga\b|shutout/.test(q),wantS=/skater|skating|as a (player|skater|forward|center)|\bgoals?\b|assist|points?|hits?|giveaway|takeaway/.test(q);
@@ -1250,7 +1250,7 @@ function vPlayers(){
   const head=`<section class="card s4"><div class="h" style="margin-bottom:10px"><div style="display:flex;gap:12px;align-items:center;min-width:0"><span class="cdot" style="background:${p.color};width:14px;height:14px"></span><div style="min-width:0"><h2 style="font-size:20px">${esc(p.nick)}</h2><div class="small muted">${esc(p.role)} · ${esc(p.raw.clientPlatform||'')} · ${p.style?esc(p.style)+' · ':''}${f0(p.gp+p.glgp)} games played · Record ${rec}</div></div></div>${p.isG?(p.glovr!=null?`<span class="pill i">Goalie rating ${p.glovr}</span>`:''):(p.ovr!=null?`<span class="pill i">3v3 overall ${p.ovr}</span>`:'')}</div>
    <div class="stats">${(p.isG
      ?[MET('Save %',q=>q.svp,'p'),MET('Saves','glsaves','n'),MET('Goals against avg','glgaa','r',{lower:true}),MET('Shutouts','glso','n'),MET('Wins','glwins','n'),MET('Games in net','glgp','n')]
-     :[MET('Points','skpoints','n'),MET('Goals','skgoals','n'),MET('Assists','skassists','n'),MET('Points / GP',q=>q.ppg,'r'),MET('Shooting %','skshotpct','p'),MET('Plus / minus','skplusmin','n')]).map(m=>mtile(m,p,peers)).join('')}</div></section>`;
+     :[MET('Points','skpoints','n'),MET('Goals','skgoals','n'),MET('Assists','skassists','n'),MET('Points / GP',q=>q.ppg,'r'),MET('Shooting %','skshotpct','p'),MET('Puck time / GP (min:sec)',q=>q.poss,'sec'),MET('Share of team puck time',q=>{const t=SK.reduce((a,x)=>a+x.poss,0);return t?q.poss/t*100:0},'p')]).map(m=>mtile(m,p,peers)).join('')}</div></section>`;
   /* radar */
   let radarCard='';
   if(!p.isG){
@@ -1340,7 +1340,7 @@ function vCompare(){
   const glTrk=(m,p,rows)=>{const S_=f=>rows.reduce((t,x)=>t+n(x.r[f]),0),sv=S_('glsaves'),sh=S_('glshots'),ga=S_('glga'),gp=rows.length,w=rows.filter(x=>x.g.res.w).length,bs=S_('glbrkshots');
     const mp={'Games in net':gp,'Wins':w,'Losses':gp-w,'Save %':sh?sv/sh*100:0,'Saves':sv,'Shots against':sh,'Goals against':ga,'Goals against avg':gp?ga/gp:0,'Shutouts':rows.filter(x=>n(x.r.glga)===0).length,'Win %':gp?w/gp*100:0,'Breakaway saves':S_('glbrksaves'),'Breakaway save %':bs?S_('glbrksaves')/bs*100:0,'Penalty shot saves':S_('glpensaves'),'Desperation saves':S_('gldsaves'),'Poke checks':S_('glpokechecks'),'Goalie DNF %':0};return mp[m.label]??0};
   const mt=m=>PG&&cnt(m)?'r':m.type,mval=(m,p)=>{const gr=glRows(p),isGm=GLG.some(x=>x[1].includes(m));if(isGm&&gr.length){const v=glTrk(m,p,gr);return PG&&cnt(m)?v/gr.length:v}const v=m.get(p);if(!(PG&&cnt(m)))return v;const sp=scopedP(p,metNeedsFull(m,p))||p,d=/^gl/.test(m.key||'')?n(sp.raw.glgp):(n(sp.raw.skgp)||sp.gp||p.gp||1);return d?v/d:0};
-  const HEAD=['Points','Goals','Assists','Points / GP','Goals / GP','Assists / GP','Save %','Goals against avg','Saves','Shots against','Goals against','Shots on goal','Shooting %','Hits','Takeaways','Giveaways'],hr=m=>{const i=HEAD.indexOf(m.label);return i<0?99:i};
+  const HEAD=['Points','Goals','Assists','Points / GP','Goals / GP','Assists / GP','Save %','Goals against avg','Saves','Shots against','Goals against','Shots on goal','Shooting %','Puck time / GP (min:sec)','Share of team puck time','Hits','Takeaways','Giveaways'],hr=m=>{const i=HEAD.indexOf(m.label);return i<0?99:i};
   if(sel.length<2)return `<div class="ph"><h2>Compare</h2><p>Pick two or more players to put them side by side.</p></div><div class="toolbar">${picker}</div><div class="card"><div class="empty">Choose at least two players above.</div></div>`;
   let body='';
   if(S.cgrp==='Overview'){
@@ -1504,8 +1504,8 @@ const involve=(r,g)=>{const G=teamGoals(g);return G>0?Math.min(1,(n(r.skgoals)+n
 /* own-team role averages for passing %, shooting % and penalty balance (drawn minus minors taken) */
 let _xb=null;
 function extraBench(role){
-  if(!_xb){const a={};SESS.forEach(s=>s.games.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'||!isActive(r))return;const k=rkey(r.position);const o=a[k]=a[k]||{ps:0,pa:0,g:0,sh:0,pen:0,c:0,po:0,pc:0};if(n(r.skpossession)>0){o.po+=n(r.skpossession);o.pc++}o.ps+=n(r.skpasses);o.pa+=n(r.skpassattempts);o.g+=n(r.skgoals);o.sh+=n(r.skshots);o.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;o.c++})));
-    _xb={};Object.keys(a).forEach(k=>{const o=a[k];_xb[k]={pp:o.pa?o.ps/o.pa:0,sp:o.sh?o.g/o.sh:0,pen:o.c?o.pen/o.c:0,pag:o.c?o.pa/o.c:0,pos:o.pc?o.po/o.pc:0}})}
+  if(!_xb){const a={};SESS.forEach(s=>s.games.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'||!isActive(r))return;const k=rkey(r.position);const o=a[k]=a[k]||{ps:0,pa:0,g:0,sh:0,pen:0,c:0,po:0,pc:0,nb:0};if(n(r.skpossession)>0){o.po+=n(r.skpossession);o.pc++;o.nb+=n(r.sktakeaways)-n(r.skgiveaways)}o.ps+=n(r.skpasses);o.pa+=n(r.skpassattempts);o.g+=n(r.skgoals);o.sh+=n(r.skshots);o.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;o.c++})));
+    _xb={};Object.keys(a).forEach(k=>{const o=a[k];_xb[k]={pp:o.pa?o.ps/o.pa:0,sp:o.sh?o.g/o.sh:0,pen:o.c?o.pen/o.c:0,pag:o.c?o.pa/o.c:0,pos:o.pc?o.po/o.pc:0,nb5:o.po?o.nb/o.po*300:0}})}
   return _xb[role]||{pp:0,sp:0,pen:0}}
 /* puck-care context: giveaways scale with how much the puck is on your stick and how fast the game is.
    touchF = (your pass attempts vs a typical game for your role) x (game pace: total shots vs average). 1 = normal. */
@@ -1519,8 +1519,10 @@ const winOf=g=>g.res?(g.res.w?1:g.res.ot?0:-1):null;
 /* items: [{r, b:{goals,assists,takeaways,giveaways,blocks}}] -> signal in [-1,1] or null */
 function skaterSignal(items,out){
   if(!items.length)return null;
-  const T={a:0,e:0,ta:0,eta:0,gv:0,egv:0,bl:0,ebl:0,g:0,as:0,ch:0,ech:0,iv:0,eiv:0,w:0,nw:0,ps:0,pa:0,eps:0,gl:0,sh:0,egp:0,pen:0,epen:0,cnt:0};
-  items.forEach(it=>{const {r,b}=it;T.a+=4*n(r.skgoals)+3*n(r.skassists);T.e+=(4*b.goals+3*b.assists)*(it.f||1);
+  const T={a:0,e:0,ta:0,eta:0,gv:0,egv:0,bl:0,ebl:0,g:0,as:0,ch:0,ech:0,iv:0,eiv:0,w:0,nw:0,ps:0,pa:0,eps:0,gl:0,sh:0,egp:0,pen:0,epen:0,cnt:0,po:0,epo:0,nb:0,enb:0};
+  items.forEach(it=>{const {r,b}=it;const X0=extraBench(it.role),po0=n(r.skpossession),hasP=po0>0&&X0.pos>0;
+    if(hasP){T.po+=po0;T.epo+=X0.pos;T.nb+=n(r.sktakeaways)-n(r.skgiveaways);T.enb+=X0.nb5*po0/300}
+    T.a+=4*n(r.skgoals)+3*n(r.skassists);T.e+=(4*b.goals+3*b.assists)*(it.f||1)*(hasP?clamp(.5+.5*po0/X0.pos,.6,1.7):1);
     if(it.iv!=null){T.iv+=it.iv;T.eiv+=.55;}const X=extraBench(it.role);T.cnt++;if(it.w!=null){T.w+=it.w;T.nw++}T.ps+=n(r.skpasses);T.pa+=n(r.skpassattempts);T.eps+=X.pp*n(r.skpassattempts);T.gl+=n(r.skgoals);T.sh+=n(r.skshots);T.egp+=X.sp*n(r.skshots);T.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;T.epen+=X.pen;T.ch+=chanceVal(r)*(it.sw||1);T.ech+=chanceBench(it.role);T.ta+=n(r.sktakeaways);T.eta+=b.takeaways;T.gv+=n(r.skgiveaways);T.egv+=b.giveaways*(it.tf||1);T.bl+=n(r.skbs);T.ebl+=b.blocks});
   const rel=(x,e)=>e>0?clamp((x-e)/e/.60,-1,1):null;
   const sc=rel(T.a,T.e),ta=rel(T.ta,T.eta);
@@ -1531,8 +1533,13 @@ function skaterSignal(items,out){
   const pen=T.cnt?clamp((T.pen-T.epen)/(T.cnt*1.5),-1,1):null;
   const ar=T.gv/Math.max(1,T.a),er=T.e>0?T.egv/Math.max(1,T.e):null;
   const gv=er?clamp((er-ar)/er/.60,-1,1):null;
+  /* puck battles: net takeaways minus giveaways per 5 minutes with the puck, vs a typical player in the role */
+  const net=T.po>=600?clamp((T.nb-T.enb)/(T.po/300)/1.5,-1,1):null;
+  /* puck impact: carrying the puck more than a typical player in the role only pays when the results are good (and costs when they are not) */
+  const load=T.epo>0?T.po/T.epo:null,qs=[sc,gv,net].filter(v=>v!=null),qual=qs.length?qs.reduce((a,b)=>a+b,0)/qs.length:null;
+  const imp=load!=null&&T.po>=600&&load>1&&qual!=null?clamp((load-1)/.6,0,1)*qual:null;
   const defense=items[0].role==='defender';
-  const W=defense?[[sc,.22,'Scoring'],[inv,.04,'Goal involvement'],[chn,.08,'Scoring chances'],[ta,.18,'Takeaways'],[bl,.08,'Blocks'],[gv,.18,'Puck care'],[win,.10,'Win bonus'],[pas,.06,'Passing %'],[shp,.02,'Shooting %'],[pen,.04,'Penalties']]:[[sc,.30,'Scoring'],[inv,.06,'Goal involvement'],[chn,.12,'Scoring chances'],[ta,.14,'Takeaways'],[gv,.18,'Puck care'],[win,.08,'Win bonus'],[pas,.04,'Passing %'],[shp,.04,'Shooting %'],[pen,.04,'Penalties']];
+  const W=defense?[[sc,.20,'Scoring'],[inv,.04,'Goal involvement'],[chn,.08,'Scoring chances'],[ta,.14,'Takeaways'],[bl,.07,'Blocks'],[gv,.16,'Puck care'],[net,.06,'Puck battles'],[imp,.05,'Puck impact'],[win,.09,'Win bonus'],[pas,.06,'Passing %'],[shp,.02,'Shooting %'],[pen,.03,'Penalties']]:[[sc,.27,'Scoring'],[inv,.06,'Goal involvement'],[chn,.12,'Scoring chances'],[ta,.10,'Takeaways'],[gv,.16,'Puck care'],[net,.06,'Puck battles'],[imp,.05,'Puck impact'],[win,.08,'Win bonus'],[pas,.04,'Passing %'],[shp,.04,'Shooting %'],[pen,.02,'Penalties']];
   let w=0,s=0;W.forEach(([v,x])=>{if(v!=null){w+=x;s+=v*x}});
   if(w<.5)return null;
   if(out)W.forEach(([v,x,l])=>{if(v!=null)out.push({l,v,w:x/w})});
@@ -1878,7 +1885,7 @@ function overallRaw(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v31';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v32';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
