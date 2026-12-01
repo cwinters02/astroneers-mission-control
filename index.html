@@ -1850,7 +1850,7 @@ function overallRaw(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v23';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v25';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -1950,7 +1950,7 @@ function buildReport(night){
     const top=by(pts),worstGv=by(x=>n(x.r.skgiveaways)),mostSh=by(x=>n(x.r.skshots)),bestPm=by(x=>n(x.r.skplusmin)),worstPm=by(x=>-n(x.r.skplusmin));
     if(top&&pts(top)>=2)C.push({k:'best',t:1,w:3+pts(top),s:`${pts(top)} points in the ${score(top.gm)} ${wlw(top.gm)} vs ${top.gm.opp} (${n(top.r.skgoals)}G, ${n(top.r.skassists)}A)`});
     if(G_>=2)C.push({k:'goals',t:1,w:2.5+G_,s:`${f1(G_/gp)} goals a game on ${f1(sh/gp)} shots (${sh?Math.round(G_/sh*100):0}% shooting)`});
-    else if(G_===0&&sh>=5)C.push({k:'goals',t:-1,w:2+sh/3,s:`0 goals on ${f1(sh/gp)} shots a game. We want better shot quality and a bit more finish`});
+    else if(G_===0&&sh>=5)C.push({k:'fin',t:-1,w:3+sh/3,s:`0 goals on ${f1(sh/gp)} shots a game. He's getting looks but not finishing in tight. Get to the crease, stay on the rebound and pick a corner`});
     if(A_>=3)C.push({k:'ast',t:1,w:2+A_/2,s:`${f1(A_/gp)} assists a game. He made plays for his linemates`});
     if(!pts(top)&&gp>=2)C.push({k:'best',t:-1,w:3,s:`No points in ${gp} games${sh?`, ${f1(sh/gp)} shots a game`:''}. We have to get to the net front sooner`});
     if(n(worstGv.r.skgiveaways)>=4&&(!bk||n(worstGv.r.skgiveaways)>bk*touchF(worstGv.r,worstGv.gm,role)*1.3))C.push({k:'gv',t:-1,w:2+n(worstGv.r.skgiveaways)/1.5,s:`${n(worstGv.r.skgiveaways)} giveaways vs ${worstGv.gm.opp} (${score(worstGv.gm)} ${wlw(worstGv.gm).charAt(0).toUpperCase()})`});
@@ -1970,10 +1970,22 @@ function buildReport(night){
     if(hs&&hs.ppg>0&&gp>=1){const pg=(G_+A_)/gp,d=pg-hs.ppg;if(Math.abs(d)>=hs.ppg*.35&&Math.abs(d)>=.7)C.push({k:'cmp',t:d>0?1:-1,w:1.6+Math.abs(d),s:`${f1(pg)} points a game vs ${f1(hs.ppg)} for his career`})}
     if(sh>=gp*4)C.push({k:'sv',t:1,w:1.5+sh/10,s:`${f1(sh/gp)} shots a game. He kept shooting`});
     if(hit>=5&&hs&&hs.hpg>0&&hit/gp>=hs.hpg*1.5)C.push({k:'hit',t:1,w:1.6,s:`${f1(hit/gp)} hits a game vs ${f1(hs.hpg)} career`});
+    /* what a coach sees in the tape: finishing, getting pucks on net, net-front work, reads and drawing penalties */
+    const sat=T('skshotattempts'),dfl=T('skdeflections'),ints=T('skinterceptions'),pd=T('skpenaltiesdrawn'),ppg=T('skppg'),spc=sh?G_/sh:0;
+    const finBad=sh>=5&&spc<.15;
+    if(finBad)C.push({k:'fin',t:-1,w:2.8+sh/8,s:`Getting looks (${f1(sh/gp)} shots a game) but only ${Math.round(spc*100)}% are going in. We need him at the crease for rebounds, shooting through traffic, and picking a corner instead of just putting it on the goalie`});
+    else if(sh>=6&&spc>=.3&&G_>=2)C.push({k:'fin',t:1,w:2.2+G_/3,s:`${G_} goals on ${sh} shots (${Math.round(spc*100)}%). He finished the chances he got`});
+    if(sat>=8&&sh/sat<.6)C.push({k:'net',t:-1,w:2.3+(sat-sh)/6,s:`Only ${sh} of ${sat} shot attempts got to the net (${Math.round(sh/sat*100)}%). Too many are missing or getting blocked, so pick a spot and hit the target`});
+    if(!defn&&dfl>=2)C.push({k:'tip',t:1,w:1.8+dfl/2,s:`${dfl} deflections. He got to the net front and tipped pucks`});
+    else if(!defn&&sh>=8&&dfl===0&&gp>=2)C.push({k:'tip',t:-1,w:1.9,s:`No tips or deflections. We need a body in front of the goalie screening and tipping pointers`});
+    if(ints>=gp*3)C.push({k:'int',t:1,w:1.6+ints/10,s:`${f1(ints/gp)} interceptions a game. He read the passing lanes well`});
+    if(pd>=2)C.push({k:'draw',t:1,w:1.5+pd/2,s:`Drew ${pd} penalties. Kept his feet moving and forced them to take it`});
+    if(ppg>=1)C.push({k:'ppg',t:1,w:2.4,s:`${ppg} power-play goal${ppg===1?'':'s'}. He made them pay`});
     const bul=pushTop('sk',C).map(x=>x.s);
     /* next-game target, tied to the weakest number */
     let nx;
-    if(exp&&gv>exp*1.2)nx=`keep giveaways near ${f1(exp/gp)} a game, which is par for this pace (had ${f1(perG)})`;
+    if(finBad&&!(exp&&gv>exp*1.2))nx=`get to the crease and finish: ${G_}/${sh} on the shots (${Math.round(spc*100)}%), look for the second rebound and the tip`;
+    else if(exp&&gv>exp*1.2)nx=`keep giveaways near ${f1(exp/gp)} a game, which is par for this pace (had ${f1(perG)})`;
     else if(G_===0&&pts(top)===0)nx=`get a puck to the slot: ${Math.max(3,Math.round(sh/gp)+2)}+ shots a game`;
     else if(sh<=gp&&!defn)nx=`3+ shots a game, you had ${f1(sh/gp)}`;
     else if(pm<=-3)nx=`be a net positive on the ice, you were ${f1(pm/gp)} a game`;
@@ -1992,7 +2004,10 @@ function buildReport(night){
     if(L.length>1&&best!==worst){C.push({k:'best',t:1,w:2.5,s:`Best: ${n(best.r.glsaves)} of ${n(best.r.glshots)} vs ${best.gm.opp} (${score(best.gm)} ${wlw(best.gm).charAt(0).toUpperCase()})`});C.push({k:'worst',t:-1,w:2.6,s:`Rough: ${n(worst.r.glga)} in on ${n(worst.r.glshots)} vs ${worst.gm.opp}`})}
     else{if(sp>=par)C.push({k:'best',t:1,w:2.5,s:`${n(best.r.glsaves)} of ${n(best.r.glshots)} vs ${best.gm.opp}, ${wlw(best.gm)} ${score(best.gm)}`});else C.push({k:'worst',t:-1,w:2.6,s:`${n(worst.r.glga)} in on ${n(worst.r.glshots)} vs ${worst.gm.opp}, ${wlw(worst.gm)} ${score(worst.gm)}`})}
     if(so>0)C.push({k:'so',t:1,w:5,s:`Shutout${so>1?'s: '+so:''}. They didn't get anything by him`});
-    if(bk>=1)C.push({k:'bk',t:1,w:2+bk,s:`${f1(bk/L.length)} breakaway saves a game`});
+    if(bk>=1&&!(T('glbrkshots')>=2&&bk/T('glbrkshots')<.4))C.push({k:'bk',t:1,w:2+bk,s:`${f1(bk/L.length)} breakaway saves a game`});
+    const brkSh=T('glbrkshots'),penSh=T('glpenshots');
+    if(brkSh>=2&&bk/brkSh<.4)C.push({k:'bkf',t:-1,w:2.6,s:`Beat on ${brkSh-bk} of ${brkSh} breakaways. Challenge out, stay square and make the shooter make the first move`});
+    if(penSh>0&&pen===0)C.push({k:'penf',t:-1,w:2.4,s:`Beat on ${penSh} penalty shot${penSh===1?'':'s'}. Be patient and stay big, let him commit first`});
     if(pen>=1)C.push({k:'pen',t:1,w:3,s:`Stopped ${pen} penalty shot${pen===1?'':'s'}`});
     if(ds>=2)C.push({k:'ds',t:1,w:1.5+ds/2,s:`${f1(ds/L.length)} desperation saves a game`});
     if(pk>=3)C.push({k:'pk',t:1,w:1.5+pk/3,s:`${f1(pk/L.length)} pokechecks a game. He cleaned up the crease`});
