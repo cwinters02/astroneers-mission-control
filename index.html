@@ -641,15 +641,15 @@ function spark(vals){
 /* rink zones (EA's 16 shot-location buckets) */
 const ZNAME={1:'R corner',2:'Behind net',3:'L corner',4:'Crease',5:'Outside R',6:'L net side',7:'Low slot',8:'R net side',9:'Outside L',10:'High slot',11:'L circle',12:'R circle',13:'R point',14:'Center point',15:'L point',16:'Neutral zone'};
 const ZG={16:[8,8,324,34],15:[8,46,104,52],14:[116,46,108,52],13:[228,46,104,52],11:[8,102,104,56],10:[116,102,108,56],12:[228,102,104,56],9:[8,162,104,50],7:[116,162,108,50],5:[228,162,104,50],6:[8,216,104,46],4:[116,216,108,46],8:[228,216,104,46],3:[8,266,104,30],2:[116,266,108,30],1:[228,266,104,30]};
-const HEAT=[[0,[44,79,125]],[.35,[99,166,221]],[.65,[234,230,202]],[.85,[202,90,99]],[1,[236,68,61]]];
+const HEAT=[[0,[44,79,125]],[.2,[99,166,221]],[.42,[234,230,202]],[.65,[232,138,110]],[1,[236,68,61]]];
 function heatCol(a){a=Math.max(0,Math.min(1,a));for(let i=1;i<HEAT.length;i++){if(a<=HEAT[i][0]){const [t0,c0]=HEAT[i-1],[t1,c1]=HEAT[i],u=(a-t0)/(t1-t0||1);return 'rgb('+c0.map((v,j)=>Math.round(v+(c1[j]-v)*u)).join(',')+')'}}return 'rgb(215,31,43)'}
 const heatSq=a=>Math.sqrt(Math.max(0,Math.min(1,a)));
 const heatOp=a=>a<=0?0:(.35+Math.min(1,a)*.55);
 const heatLegend=(x,y,w)=>`<g><defs><linearGradient id="hl${x}${y}" x1="0" x2="1">${HEAT.map(([t,c])=>`<stop offset="${t}" stop-color="rgb(${c})"/>`).join('')}</linearGradient></defs><rect x="${x}" y="${y}" width="${w}" height="7" rx="3.5" fill="url(#hl${x}${y})" stroke="#7d93ab" stroke-opacity=".5"/><text x="${x}" y="${y+16}" font-size="8" fill="#26405c" font-weight="700">fewer</text><text x="${x+w}" y="${y+16}" text-anchor="end" font-size="8" fill="#26405c" font-weight="700">more</text></g>`;
 function zoneMap(shots,goals,mode){
   const gl=k=>n(goals[k]),sh=k=>Math.max(n(shots[k]),gl(k));/* ChelHead logs some goals without a matching shot in that zone; a goal is always a shot */
-  const val=k=>mode==='goals'?gl(k):mode==='pct'?(sh(k)>=8?gl(k)/sh(k)*100:0):sh(k);
-  const keys=Object.keys(ZG).map(Number),mx=Math.max(1,...keys.map(val));
+  const val=k=>mode==='goals'?gl(k):(mode==='pct'||mode==='sv')?(sh(k)>=8?gl(k)/sh(k)*100:0):sh(k);
+  const keys=Object.keys(ZG).map(Number),mx=(mode==='pct'||mode==='sv')?60:Math.max(1,...keys.map(val));/* percentages use a fixed scale so one 97% zone does not wash out the rest */
   const MAR='#7a2f3a',BLU='#63a6dd',NAV='#2c4f7d';
   let r=`<defs><clipPath id="rk"><rect x="3" y="3" width="334" height="298" rx="45"/></clipPath>
     <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1e4"/><stop offset="1" stop-color="#e0e9f2"/></linearGradient></defs>
@@ -667,14 +667,14 @@ function zoneMap(shots,goals,mode){
     <path d="M148 266h44v12a4 4 0 0 1-4 4h-36a4 4 0 0 1-4-4z" fill="#f4f1e4" stroke="${MAR}" stroke-width="3"/>
    </g>`;
   let s='';
-  keys.forEach(k=>{const g=ZG[k],v=val(k),a=v/mx,strong=a>.55;
-    const txt=mode==='pct'?(sh(k)>=8?f1(v)+'%':'–'):f0(v);
+  keys.forEach(k=>{const g=ZG[k],v=val(k),a=Math.min(1,v/mx),strong=a>.62;
+    const txt=mode==='pct'?(sh(k)>=8?f1(v)+'%':'–'):mode==='sv'?(sh(k)>=8?f1(100-v)+'%':'–'):f0(v);
     const cx=g[0]+g[2]/2,cy=g[1]+g[3]/2,small=g[3]<40;
-    const fg=strong?'#f4f1e4':'#0b1a2e',bg=strong?'#2c4f7d':'#f4f1e4';
-    s+=`<g><title>${ZNAME[k]}: ${f0(sh(k))} shots, ${f0(gl(k))} goals${sh(k)?' ('+f1(gl(k)/sh(k)*100)+'%)':''}</title><rect x="${g[0]}" y="${g[1]}" width="${g[2]}" height="${g[3]}" rx="9" fill="${NAV}" fill-opacity="${(.05+a*.82).toFixed(2)}" stroke="${NAV}" stroke-opacity=".3" stroke-dasharray="3 3"/>
+    const hc=heatCol(a),fg=strong?'#f4f1e4':'#0b1a2e',bg=strong?'#7a2f3a':'#f4f1e4';
+    s+=`<g><title>${ZNAME[k]}: ${f0(sh(k))} shots, ${f0(gl(k))} goals${sh(k)?' ('+f1(gl(k)/sh(k)*100)+'%)':''}</title><rect x="${g[0]}" y="${g[1]}" width="${g[2]}" height="${g[3]}" rx="9" fill="${hc}" fill-opacity="${a<=0?.06:(.3+a*.6).toFixed(2)}" stroke="${NAV}" stroke-opacity=".3" stroke-dasharray="3 3"/>
     <text x="${cx}" y="${cy-1}" text-anchor="middle" font-size="${small?11:15}" font-weight="800" fill="${fg}" stroke="${bg}" stroke-width="3" paint-order="stroke">${txt}</text>
-    <text x="${cx}" y="${cy+(small?10:13)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="${strong?'#e4ecf5':'#26405c'}" stroke="${strong?'#2c4f7d':'#f4f1e4'}" stroke-width="2.5" paint-order="stroke">${ZNAME[k]}</text></g>`});
-  return `<svg class="zmap" viewBox="0 0 340 304" role="img" aria-label="Shot locations by rink zone, attacking zone">${r}${s}</svg><div class="legend" style="justify-content:center;margin-top:8px"><span>Fewer</span><i style="width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(44,79,125,.1),#2c4f7d)"></i><span>More</span></div>`;
+    <text x="${cx}" y="${cy+(small?10:13)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="${strong?'#f6ece8':'#26405c'}" stroke="${strong?'#7a2f3a':'#f4f1e4'}" stroke-width="2.5" paint-order="stroke">${ZNAME[k]}</text></g>`});
+  return `<svg class="zmap" viewBox="0 0 340 304" role="img" aria-label="Shot locations by rink zone, attacking zone">${r}${s}</svg><div class="legend" style="justify-content:center;margin-top:8px"><span>${mode==='sv'?'Saved':'Fewer'}</span><i style="width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,${HEAT.map(([t,c])=>`rgb(${c}) ${t*100}%`).join(',')})"></i><span>${mode==='sv'?'Beaten':'More'}</span></div>`;
 }
 function netMap(shots,goals){
   const sh=k=>n(shots[k]),gl=k=>n(goals[k]);
@@ -1297,7 +1297,7 @@ function vPlayers(){
        <section class="card s2"><div class="h"><h2>Puck care by game</h2><span class="pill">Last ${rows.length}</span></div>${legend([{name:'Takeaways',color:'#63a6dd'},{name:'Giveaways',color:'#ec443d'}])}${lineChart({labels,series:[{name:'Takeaways',color:'#63a6dd',vals:rows.map(x=>n(x.r.sktakeaways))},{name:'Giveaways',color:'#ec443d',vals:rows.map(x=>n(x.r.skgiveaways))}],min:0,tipTitle:tt,aria:'Takeaways and giveaways by game'})}</section>`;
     }
   }
-  const zones=(p.isG?n(p.raw.glshots):n(p.raw.skshots))?`<section class="card s4"><div class="h"><h2>${p.isG?'Shots against map':'Shot map'}</h2>${chipsOf('zmode',p.isG?[['shots','Shots against'],['goals','Goals against'],['pct','Goal % against']]:[['shots','Shots'],['goals','Goals'],['pct','Shooting %']],S.zmode)}</div>${playerZones(p,S.zmode)}<p class="small muted" style="margin:10px 0 0">Darker zones have more. Shooting % only shows for zones with 8 or more shots. ChelHead sometimes logs a goal without a matching shot in the same zone, so a zone never shows more than 100%. Tap or hover a zone for the exact numbers.</p></section>`:'';
+  const zones=(p.isG?n(p.raw.glshots):n(p.raw.skshots))?`<section class="card s4"><div class="h"><h2>${p.isG?'Shots against map':'Shot map'}</h2>${chipsOf('zmode',p.isG?[['shots','Shots against'],['goals','Goals against'],['pct','Goal % against'],['sv','Save %']]:[['shots','Shots'],['goals','Goals'],['pct','Shooting %']],(S.zmode==='sv'&&!p.isG)?'pct':S.zmode)}</div>${playerZones(p,(S.zmode==='sv'&&!p.isG)?'pct':S.zmode)}<p class="small muted" style="margin:10px 0 0">Darker zones have more. Shooting % only shows for zones with 8 or more shots. ChelHead sometimes logs a goal without a matching shot in the same zone, so a zone never shows more than 100%. Tap or hover a zone for the exact numbers.</p></section>`:'';
   const groups=(p.isG?GLG.concat(SKG):SKG.concat(GLG.slice(0,0))).map(([name,ms],gi)=>`<details class="sess" ${gi===0?'open':''}><summary><span>${esc(name)}</span></summary><div class="stats" style="padding:2px 0 14px">${ms.map(m=>mtile(m,p,(p.isG&&GLG.some(g=>g[1].includes(m)))?GK:SK)).join('')}</div></details>`).join('');
   const all=`<section class="card s4"><div class="h"><h2>Every stat</h2><span class="small muted">Rank is among ${peers.length} ${p.isG?'goalie':'skaters'}${p.isG?'':' on the club'}</span></div>${groups}</section>`;
   return `<div class="ph"><h2>Players</h2><p>Pick a player to see how they play, how they compare, and every number EA tracks.</p></div><section class="card panel"><div class="plab">1 · Player</div>${picker}<div class="plab">2 · Stats range</div>${scopeChips()}${scopeNote()}</section><div class="flipwrap${fin?' fin':''}">${roleBar(p)}${posBar(p)}<div class="grid">${head}${archCard}${radarCard}${benchCard}${posCard}${trend}${zones}${all}</div></div>`;
@@ -1374,12 +1374,13 @@ function vCompare(){
   /* side-by-side shot maps (career shot locations) */
   const goalieView=GLG.some(x=>x[0]===S.cgrp),mapView=goalieView||S.cgrp==='Overview'||S.cgrp==='Shooting';
   if(mapView){
-    const pre=goalieView?'gl':'sk',pl=sel.filter(p=>n(p.raw[pre+'shots'])>0);
+    const pre=goalieView?'gl':'sk',pl=sel.filter(p=>n(p.raw[pre+'shots'])>0),zm=(S.zmode==='sv'&&!goalieView)?'pct':S.zmode;
     if(pl.length){
       const maps=pl.map(p=>{const sh={},gl={};for(let k=1;k<=16;k++){sh[k]=p.raw[pre+'ShotsLocationOnIce'+k];gl[k]=p.raw[pre+'GoalsLocationOnIce'+k]}
         const tot=Object.values(sh).reduce((x,y)=>x+n(y),0);
-        return `<div class="zcol"><div class="zhd"><span class="cdot" style="background:${p.color}"></span><b>${esc(p.nick)}</b><span class="small muted">${f0(tot)} ${goalieView?'shots against':'shots'}</span></div>${zoneMap(sh,gl,S.zmode)}</div>`}).join('');
-      body+=`<section class="card" style="margin-top:var(--gap)"><div class="h"><h2>${goalieView?'Shots against maps':'Shot maps'}</h2>${chipsOf('zmode',goalieView?[['shots','Shots against'],['goals','Goals against'],['pct','Goal % against']]:[['shots','Shots'],['goals','Goals'],['pct','Shooting %']],S.zmode)}</div><div class="smgrid">${maps}</div><p class="small muted" style="margin:10px 0 0">Career shot locations, side by side. Each map is shaded against that player's own busiest zone, so compare the shape, not the color. Shooting % only shows for zones with 8 or more shots.</p></section>`}}
+        const svp=goalieView&&n(p.raw.glshots)?n(p.raw.glsaves)/n(p.raw.glshots)*100:null;
+        return `<div class="zcol"><div class="zhd"><span class="cdot" style="background:${p.color}"></span><b>${esc(p.nick)}</b><span class="small muted">${f0(tot)} ${goalieView?'shots against':'shots'}</span>${svp!=null?`<span class="pill i" title="Career save percentage">${f1(svp)}% saves</span>`:''}</div>${zoneMap(sh,gl,zm)}</div>`}).join('');
+      body+=`<section class="card" style="margin-top:var(--gap)"><div class="h"><h2>${goalieView?'Shots against maps':'Shot maps'}</h2>${chipsOf('zmode',goalieView?[['shots','Shots against'],['goals','Goals against'],['pct','Goal % against'],['sv','Save %']]:[['shots','Shots'],['goals','Goals'],['pct','Shooting %']],zm)}</div><div class="smgrid">${maps}</div><p class="small muted" style="margin:10px 0 0">Career shot locations, side by side. Each map is shaded against that player's own busiest zone, so compare the shape, not the color. Shooting % only shows for zones with 8 or more shots.</p></section>`}}
   const lg=sel.map(p=>({p,rows:LOG[p.key].sk.slice(-8)})).filter(x=>x.rows.length);
   let recent='';
   if(S.cgrp==='Overview'&&lg.length>1){
