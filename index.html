@@ -1249,7 +1249,7 @@ function vCompare(){
   if(!gnames.includes(S.cgrp))S.cgrp='Overview';
   const gchips=chipsOf('cg',gnames.map(g=>[g,g]),S.cgrp);
   const PG=S.pgmode==='pg',modeBar=`<div class="toolbar"><div class="chips" role="group" aria-label="Totals or per game"><button class="chip" data-pgm="tot" aria-pressed="${!PG}">Totals</button><button class="chip" data-pgm="pg" aria-pressed="${PG}">Per game</button></div></div>`;
-  const SKIPPG=['gamesCompleted','wins','playerQuitDisc','glgp','glwins','gllosses'];
+  const SKIPPG=['gamesCompleted','wins','playerQuitDisc','glgp','glwins','gllosses','glso','glwinpct','skwinpct'];
   const cnt=m=>m.type==='n'&&!SKIPPG.includes(m.key);
   const glRows=p=>(!p.isG?((LOG[p.key]||{}).gl||[]).filter(x=>n(x.r.glshots)>0):[]);
   const glTrk=(m,p,rows)=>{const S_=f=>rows.reduce((t,x)=>t+n(x.r[f]),0),sv=S_('glsaves'),sh=S_('glshots'),ga=S_('glga'),gp=rows.length,w=rows.filter(x=>x.g.res.w).length,bs=S_('glbrkshots');
