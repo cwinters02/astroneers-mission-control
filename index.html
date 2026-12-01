@@ -977,7 +977,7 @@ function vHome(){
   const drTxt=dr?`${n(dr.w)}–${n(dr.l)}${n(dr.otl)?'–'+n(dr.otl):''}`:'–',drSub=dr?`${pts} pts · ${n(dr.gp)} of ${n(dr.total)} played`:'Not set yet';
   const pc=v=>Math.min(100,v/(DV.title+0)*100);
   const divCard=DV.gp?`<section class="card divcard" aria-label="Current division record"><div class="h"><h2>Current division record</h2><span class="small">Division ${DV.div||'–'} · ${DV.gp} of ${DV.total} games played</span></div>
-    <div class="dstats"><div><b class="num">${DV.pts}</b><span>Points</span></div><div><b class="num">${DV.w}-${DV.l}-${DV.o}</b><span>Record</span></div><div><b class="num">${Math.round(DV.pts/(DV.gp*2)*100)}%</b><span>Points %</span></div></div>
+    <div class="dstats"><div><b class="num">${DV.pts}</b><span>Points</span></div><div><b class="num">${DV.w}-${DV.l}-${DV.o}</b><span>Record</span></div></div>
     <div class="dbar" role="img" aria-label="Points toward promotion and title"><i style="width:${pc(DV.pts)}%"></i><u style="left:${pc(DV.safe)}%"></u><u style="left:${pc(DV.promo)}%"></u><u style="left:${pc(DV.title)}%"></u></div>
     <div class="dleg">${[['Safe',DV.safe],['Promotion',DV.promo],['Title',DV.title]].map(([k,v])=>`<span class="${DV.pts>=v?'got':''}"><em></em>${k} ${v}</span>`).join('')}</div>
     <p class="small" style="margin:10px 0">${DV.pts>=DV.title?'Title clinched.':DV.pts>=DV.promo?`Promotion clinched. Needs ${DV.title-DV.pts} pts of the ${DV.left*2} left for the title.`:`Needs ${DV.promo-DV.pts} pts of the ${DV.left*2} left for promotion, ${DV.title-DV.pts} pts for the title.`}</p>
