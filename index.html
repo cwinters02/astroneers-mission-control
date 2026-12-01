@@ -817,7 +817,7 @@ function gameScores(g){
     if(!P.find(p=>p.key===r.name))return;
     if(r.position==='goalie'){if(n(r.glshots)>0){const sig=goalieSignal([{r,g}],B,[])??0;out.push({r,name:r.name,goalie:true,score:clamp(Math.round(78+25*sig),0,99)})}}
     else if(isActive(r)){const role=rkey(r.position),b=B[role];if(!b)return;
-      const sig=skaterSignal([{r,b,role,f:gameCtx(g).f*gameEnv(g),sw:slotMult(r.name),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,role)}]);
+      const sig=skaterSignal([{r,b,role,f:gameCtx(g).f*gameEnv(g),lv:gameCtx(g).lv,sw:slotMult(r.name),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,role)}]);
       if(sig!=null)out.push({r,name:r.name,goalie:false,score:clamp(Math.round(78+25*sig),0,99)})}});
   out.sort((x,y)=>y.score-x.score||(n(y.r.skgoals)+n(y.r.skassists))-(n(x.r.skgoals)+n(x.r.skassists)));
   out.forEach((o,i)=>{o.star=i<3?i+1:0;o.grade=letter(o.score)});
@@ -1590,7 +1590,7 @@ function skaterSignal(items,out){
   items.forEach(it=>{const {r,b}=it;const X0=extraBench(it.role),po0=n(r.skpossession),hasP=po0>0&&X0.pos>0;
     if(hasP){T.po+=po0;T.epo+=X0.pos;T.nb+=n(r.sktakeaways)-n(r.skgiveaways);T.enb+=X0.nb5*po0/300}
     T.a+=4*n(r.skgoals)+3*n(r.skassists);T.e+=(4*b.goals+3*b.assists)*(it.f||1)*(hasP?clamp(.5+.5*po0/X0.pos,.6,1.7):1);
-    if(it.iv!=null){T.iv+=it.iv;T.eiv+=.55;}const X=extraBench(it.role);T.cnt++;if(it.w!=null){T.w+=it.w;T.nw++}T.ps+=n(r.skpasses);T.pa+=n(r.skpassattempts);T.eps+=X.pp*n(r.skpassattempts);T.gl+=n(r.skgoals);T.sh+=n(r.skshots);T.egp+=X.sp*n(r.skshots);T.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;T.epen+=X.pen;T.ch+=chanceVal(r)*(it.sw||1);T.ech+=chanceBench(it.role);T.ic+=n(r.skinterceptions);T.eic+=X.ic;T.ta+=n(r.sktakeaways);T.eta+=b.takeaways;T.gv+=n(r.skgiveaways);T.egv+=b.giveaways*(it.tf||1);T.bl+=n(r.skbs);T.ebl+=b.blocks});
+    if(it.iv!=null){T.iv+=it.iv;T.eiv+=.55;}const X=extraBench(it.role);T.cnt++;if(it.w!=null){T.w+=it.w;T.nw++}T.ps+=n(r.skpasses);T.pa+=n(r.skpassattempts);T.eps+=X.pp*n(r.skpassattempts);T.gl+=n(r.skgoals);T.sh+=n(r.skshots);T.egp+=X.sp*n(r.skshots);T.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;T.epen+=X.pen;T.ch+=chanceVal(r)*(it.sw||1);T.ech+=chanceBench(it.role)*(it.lv||1);T.ic+=n(r.skinterceptions);T.eic+=X.ic*(it.lv||1);T.ta+=n(r.sktakeaways);T.eta+=b.takeaways*(it.lv||1);T.gv+=n(r.skgiveaways);T.egv+=b.giveaways*(it.tf||1)*(it.lv||1);T.bl+=n(r.skbs);T.ebl+=b.blocks*(it.lv||1)});
   const rel=(x,e)=>e>0?clamp((x-e)/e/.60,-1,1):null;
   const sc=rel(T.a,T.e),ta=rel(T.ta,T.eta);
   const bl=rel(T.bl,T.ebl),icp=T.eic>0?rel(T.ic,T.eic):null;const chn=rel(T.ch,T.ech),inv=rel(T.iv,T.eiv);
@@ -1764,7 +1764,7 @@ function scopeNote(peers){
 window.AST.avail=()=>{const out={};['l5','l10'].forEach(sc=>{S.scope=sc;SCACHE={};P.forEach(p=>{const cats=p.isG?GLG:SKG;let t=0,a=0;const miss=[];cats.forEach(([,ms])=>ms.forEach(m=>{t++;if(Number.isFinite(m.get(p)))a++;else miss.push(m.label)}));out[sc+' '+p.nick]={n:scopedP(p)?scopedP(p).scopeN:0,avail:a+'/'+t,miss:miss.join(', ')}})});S.scope='l5';SCACHE={};return out};
 
 /* ---------- GAME CONTEXT (3v3 mode, human vs AI goalie, opponent tier) ---------- */
-const CTX={aiGoalie:1.10,perDivision:.08,cap:.40}; /* assumptions, kept in one place so they are easy to tune */
+const CTX={aiGoalie:1.10,perDivision:.08,cap:.40,anchor:5}; /* assumptions, kept in one place so they are easy to tune */
 function gameCtx(g){
   /* The ChelHead feed numbers divisions with 10 as the top division. The site shows Div 1 as the best,
      so feed values are flipped (11 - x). Stored us/opp.division on older games already use the site scale. */
@@ -1773,9 +1773,10 @@ function gameCtx(g){
   if(c&&c.ourDivision!=null&&c.oppDivision!=null&&isFinite(c.ourDivision)&&isFinite(c.oppDivision)){ud=FLIP(c.ourDivision);od=FLIP(c.oppDivision)}
   else{const a=g.m.us&&g.m.us.division,b=g.m.opp&&g.m.opp.division;if(a!=null&&b!=null&&a!==''&&b!==''&&isFinite(a)&&isFinite(b)){ud=Number(a);od=Number(b)}}
   const gap=ud!=null?od-ud:null; /* positive: they sit in a lower division than we do */
-  const q=gap==null?0:clamp(CTX.perDivision*clamp(gap,-5,5),-CTX.cap,CTX.cap);
+  /* level of competition is absolute: the opponent's own division against the Div 5 baseline (Div 1 = +32%, Div 10 = -40%), so a Div 1 game against another Div 1 club still counts as the hardest games */
+  const q=od==null?0:clamp(CTX.perDivision*(CTX.anchor-od),-CTX.cap,CTX.cap);
   const goalie=c?c.goalie:'unknown';
-  return {goalie,gap,ud,od,f:(goalie==='ai'?CTX.aiGoalie:1)*(1+q)};
+  return {goalie,gap,ud,od,lv:1+q,f:(goalie==='ai'?CTX.aiGoalie:1)*(1+q)};
 }
 function ctxTally(){
   const o={human:{g:0,s:0,n:0,w:0},ai:{g:0,s:0,n:0,w:0},unknown:{n:0}};
@@ -1952,25 +1953,27 @@ function overallState(p,night){
     if(cur==null){cur=c.raw;lastN=c.n;return}
     if(!row)return;/* did not play this role that night: rating holds */
     if(c.n-lastN<OVR_STEP)return;/* the base rating only updates every few games */
-    const cap=Math.max(row.score>=90||row.score<65?6:4,Math.ceil(Math.abs(c.raw-cur)*.5));/* a big gap to the career number closes faster so early small samples do not linger */
+    const cap=Math.max(row.score>=90||row.score<65?9:6,Math.ceil(Math.abs(c.raw-cur)*.5));/* a big gap to the career number closes faster so early small samples do not linger */
     cur=clamp(cur+clamp(c.raw-cur,-cap,cap),25,99);lastN=c.n});
   return _ovc[ck]={ovr:cur,form:form!=null&&cur!=null?form-cur:null}}
 const overallAt=(p,night)=>overallState(p,night).ovr;
 /* hot or cold: last 5 games vs the base rating */
-function formAt(p,night){const d=overallState(p,night).form;if(d==null)return null;return d>=6?{t:'Hot',d:Math.round(d)}:d<=-6?{t:'Cold',d:Math.round(d)}:null}
+function formAt(p,night){const d=overallState(p,night).form;if(d==null)return null;return d>=9?{t:'Hot',d:Math.round(d)}:d<=-9?{t:'Cold',d:Math.round(d)}:null}
 /* Overall works like a Madden or 2K rating: anchored on career play across every game, with the last 10 games counting only 12% so it nudges as the season goes on */
 const OVR_RECENT=10,OVR_MIN_RECENT=6,OVR_FORM=.12;
 /* small samples count for less, like a 2K rookie: the signal is pulled toward average until a player has a real sample (5 games = half, 20 = 80%) */
 const OVR_SHRINK=5,shrink=(s,k)=>s*k/(k+OVR_SHRINK);
+/* Overall scale: 70 is an average player for the role at the level of competition; the spread is wide enough that a 90 is crazy production against strong clubs (about +30% on the weighted mix), and a soft ceiling bends toward 99 */
+const OVR_K=40,ovrMap=s=>{const r=70+OVR_K*s;return r>90?90+9*(1-Math.exp(-(r-90)/9)):r};
 function overallRaw(p,night){return overallCalc(p,night).raw}
 function overallCalc(p,night){
   if(p.isG){const it=[];SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===p.key&&r.position==='goalie'&&n(r.glshots)>0)it.push({r,g})}))});
-    if(it.length<3)return {raw:null};const GB_=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},sg=goalieSignal(it,GB_);if(sg==null)return {raw:null};it.sort((a,b)=>(b.g.m.ts||0)-(a.g.m.ts||0));const rc=it.length>=OVR_MIN_RECENT?goalieSignal(it.slice(0,OVR_RECENT),GB_):null;const f5=it.length>=OVR_STEP?goalieSignal(it.slice(0,5),GB_):null;return {raw:clamp(Math.round(70+25*shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),it.length)),25,99),n:it.length,form:f5==null?null:clamp(Math.round(70+25*f5),25,99)}}
+    if(it.length<3)return {raw:null};const GB_=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},sg=goalieSignal(it,GB_);if(sg==null)return {raw:null};it.sort((a,b)=>(b.g.m.ts||0)-(a.g.m.ts||0));const rc=it.length>=OVR_MIN_RECENT?goalieSignal(it.slice(0,OVR_RECENT),GB_):null;const f5=it.length>=OVR_STEP?goalieSignal(it.slice(0,5),GB_):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),it.length))),25,99),n:it.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)}}
   const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{};const items=[];
-  SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
-  if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(70+25*shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length)),25,99),n:items.length,form:f5==null?null:clamp(Math.round(70+25*f5),25,99)};
+  SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
+  if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
-const GRADING_VERSION='v41';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v42';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
