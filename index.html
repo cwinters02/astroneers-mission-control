@@ -1609,7 +1609,9 @@ function skaterSignal(items,out){
   const pq=[sc,chn,inv].filter(v=>v!=null),prod=pq.length?Math.max(0,pq.reduce((a,b)=>a+b,0)/pq.length):0,soft=1-.7*Math.min(1,prod/.5);
   const gvS=gv!=null&&gv<0?gv*soft:gv,netS=net!=null&&net<0?net*soft:net;
   const defense=items[0].role==='defender';
-  const W=defense?[[sc,.20,'Scoring'],[inv,.04,'Goal involvement'],[chn,.08,'Scoring chances'],[ta,.14,'Takeaways'],[bl,.07,'Blocks'],[gvS,.16,'Puck care'],[netS,.06,'Puck battles'],[imp,.05,'Puck impact'],[win,.09,'Win bonus'],[pas,.06,'Passing %'],[shp,.02,'Shooting %'],[pen,.03,'Penalties']]:[[sc,.27,'Scoring'],[inv,.06,'Goal involvement'],[chn,.12,'Scoring chances'],[ta,.10,'Takeaways'],[gvS,.16,'Puck care'],[netS,.06,'Puck battles'],[imp,.05,'Puck impact'],[win,.08,'Win bonus'],[pas,.04,'Passing %'],[shp,.04,'Shooting %'],[pen,.02,'Penalties']];
+  /* puck care is ONE component: giveaways and net puck battles per minute of puck time, averaged, and a bad number can only cost half the scale */
+  const pcp=[gvS,netS].filter(v=>v!=null),pc=pcp.length?Math.max(-.5,pcp.reduce((a,b)=>a+b,0)/pcp.length):null;
+  const W=defense?[[sc,.22,'Scoring'],[inv,.04,'Goal involvement'],[chn,.09,'Scoring chances'],[ta,.15,'Takeaways'],[bl,.08,'Blocks'],[pc,.12,'Puck care'],[imp,.05,'Puck impact'],[win,.09,'Win bonus'],[pas,.07,'Passing %'],[shp,.02,'Shooting %'],[pen,.03,'Penalties']]:[[sc,.32,'Scoring'],[inv,.07,'Goal involvement'],[chn,.14,'Scoring chances'],[ta,.11,'Takeaways'],[pc,.12,'Puck care'],[imp,.05,'Puck impact'],[win,.08,'Win bonus'],[pas,.04,'Passing %'],[shp,.04,'Shooting %'],[pen,.03,'Penalties']];
   let w=0,s=0;W.forEach(([v,x])=>{if(v!=null){w+=x;s+=v*x}});
   if(w<.5)return null;
   if(out)W.forEach(([v,x,l])=>{if(v!=null)out.push({l,v,w:x/w})});
@@ -1950,7 +1952,7 @@ function overallState(p,night){
     if(cur==null){cur=c.raw;lastN=c.n;return}
     if(!row)return;/* did not play this role that night: rating holds */
     if(c.n-lastN<OVR_STEP)return;/* the base rating only updates every few games */
-    const cap=row.score>=90||row.score<65?6:4;
+    const cap=Math.max(row.score>=90||row.score<65?6:4,Math.ceil(Math.abs(c.raw-cur)*.5));/* a big gap to the career number closes faster so early small samples do not linger */
     cur=clamp(cur+clamp(c.raw-cur,-cap,cap),25,99);lastN=c.n});
   return _ovc[ck]={ovr:cur,form:form!=null&&cur!=null?form-cur:null}}
 const overallAt=(p,night)=>overallState(p,night).ovr;
@@ -1966,7 +1968,7 @@ function overallCalc(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(70+25*(rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc)),25,99),n:items.length,form:f5==null?null:clamp(Math.round(70+25*f5),25,99)};
 }
-const GRADING_VERSION='v37';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v39';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
