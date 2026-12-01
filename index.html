@@ -792,8 +792,8 @@ const cntZ=(x,b)=>b>0?(x-b)/Math.sqrt(Math.max(b,.6)):0;
 function skTones(r){
   const B=(BENCH()||{})[rkey(r.position)]||{},role=rkey(r.position),sh=trkAvg(role,'sh'),hi=trkAvg(role,'hit'),pm=n(r.skplusmin),pim=n(r.skpim);
   return {g:B.goals!=null?zTone(cntZ(n(r.skgoals),B.goals)):'',a:B.assists!=null?zTone(cntZ(n(r.skassists),B.assists)):'',tk:B.takeaways!=null?zTone(cntZ(n(r.sktakeaways),B.takeaways)):'',
-    gv:B.giveaways!=null?zTone(cntZ(n(r.skgiveaways),B.giveaways),true):'',bs:B.blocks!=null?zTone(cntZ(n(r.skbs),B.blocks)):'',
-    sh:sh?zTone(cntZ(n(r.skshots),sh)):'',hit:hi?zTone(cntZ(n(r.skhits),hi)):'',pm:pm>=4?'g2':pm>=2?'g1':pm<=-4?'r2':pm<=-2?'r1':'',pim:pim>=4?'r2':pim>=2?'r1':''}}
+    gv:B.giveaways!=null?zTone(cntZ(n(r.skgiveaways),B.giveaways),true):'',
+    sh:sh?zTone(cntZ(n(r.skshots),sh)):'',bs:'',hit:'',pm:'',pim:''}}
 function glTone(r){const sh=n(r.glshots),sv=n(r.glsaves),b=(((BENCH()||{}).goalie)||{}).savePct||.704;if(!sh)return '';return zTone(((sv/sh)-b)/Math.sqrt(b*(1-b)/sh))}
 const _gsc=new Map();
 function gameScores(g){
@@ -821,7 +821,7 @@ function playerLines(g){
     if(goalie){const t=glTone(p);cells=stT('Saves',`${nz(p.glsaves)}/${nz(p.glshots)}`,t)+stT('Save %',n(p.glshots)?f1(n(p.glsaves)/n(p.glshots)*100)+'%':'–',t)+stT('Goals against',nz(p.glga),t)}
     else{const t=skTones(p);cells=stT('Goals',nz(p.skgoals),t.g)+stT('Assists',nz(p.skassists),t.a)+stT('Shots',nz(p.skshots),t.sh)+stT('Hits',nz(p.skhits),t.hit)+stT('Takeaways',nz(p.sktakeaways),t.tk)+stT('Giveaways',nz(p.skgiveaways),t.gv)+stT('Blocks',nz(p.skbs),t.bs)+stT('+/-',(n(p.skplusmin)>0?'+':'')+nz(p.skplusmin),t.pm)+stT('PIM',nz(p.skpim),t.pim)}
     return `<div class="bx"><div class="bxh"><b>${esc(dn(p.name))}</b><span class="small">${esc(pos)}</span>${badge}</div><div class="sts">${cells}</div></div>`}).join('');
-  return `${stars?`<div class="stars"><div class="eyebrow">Three stars of the game</div>${stars}</div>`:''}${rows}<p class="small bxn">Green means better than the 3v3 average for that position, red means worse. Light shades are clearly off the average (three-quarters of a standard deviation), dark shades are far off (one and a half). Giveaways and penalty minutes are flipped. Stars use the game grade (the same formula as the night grades).</p>`;
+  return `${stars?`<div class="stars"><div class="eyebrow">Three stars of the game</div>${stars}</div>`:''}${rows}<p class="small bxn">Only the headline stats are colored: goals, assists, shots, takeaways and giveaways for skaters, and saves, save % and goals against for goalies. Green means better than the 3v3 average for that position, red means worse. Light shades are clearly off the average (three-quarters of a standard deviation), dark shades are far off (one and a half). Giveaways are flipped (fewer is good). Stars use the game grade (the same formula as the night grades).</p>`;
 }
 function divSeason(){
   const cs=(D&&D.clubStats)||{},rr=cs.recentResults||[],cfg=(SEA&&SEA.race)||{},tot=n(cfg.total)||n(SEA&&SEA.divisionRecord&&SEA.divisionRecord.total)||10;
