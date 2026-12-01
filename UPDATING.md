@@ -30,3 +30,6 @@ The workflow tries `tools/pull_feed_ea.cjs` first (EA's own club endpoints), and
 
 ## DTW (Deserve to Win)
 ChelHead calculates DTW from shots, possession, passing, faceoffs, takeaways/giveaways, defensive plays and discipline, and does not publish the formula. The dashboard shows ChelHead's number on a game when `matches.json` has it (`dtw`). The pullers store it automatically if the feed carries a DTW field; otherwise it has to be copied from ChelHead's match list. We do not estimate it ourselves, because we lack the opponent's side of those stats.
+
+## Shot chart history
+EA only exposes shot locations as career totals. `shotcharts.json` snapshots those arrays on every refresh (`tools/shotcharts.cjs`; `node tools/shotcharts.cjs backfill` rebuilds it from git history). The change between snapshots estimates where a night's shots came from; the coach only uses it when the change lines up with the tracked shot count.

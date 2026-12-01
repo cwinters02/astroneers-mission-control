@@ -1469,6 +1469,24 @@ function shotProf(p){
     _sp._club=T?S/T:0}
   const o=_sp[p.key];if(!o||o.t<60||!_sp._club)return null;
   return {slot:o.sl/o.t,club:_sp._club,t:o.t}}
+/* nightly shot locations, estimated: shotcharts.json snapshots the career shot chart on every refresh, so the change between
+   snapshots is where that stretch of games' shots came from. Only trusted when it lines up with the tracked shot count. */
+let NSC={};
+function buildNSC(SC){
+  NSC={};if(!SC||!SC.snaps||SC.snaps.length<2)return;
+  for(let i=1;i<SC.snaps.length;i++){
+    const a=Date.parse(SC.snaps[i-1].at),b=Date.parse(SC.snaps[i].at);if(!(a<b))continue;
+    const keys=new Set(MS.filter(g=>g.m.ts&&g.m.ts*1000>a&&g.m.ts*1000<=b).map(g=>g.key));
+    if(keys.size!==1)continue;const nk=[...keys][0];
+    Object.keys(SC.snaps[i].m).forEach(nm=>{const c=SC.snaps[i].m[nm],o=SC.snaps[i-1].m[nm];if(!o)return;
+      const d=c.sk.map((v,k)=>v-o.sk[k]);if(d.some(v=>v<0))return;
+      const pk='astroneer_'+nm,e=(NSC[nk]=NSC[nk]||{})[pk]=(NSC[nk][pk]||{z:Array(16).fill(0)});d.forEach((v,k)=>e.z[k]+=v)})}}
+function nightShot(pk,night,tracked){
+  const e=NSC[night]&&NSC[night][pk];if(!e)return null;
+  const tot=e.z.reduce((x,y)=>x+y,0);if(tot<6||!tracked||Math.abs(tot-tracked)>Math.max(2,tracked*.2))return null;
+  const sl=[7,4,6,8].reduce((x,k)=>x+e.z[k-1],0);
+  shotProf({key:pk});
+  return {slot:sl/tot,tot,club:_sp&&_sp._club||0}}
 let _sw=null;
 function slotMult(name){
   if(!_sw){_sw={};const slotK=[7,4,6,8];let T=0,S=0;const per={};
@@ -1859,7 +1877,7 @@ function overallRaw(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v29';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v30';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -1984,7 +2002,11 @@ function buildReport(night){
     const finBad=sh>=5&&spc<.15;
     const volumeBad=finBad&&sh/gp>=4,prof=shotProf(p),pc=v=>Math.round(v*100),lowSlot=prof&&prof.slot<prof.club-.05,highSlot=prof&&prof.slot>prof.club+.05;
     /* a lot of shots that mostly don't go in = low-quality looks. His career shot chart tells us whether that is who he is */
-    if(volumeBad)C.push({k:'fin',t:-1,w:3.4+sh/8,s:lowSlot?`${f1(sh/gp)} shots a game but only ${pc(spc)}% are going in, and his shot chart backs it up: only ${pc(prof.slot)}% of his career shots come from the slot (club ${pc(prof.club)}%). Too many are from the outside, and in 3v3 we need high-quality looks. Work it into the slot and make the extra pass before he shoots`:highSlot?`${f1(sh/gp)} shots a game but only ${pc(spc)}% are going in. His chart says he usually works the slot (${pc(prof.slot)}% of his shots, club ${pc(prof.club)}%), so stay patient, keep attacking the middle and finish`:`${f1(sh/gp)} shots a game but only ${pc(spc)}% are going in. Too many look like outside shots, and in 3v3 we need high-quality looks. Work it below the circles, make the extra pass to the slot and attack the middle before he shoots`});
+    const ns=nightShot(p.key,s.key,sh),nLow=ns&&ns.club&&ns.slot<ns.club-.08&&sh>=gp*3&&sh>=6,nHigh=ns&&ns.club&&ns.slot>ns.club+.08&&sh>=gp*3&&sh>=6;
+    /* tonight's own shot locations (estimated from shot-chart changes) beat the career picture */
+    if(nLow)C.push({k:'qual',t:-1,w:3.6+sh/10,s:`By his shot chart, only about ${pc(ns.slot)}% of tonight's ${ns.tot} shots came from the slot (club ${pc(ns.club)}%).${volumeBad?` Only ${pc(spc)}% went in.`:''} Too many were from the outside, and in 3v3 we need high-quality looks. Work it in and make the extra pass before he shoots`});
+    else if(nHigh)C.push({k:'qual',t:1,w:2.4,s:`By his shot chart, about ${pc(ns.slot)}% of tonight's ${ns.tot} shots came from the slot (club ${pc(ns.club)}%). He got to the high-quality areas${volumeBad?`, so stay patient and finish (${pc(spc)}%)`:''}`});
+    else if(volumeBad)C.push({k:'fin',t:-1,w:3.4+sh/8,s:lowSlot?`${f1(sh/gp)} shots a game but only ${pc(spc)}% are going in, and his shot chart backs it up: only ${pc(prof.slot)}% of his career shots come from the slot (club ${pc(prof.club)}%). Too many are from the outside, and in 3v3 we need high-quality looks. Work it into the slot and make the extra pass before he shoots`:highSlot?`${f1(sh/gp)} shots a game but only ${pc(spc)}% are going in. His chart says he usually works the slot (${pc(prof.slot)}% of his shots, club ${pc(prof.club)}%), so stay patient, keep attacking the middle and finish`:`${f1(sh/gp)} shots a game but only ${pc(spc)}% are going in. Too many look like outside shots, and in 3v3 we need high-quality looks. Work it below the circles, make the extra pass to the slot and attack the middle before he shoots`});
     else if(lowSlot&&sh>=gp*3&&sh>=6)C.push({k:'qual',t:-1,w:2.9,s:`Only ${pc(prof.slot)}% of his career shots come from the slot (club ${pc(prof.club)}%). In 3v3 we need him working it into the high-quality areas before he shoots`});
     else if(highSlot&&sh>=gp*3&&sh>=6)C.push({k:'qual',t:1,w:1.9,s:`${pc(prof.slot)}% of his career shots come from the slot (club ${pc(prof.club)}%). He keeps getting to the high-quality areas`});
     else if(finBad)C.push({k:'fin',t:-1,w:2.8+sh/8,s:`Getting some looks (${f1(sh/gp)} shots a game) but only ${Math.round(spc*100)}% are going in. We need him getting to the dirty areas for rebounds, shooting through traffic, and picking a corner instead of just putting it on the goalie`});
@@ -2349,8 +2371,9 @@ function load(){
     fetch('data.json'+q,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('data.json '+r.status);return r.json()}),
     fetch('matches.json'+q,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('matches.json '+r.status);return r.json()}),
     fetch('reports.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-    fetch('season.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
-  ]).then(([d,m,r,se])=>{D=d;M=m;R=r;SEA=se;prep();render(true)});
+    fetch('season.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch('shotcharts.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+  ]).then(([d,m,r,se,sc])=>{D=d;M=m;R=r;SEA=se;prep();buildNSC(sc);render(true)});
 }
 navHtml();officeInit();
 const btn=$('#refreshBtn');

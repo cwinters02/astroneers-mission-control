@@ -42,6 +42,7 @@ fs.writeFileSync(mp, JSON.stringify(M));
 if (F.club && F.club.members && F.club.members.length === 4) {
   D.fetchedAt = F.pulledAt.replace(/\.\d+Z$/, 'Z'); D.club = F.club.club; D.clubStats = F.club.clubStats; D.positionCount = F.club.positionCount; D.members = F.club.members;
   fs.writeFileSync(dp, JSON.stringify(D, null, 1));
+  try { if (require('./shotcharts.cjs').record(D, dir, F.pulledAt)) console.log('shot chart snapshot saved'); } catch (e) { console.log('shot chart snapshot skipped:', e.message); }
   console.log('career totals refreshed:', D.members.map(m => m.name.replace('astroneer_', '') + ' ' + m.skgp + 'GP ' + m.skpoints + 'P').join(', '));
 } else console.log('career totals NOT refreshed (club report missing)');
 console.log(`games: ${added} added, ${upgraded} updated, ${skipped.length} skipped ${skipped.join(', ')}; ${M.matches.length} total`);
