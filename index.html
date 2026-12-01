@@ -1260,10 +1260,11 @@ function vCompare(){
   let body='';
   if(S.cgrp==='Overview'){
     const ax=[['Goals / GP',q=>q.gpg],['Assists / GP',q=>q.apg],['Shots / GP',q=>q.spg],['Hits / GP',q=>q.hpg],['Takeaways / GP',q=>q.tkpg],['Pass %',q=>q.pass]];
+    const SPf=p=>scopedP(p)||p;ax.forEach(a=>{const f=a[1];a[1]=q=>f(SPf(q))});
     const mx=ax.map(([,f])=>Math.max(...P.map(f),1e-9));
     const tally2={};sel.forEach(p=>tally2[p.key]=0);let total=0;
     SKG.forEach(([,ms])=>ms.forEach(m=>{const vals=sel.map(p=>m.get(p));const best=m.lower?Math.min(...vals):Math.max(...vals);if(vals.filter(v=>v===best).length===1){tally2[sel[vals.indexOf(best)].key]++}total++}));
-    const key=[[PG?'Points / GP':'Points',p=>PG?p.ppg:p.pts,PG?'r':'n'],[PG?'Goals / GP':'Goals',p=>PG?p.gpg:p.g,PG?'r':'n'],[PG?'Assists / GP':'Assists',p=>PG?p.apg:p.a,PG?'r':'n'],['Shooting %',p=>p.shp,'p'],['Takeaway : giveaway',p=>p.tkgv,'r']];
+    const key=[[PG?'Points / GP':'Points',p=>PG?SPf(p).ppg:SPf(p).pts,PG?'r':'n'],[PG?'Goals / GP':'Goals',p=>PG?SPf(p).gpg:SPf(p).g,PG?'r':'n'],[PG?'Assists / GP':'Assists',p=>PG?SPf(p).apg:SPf(p).a,PG?'r':'n'],['Shooting %',p=>SPf(p).shp,'p'],['Takeaway : giveaway',p=>SPf(p).tkgv,'r']];
     body=`<div class="grid">
      <section class="card s2"><div class="h"><h2>Skill shape</h2></div>${radar(ax.map(a=>a[0]),sel.map(p=>({vals:ax.map(([,f],i)=>f(p)/mx[i]),color:p.color})))}${legend(sel.map(p=>({name:p.nick,color:p.color})))}<p class="small muted" style="margin:0">The outer ring is the best on the club in each skill.</p></section>
      <section class="card s2"><div class="h"><h2>Who leads most stats</h2><span class="pill">${total} skater stats</span></div>${bars(sel.map(p=>({label:p.nick,value:tally2[p.key],color:p.color,text:tally2[p.key]+' wins'})),{max:Math.max(...Object.values(tally2),1)})}<p class="small muted" style="margin:10px 0 0">A stat counts when one player is clearly ahead of the others selected. Lower is better for giveaways, penalties and DNFs.</p>
