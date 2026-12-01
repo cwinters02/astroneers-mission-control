@@ -181,7 +181,19 @@ details[open]>summary::before{content:"–"}
 .grade.c{background:rgba(234,230,202,.16);color:var(--cream)}
 .grade.d,.grade.f{background:rgba(236,68,61,.18);color:var(--badText)}
 .grade.n{background:var(--card);color:var(--muted);font-size:12px}
-.pmore{padding:0 14px 14px 60px;font-size:13px;line-height:1.5;color:var(--body)}
+.fc{perspective:1100px;background:none}
+.fcin{display:grid;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;position:relative}
+.fc.flipped .fcin{transform:rotateY(180deg)}
+.fcf,.fcb{grid-area:1/1;background:var(--chip);border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;min-width:0}
+.fcb{transform:rotateY(180deg);padding:14px}
+.fc:not(.flipped) .fcb,.fc.flipped .fcf{pointer-events:none}
+.fch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.flipbtn{background:rgba(127,150,180,.18);border:0;color:inherit;border-radius:999px;padding:7px 12px;font:600 12px/1 inherit;cursor:pointer;min-height:32px}
+.pmore .flipbtn{margin-top:4px}.pmore{padding:0 14px 14px 60px}
+.pchips{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px}
+.fcb .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fcb .stat{padding:8px 10px}.fcb .stat .v{font-size:17px}
+@media (prefers-reduced-motion:reduce){.fcin{transition:none}}
+.pmore{font-size:13px;line-height:1.5;color:var(--body)}
 .pmore[hidden]{display:none}
 .pmore p{margin:0 0 8px}.pmore b{color:var(--cream)}
 .rc{background:var(--chip);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
@@ -722,13 +734,38 @@ function sessionBox(games){
     :`<div class="tile"><div class="k">${esc(dn(a.name))}</div><div class="v num">${a.g} G · ${a.a} A · ${a.g+a.a} P</div></div>`).join('')}</div>
     <p class="note">${withStats} of ${games.length} games have player lines${partial?'. DNF games can be missing numbers.':'.'}</p></div>`;
 }
-function reportCards(p){
+const POSLBL={center:'C',leftWing:'LW',rightWing:'RW',defenseMen:'D',goalie:'G'};
+const POSFULL={C:'Center',LW:'Left wing',RW:'Right wing',D:'Defense',G:'Goalie'};
+function cardStatTiles(rows,isG){
+  const sum=k=>rows.every(r=>r[k]==null||r[k]==='')?null:rows.reduce((t,r)=>t+n(r[k]),0);
+  const T=(k,v)=>`<div class="stat"><div class="k">${k}</div><div class="v num">${v==null?'–':v}</div></div>`;
+  if(isG){const sh=sum('glshots'),sv=sum('glsaves'),ga=sum('glga');
+    return [T('Saves',sv),T('Shots',sh),T('Save %',sh?f1(sv/sh*100)+'%':'–'),T('Goals against',ga),T('Shutouts',sum('glso')),T('Pokechecks',sum('glpokechecks')),T('Breakaway saves',sum('glbrksaves')),T('Penalty-shot saves',sum('glpensaves')),T('Desperation saves',sum('gldsaves'))].join('')}
+  const g=sum('skgoals'),a=sum('skassists'),ps=sum('skpasses'),pa=sum('skpassattempts'),fw=sum('skfow'),fl=sum('skfol');
+  return [T('Games',rows.length),T('Goals',g),T('Assists',a),T('Points',g==null?null:n(g)+n(a)),T('Shots',sum('skshots')),T('Hits',sum('skhits')),T('Takeaways',sum('sktakeaways')),T('Giveaways',sum('skgiveaways')),T('Blocks',sum('skbs')),T('+/-',sum('skplusmin')),T('Pass %',pa?f1(ps/pa*100)+'%':'–'),T('Faceoff %',fw!=null&&fl!=null&&fw+fl>0?f1(fw/(fw+fl)*100)+'%':'–'),T('PIM',sum('skpim'))].join('')}
+function cardBack(pl,i,night){
+  const first=String(pl.name||'').split(' ')[0],base=P.find(x=>x.nick.split(' ')[0]===first);
+  const sn=SESS.find(x=>x.key===night);
+  if(!base||!sn)return '<p class="small muted">Detailed stats are not available for this night.</p>';
+  const wantG=/\(Goalie\)/.test(pl.name)?true:/\(Skater\)/.test(pl.name)?false:base.isG;
+  const all=nightRows(sn)[base.key]||[];
+  const rows=wantG?all.filter(r=>r.position==='goalie'&&n(r.glshots)>0):all.filter(r=>r.position!=='goalie'&&isActive(r));
+  if(!rows.length)return '<p class="small muted">No recorded games for that role this night.</p>';
+  const groups={};rows.forEach(r=>{const k=POSLBL[r.position]||'?';(groups[k]=groups[k]||[]).push(r)});
+  const keys=Object.keys(groups);
+  const chips=keys.length>1?`<div class="chips pchips" role="group" aria-label="Stats by position played"><button class="chip" type="button" data-ppos="all" aria-pressed="true">All</button>${keys.map(k=>`<button class="chip" type="button" data-ppos="${k}" aria-pressed="false">${k} · ${groups[k].length}</button>`).join('')}</div>`:`<div class="small muted" style="margin:0 0 8px">Played ${esc(POSFULL[keys[0]]||keys[0])}</div>`;
+  const pane=(id,rs,on)=>`<div class="ppane" data-pane="${id}"${on?'':' hidden'}><div class="stats">${cardStatTiles(rs,wantG)}</div></div>`;
+  return `${chips}${pane('all',rows,true)}${keys.length>1?keys.map(k=>pane(k,groups[k],false)).join(''):''}`}
+function reportCards(p,night){
   const mem={};P.forEach(x=>{mem[x.nick]=x});
   return `<div class="preps">${p.players.map((pl,i)=>{
     const m=mem[pl.name];
     const tot=!m?'':(m.isG?`${f0(m.sv)} saves · ${f0(m.svp)}% save rate, club career`:`${f0(m.g)} G · ${f0(m.a)} A, club career`);
-    return `<div class="prep"><button class="pbtn" type="button" aria-expanded="false" aria-controls="pm${i}"><span class="pemo">${esc(pl.emoji||'🏒')}</span><span><span class="pname">${esc(pl.name)}${pl.overall?`<small>Overall ${esc(pl.overall)}</small>`:''}</span><span class="pquote">${esc(pl.bullets&&pl.bullets.length?pl.bullets[0]:(pl.quote?'“'+pl.quote+'”':pl.body))}</span></span><span class="grade ${gcls(pl.grade)}" aria-label="Night grade ${esc(pl.grade)}">${esc(pl.grade)}</span></button>
-    <div class="pmore" id="pm${i}" hidden>${pl.bullets&&pl.bullets.length?`<ul class="blt">${pl.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:(pl.body?`<p>${esc(pl.body)}</p>`:'')}${pl.next?`<p><b>Next game:</b> ${esc(pl.next)}</p>`:''}${tot?`<p class="small muted">${esc(tot)}</p>`:''}</div></div>`}).join('')}</div>`}
+    return `<div class="prep fc"><div class="fcin">
+     <div class="fcf"><button class="pbtn" type="button" data-flip="1" aria-label="Flip ${esc(pl.name)} card for detailed stats"><span class="pemo">${esc(pl.emoji||'🏒')}</span><span><span class="pname">${esc(pl.name)}${pl.overall?`<small>Overall ${esc(pl.overall)}</small>`:''}</span></span><span class="grade ${gcls(pl.grade)}" aria-label="Night grade ${esc(pl.grade)}">${esc(pl.grade)}</span></button>
+      <div class="pmore">${pl.bullets&&pl.bullets.length?`<ul class="blt">${pl.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:(pl.body?`<p>${esc(pl.body)}</p>`:(pl.quote?`<p>“${esc(pl.quote)}”</p>`:''))}${pl.next?`<p><b>Next game:</b> ${esc(pl.next)}</p>`:''}${tot?`<p class="small muted">${esc(tot)}</p>`:''}<button class="flipbtn" type="button" data-flip="1">Flip for stats ↻</button></div></div>
+     <div class="fcb"><div class="fch"><b>${esc(pl.name)}</b><button class="flipbtn" type="button" data-flip="1">↻ Back</button></div>${cardBack(pl,i,night)}</div>
+    </div></div>`}).join('')}</div>`}
 function coachBlock(rep,withLate){
   if(!rep)return '<div class="coachhead"><div class="coachpic">🎙️</div><div><b>Coach Finklestein</b><span class="small muted">No report yet</span></div></div><p class="empty">The next coach report shows up here as soon as it is posted.</p>';
   const p=parseReport(rep.summary),pr=priorities(p);
@@ -758,7 +795,7 @@ function vHome(){
    <div class="hero-score"><div class="bigrec num">${recText(t)}<small>W–L${t.o?'–OTL':''}</small></div><div class="hero-meta">${t.n} ${t.n===1?'game':'games'}<br>Goals ${t.gf}–${t.ga}</div></div>
    <div class="games">${s0.games.map((g,i)=>gameRow(g,'h0-'+i)).join('')}</div>${sessionBox(s0.games)}</section>`;
   const coach=`<section class="card" id="cCoach" aria-label="Coach Finklestein">${coachBlock(rep,true)}</section>`;
-  const cards=`<section class="card" id="cPlayers"><div class="h"><h2>Player report cards</h2><span class="pill i">Tap a player</span></div>${rep?reportCards(parseReport(rep.summary)):'<p class="empty">Report cards appear with the next coach report.</p>'}</section>`;
+  const cards=`<section class="card" id="cPlayers"><div class="h"><h2>Player report cards</h2><span class="pill i">Tap a player</span></div>${rep?reportCards(parseReport(rep.summary),rep.night):'<p class="empty">Report cards appear with the next coach report.</p>'}</section>`;
   const snap=`<section class="card" id="cSnap"><div class="h"><h2>Where we stand</h2><span class="pill">Last ${last10.length} games</span></div>
    <div class="snaprow">${ring(pct,'var(--ice)','Win rate, last '+last10.length+' games')}<div><div style="font-size:26px;font-weight:700" class="num">${recText(t10)}</div><div class="small muted">Goals ${t10.gf}–${t10.ga} · ${f1(t10.gf/c)} for, ${f1(t10.ga/c)} against a game</div></div></div>
    <div class="pips" aria-label="Results, oldest to newest">${ordered.map(g=>`<span class="pip ${g.res.cls}" title="${esc(g.opp)} ${g.us}–${g.th}">${g.res.code==='OTW'?'W':g.res.code==='OTL'?'OL':g.res.code}</span>`).join('')}</div>
@@ -943,7 +980,7 @@ function vCoach(){
   <div class="grid">
    <section class="card s2"><div class="h"><h2>Morning report</h2>${sel}</div>${coachBlock(rep,false)}</section>
    ${recapCard(rep)}
-   <section class="card s2"><div class="h"><h2>Report cards</h2><span class="pill i">Tap a player</span></div>${p&&p.players.length?reportCards(p):'<p class="empty">No player grades in this report.</p>'}</section>
+   <section class="card s2"><div class="h"><h2>Report cards</h2><span class="pill i">Tap a player</span></div>${p&&p.players.length?reportCards(p,rep.night):'<p class="empty">No player grades in this report.</p>'}</section>
    <section class="card s4"><div class="h"><h2>What the numbers say</h2><span class="pill">Career totals</span></div><div class="col2">${notes.map(insRow).join('')}</div></section>
    ${ch.length?`<section class="card s4"><div class="h"><h2>ChelHead insights</h2><span class="pill">Via ChelHead</span></div><div class="col2">${ch.map(i=>insRow({tone:i.trend==='down'?'bad':'good',title:nickText(i.title),metric:i.metric,value:i.value,body:nickText(i.body||'')})).join('')}</div></section>`:''}
   </div>`;
@@ -1867,6 +1904,8 @@ window.addEventListener('hashchange',()=>render(false));
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,a');if(!t)return;
   const d=t.dataset||{};
+  if(t.dataset.flip!=null){const c=t.closest('.fc');if(c){c.classList.toggle('flipped');return}}
+  if(d.ppos){const c=t.closest('.fc');if(c){c.querySelectorAll('.pchips .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===t)));c.querySelectorAll('.ppane').forEach(x=>{x.hidden=x.dataset.pane!==d.ppos});}return}
   if(t.classList.contains('gbtn')||t.classList.contains('pbtn')){
     const open=t.getAttribute('aria-expanded')==='true';t.setAttribute('aria-expanded',String(!open));
     const el=document.getElementById(t.getAttribute('aria-controls'));if(el)el.hidden=open;return}
