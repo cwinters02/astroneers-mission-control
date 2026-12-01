@@ -81,7 +81,20 @@ a{color:inherit}
 .rtile.on{border-color:var(--ice,#63a6dd);box-shadow:0 0 0 1px var(--ice,#63a6dd) inset}
 .rt-h{font-weight:700;font-size:14px}.rt-g{display:flex;gap:10px;align-items:center}.rt-s{font-size:12px;line-height:1.35;opacity:.85}
 .blt{margin:0 0 8px;padding-left:18px;display:grid;gap:4px}.blt li{line-height:1.4}
-.askLog{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px}.askm{display:flex}.askm.u{justify-content:flex-end}.askm span{white-space:pre-line;max-width:88%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.45}.askm.u span{background:var(--accent,#63a6dd);color:#0b1520}.askm.c span{background:rgba(127,150,180,.18)}
+.officePanel{display:flex;flex-direction:column;overflow:hidden;height:min(78vh,620px);padding:0}
+.oh{padding:12px 14px;border-bottom:1px solid var(--line,#34445a);margin:0}.ohl{display:flex;gap:10px;align-items:center}
+.cav{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border-radius:50%;background:#63a6dd;font-size:15px}.cav.big{width:36px;height:36px;font-size:19px}
+.askLog{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px;scroll-behavior:smooth}
+.askm{display:flex;gap:8px;align-items:flex-end;animation:askIn .22s ease-out}.askm.u{justify-content:flex-end}
+.askm span{white-space:pre-line;max-width:82%;padding:9px 12px;border-radius:16px;font-size:13.5px;line-height:1.5}
+.askm.u span{background:#63a6dd;color:#0b1520;border-bottom-right-radius:5px}.askm.c span{background:rgba(127,150,180,.2);border-bottom-left-radius:5px}
+.typing{display:inline-flex;gap:4px;align-items:center;padding:12px 14px!important}.typing b{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.4;animation:askDot 1s infinite}.typing b:nth-child(2){animation-delay:.15s}.typing b:nth-child(3){animation-delay:.3s}
+@keyframes askDot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}
+@keyframes askIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.askchips{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 4px;scrollbar-width:none}.askchips::-webkit-scrollbar{display:none}.askchips .chip{flex:none}
+.askform{display:flex;gap:8px;padding:8px 14px 14px;margin:0}.askform input{flex:1;min-width:0;padding:11px 14px;border-radius:999px;border:1px solid var(--line,#34445a);background:transparent;color:inherit;font:inherit;font-size:16px}
+.askgo{width:44px;height:44px;border-radius:50%;border:0;background:#63a6dd;color:#0b1520;font-size:16px;cursor:pointer;flex:none}
+@media (prefers-reduced-motion:reduce){.askm{animation:none}.typing b{animation:none}}
 .recap{white-space:pre-wrap;word-break:break-word;font:13px/1.5 inherit;font-family:inherit;background:var(--chip);border-radius:12px;padding:14px;margin:0;max-height:420px;overflow:auto;color:var(--body)}
 .chip{border:0;background:var(--chip);padding:8px 14px;border-radius:999px;font-size:12.5px;white-space:nowrap;min-height:36px;display:inline-flex;align-items:center;gap:7px}
 .chip[aria-pressed=true]{background:var(--solid);color:#fff}
@@ -975,34 +988,61 @@ function askOpp(){
   const c=s.games.map(x=>({x,c:gameCtx(x)})).filter(y=>y.c.od!=null).sort((a,b)=>a.c.od-b.c.od)[0];
   return c?`Toughest opponent last night: ${c.x.opp} (Div ${c.c.od}, we are Div ${c.c.ud}). Div 1 is the best.`:'No division info on last night\'s opponents.'}
 function askSlot(){const z=goalieBench().zone;const n0=coachNotes().find(x=>/slot/i.test(x.title));return (n0?n0.body+' ':'')+(z&&z.slotSv!=null?`Gumbo stops ${f1(z.slotSv*100)}% from the slot vs ${f1(z.outSv*100)}% from the perimeter.`:'')}
-function coachAnswer(q){
-  q=String(q||'').trim();if(!q)return '';
-  const L=q.toLowerCase(),p=askFindPlayer(L);
-  if(/how (do|does|are)\b.*(grade|graded|rating|rated|work|calculat)|grading|how .*grade/.test(L)&&!p)return askHow();
-  if(p&&/(why|how come|explain|what.*(grade|rating)|grade)/.test(L)&&!/(goal|assist|point|shot|hit|block)s?\b/.test(L.replace(/grade/g,'')))return askGradeWhy(p);
-  if(/(work on|improve|better|fix|tips?|advice|get better|raise)/.test(L)){if(p)return askWork(p);return askNext()}
-  if(/(star|mvp|best|top player|who won)/.test(L)&&!p)return askStar();
-  if(/(last night|last game|yesterday|how.*(we|did|was)|record|result)/.test(L)&&!p)return askLastNight();
-  if(/(next game|focus|plan)/.test(L))return askNext();
-  if(/(slot|high danger|shot map|where.*(score|goals)|location)/.test(L))return askSlot();
-  if(/(opponent|opp|division|div\b|toughest|hardest)/.test(L))return askOpp();
-  if(p)return /(grade|rating|overall|ovr)/.test(L)?askGradeWhy(p):askStat(p,L);
-  if(/(team|club).*(goal|record)|how many (wins|games)/.test(L)){const T=tally(SESS.flatMap(x=>x.games));return `Tracked record: ${T.w}-${T.l}${T.o?'-'+T.o:''}, goals ${T.gf}-${T.ga}.`}
-  return `I can answer questions about grades, stats and last night. Try: "${ASK_SUGG.slice(0,4).join('", "')}".`}
+function coachRaw(q){
+  q=String(q||'').trim();if(!q)return {k:'none',t:''};
+  const L=q.toLowerCase(),p=askFindPlayer(L),R=(k,pp,t)=>({k,p:pp,t});
+  if(/how (do|does|are)\b.*(grade|graded|rating|rated|work|calculat)|grading|how .*grade/.test(L)&&!p)return R('how',null,askHow());
+  if(p&&/(why|how come|explain|what.*(grade|rating)|grade)/.test(L)&&!/(goal|assist|point|shot|hit|block)s?\b/.test(L.replace(/grade/g,'')))return R('grade',p,askGradeWhy(p));
+  if(/(work on|improve|better|fix|tips?|advice|get better|raise)/.test(L)){if(p)return R('work',p,askWork(p));return R('next',null,askNext())}
+  if(/(star|mvp|best|top player|who won)/.test(L)&&!p)return R('star',null,askStar());
+  if(/(last night|last game|yesterday|how.*(we|did|was)|record|result)/.test(L)&&!p)return R('last',null,askLastNight());
+  if(/(next game|focus|plan)/.test(L))return R('next',null,askNext());
+  if(/(slot|high danger|shot map|where.*(score|goals)|location)/.test(L))return R('slot',null,askSlot());
+  if(/(opponent|opp|division|div\b|toughest|hardest)/.test(L))return R('opp',null,askOpp());
+  if(p)return /(grade|rating|overall|ovr)/.test(L)?R('grade',p,askGradeWhy(p)):R('stat',p,askStat(p,L));
+  if(/(team|club).*(goal|record)|how many (wins|games)/.test(L)){const T=tally(SESS.flatMap(x=>x.games));return R('team',null,`Tracked record: ${T.w}-${T.l}${T.o?'-'+T.o:''}, goals ${T.gf}-${T.ga}.`)}
+  return R('none',null,'')}
+function coachAnswer(q){const r=coachRaw(q);return r.t||`I can answer questions about grades, stats and last night. Try: "${ASK_SUGG.slice(0,4).join('", "')}".`}
+/* Coach's voice: straight talk. Praise when it is earned, blunt when it is not. */
+function coachTier(r){
+  if(r.p){const g=askLastGrade(r.p);if(g){const sc=g.row.score;return sc>=85?'good':sc>=72?'ok':sc>=62?'poor':'bad'}}
+  if(r.k==='last'||r.k==='star'||r.k==='next'){const G=computeGrades(),g=G[G.length-1];if(g&&g.record){const m=String(g.record).match(/(\d+)\D+(\d+)/);if(m){const w=+m[1],l=+m[2];return w>l?'good':w===l?'ok':l-w>=2?'bad':'poor'}}}
+  return 'ok'}
+function coachSay(q){
+  const r=coachRaw(q);
+  if(!r.t)return `I'm not sure I follow. Ask me about a player's grade, what to work on, how we did last night or what we're focusing on next.\n• Try: "${ASK_SUGG[0]}" or "${ASK_SUGG[3]}"`;
+  const t=coachTier(r),h=hash(q+(S.askLog||[]).length),nm=r.p?r.p.nick.split(' ')[0]:'',pk=(a)=>pick(a,h);
+  const I={
+   grade:{good:[`${nm} earned it. Here's why.`,`Good night from ${nm}. Here's the breakdown.`],ok:[`Fair question. Here's how I saw ${nm}'s night.`,`Let me walk you through ${nm}'s grade.`],poor:[`I'll be straight with you: ${nm} wasn't good enough. Here's why.`,`${nm}'s night was below where it needs to be. Here's the tape.`],bad:[`That was a bad night from ${nm}, plain and simple. Here's what happened.`,`Honestly? Unacceptable from ${nm}. Look at this.`]},
+   work:{good:[`${nm} is playing well, but there's always something. Here's what I want.`],ok:[`Here's what I'd like to see from ${nm}.`],poor:[`Here's where ${nm} has to be a lot better.`,`${nm} knows it. These are the things that have to change.`],bad:[`${nm} has to fix this, and fast. Here's the list.`,`I'm not going to sugarcoat it. ${nm} has real work to do.`]},
+   stat:{good:[`${nm}'s numbers are doing the talking.`],ok:[`Here's where ${nm} sits.`],poor:[`Here are the numbers. They're not where I want them.`],bad:[`The numbers don't lie, and these aren't good enough.`]},
+   last:{good:[`Pleased with the group. Here's how it went.`],ok:[`Mixed bag. Here's where we landed.`],poor:[`We weren't good enough. Here's where we landed.`],bad:[`That was not our standard, and I won't pretend it was. Here's the damage.`,`Bad night. It starts with me, but the group has to be better too.`]},
+   star:{good:[`A few guys stood out. Here they are.`],ok:[`Here's who I liked.`],poor:[`Not many guys earned a pat on the back, but here are the best of it.`],bad:[`It was a rough night across the board, but these three were the best of it.`]},
+   next:{good:[`We keep doing what we're doing. Here's the focus.`],ok:[`Here's the focus going into the next one.`],poor:[`Here's what has to be fixed before the next one.`],bad:[`Here's what has to change before we play again. No excuses.`]},
+   slot:{good:[`Here's what the shot map tells me.`],ok:[`Here's what the shot map tells me.`],poor:[`Here's what the shot map tells me.`],bad:[`Here's what the shot map tells me.`]},
+   opp:{good:[`Here's who we faced.`],ok:[`Here's who we faced.`],poor:[`Here's who we faced.`],bad:[`Here's who we faced.`]},
+   team:{good:[`Here's the record.`],ok:[`Here's the record.`],poor:[`Here's the record.`],bad:[`Here's the record.`]},
+   how:{good:[`Here's how we evaluate you guys.`],ok:[`Here's how we evaluate you guys.`],poor:[`Here's how we evaluate you guys.`],bad:[`Here's how we evaluate you guys.`]}
+  };
+  const O={good:[`Keep it going. One game at a time.`,`That's the standard. Do it again.`],ok:[`We'll look at the video and keep working.`,`Plenty to build on. Back to work.`],poor:[`That has to be better, and it's on everybody to fix it.`,`I expect more. We'll go through the video together.`],bad:[`I expect a lot more next time. Nobody's job is safe if this keeps up.`,`That's not who we are. Fix it.`]};
+  const intro=pk((I[r.k]||I.stat)[t]||['']),outro=(r.k==='how'||r.k==='opp'||r.k==='team'||r.k==='slot')?'':pk(O[t]);
+  return [intro,r.t,outro].filter(Boolean).join('\n')}
 function officeBody(){
-  const log=(S.askLog||[]).map(m=>`<div class="askm ${m.who}"><span>${esc(m.t)}</span></div>`).join('');
-  return `<div class="oh"><b>🗂️ Coach's Office</b><button class="oclose" data-office="0" aria-label="Close">✕</button></div>
-   <p class="small muted" style="margin:0 0 8px">Ask about your grade, your stats, last night or what to work on. Answers come from the box scores.</p>
-   <div class="askLog" aria-live="polite">${log||'<p class="small muted" style="margin:0">Tap a question or type your own.</p>'}</div>
-   <div class="chips" style="margin:8px 0">${ASK_SUGG.map(x=>`<button class="chip" data-ask="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-   <form id="askForm" style="display:flex;gap:8px"><input id="askq" type="text" autocomplete="off" placeholder="Ask the Coach's Office…" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#34445a);background:transparent;color:inherit;font:inherit"><button class="chip" type="submit" aria-pressed="true">Ask</button></form>`}
+  const log=(S.askLog||[]).map(m=>m.who==='c'?`<div class="askm c"><i class="cav" aria-hidden="true">🎙️</i><span>${esc(m.t)}</span></div>`:`<div class="askm u"><span>${esc(m.t)}</span></div>`).join('');
+  const hello=`<div class="askm c"><i class="cav" aria-hidden="true">🎙️</i><span>Come on in. Ask me about a grade, a stat, last night or what we're working on. I'll give it to you straight.</span></div>`;
+  const typing=S.askTyping?`<div class="askm c"><i class="cav" aria-hidden="true">🎙️</i><span class="typing" aria-label="Coach is typing"><b></b><b></b><b></b></span></div>`:'';
+  return `<div class="oh"><div class="ohl"><i class="cav big" aria-hidden="true">🎙️</i><div><b>Coach's Office</b><div class="small muted">Coach Finklestein</div></div></div><button class="oclose" data-office="0" aria-label="Close">✕</button></div>
+   <div class="askLog" id="askLog" aria-live="polite">${hello}${log}${typing}</div>
+   <div class="askchips">${ASK_SUGG.map(x=>`<button class="chip" data-ask="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+   <form id="askForm" class="askform"><input id="askq" type="text" autocomplete="off" placeholder="Ask Coach…" ${S.askTyping?'':''}><button class="askgo" type="submit" aria-label="Send">➤</button></form>`}
 function officeDraw(focus){const p=document.getElementById('officePanel'),b=document.getElementById('officeBtn');if(!p||!b)return;
-  p.hidden=!S.officeOpen;b.hidden=!!S.officeOpen;if(S.officeOpen){p.innerHTML=officeBody();const l=p.querySelector('.askLog');if(l)l.scrollTop=l.scrollHeight;if(focus){const i=document.getElementById('askq');if(i)i.focus()}}}
+  p.hidden=!S.officeOpen;b.hidden=!!S.officeOpen;if(S.officeOpen){p.innerHTML=officeBody();const l=p.querySelector('.askLog');if(l)l.scrollTop=l.scrollHeight;if(focus&&!matchMedia('(pointer:coarse)').matches){const i=document.getElementById('askq');if(i)i.focus()}}}
 function officeInit(){
   if(document.getElementById('officeBtn'))return;
   const b=document.createElement('button');b.id='officeBtn';b.className='officeBtn';b.dataset.office='1';b.innerHTML='🗂️ Coach\'s Office';document.body.appendChild(b);
   const p=document.createElement('section');p.id='officePanel';p.className='officePanel';p.hidden=true;p.setAttribute('role','dialog');p.setAttribute('aria-label',"Coach's Office");document.body.appendChild(p)}
-function askSubmit(q){q=String(q||'').trim();if(!q)return;S.askLog=(S.askLog||[]).concat([{who:'u',t:q},{who:'c',t:coachAnswer(q)}]).slice(-12);officeDraw(true)}
+function askSubmit(q){q=String(q||'').trim();if(!q||S.askTyping)return;S.askLog=(S.askLog||[]).concat([{who:'u',t:q}]).slice(-14);S.askTyping=true;officeDraw(true);
+  const ans=coachSay(q);setTimeout(()=>{S.askTyping=false;S.askLog=(S.askLog||[]).concat([{who:'c',t:ans}]).slice(-14);officeDraw(true)},550+Math.min(900,ans.length*3))}
 function recapCard(rep){
   const t=recapText(rep);if(!t)return '';
   return `<section class="card s2" id="cRecap"><div class="h"><h2>Text for the team</h2><span class="pill i">Copy and send</span></div>
@@ -1409,7 +1449,7 @@ function computeGrades(){
   });
   return out;
 }
-window.AST={computeGrades:()=>computeGrades(),ask:q=>coachAnswer(q),gb:()=>goalieBench()};
+window.AST={computeGrades:()=>computeGrades(),ask:q=>coachAnswer(q),say:q=>coachSay(q),gb:()=>goalieBench()};
 
 /* ---------- STAT SCOPE: last 5 (default), last 10, career ---------- */
 S.scope='l5';
