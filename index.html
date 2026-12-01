@@ -898,13 +898,14 @@ function recapText(rep){
   const lines=[];
   lines.push(head);
   lines.push([date,scLine].filter(Boolean).join(' · '));
-  if(games.length){lines.push('');games.forEach(g=>lines.push(g))}
+  const qs=sents(pr.intro||'').slice(0,2).join(' ');
+  if(qs)lines.push('',`🎙 Coach: “${qs}”`);
   lines.push('');
   pr.players.forEach(p=>{
     const nick=p.name.split(' ')[0];
     const em=p.emoji||'🏒';
     if(/N\/A/.test(p.grade)){lines.push(`${em} ${nick} · no game (OVR ${p.overall})`);lines.push('');return}
-    if((p.bullets&&p.bullets.length)||p.stat){lines.push(`${em} ${nick}${/\((Goalie|Skater)\)/.test(p.name)?' ('+(/Goalie/.test(p.name)?'G':'S')+')':''} · OVR ${p.overall}${p.delta?' '+p.delta:''}`);if(p.stat)lines.push('• '+p.stat);p.bullets.forEach(b=>lines.push('• '+b));if(p.next)lines.push('Next: '+p.next.replace(/\.$/,''));lines.push('');return}
+    if((p.bullets&&p.bullets.length)||p.stat){lines.push(`${em} ${nick}${/\((Goalie|Skater)\)/.test(p.name)?' ('+(/Goalie/.test(p.name)?'G':'S')+')':''} · ${p.grade} · OVR ${p.overall}${p.delta?' '+p.delta:''}`);if(p.stat)lines.push(p.stat);if(p.next)lines.push('Work on: '+p.next.charAt(0).toUpperCase()+p.next.slice(1).replace(/\.$/,''));lines.push('');return}
     const ss=sents(p.body);
     const stat=ss.find(x=>/\d/.test(x)&&/(points|saves|goals)/i.test(x));
     const crit=ss.find(x=>/^The critique:/i.test(x));
@@ -915,9 +916,7 @@ function recapText(rep){
     if(cr2&&!dup)lines.push(cr2.length>110?cr2.slice(0,cr2.lastIndexOf(' ',110))+'…':cr2);
     if(p.next)lines.push('Next: '+p.next.replace(/\.$/,''));
     lines.push('')});
-  if(pr.stars.length)lines.push('🌟 '+pr.stars.map(x=>x.replace(/\s*—.*$/,'').replace(/\..*$/,'')).join(' > '));
-  const nx=(pr.next||'').split(/,\s*/).slice(0,2).join(', ');
-  if(nx)lines.push('🎯 Next game: '+nx.replace(/\.$/,''));
+  if(pr.stars.length){lines.push('🌟 3 STARS');pr.stars.forEach((x,i)=>{const m=x.match(/^(.+?)\s—\s*Night Grade (\S+?),\s*(.+?)\.?$/);lines.push(m?`${i+1}. ${m[1]} · ${m[2]} · ${m[3]}`:`${i+1}. ${x.replace(/\.$/,'')}`)})}
   lines.push('');lines.push('📊 '+SITE_URL);
   return lines.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
 }
