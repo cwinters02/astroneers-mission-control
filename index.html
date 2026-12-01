@@ -1698,7 +1698,7 @@ function overallRaw(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v12';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v13';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -1733,7 +1733,16 @@ function buildReport(night){
   const l1b=gStar?` ${short(gStar.p)} was outstanding, ${gStar.sv} saves on ${gStar.sh} shots (${f1(gStar.sp)}%). He gave us a chance to win.${hero&&hero.pts>=5?` Up front, ${short(hero.p)} was dangerous with ${hero.pts} points (${hero.gs}G, ${hero.as}A).`:''}`:hero&&hero.pts>0?` ${short(hero.p)} ${win?'was a difference-maker':'was one of the few bright spots'}: ${hero.gs} goal${hero.gs===1?'':'s'}, ${hero.as} assist${hero.as===1?'':'s'}, ${hero.pts} points.`:'';
   const tp=!gStar&&hero&&hero.top&&hero.top.pts>=3?` He had ${hero.top.pts} of them against ${hero.top.gm.opp} in the ${score(hero.top.gm)}${hero.top.gm.res.ot?' overtime':''} ${hero.top.gm.res.w?'win':'loss'}.`:'';
   const prob=gvAll>tkAll?pick([` Puck management has to be better: ${gvAll} giveaways to ${tkAll} takeaways. That's what we'll work on.`,` We gave it away ${gvAll} times and took it ${tkAll}. Simple plays, we have to take care of the puck.`],h+3):` I liked our puck management, ${tkAll} takeaways to ${gvAll} giveaways. We kept it simple and made good decisions.`;
-  const lede=l1+l1b+tp+prob;
+  /* straight talk: harsher when the night was bad, and he names the worst performer */
+  const gl=[];P.forEach(p=>{const r=G.rows[p.key];if(r)gl.push({p,sc:r.score,gr:r.grade});const a=G.alt&&G.alt[p.key];if(a)gl.push({p:PALT[p.key]||p,sc:a.score,gr:a.grade})});
+  const avg=gl.length?gl.reduce((t,x)=>t+x.sc,0)/gl.length:78,lossN=T.l+T.o,blow=s.games.filter(g=>!g.res.w&&g.th-g.us>=4).length;
+  const tier=win&&avg>=80?'great':win?'good':split?'mixed':(avg<72||blow>=2||lossN-T.w>=3)?'bad':'poor';
+  const worst=[...gl].sort((a,b)=>a.sc-b.sc)[0];
+  const wn=worst?short(worst.p):'';
+  const harsh=worst&&worst.sc<72?(tier==='bad'||tier==='poor'?pick([` ${wn} was not good enough. A ${worst.gr} doesn't cut it and he knows it.`,` I'll be honest, ${wn} was a liability tonight. That has to change.`,` ${wn} has to be better. I expect more, plain and simple.`],h+5):pick([` ${wn} has to be better, and I told him so.`,` ${wn} wasn't at the level we need. We'll fix it.`],h+5)):'';
+  const blowTxt=blow>=1&&!win?pick([` Getting beat by four or more is unacceptable.`,` We got run out of the building in ${blow===1?'one game':blow+' games'}. That is not who we are.`],h+7):'';
+  const praise=tier==='great'&&gl.length?(()=>{const b=[...gl].sort((a,c)=>c.sc-a.sc)[0];return b&&b.sc>=88&&!(gStar&&gStar.p.key===b.p.key)?` ${short(b.p)} was excellent. That's how you do it.`:''})():'';
+  const lede=l1+l1b+tp+prob+(tier==='great'?praise:harsh+blowTxt);
   /* details */
   const wins=s.games.filter(g=>g.res.w).sort((x,y)=>(y.us-y.th)-(x.us-x.th)),loss=s.games.filter(g=>!g.res.w).sort((x,y)=>(y.th-y.us)-(x.th-x.us));
   const dt=[];
