@@ -202,7 +202,7 @@ details[open]>summary::before{content:"–"}
 .fc.fl .fcin{transform:rotateY(90deg);opacity:.2}
 .pbtn0{display:flex;align-items:center;gap:10px;padding:12px 14px 4px}.pbtn0 .pname{flex:1;font-weight:700;font-size:16px}
 .pmore{padding:0 14px 14px}.rhead{display:flex;justify-content:flex-start;gap:10px;align-items:center;margin:2px 0 8px}.rovr{font-size:13px;color:var(--muted)}.rovr b{color:var(--cream);font-size:26px;margin-left:4px}.rdel{font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px;background:var(--card);color:var(--muted)}.rdel.up{color:var(--goodText);background:rgba(99,166,221,.18)}.rdel.dn{color:var(--badText);background:rgba(236,68,61,.18)}
-.rchips{margin:0 0 8px}.nxt{margin-top:6px}
+.rchips{margin:0 0 8px}.posg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pg{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:4px 10px 4px 12px;font-size:12.5px}.pg b{font-weight:700}.pg small{color:var(--muted)}.pg .grade{min-width:24px;height:22px;font-size:12px;font-style:normal;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}.nxt{margin-top:6px}
 .fch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
 .flipbtn{background:rgba(127,150,180,.18);border:0;color:inherit;border-radius:999px;padding:7px 12px;font:600 12px/1 inherit;cursor:pointer;min-height:32px}
 .pchips{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px}
@@ -667,8 +667,8 @@ function parseReport(txt){
     const m=ls[0].match(/^(.*?)\s*·\s*Night Grade\s+(\S+)\s*·\s*Astroneers Overall\s+(\d+)(?:\s*\(([+−\-±]\d*)\))?/u);
     if(m){
       const emo=(m[1].match(/^[^\p{L}\p{N}]+/u)||[''])[0].trim();
-      const p={emoji:emo,name:m[1].replace(/^[^\p{L}\p{N}]+/u,'').trim(),grade:m[2],overall:m[3],delta:(m[4]||'').replace('-','−'),body:[],bullets:[],stat:'',next:'',quote:''};
-      ls.slice(1).forEach(l=>{if(isQ(l))p.quote=clean(l);else if(/^Next (skate|game):/i.test(l))p.next=l.replace(/^Next (skate|game):\s*/i,'');else if(/^[•\-]\s*📊/u.test(l))p.stat=l.replace(/^[•\-]\s*📊\s*/u,'');else if(/^[•\-]\s/.test(l))p.bullets.push(l.replace(/^[•\-]\s*/,''));else p.body.push(l)});
+      const p={emoji:emo,name:m[1].replace(/^[^\p{L}\p{N}]+/u,'').trim(),grade:m[2],overall:m[3],delta:(m[4]||'').replace('-','−'),body:[],bullets:[],stat:'',posg:[],next:'',quote:''};
+      ls.slice(1).forEach(l=>{if(isQ(l))p.quote=clean(l);else if(/^Next (skate|game):/i.test(l))p.next=l.replace(/^Next (skate|game):\s*/i,'');else if(/^[•\-]\s*🏷/u.test(l))p.posg=l.replace(/^[•\-]\s*🏷\s*/u,'').split(' · ').map(x=>{const m=x.match(/^(\S+) (\S+) \((\d+), (\d+) GP\)/);return m?{pos:m[1],grade:m[2],score:m[3],n:m[4]}:null}).filter(Boolean);else if(/^[•\-]\s*📊/u.test(l))p.stat=l.replace(/^[•\-]\s*📊\s*/u,'');else if(/^[•\-]\s/.test(l))p.bullets.push(l.replace(/^[•\-]\s*/,''));else p.body.push(l)});
       p.body=p.body.join(' ');out.players.push(p);return}
     if(/THREE STARS/i.test(ls[0])){ls.slice(1).forEach(l=>{if(isQ(l))out.starsQuote=clean(l);else{const mm=l.match(/^\d\.\s*(.+)$/);if(mm)out.stars.push(mm[1])}});return}
     if(/THE NEXT (SKATE|GAME)/i.test(ls[0])){out.next=ls.slice(1).join(' ');return}
@@ -813,7 +813,7 @@ function reportCards(p,night){
     const dflt=list.find(x=>roleOf(x)==='C')||(base&&base.isG?list.find(x=>roleOf(x)==='G')||list[0]:list[0]);
     const pane=pl=>{const on=pl===dflt;
       const ins=pl.bullets&&pl.bullets.length?`<ul class="blt">${pl.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:(pl.body?`<p>${esc(pl.body)}</p>`:(pl.quote?`<p>“${esc(pl.quote)}”</p>`:''));
-      return `<div class="rpane" data-role="${roleOf(pl)}"${on?'':' hidden'}><div class="rhead"><span class="rovr">Overall <b>${esc(pl.overall||'–')}</b></span>${pl.delta?`<span class="rdel ${/^\+/.test(pl.delta)?'up':/^[−-]/.test(pl.delta)?'dn':''}" aria-label="Change since last game night">${/^\+/.test(pl.delta)?'▲':/^[−-]/.test(pl.delta)?'▼':'●'} ${esc(pl.delta)}</span>`:''}</div>${ins}${pl.next?`<p class="nxt"><b>Next game:</b> ${esc(pl.next)}</p>`:''}</div>`};
+      return `<div class="rpane" data-role="${roleOf(pl)}"${on?'':' hidden'}><div class="rhead"><span class="rovr">Overall <b>${esc(pl.overall||'–')}</b></span>${pl.delta?`<span class="rdel ${/^\+/.test(pl.delta)?'up':/^[−-]/.test(pl.delta)?'dn':''}" aria-label="Change since last game night">${/^\+/.test(pl.delta)?'▲':/^[−-]/.test(pl.delta)?'▼':'●'} ${esc(pl.delta)}</span>`:''}</div>${pl.posg&&pl.posg.length?`<div class="posg" aria-label="Grade by position">${pl.posg.map(x=>`<span class="pg"><b>${esc(x.pos)}</b><i class="grade ${gcls(x.grade)}">${esc(x.grade)}</i><small>${esc(x.n)} GP</small></span>`).join('')}</div>`:''}${ins}${pl.next?`<p class="nxt"><b>Next game:</b> ${esc(pl.next)}</p>`:''}</div>`};
     const rchips=dual?`<div class="chips pchips rchips" role="group" aria-label="Switch role">${list.map(pl=>`<button class="chip" type="button" data-crole="${roleOf(pl)}" aria-pressed="${pl===dflt}">${roleOf(pl)==='C'?'⚖️ Combined':roleOf(pl)==='G'?'🥅 Goalie':'🏒 Skater'}</button>`).join('')}</div>`:'';
     const nick=base?base.nick.split(' ')[0]:gr.first;
     return `<div class="prep fc"><div class="fcin">
@@ -1101,6 +1101,7 @@ function roleBar(p){
     return `<button class="rtile${on?' on':''}" type="button" data-role="${isG?'G':'S'}" aria-pressed="${on}"><span class="rt-h">${isG?'🥅 Goalie':'🏒 Skater'}</span>${g?`<span class="rt-g"><span class="grade ${gcls(g.row.grade)}">${esc(g.row.grade)}</span><span class="rt-s"><b>${g.ov??'–'}</b> overall<br>${esc(shortDay(g.night))}: ${g.row.score}</span></span>`:'<span class="rt-s">No graded nights yet</span>'}</button>`};
   const base=P.find(x=>x.key===p.key),skater=base.isG?alt:base,goalie=base.isG?base:alt;
   return `<section class="card rolebar"><div class="h"><h2>${esc(base.nick.split(' ')[0])} plays both</h2><span class="pill i">Tap to flip</span></div><div class="rtiles">${tile(skater,cur==='S')}${tile(goalie,cur==='G')}</div></section>`}
+function posGrades(p){const out={};try{const G=computeGrades();for(let i=0;i<G.length;i++){const r=(p.alt?G[i].alt:G[i].rows)[p.key];if(r&&r.byPos)Object.keys(r.byPos).forEach(k=>{out[k]=Object.assign({night:G[i].night},r.byPos[k])})}}catch(e){}return out}
 function posBar(p){
   if(p.isG)return '';
   const L=LOG[p.key]||{sk:[]},cnt={};L.sk.filter(x=>isActive(x.r)).forEach(x=>{cnt[x.r.position]=(cnt[x.r.position]||0)+1});
@@ -1108,7 +1109,7 @@ function posBar(p){
   if(!keys.length)return '';
   const cur=(S.pos&&S.pos[p.key])||'';
   const chip=(k,l)=>`<button class="chip" type="button" data-pos="${k}" aria-pressed="${cur===k}">${l}</button>`;
-  return `<section class="card posbar"><div class="h"><h2>Stats by position</h2><span class="pill i">Tracked games</span></div><div class="chips" role="group" aria-label="Position">${chip('','All positions')}${keys.map(k=>chip(k,POSLBL[k]+' · '+cnt[k])).join('')}</div><div class="chips" role="group" aria-label="Stat range" style="margin-top:8px">${['l5','l10','career'].map(k=>`<button class="chip" type="button" data-sc="${k}" aria-pressed="${S.scope===k}">${SCOPE_LBL[k]}</button>`).join('')}</div><p class="small muted" style="margin:8px 0 0">${cur?`${esc(POSFULL[POSLBL[cur]])} only, from ${S.scope==='career'?'every':'the '+SCOPE_LBL[S.scope].toLowerCase()}`+' tracked 3v3 game at that spot. A dash means EA did not record it. Radar and league bars stay career.':'Pick a spot to see only the games played there.'}</p></section>`}
+  return `<section class="card posbar"><div class="h"><h2>Stats by position</h2><span class="pill i">Tracked games</span></div><div class="chips" role="group" aria-label="Position">${chip('','All positions')}${keys.map(k=>chip(k,POSLBL[k]+' · '+cnt[k])).join('')}</div>${(()=>{const pg=posGrades(p);const ks=keys.filter(k=>pg[k]);return ks.length?`<div class="posg" style="margin-top:10px" aria-label="Latest grade by position">${ks.map(k=>`<span class="pg"><b>${POSLBL[k]}</b><i class="grade ${gcls(pg[k].grade)}">${esc(pg[k].grade)}</i><small>${esc(shortDay(pg[k].night))}</small></span>`).join('')}</div>`:''})()}<div class="chips" role="group" aria-label="Stat range" style="margin-top:8px">${['l5','l10','career'].map(k=>`<button class="chip" type="button" data-sc="${k}" aria-pressed="${S.scope===k}">${SCOPE_LBL[k]}</button>`).join('')}</div><p class="small muted" style="margin:8px 0 0">${cur?`${esc(POSFULL[POSLBL[cur]])} only, from ${S.scope==='career'?'every':'the '+SCOPE_LBL[S.scope].toLowerCase()}`+' tracked 3v3 game at that spot. A dash means EA did not record it. Radar and league bars stay career.':'Pick a spot to see only the games played there.'}</p></section>`}
 function vPlayers(){
   if(!S.sel||!P.find(x=>x.key===S.sel))S.sel=(SK.slice().sort((a,b)=>b.pts-a.pts)[0]||P[0]).key;
   const p=viewP(S.sel),L=LOG[p.key],peers=p.isG?GK:SK;const fin=!!S.flipIn;S.flipIn=false;
@@ -1426,7 +1427,7 @@ function computeGrades(){
         const parts=[];const sig=goalieSignal(gr.map(r=>({r,g:rowG.get(r)})),B,parts)??0;
         const score=clamp(Math.round(78+25*sig),0,99);
         hist[p.key].push({goalie:true,sv,sh});
-        return {score,grade:letter(score),n:gr.length,prov:gr.length<5,detail:`${sv} saves on ${sh} shots (${(sv/sh*100).toFixed(1)}%)`,personal:null,parts,role:'G'}};
+        return {score,grade:letter(score),n:gr.length,prov:gr.length<5,detail:`${sv} saves on ${sh} shots (${(sv/sh*100).toFixed(1)}%)`,personal:null,parts,role:'G',byPos:{goalie:{score,grade:letter(score),n:gr.length}}}};
       const doS=()=>{
         const act=rows.filter(r=>r.position!=='goalie'&&isActive(r));
         if(!act.length)return null;
@@ -1442,10 +1443,13 @@ function computeGrades(){
         else{const others=[];P.forEach(q=>{if(q.key!==p.key&&!q.isG)hist[q.key].filter(x=>!x.goalie).forEach(x=>others.push(x))});if(others.length>=3){pool=avg(others);src='team'}}
         if(pool)pers=skaterSignal(act.map(r=>({r,b:pool,role:rkey(r.position)})));
         const blend=pers==null?league:.8*league+.2*pers;
+        /* a grade for each position played that night */
+        const byPos={};const grpL={};lg.forEach(x=>{(grpL[x.r.position]=grpL[x.r.position]||[]).push(x)});
+        Object.keys(grpL).forEach(k=>{const lv=skaterSignal(grpL[k]);if(lv==null)return;const pv=pool?skaterSignal(grpL[k].map(x=>({r:x.r,b:pool,role:x.role}))):null;const bl=pv==null?lv:.8*lv+.2*pv;const sc2=clamp(Math.round(78+25*bl),0,99);byPos[k]={score:sc2,grade:letter(sc2),n:grpL[k].length}});
         const score=clamp(Math.round(78+25*blend),0,99);
         const tot=act.reduce((a,r)=>({g:a.g+n(r.skgoals),a:a.a+n(r.skassists),t:a.t+n(r.sktakeaways),v:a.v+n(r.skgiveaways)}),{g:0,a:0,t:0,v:0});
         act.forEach(r=>hist[p.key].push({r}));
-        return {score,grade:letter(score),n:act.length,prov:act.length<5,detail:`${tot.g} G, ${tot.a} A, ${tot.t} takeaways, ${tot.v} giveaways in ${act.length} games`,personal:src,parts,role:'S'}};
+        return {score,grade:letter(score),n:act.length,prov:act.length<5,detail:`${tot.g} G, ${tot.a} A, ${tot.t} takeaways, ${tot.v} giveaways in ${act.length} games`,personal:src,parts,role:'S',byPos}};
       const g=doG(),sk=doS();
       const main=p.isG?g:sk,alt=p.isG?sk:g;
       if(main)res.rows[p.key]=main;
@@ -1704,7 +1708,7 @@ function overallRaw(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v18';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v19';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -1861,21 +1865,22 @@ function buildReport(night){
     return {stat,bul,next:nx,sv,sh};
   }
   const lastIns={};
-  const cardOut=(hd,r)=>`${hd}\n• 📊 ${r.stat}\n${r.bul.map(b=>'• '+b).join('\n')}\nNext game: ${r.next}`;
+  const posLine=g=>{if(!g||!g.byPos)return '';const ks=Object.keys(g.byPos);return ks.length?`\n• 🏷 ${ks.map(k=>`${POSLBL[k]||k} ${g.byPos[k].grade} (${g.byPos[k].score}, ${g.byPos[k].n} GP)`).join(' · ')}`:''};
+  const cardOut=(hd,r,g)=>`${hd}\n• 📊 ${r.stat}${posLine(g)}\n${r.bul.map(b=>'• '+b).join('\n')}\nNext game: ${r.next}`;
   P.forEach(p=>{
     const g=G.rows[p.key],rows=NR[p.key];
     if(!g){if(!rows.some(r=>isActive(r)||n(r.glshots)>0)){cards.push(`${EM[p.key]||'🏒'} ${p.nick} · Night Grade N/A · Astroneers Overall ${overallAt(p,night)??'N/A'}\nNo recorded appearance this night, so no grade. If you are out, tell the group before first puck drop so we can set the lineup.`)}return}
     const ov=overallAt(p,night),hd=`${EM[p.key]||'🏒'} ${p.nick} · Night Grade ${g.grade} · Astroneers Overall ${ov??'N/A'}${dTxt(p)}`;
-    if(p.isG){const r=gkIns(p,g,p);lastIns[p.key+'G']=r;cards.push(cardOut(hd,r));grades.push({p,g,line:`${r.sv}/${r.sh} saves`});return}
+    if(p.isG){const r=gkIns(p,g,p);lastIns[p.key+'G']=r;cards.push(cardOut(hd,r,g));grades.push({p,g,line:`${r.sv}/${r.sh} saves`});return}
     if(!sk.find(q=>q.p.key===p.key))return;
-    const r=skIns(p,g,p);lastIns[p.key+'S']=r;cards.push(cardOut(hd,r));grades.push({p,g,pts:r.pts,gs:r.gs,as:r.as});
+    const r=skIns(p,g,p);lastIns[p.key+'S']=r;cards.push(cardOut(hd,r,g));grades.push({p,g,pts:r.pts,gs:r.gs,as:r.as});
   });
   /* second role: Moose in net / Gumbo skating, graded separately */
   P.forEach(p=>{
     const ap=PALT[p.key],ag=G.alt&&G.alt[p.key];if(!ap||!ag)return;
     const ov=overallAt(ap,night),hd=`${EM[p.key]||'🏒'} ${p.nick.split(' ')[0]} (${ap.isG?'Goalie':'Skater'}) · Night Grade ${ag.grade} · Astroneers Overall ${ov??'N/A'}${dTxt(ap)}`;
-    if(ap.isG){const r=gkIns(ap,ag,ap);lastIns[p.key+'G']=r;cards.push(cardOut(hd,r));grades.push({p:ap,g:ag,line:`in net, ${r.sv}/${r.sh} saves`})}
-    else{const r=skIns(ap,ag,ap);lastIns[p.key+'S']=r;cards.push(cardOut(hd,r));grades.push({p:ap,g:ag,line:`as a skater, ${r.pts} points (${r.gs}G, ${r.as}A)`})}
+    if(ap.isG){const r=gkIns(ap,ag,ap);lastIns[p.key+'G']=r;cards.push(cardOut(hd,r,ag));grades.push({p:ap,g:ag,line:`in net, ${r.sv}/${r.sh} saves`})}
+    else{const r=skIns(ap,ag,ap);lastIns[p.key+'S']=r;cards.push(cardOut(hd,r,ag));grades.push({p:ap,g:ag,line:`as a skater, ${r.pts} points (${r.gs}G, ${r.as}A)`})}
   });
   /* three stars: one entry per player (dual-role players combined), nudged by who actually decided the games */
   const byK={};grades.forEach(u=>{(byK[u.p.key]=byK[u.p.key]||[]).push(u)});
