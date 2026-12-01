@@ -1461,6 +1461,14 @@ function chanceBench(role){
   if(!_cb){const acc={};SESS.forEach(s=>s.games.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'||!isActive(r))return;const k=rkey(r.position);(acc[k]=acc[k]||[]).push(chanceVal(r))})));
     _cb={};Object.keys(acc).forEach(k=>_cb[k]=acc[k].reduce((a,b)=>a+b,0)/acc[k].length)}
   return _cb[role]||0}
+/* career shot chart: share of shots from the slot zones (EA only gives shot locations as career totals, not per game) */
+let _sp=null;
+function shotProf(p){
+  if(!_sp){_sp={};const slotK=[7,4,6,8];let T=0,S=0;
+    P.forEach(q=>{if(!q.raw)return;let t=0,sl=0;for(let k=1;k<=16;k++){const v=n(q.raw['skShotsLocationOnIce'+k]);t+=v;if(slotK.includes(k))sl+=v}_sp[q.key]={t,sl};if(!q.isG||t>=60){T+=t;S+=sl}});
+    _sp._club=T?S/T:0}
+  const o=_sp[p.key];if(!o||o.t<60||!_sp._club)return null;
+  return {slot:o.sl/o.t,club:_sp._club,t:o.t}}
 let _sw=null;
 function slotMult(name){
   if(!_sw){_sw={};const slotK=[7,4,6,8];let T=0,S=0;const per={};
@@ -1851,7 +1859,7 @@ function overallRaw(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v28';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v29';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -1974,8 +1982,11 @@ function buildReport(night){
     /* what a coach sees in the tape: finishing, getting pucks on net, net-front work, reads and drawing penalties */
     const sat=T('skshotattempts'),ints=T('skinterceptions'),pd=T('skpenaltiesdrawn'),ppg=T('skppg'),spc=sh?G_/sh:0;
     const finBad=sh>=5&&spc<.15;
-    const volumeBad=finBad&&sh/gp>=4;/* a lot of shots that mostly don't go in = outside, low-quality looks. In 3v3 that hurts us */
-    if(volumeBad)C.push({k:'fin',t:-1,w:3.4+sh/8,s:`${f1(sh/gp)} shots a game but only ${Math.round(spc*100)}% are going in. Too many of those are from the outside, and in 3v3 we need high-quality looks. Work it below the circles, make the extra pass to the slot and attack the middle before he shoots`});
+    const volumeBad=finBad&&sh/gp>=4,prof=shotProf(p),pc=v=>Math.round(v*100),lowSlot=prof&&prof.slot<prof.club-.05,highSlot=prof&&prof.slot>prof.club+.05;
+    /* a lot of shots that mostly don't go in = low-quality looks. His career shot chart tells us whether that is who he is */
+    if(volumeBad)C.push({k:'fin',t:-1,w:3.4+sh/8,s:lowSlot?`${f1(sh/gp)} shots a game but only ${pc(spc)}% are going in, and his shot chart backs it up: only ${pc(prof.slot)}% of his career shots come from the slot (club ${pc(prof.club)}%). Too many are from the outside, and in 3v3 we need high-quality looks. Work it into the slot and make the extra pass before he shoots`:highSlot?`${f1(sh/gp)} shots a game but only ${pc(spc)}% are going in. His chart says he usually works the slot (${pc(prof.slot)}% of his shots, club ${pc(prof.club)}%), so stay patient, keep attacking the middle and finish`:`${f1(sh/gp)} shots a game but only ${pc(spc)}% are going in. Too many look like outside shots, and in 3v3 we need high-quality looks. Work it below the circles, make the extra pass to the slot and attack the middle before he shoots`});
+    else if(lowSlot&&sh>=gp*3&&sh>=6)C.push({k:'qual',t:-1,w:2.9,s:`Only ${pc(prof.slot)}% of his career shots come from the slot (club ${pc(prof.club)}%). In 3v3 we need him working it into the high-quality areas before he shoots`});
+    else if(highSlot&&sh>=gp*3&&sh>=6)C.push({k:'qual',t:1,w:1.9,s:`${pc(prof.slot)}% of his career shots come from the slot (club ${pc(prof.club)}%). He keeps getting to the high-quality areas`});
     else if(finBad)C.push({k:'fin',t:-1,w:2.8+sh/8,s:`Getting some looks (${f1(sh/gp)} shots a game) but only ${Math.round(spc*100)}% are going in. We need him getting to the dirty areas for rebounds, shooting through traffic, and picking a corner instead of just putting it on the goalie`});
     else if(sh>=6&&spc>=.3&&G_>=2)C.push({k:'fin',t:1,w:2.2+G_/3,s:`${G_} goals on ${sh} shots (${Math.round(spc*100)}%). He finished the chances he got`});
     if(sat>=8&&sh/sat<.6)C.push({k:'net',t:-1,w:2.3+(sat-sh)/6,s:`Only ${sh} of ${sat} shot attempts got to the net (${Math.round(sh/sat*100)}%). Too many are missing or getting blocked, so pick a spot and hit the target`});
