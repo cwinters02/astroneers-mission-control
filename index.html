@@ -825,7 +825,7 @@ function playerLines(g){
       const sc=(l,v)=>`<span class="sc"><i>${l}</i><b>${v}</b></span>`;
       sec=`<div class="sec">${sc('Blocks',nz(p.skbs))}${sc('+/-',(n(p.skplusmin)>0?'+':'')+nz(p.skplusmin))}${sc('PIM',nz(p.skpim))}${sc('Interceptions',nz(p.skinterceptions))}${sc('Penalties drawn',nz(p.skpenaltiesdrawn))}</div>`}
     return `<div class="bx"><div class="bxh">${o&&o.star?`<span class="gsn s${o.star}" title="Star ${o.star} of the game">${o.star}</span>`:''}<b>${esc(dn(p.name))}</b><span class="small">${esc(pos)}</span>${badge}</div><div class="hcs${goalie?' n3':' n4'}">${cells}</div>${sec}</div>`}).join('');
-  return `${stars?`<div class="gsts"><div class="eyebrow">Three stars of the game</div>${stars}</div>`:''}${rows}<p class="small bxn">Only the headline stats are colored: goals, assists, shooting %, hits, takeaways and giveaways for skaters, and saves, save % and goals against for goalies. Shots show volume only and are not colored, because a lot of shots is not good if they are not going in. Green numbers are better than the 3v3 average for that position, red are worse. A tinted box means far off the average. Giveaways are flipped (fewer is good). Stars use the game grade (the same formula as the night grades).</p>`;
+  return `${stars?`<div class="gsts"><div class="eyebrow">Three stars of the game</div>${stars}</div>`:''}${rows}`;
 }
 function divSeason(){
   const cs=(D&&D.clubStats)||{},rr=cs.recentResults||[],cfg=(SEA&&SEA.race)||{},tot=n(cfg.total)||n(SEA&&SEA.divisionRecord&&SEA.divisionRecord.total)||10;
