@@ -1704,7 +1704,7 @@ function overallRaw(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v17';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v18';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -1821,10 +1821,9 @@ function buildReport(night){
     if(pa>=8){const pp=ps/pa*100;if(pp>=85)C.push({k:'ps',t:1,w:1.4,s:`${f1(pp)}% passing on ${pa} attempts`});else if(pp<70)C.push({k:'ps',t:-1,w:1.8,s:`${f1(pp)}% passing (${ps}/${pa}). We'll clean up the pass selection`})}
     if(role==='center'&&fw+fl>=8){const fp=fw/(fw+fl)*100;if(fp>=58)C.push({k:'fo',t:1,w:1.6,s:`Faceoffs ${fw}-${fl} (${f1(fp)}%)`});else if(fp<45)C.push({k:'fo',t:-1,w:2,s:`${fw}-${fl} on faceoffs (${f1(fp)}%). We have to win more of those draws`})}
     if(pim>=4)C.push({k:'pim',t:-1,w:1.5+pim/4,s:`${pim} penalty minutes. We can't keep giving them power plays`});
-    const tr=hs?trendOf(hs):null;
-    if(tr&&Math.abs(tr.d)>=2)C.push({k:'tr',t:tr.d>0?1:-1,w:1.2+Math.abs(tr.d)/3,s:`Overall ${tr.d>0?'up':'down'} ${Math.abs(tr.d)} to ${tr.a} from ${tr.b}`});
-    if(g&&g.parts&&g.parts.length){const ps2=[...g.parts].filter(x=>typeof x.l==='string'&&isFinite(x.v*x.w));const mx=[...ps2].sort((u,v)=>v.v*v.w-u.v*u.w)[0],mn=[...ps2].sort((u,v)=>u.v*u.w-v.v*v.w)[0];
-      if(mx&&mx.v*mx.w>.04)C.push({k:'gp',t:1,w:1.1,s:`Grade boost: ${mx.l.toLowerCase()}`});if(mn&&mn.v*mn.w<-.04)C.push({k:'gp2',t:-1,w:1.1,s:`Grade drag: ${mn.l.toLowerCase()}`})}
+    if(hs&&hs.ppg>0&&gp>=1){const pg=(G_+A_)/gp,d=pg-hs.ppg;if(Math.abs(d)>=hs.ppg*.35&&Math.abs(d)>=.7)C.push({k:'cmp',t:d>0?1:-1,w:1.6+Math.abs(d),s:`${f1(pg)} points a game vs ${f1(hs.ppg)} for his career`})}
+    if(sh>=gp*4)C.push({k:'sv',t:1,w:1.5+sh/10,s:`${sh} shots, ${f1(sh/gp)} a game. He kept shooting`});
+    if(hit>=5&&hs&&hs.hpg>0&&hit/gp>=hs.hpg*1.5)C.push({k:'hit',t:1,w:1.6,s:`${f1(hit/gp)} hits a game vs ${f1(hs.hpg)} career`});
     const bul=pushTop('sk',C).map(x=>x.s);
     /* next-game target, tied to the weakest number */
     let nx;
@@ -1853,8 +1852,8 @@ function buildReport(night){
     if(pk>=3)C.push({k:'pk',t:1,w:1.5+pk/3,s:`${pk} pokechecks. He cleaned up the crease`});
     else if(pk===0&&sh>=20)C.push({k:'pk',t:-1,w:1.4,s:`0 pokechecks on ${sh} shots. We'd like him using the stick more`});
     if(ga>=L.length*4)C.push({k:'ga',t:-1,w:2+ga/L.length/2,s:`${ga} goals against, ${f1(ga/L.length)} a game`});
-    const tr=hs?trendOf(hs):null;
-    if(tr&&Math.abs(tr.d)>=2)C.push({k:'tr',t:tr.d>0?1:-1,w:1.2+Math.abs(tr.d)/3,s:`Overall ${tr.d>0?'up':'down'} ${Math.abs(tr.d)} to ${tr.a} from ${tr.b}`});
+    if(hs&&hs.svp>0&&sh>=15)C.push({k:'cmp',t:sp>=hs.svp?1:-1,w:2,s:`${f1(sp)}% tonight vs ${f1(hs.svp)}% for his career`});
+    C.push({k:'vol',t:0,w:1.2,s:`${f1(sh/L.length)} shots faced a game, ${f1(ga/L.length)} goals against a game`});
     const bul=pushTop('gk',C).map(x=>x.s);
     const goal=Math.min(94,Math.max(Math.ceil(par)+1,Math.ceil(sp)));
     const nx=sp>=par?`hold ${goal}%+ again (par ${f1(par)}%)`:`get back to ${Math.ceil(par)}%+: ${Math.max(0,Math.round(sh*par/100)-sv)} more saves on the same ${sh} shots`;
@@ -1894,7 +1893,7 @@ function buildReport(night){
     const lead=gkN>skN?'his goalie games':skN>gkN?'his skater games':'both roles equally';
     const hd=`${EM[p.key]||'🏒'} ${p.nick.split(' ')[0]} (Combined) · Night Grade ${L.gr} · Astroneers Overall ${ov}`;
     const nxt=(gkN>=skN?lastIns[p.key+'G']:lastIns[p.key+'S'])||lastIns[p.key+'G']||lastIns[p.key+'S']||{};
-    cards.push(`${hd}\n• 📊 ${gkN} GP in net · ${skN} GP skating (${Math.round(gkN/tot*100)}/${Math.round(skN/tot*100)} split)\n• Net: ${gkR?gkR.grade+' ('+gkR.score+')':'n/a'} · Skater: ${skR?skR.grade+' ('+skR.score+')':'n/a'}\n• Weighted toward ${lead}${gkN===skN?'':', where he played more'}\nNext game: ${nxt.next||'keep it simple in both roles'}`)});
+    cards.push(`${hd}\n• 📊 ${gkN} GP in net · ${skN} GP skating (${Math.round(gkN/tot*100)}/${Math.round(skN/tot*100)} split)\n• Net: ${(lastIns[p.key+'G']||{}).stat||'no games'}\n• Skating: ${(lastIns[p.key+'S']||{}).stat||'no games'}\n• Weighted toward ${lead}${gkN===skN?'':', where he played more'}\nNext game: ${nxt.next||'keep it simple in both roles'}`)});
   const stars=[...merged].sort((u,v)=>adj(v)-adj(u)).slice(0,3);
   const star=stars.map((u,i)=>`${i+1}. ${short(u.p)} — Night Grade ${u.g.grade}, ${u.line||`${u.pts} points (${u.gs}G, ${u.as}A)`}.`).join('\n');
   const nextItems=[];
