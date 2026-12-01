@@ -1605,8 +1605,11 @@ function skaterSignal(items,out){
   /* puck impact: carrying the puck more than a typical player in the role only pays when the results are good (and costs when they are not) */
   const load=T.epo>0?T.po/T.epo:null,qs=[sc,gv,net].filter(v=>v!=null),qual=qs.length?qs.reduce((a,b)=>a+b,0)/qs.length:null;
   const imp=load!=null&&T.po>=600&&load>1&&qual!=null?clamp((load-1)/.6,0,1)*qual:null;
+  /* turnovers are the price of making plays: the more he produces (goals, assists, chances created), the less a giveaway or a net-negative puck battle counts against him */
+  const pq=[sc,chn,inv].filter(v=>v!=null),prod=pq.length?Math.max(0,pq.reduce((a,b)=>a+b,0)/pq.length):0,soft=1-.7*Math.min(1,prod/.5);
+  const gvS=gv!=null&&gv<0?gv*soft:gv,netS=net!=null&&net<0?net*soft:net;
   const defense=items[0].role==='defender';
-  const W=defense?[[sc,.20,'Scoring'],[inv,.04,'Goal involvement'],[chn,.08,'Scoring chances'],[ta,.14,'Takeaways'],[bl,.07,'Blocks'],[gv,.16,'Puck care'],[net,.06,'Puck battles'],[imp,.05,'Puck impact'],[win,.09,'Win bonus'],[pas,.06,'Passing %'],[shp,.02,'Shooting %'],[pen,.03,'Penalties']]:[[sc,.27,'Scoring'],[inv,.06,'Goal involvement'],[chn,.12,'Scoring chances'],[ta,.10,'Takeaways'],[gv,.16,'Puck care'],[net,.06,'Puck battles'],[imp,.05,'Puck impact'],[win,.08,'Win bonus'],[pas,.04,'Passing %'],[shp,.04,'Shooting %'],[pen,.02,'Penalties']];
+  const W=defense?[[sc,.20,'Scoring'],[inv,.04,'Goal involvement'],[chn,.08,'Scoring chances'],[ta,.14,'Takeaways'],[bl,.07,'Blocks'],[gvS,.16,'Puck care'],[netS,.06,'Puck battles'],[imp,.05,'Puck impact'],[win,.09,'Win bonus'],[pas,.06,'Passing %'],[shp,.02,'Shooting %'],[pen,.03,'Penalties']]:[[sc,.27,'Scoring'],[inv,.06,'Goal involvement'],[chn,.12,'Scoring chances'],[ta,.10,'Takeaways'],[gvS,.16,'Puck care'],[netS,.06,'Puck battles'],[imp,.05,'Puck impact'],[win,.08,'Win bonus'],[pas,.04,'Passing %'],[shp,.04,'Shooting %'],[pen,.02,'Penalties']];
   let w=0,s=0;W.forEach(([v,x])=>{if(v!=null){w+=x;s+=v*x}});
   if(w<.5)return null;
   if(out)W.forEach(([v,x,l])=>{if(v!=null)out.push({l,v,w:x/w})});
@@ -1963,7 +1966,7 @@ function overallCalc(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(70+25*(rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc)),25,99),n:items.length,form:f5==null?null:clamp(Math.round(70+25*f5),25,99)};
 }
-const GRADING_VERSION='v36';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v37';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
