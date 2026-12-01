@@ -81,6 +81,7 @@ a{color:inherit}
 .rtile{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;padding:12px;border-radius:14px;background:var(--chip);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
 .rtile.on{border-color:var(--ice,#63a6dd);box-shadow:0 0 0 1px var(--ice,#63a6dd) inset}
 .rt-h{font-weight:700;font-size:14px}.rt-g{display:flex;gap:10px;align-items:center}.rt-s{font-size:12px;line-height:1.35;opacity:.85}
+.blt .sub{margin:3px 0 2px;padding-left:16px;list-style:circle;display:grid;gap:2px;font-size:.94em;opacity:.92}.nxt .sub0{margin:4px 0 0}.nxt{margin:8px 0 0}
 .blt{margin:0 0 8px;padding-left:18px;display:grid;gap:4px}.blt li{line-height:1.4}
 .officePanel{display:flex;flex-direction:column;overflow:hidden;height:min(78vh,620px);padding:0}
 .oh{padding:12px 14px;border-bottom:1px solid var(--line,#34445a);margin:0}.ohl{display:flex;gap:10px;align-items:center}
@@ -855,10 +856,12 @@ const POSLBL={center:'C',leftWing:'LW',rightWing:'RW',defenseMen:'D',goalie:'G'}
 const POSNAME={center:'Center',leftWing:'Left wing',rightWing:'Right wing',defenseMen:'Defense',goalie:'Goalie'};
 const GRADEPILL=(pos,g,sub)=>`<span class="pg"><span class="pgp">${esc(pos)}</span><span class="pgg"><em>grade</em><i class="grade ${gcls(g)}">${esc(g)}</i></span>${sub?`<small>${esc(sub)}</small>`:''}</span>`;
 const POSFULL={C:'Center',LW:'Left wing',RW:'Right wing',D:'Defense',G:'Goalie'};
+const splitS=t=>String(t||'').split(/(?<=[.!?])\s+(?=[A-Z0-9"“])|;\s+|\s+·\s+|,\s+and\s+(?=[a-z])/).map(x=>x.trim().replace(/[.]$/,'')).filter(Boolean);
+const subli=t=>{const p=splitS(t);if(p.length<2)return `<li>${esc(String(t||'').replace(/\.$/,''))}</li>`;return `<li>${esc(p[0])}<ul class="sub">${p.slice(1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></li>`};
 function sTile(k,vHtml,sk,bul){
   const st=STAFF[sk];
   if(!st||!bul||!bul.length)return `<div class="stat"><div class="k">${esc(k)}</div><div class="v num">${vHtml}</div></div>`;
-  return `<div class="stat"><div class="k">${esc(k)}</div><div class="v num">${vHtml}</div><button class="tkb" type="button" style="background:${st.col}" aria-label="${esc(st.name)} on ${esc(k)}" title="${esc(st.name)}">${st.ini}</button><div class="tkt"><b>${esc(st.name)}</b> <span class="muted">· ${esc(st.title)}</span><ul class="blt">${bul.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`}
+  return `<div class="stat"><div class="k">${esc(k)}</div><div class="v num">${vHtml}</div><button class="tkb" type="button" style="background:${st.col}" aria-label="${esc(st.name)} on ${esc(k)}" title="${esc(st.name)}">${st.ini}</button><div class="tkt"><b>${esc(st.name)}</b> <span class="muted">· ${esc(st.title)}</span><ul class="blt">${bul.slice(0,3).map(subli).join('')}</ul></div></div>`}
 function teamTake(k,t){
   if(!t||!t.n)return null;const l=k.toLowerCase(),gpg=t.gf/t.n,apg=t.ga/t.n,loss=t.l+t.o,pct=Math.round(t.w/t.n*100),sh=t.sf+t.sa?t.sf/(t.sf+t.sa)*100:null;
   if(/record|win rate/.test(l))return {k:'dat',b:[`${t.w}-${loss} over ${t.n} tracked games (${pct}%)`,pct>=55?'We are winning more than we lose. Keep doing the little things.':pct>=45?'Right around .500. We have to find a way to win the close ones.':'We are not where we want to be. We will keep working.']};
@@ -916,8 +919,8 @@ function reportCards(p,night){
     const dual=list.length>1;
     const dflt=list.find(x=>roleOf(x)==='C')||(base&&base.isG?list.find(x=>roleOf(x)==='G')||list[0]:list[0]);
     const pane=pl=>{const on=pl===dflt;
-      const ins=pl.bullets&&pl.bullets.length?`<ul class="blt">${pl.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:(pl.body?`<p>${esc(pl.body)}</p>`:(pl.quote?`<p>“${esc(pl.quote)}”</p>`:''));
-      return `<div class="rpane" data-role="${roleOf(pl)}"${on?'':' hidden'}><div class="rhead"><span class="rovr">Overall <b>${esc(pl.overall||'–')}</b></span>${pl.delta?`<span class="rdel ${/^\+/.test(pl.delta)?'up':/^[−-]/.test(pl.delta)?'dn':''}" aria-label="Change since last game night">${/^\+/.test(pl.delta)?'▲':/^[−-]/.test(pl.delta)?'▼':'●'} ${esc(pl.delta)}</span>`:''}</div>${pl.posg&&pl.posg.length?`<div class="posg" aria-label="Grade by position">${pl.posg.map(x=>GRADEPILL(x.pos,x.grade,x.n+(x.n==1?' game':' games'))).join('')}</div>`:''}${ins}${pl.next?`<p class="nxt"><b>Next game:</b> ${esc(pl.next)}</p>`:''}</div>`};
+      const ins=pl.bullets&&pl.bullets.length?`<ul class="blt">${pl.bullets.map(subli).join('')}</ul>`:(pl.body?`<p>${esc(pl.body)}</p>`:(pl.quote?`<p>“${esc(pl.quote)}”</p>`:''));
+      return `<div class="rpane" data-role="${roleOf(pl)}"${on?'':' hidden'}><div class="rhead"><span class="rovr">Overall <b>${esc(pl.overall||'–')}</b></span>${pl.delta?`<span class="rdel ${/^\+/.test(pl.delta)?'up':/^[−-]/.test(pl.delta)?'dn':''}" aria-label="Change since last game night">${/^\+/.test(pl.delta)?'▲':/^[−-]/.test(pl.delta)?'▼':'●'} ${esc(pl.delta)}</span>`:''}</div>${pl.posg&&pl.posg.length?`<div class="posg" aria-label="Grade by position">${pl.posg.map(x=>GRADEPILL(x.pos,x.grade,x.n+(x.n==1?' game':' games'))).join('')}</div>`:''}${ins}${pl.next?(()=>{const q=splitS(pl.next);return `<div class="nxt"><b>Next game:</b><ul class="blt sub0">${q.map(x=>`<li>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</li>`).join('')}</ul></div>`})():''}</div>`};
     const rchips=dual?`<div class="chips pchips rchips" role="group" aria-label="Switch role">${list.map(pl=>`<button class="chip" type="button" data-crole="${roleOf(pl)}" aria-pressed="${pl===dflt}">${roleOf(pl)==='C'?'⭐ Overall':roleOf(pl)==='G'?'🥅 Goalie':'🏒 Skater'}</button>`).join('')}</div>`:'';
     const nick=base?base.nick.split(' ')[0]:gr.first;
     return `<div class="prep fc"><div class="fcin">
