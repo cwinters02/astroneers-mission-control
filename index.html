@@ -817,7 +817,7 @@ function gameScores(g){
     if(!P.find(p=>p.key===r.name))return;
     if(r.position==='goalie'){if(n(r.glshots)>0){const sig=goalieSignal([{r,g}],B,[])??0;out.push({r,name:r.name,goalie:true,score:clamp(Math.round(78+25*sig),0,99)})}}
     else if(isActive(r)){const role=rkey(r.position),b=B[role];if(!b)return;
-      const sig=skaterSignal([{r,b,role,f:gameCtx(g).f*gameEnv(g),lv:gameCtx(g).lv,sw:slotMult(r.name),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,role)}]);
+      const sig=skaterSignal([{r,b,role,f:gameCtx(g).f*gameEnv(g),lv:gameCtx(g).lv,cov:statCover(g),sw:slotMult(r.name),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,role)}]);
       if(sig!=null)out.push({r,name:r.name,goalie:false,score:clamp(Math.round(78+25*sig),0,99)})}});
   out.sort((x,y)=>y.score-x.score||(n(y.r.skgoals)+n(y.r.skassists))-(n(x.r.skgoals)+n(x.r.skassists)));
   out.forEach((o,i)=>{o.star=i<3?i+1:0;o.grade=letter(o.score)});
@@ -1582,17 +1582,20 @@ function paceOf(g){if(_pace==null){let t=0,c=0;SESS.forEach(s=>s.games.forEach(x
 function touchF(r,g,role){const X=extraBench(role),pa=n(r.skpassattempts),po=n(r.skpossession);
   /* puck time is the real measure of how much he had it: giveaways scale with it (pass attempts are the fallback) */
   const pf=po>0&&X.pos>0?clamp(.08+.92*po/X.pos,.45,2.8):pa>0&&X.pag>0?clamp(.6+.4*pa/X.pag,.7,1.5):1;return pf*paceOf(g)}
+/* stats that did not save: if the recorded player goals add up to fewer than the team scored, the missing goals belong to a line that never saved, so only the recorded share is expected from the players we have */
+const statCover=g=>{const T=n(g.us);if(!(T>0))return 1;let s=0;g.rows.forEach(r=>{if(r.position!=='goalie')s+=n(r.skgoals)});return clamp(s/T,.3,1)};
 const winOf=g=>g.res?(g.res.w?1:g.res.ot?0:-1):null;
 /* items: [{r, b:{goals,assists,takeaways,giveaways,blocks}}] -> signal in [-1,1] or null */
 function skaterSignal(items,out){
   if(!items.length)return null;
   const T={a:0,e:0,ta:0,eta:0,gv:0,egv:0,bl:0,ebl:0,g:0,as:0,ch:0,ech:0,iv:0,eiv:0,w:0,nw:0,ps:0,pa:0,eps:0,gl:0,sh:0,egp:0,pen:0,epen:0,cnt:0,po:0,epo:0,nb:0,enb:0,ic:0,eic:0};
-  items.forEach(it=>{const {r,b}=it;const X0=extraBench(it.role),po0=n(r.skpossession),hasP=po0>0&&X0.pos>0;
+  items.forEach(it=>{const {r,b}=it;/* time played: when a club quits early everyone's expected numbers shrink to the minutes actually played (a full game is 3600s) */const tmf=n(r.toiseconds)>=300?clamp(n(r.toiseconds)/3600,.3,1.25):1;const X0=extraBench(it.role),po0=n(r.skpossession),hasP=po0>0&&X0.pos>0;
     if(hasP){T.po+=po0;T.epo+=X0.pos;T.nb+=n(r.sktakeaways)-n(r.skgiveaways);T.enb+=X0.nb5*po0/300}
-    T.a+=4*n(r.skgoals)+3*n(r.skassists);T.e+=(4*b.goals+3*b.assists)*(it.f||1)*(hasP?clamp(.5+.5*po0/X0.pos,.6,1.7):1);
-    if(it.iv!=null){T.iv+=it.iv;T.eiv+=.55;}const X=extraBench(it.role);T.cnt++;if(it.w!=null){T.w+=it.w;T.nw++}T.ps+=n(r.skpasses);T.pa+=n(r.skpassattempts);T.eps+=X.pp*n(r.skpassattempts);T.gl+=n(r.skgoals);T.sh+=n(r.skshots);T.egp+=X.sp*n(r.skshots);T.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;T.epen+=X.pen;T.ch+=chanceVal(r)*(it.sw||1);T.ech+=chanceBench(it.role)*(it.lv||1);T.ic+=n(r.skinterceptions);T.eic+=X.ic*(it.lv||1);T.ta+=n(r.sktakeaways);T.eta+=b.takeaways*(it.lv||1);T.gv+=n(r.skgiveaways);T.egv+=b.giveaways*(it.tf||1)*(it.lv||1);T.bl+=n(r.skbs);T.ebl+=b.blocks*(it.lv||1)});
+    T.a+=4*n(r.skgoals)+3*n(r.skassists);T.e+=(4*b.goals+3*b.assists)*(it.f||1)*tmf*(it.cov||1)*(hasP?clamp(.5+.5*po0/X0.pos,.6,1.7):1);
+    if(it.iv!=null){T.iv+=it.iv;T.eiv+=.55;}const X=extraBench(it.role);T.cnt++;if(it.w!=null){T.w+=it.w;T.nw++}T.ps+=n(r.skpasses);T.pa+=n(r.skpassattempts);T.eps+=X.pp*n(r.skpassattempts);T.gl+=n(r.skgoals);T.sh+=n(r.skshots);T.egp+=X.sp*n(r.skshots);T.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;T.epen+=X.pen;T.ch+=chanceVal(r)*(it.sw||1);T.ech+=chanceBench(it.role)*(it.lv||1)*tmf;T.ic+=n(r.skinterceptions);T.eic+=X.ic*(it.lv||1)*tmf;T.ta+=n(r.sktakeaways);T.eta+=b.takeaways*(it.lv||1)*tmf;T.gv+=n(r.skgiveaways);T.egv+=b.giveaways*(it.tf||1)*(it.lv||1)*tmf;T.bl+=n(r.skbs);T.ebl+=b.blocks*(it.lv||1)*tmf});
   const rel=(x,e)=>e>0?clamp((x-e)/e/.60,-1,1):null;
-  const sc=rel(T.a,T.e),ta=rel(T.ta,T.eta);
+  /* scoring: full marks are the production of the top 100 players on ChelHead 3v3 (about +48% on an average forward, +43% on a defenseman); below average still bottoms out at -60% */
+  const topUp=items[0].role==='defender'?.43:.48,sx=T.e>0?(T.a-T.e)/T.e:null,sc=sx==null?null:sx>=0?clamp(sx/topUp,0,1):clamp(sx/.60,-1,0),ta=rel(T.ta,T.eta);
   const bl=rel(T.bl,T.ebl),icp=T.eic>0?rel(T.ic,T.eic):null;const chn=rel(T.ch,T.ech),inv=rel(T.iv,T.eiv);
   const win=T.nw?clamp(T.w/T.nw,-1,1):null;
   const pas=T.pa>=8?clamp((T.ps-T.eps)/T.pa/.12,-1,1):null;
@@ -1970,10 +1973,10 @@ function overallCalc(p,night){
   if(p.isG){const it=[];SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===p.key&&r.position==='goalie'&&n(r.glshots)>0)it.push({r,g})}))});
     if(it.length<3)return {raw:null};const GB_=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},sg=goalieSignal(it,GB_);if(sg==null)return {raw:null};it.sort((a,b)=>(b.g.m.ts||0)-(a.g.m.ts||0));const rc=it.length>=OVR_MIN_RECENT?goalieSignal(it.slice(0,OVR_RECENT),GB_):null;const f5=it.length>=OVR_STEP?goalieSignal(it.slice(0,5),GB_):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),it.length))),25,99),n:it.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)}}
   const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{};const items=[];
-  SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
+  SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
-const GRADING_VERSION='v43';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v45';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
