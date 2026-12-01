@@ -1121,7 +1121,7 @@ function vCoach(){
 }
 
 /* ---------- state ---------- */
-S={tab:'home',sel:null,zmode:'shots',cmp:[],cgrp:'Overview',gfilter:'all',gq:'',sgrp:'Scoring',sq:'',pgrp:'Last games'};
+S={tab:'home',sel:null,zmode:'shots',cmp:[],cgrp:'Overview',cmode:'tot',gfilter:'all',gq:'',sgrp:'Scoring',sq:'',pgrp:'Last games'};
 const mtile=(m,p,peers)=>{const v=m.get(p),rk=posSel(p)?null:rankOf(m,p,peers);
   return `<div class="stat"><div class="k">${esc(m.label)}</div><div class="v num">${fmtV(m.type,v)}</div>${rk?`<div class="rk">${rk===1?'<b>Best on team</b>':'#'+rk+' of '+peers.length}</div>`:''}${tkBtn(m.label)}${tkBody(m.label)}</div>`};
 const cmTake=l=>{const t=takeFor(l);if(!t)return '';const S_=STAFF[t.k];return `<div class="cmt"><span class="sbadge sm" style="background:${S_.col}">${S_.ini}</span><span>${esc(t.text)}</span></div>`};
@@ -1248,6 +1248,9 @@ function vCompare(){
   const gnames=['Overview',...groups.map(g=>g[0])];
   if(!gnames.includes(S.cgrp))S.cgrp='Overview';
   const gchips=chipsOf('cg',gnames.map(g=>[g,g]),S.cgrp);
+  const PG=S.cmode==='pg',modeBar=`<div class="toolbar"><div class="chips" role="group" aria-label="Totals or per game"><button class="chip" data-cmode="tot" aria-pressed="${!PG}">Totals</button><button class="chip" data-cmode="pg" aria-pressed="${PG}">Per game</button></div></div>`;
+  const cnt=m=>m.type==='n'&&m.key!=='gamesCompleted'&&m.key!=='wins'&&m.key!=='playerQuitDisc';
+  const mt=m=>PG&&cnt(m)?'r':m.type,mval=(m,p)=>{const v=m.get(p);return PG&&cnt(m)?v/(p.gp||1):v};
   if(sel.length<2)return `<div class="ph"><h2>Compare</h2><p>Pick two or more players to put them side by side.</p></div><div class="toolbar">${picker}</div><div class="card"><div class="empty">Choose at least two players above.</div></div>`;
   let body='';
   if(S.cgrp==='Overview'){
@@ -1255,22 +1258,23 @@ function vCompare(){
     const mx=ax.map(([,f])=>Math.max(...P.map(f),1e-9));
     const tally2={};sel.forEach(p=>tally2[p.key]=0);let total=0;
     SKG.forEach(([,ms])=>ms.forEach(m=>{const vals=sel.map(p=>m.get(p));const best=m.lower?Math.min(...vals):Math.max(...vals);if(vals.filter(v=>v===best).length===1){tally2[sel[vals.indexOf(best)].key]++}total++}));
-    const key=[['Points',p=>p.pts,'n'],['Goals',p=>p.g,'n'],['Assists',p=>p.a,'n'],['Points / GP',p=>p.ppg,'r'],['Shooting %',p=>p.shp,'p'],['Takeaway : giveaway',p=>p.tkgv,'r']];
+    const key=[[PG?'Points / GP':'Points',p=>PG?p.ppg:p.pts,PG?'r':'n'],[PG?'Goals / GP':'Goals',p=>PG?p.gpg:p.g,PG?'r':'n'],[PG?'Assists / GP':'Assists',p=>PG?p.apg:p.a,PG?'r':'n'],['Shooting %',p=>p.shp,'p'],['Takeaway : giveaway',p=>p.tkgv,'r']];
     body=`<div class="grid">
      <section class="card s2"><div class="h"><h2>Skill shape</h2></div>${radar(ax.map(a=>a[0]),sel.map(p=>({vals:ax.map(([,f],i)=>f(p)/mx[i]),color:p.color})))}${legend(sel.map(p=>({name:p.nick,color:p.color})))}<p class="small muted" style="margin:0">The outer ring is the best on the club in each skill.</p></section>
      <section class="card s2"><div class="h"><h2>Who leads most stats</h2><span class="pill">${total} skater stats</span></div>${bars(sel.map(p=>({label:p.nick,value:tally2[p.key],color:p.color,text:tally2[p.key]+' wins'})),{max:Math.max(...Object.values(tally2),1)})}<p class="small muted" style="margin:10px 0 0">A stat counts when one player is clearly ahead of the others selected. Lower is better for giveaways, penalties and DNFs.</p>
        <div class="eyebrow" style="margin:16px 0 4px">Headline numbers</div>${key.map(([l,f,t])=>{const vals=sel.map(f),mxv=Math.max(...vals,1e-9);return `<div class="cm"><div class="ml"><span>${l}</span></div>${bars(sel.map((p,i)=>({label:p.nick,value:vals[i],color:p.color,text:fmtV(t,vals[i])})),{max:mxv})}${cmTake(l)}</div>`}).join('')}</section></div>`;
   }else{
-    const g=groups.find(x=>x[0]===S.cgrp);
-    body=`<section class="card"><div class="h"><h2>${esc(g[0])}</h2>${legend(sel.map(p=>({name:p.nick,color:p.color})))}</div>${g[1].map(m=>{const vals=sel.map(p=>m.get(p));const best=m.lower?Math.min(...vals):Math.max(...vals);const mxv=Math.max(...vals.map(Math.abs),1e-9);const uniq=vals.filter(v=>v===best).length===1;
-      return `<div class="cm"><div class="ml"><span>${esc(m.label)}${m.lower?' <small>lower is better</small>':''}</span><small>${uniq?'Leader: <b class="lead">'+esc(sel[vals.indexOf(best)].nick)+'</b>':'Tied'}</small></div>${bars(sel.map((p,i)=>({label:p.nick,value:Math.abs(vals[i]),color:p.color,text:fmtV(m.type,vals[i])})),{max:mxv})}${cmTake(m.label)}</div>`}).join('')}</section>`;
+    let g=groups.find(x=>x[0]===S.cgrp);
+    if(PG){const bases=new Set(g[1].map(m=>m.label));g=[g[0],g[1].filter(m=>!(/ \/ GP$/.test(m.label)&&bases.has(m.label.replace(/ \/ GP$/,''))))]}
+    body=`<section class="card"><div class="h"><h2>${esc(g[0])}</h2>${legend(sel.map(p=>({name:p.nick,color:p.color})))}</div>${g[1].map(m=>{const vals=sel.map(p=>mval(m,p));const best=m.lower?Math.min(...vals):Math.max(...vals);const mxv=Math.max(...vals.map(Math.abs),1e-9);const uniq=vals.filter(v=>v===best).length===1;
+      return `<div class="cm"><div class="ml"><span>${esc(m.label)}${PG&&cnt(m)?' <small>per game</small>':''}${m.lower?' <small>lower is better</small>':''}</span><small>${uniq?'Leader: <b class="lead">'+esc(sel[vals.indexOf(best)].nick)+'</b>':'Tied'}</small></div>${bars(sel.map((p,i)=>({label:p.nick,value:Math.abs(vals[i]),color:p.color,text:fmtV(mt(m),vals[i])})),{max:mxv})}${cmTake(m.label)}</div>`}).join('')}</section>`;
   }
   const lg=sel.map(p=>({p,rows:LOG[p.key].sk.slice(-8)})).filter(x=>x.rows.length);
   let recent='';
   if(S.cgrp==='Overview'&&lg.length>1){
     recent=`<section class="card" style="margin-top:var(--gap)"><div class="h"><h2>Last tracked games, points per game</h2><span class="pill">Goals + assists</span></div><div class="tscroll"><table><thead><tr><th>Player</th><th>Games</th><th>Goals</th><th>Assists</th><th>Points / game</th><th>Giveaways / game</th></tr></thead><tbody>${lg.map(({p,rows})=>{const g=rows.reduce((t,x)=>t+n(x.r.skgoals),0),a=rows.reduce((t,x)=>t+n(x.r.skassists),0),gv=rows.reduce((t,x)=>t+n(x.r.skgiveaways),0);return `<tr><td><span class="cdot" style="background:${p.color};display:inline-block;margin-right:8px"></span>${esc(p.nick)}</td><td class="num">${rows.length}</td><td class="num">${g}</td><td class="num">${a}</td><td class="num">${f1((g+a)/rows.length)}</td><td class="num">${f1(gv/rows.length)}</td></tr>`}).join('')}</tbody></table></div><p class="small muted" style="margin:10px 0 0">From the last ${Math.max(...lg.map(x=>x.rows.length))} tracked games each player appeared in.</p></section>`;
   }
-  return `<div class="ph"><h2>Compare</h2><p>Put any players side by side. Pick a category to see every stat in it.</p></div><div class="toolbar">${picker}</div><div class="toolbar">${gchips}</div>${body}${recent}`;
+  return `<div class="ph"><h2>Compare</h2><p>Put any players side by side. Pick a category to see every stat in it.</p></div><div class="toolbar">${picker}</div><div class="toolbar">${gchips}</div>${modeBar}${body}${recent}`;
 }
 
 /* ---------- TROPHIES ---------- */
@@ -2204,6 +2208,7 @@ document.addEventListener('click',e=>{
   if(d.zmode){S.zmode=d.zmode;render(true);return}
   if(d.cp){const i=S.cmp.indexOf(d.cp);if(i>=0)S.cmp.splice(i,1);else S.cmp.push(d.cp);render(true);return}
   if(d.cg){S.cgrp=d.cg;render(true);return}
+  if(d.cmode){S.cmode=d.cmode;render(true);return}
   if(d.gf){S.gfilter=d.gf;render(true);return}
   if(d.sg){S.sgrp=d.sg;render(true);return}
   if(d.rep!=null){repSel=+d.rep;render(true);return}
