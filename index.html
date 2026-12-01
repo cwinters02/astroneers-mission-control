@@ -1953,12 +1953,12 @@ function overallState(p,night){
     if(cur==null){cur=c.raw;lastN=c.n;return}
     if(!row)return;/* did not play this role that night: rating holds */
     if(c.n-lastN<OVR_STEP)return;/* the base rating only updates every few games */
-    const cap=Math.max(row.score>=90||row.score<65?9:6,Math.ceil(Math.abs(c.raw-cur)*.5));/* a big gap to the career number closes faster so early small samples do not linger */
+    const cap=Math.max(row.score>=90||row.score<65?4:3,c.n<20?Math.ceil(Math.abs(c.raw-cur)*.5):0);/* one night moves a rating 3 points (4 after a standout or awful night); only a rookie sample catches up faster *//* a big gap to the career number closes faster so early small samples do not linger */
     cur=clamp(cur+clamp(c.raw-cur,-cap,cap),25,99);lastN=c.n});
   return _ovc[ck]={ovr:cur,form:form!=null&&cur!=null?form-cur:null}}
 const overallAt=(p,night)=>overallState(p,night).ovr;
 /* hot or cold: last 5 games vs the base rating */
-function formAt(p,night){const d=overallState(p,night).form;if(d==null)return null;return d>=9?{t:'Hot',d:Math.round(d)}:d<=-9?{t:'Cold',d:Math.round(d)}:null}
+function formAt(p,night){const d=overallState(p,night).form;if(d==null)return null;return d>=8?{t:'Hot',d:Math.round(d)}:d<=-8?{t:'Cold',d:Math.round(d)}:null}
 /* Overall works like a Madden or 2K rating: anchored on career play across every game, with the last 10 games counting only 12% so it nudges as the season goes on */
 const OVR_RECENT=10,OVR_MIN_RECENT=6,OVR_FORM=.12;
 /* small samples count for less, like a 2K rookie: the signal is pulled toward average until a player has a real sample (5 games = half, 20 = 80%) */
@@ -1973,7 +1973,7 @@ function overallCalc(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
-const GRADING_VERSION='v42';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v43';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
