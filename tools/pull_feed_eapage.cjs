@@ -49,7 +49,7 @@ function parse(tok, nowSec) {
 module.exports = {parse};
 if (require.main === module) (async () => {
   const {chromium} = require('playwright');
-  const b = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined});
+  const b = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--disable-http2', '--disable-blink-features=AutomationControlled']});
   let tok;
   try {
     const p = await b.newPage({userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'});
