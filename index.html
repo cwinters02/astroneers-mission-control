@@ -16,7 +16,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;min-height:100vh;
-  background:radial-gradient(800px 500px at 10% 0%,rgba(83,136,183,.20),transparent 60%) fixed,radial-gradient(700px 500px at 100% 100%,rgba(164,77,87,.16),transparent 60%) fixed,var(--bg)}
+  background:radial-gradient(700px 520px at 8% 2%,rgba(83,136,183,.42),transparent 62%) fixed,radial-gradient(640px 520px at 96% 38%,rgba(194,58,64,.30),transparent 62%) fixed,radial-gradient(620px 460px at 30% 100%,rgba(234,230,202,.16),transparent 62%) fixed,var(--bg)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit}
@@ -46,7 +46,7 @@ a{color:inherit}
 .stamp{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin:0 0 18px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ice);flex:none}
 .dot.off{background:var(--cream)}
-.mnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(29,37,53,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+.mnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(29,37,53,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-top:1px solid var(--line);
   padding:5px max(4px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));overflow-x:auto;gap:2px;scrollbar-width:none}.mnav::-webkit-scrollbar{display:none}
 .mnav a{flex:1 0 auto;min-width:62px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:9.5px;font-weight:700;color:var(--muted);padding:6px 0;border-radius:14px;min-height:48px;justify-content:center}
 .mnav a span{font-size:18px;line-height:1}
@@ -55,7 +55,8 @@ a{color:inherit}
 /* grid + cards */
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
 .s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:var(--pad);min-width:0}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 55%),rgba(29,37,53,.52);-webkit-backdrop-filter:blur(18px) saturate(1.45);backdrop-filter:blur(18px) saturate(1.45);border:1px solid rgba(234,230,202,.16);border-radius:var(--r);box-shadow:var(--shadow);padding:var(--pad);min-width:0}
+.panel{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}.panel .plab{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}.panel .plab:first-child{margin-top:0}.panel .toolbar{margin:0}.panel .small{margin:2px 0 0}
 .card>.h:last-child{margin-bottom:0}
 .h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 .h h2{margin:0;font-size:16px;font-weight:700}
@@ -373,7 +374,7 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
   body{background:radial-gradient(520px 380px at 100% 0%,rgba(236,68,61,.30),transparent 62%) fixed,radial-gradient(520px 420px at 0% 100%,rgba(234,230,202,.10),transparent 62%) fixed,radial-gradient(700px 480px at 0% 0%,rgba(83,136,183,.16),transparent 60%) fixed,var(--bg)}
   .top{padding-bottom:12px;margin-bottom:12px;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--red) 0%,var(--cream) 55%,rgba(234,230,202,0) 100%) 1}
   .hello h1{color:var(--cream)}
-  .mnav{border-top:2px solid var(--red);background:rgba(22,28,43,.97)}
+  .mnav{border-top:2px solid var(--red);background:rgba(22,28,43,.72)}
   .mnav a{color:#cdc8aa}
   .mnav a[aria-current=page]{background:var(--red);color:#fff}
   .card{border-top:3px solid rgba(236,68,61,.75)}
@@ -391,9 +392,9 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
   .rdel.up{background:rgba(234,230,202,.18);color:var(--cream)}
   /* every card gets the Last Night treatment: blue to crimson wash, cream edge light, translucent inner rows */
   .card{--chip:rgba(14,20,36,.38);--hover:rgba(14,20,36,.55);--line:rgba(234,230,202,.14);border-top:0;
-    background:linear-gradient(135deg,rgba(83,136,183,.55) 0%,rgba(44,79,125,.75) 42%,rgba(122,47,58,.85) 100%),var(--bg);
+    background:linear-gradient(135deg,rgba(83,136,183,.42) 0%,rgba(44,79,125,.55) 42%,rgba(122,47,58,.62) 100%),rgba(20,26,40,.30);border:1px solid rgba(234,230,202,.22);
     box-shadow:inset 0 1px 0 rgba(234,230,202,.45),0 10px 28px rgba(0,0,0,.35)}
-  .grid>.card:nth-child(even),.col2>.card:nth-child(even),.zgrid>*:nth-child(even) .card{background:linear-gradient(225deg,rgba(194,58,64,.55) 0%,rgba(110,44,56,.8) 40%,rgba(44,79,125,.85) 100%),var(--bg)}
+  .grid>.card:nth-child(even),.col2>.card:nth-child(even),.zgrid>*:nth-child(even) .card{background:linear-gradient(225deg,rgba(194,58,64,.42) 0%,rgba(110,44,56,.58) 40%,rgba(44,79,125,.62) 100%),rgba(20,26,40,.30)}
   .card .h h2{color:var(--cream)}
   .card .eyebrow{color:var(--cream)}
   .card .muted,.card .small{color:rgba(234,230,202,.72)}
@@ -1206,7 +1207,7 @@ function vPlayers(){
   const zones=(p.isG?n(p.raw.glshots):n(p.raw.skshots))?`<section class="card s4"><div class="h"><h2>${p.isG?'Shots against map':'Shot map'}</h2>${chipsOf('zmode',p.isG?[['shots','Shots against'],['goals','Goals against'],['pct','Goal % against']]:[['shots','Shots'],['goals','Goals'],['pct','Shooting %']],S.zmode)}</div>${playerZones(p,S.zmode)}<p class="small muted" style="margin:10px 0 0">Darker zones have more. Shooting % only shows for zones with 8 or more shots. ChelHead sometimes logs a goal without a matching shot in the same zone, so a zone never shows more than 100%. Tap or hover a zone for the exact numbers.</p></section>`:'';
   const groups=(p.isG?GLG.concat(SKG):SKG.concat(GLG.slice(0,0))).map(([name,ms],gi)=>`<details class="sess" ${gi===0?'open':''}><summary><span>${esc(name)}</span></summary><div class="stats" style="padding:2px 0 14px">${ms.map(m=>mtile(m,p,(p.isG&&GLG.some(g=>g[1].includes(m)))?GK:SK)).join('')}</div></details>`).join('');
   const all=`<section class="card s4"><div class="h"><h2>Every stat</h2><span class="small muted">Rank is among ${peers.length} ${p.isG?'goalie':'skaters'}${p.isG?'':' on the club'}</span></div>${groups}</section>`;
-  return `<div class="ph"><h2>Players</h2><p>Pick a player to see how they play, how they compare, and every number EA tracks.</p></div><div class="toolbar">${picker}</div><div class="flipwrap${fin?' fin':''}">${roleBar(p)}${posBar(p)}<div class="grid">${head}${radarCard}${benchCard}${posCard}${trend}${zones}${all}</div></div>`;
+  return `<div class="ph"><h2>Players</h2><p>Pick a player to see how they play, how they compare, and every number EA tracks.</p></div><section class="card panel"><div class="plab">1 · Player</div>${picker}<div class="plab">2 · Stats range</div>${scopeChips()}${scopeNote()}</section><div class="flipwrap${fin?' fin':''}">${roleBar(p)}${posBar(p)}<div class="grid">${head}${radarCard}${benchCard}${posCard}${trend}${zones}${all}</div></div>`;
 }
 
 /* ---------- GAMES ---------- */
@@ -1248,7 +1249,7 @@ function vCompare(){
   const gnames=['Overview',...groups.map(g=>g[0])];
   if(!gnames.includes(S.cgrp))S.cgrp='Overview';
   const gchips=chipsOf('cg',gnames.map(g=>[g,g]),S.cgrp);
-  const PG=S.pgmode==='pg',modeBar=`<div class="toolbar"><div class="chips" role="group" aria-label="Totals or per game"><button class="chip" data-pgm="tot" aria-pressed="${!PG}">Totals</button><button class="chip" data-pgm="pg" aria-pressed="${PG}">Per game</button></div></div>`;
+  const PG=S.pgmode==='pg',modeBar=`<div class="chips" role="group" aria-label="Totals or per game"><button class="chip" data-pgm="tot" aria-pressed="${!PG}">Totals</button><button class="chip" data-pgm="pg" aria-pressed="${PG}">Per game</button></div>`;
   const SKIPPG=['gamesCompleted','wins','playerQuitDisc','glgp','glwins','gllosses','glso','glwinpct','skwinpct'];
   const cnt=m=>m.type==='n'&&!SKIPPG.includes(m.key);
   const glRows=p=>(!p.isG?((LOG[p.key]||{}).gl||[]).filter(x=>n(x.r.glshots)>0).slice(S.scope==='career'?-1e9:-SCOPE_N[S.scope]):[]);
@@ -1281,7 +1282,7 @@ function vCompare(){
   if(S.cgrp==='Overview'&&lg.length>1){
     recent=`<section class="card" style="margin-top:var(--gap)"><div class="h"><h2>Last tracked games, points per game</h2><span class="pill">Goals + assists</span></div><div class="tscroll"><table><thead><tr><th>Player</th><th>Games</th><th>Goals</th><th>Assists</th><th>Points / game</th><th>Giveaways / game</th></tr></thead><tbody>${lg.map(({p,rows})=>{const g=rows.reduce((t,x)=>t+n(x.r.skgoals),0),a=rows.reduce((t,x)=>t+n(x.r.skassists),0),gv=rows.reduce((t,x)=>t+n(x.r.skgiveaways),0);return `<tr><td><span class="cdot" style="background:${p.color};display:inline-block;margin-right:8px"></span>${esc(p.nick)}</td><td class="num">${rows.length}</td><td class="num">${g}</td><td class="num">${a}</td><td class="num">${f1((g+a)/rows.length)}</td><td class="num">${f1(gv/rows.length)}</td></tr>`}).join('')}</tbody></table></div><p class="small muted" style="margin:10px 0 0">From the last ${Math.max(...lg.map(x=>x.rows.length))} tracked games each player appeared in.</p></section>`;
   }
-  return `<div class="ph"><h2>Compare</h2><p>Put any players side by side. Pick a category to see every stat in it.</p></div><div class="toolbar">${picker}</div><div class="toolbar">${gchips}</div>${modeBar}${body}${recent}`;
+  return `<div class="ph"><h2>Compare</h2><p>Put any players side by side. Pick a category to see every stat in it.</p></div><section class="card panel"><div class="plab">1 · Players</div>${picker}<div class="plab">2 · Stats range</div>${scopeChips()}${scopeNote(sel)}<div class="plab">3 · Category</div>${gchips}<div class="plab">4 · Totals or per game</div>${modeBar}</section>${body}${recent}`;
 }
 
 /* ---------- TROPHIES ---------- */
@@ -2151,8 +2152,6 @@ const VIEWS={home:vHome,coach:vCoachHub,players:vPlayers,games:vGames,compare:vC
 function withScope(fn,when){return ()=>{const h=fn();if(when&&!when())return h;
   const bar=`<div class="card" style="margin:0 0 14px;padding:14px 16px"><div class="eyebrow" style="margin-bottom:8px">Stats shown</div>${scopeChips()}${scopeNote()}</div>`;
   return h.replace(/(<div class="ph">[\s\S]*?<\/div>)/,'$1'+bar)}}
-VIEWS.players=withScope(VIEWS.players);
-VIEWS.compare=withScope(VIEWS.compare,()=>S.cmode==='players');
 VIEWS.club=withScope(VIEWS.club,()=>S.club==='stats');
 VIEWS.coach=withScope(VIEWS.coach,()=>S.coachmode==='staff');
 function withNotes(fn,make){return ()=>{let h=fn();try{h=make(h)||h}catch(e){console.error(e)}return h}}
