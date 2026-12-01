@@ -152,6 +152,10 @@ a{color:inherit}
 .zgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);align-items:start}
 .zkpi{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
 .kpi{padding:14px 16px;border-radius:var(--r,18px);background:var(--card);border:1px solid var(--line)}
+.divcard{grid-column:1/-1}.dstats{display:flex;gap:26px;margin:4px 0 14px;flex-wrap:wrap}.dstats b{display:block;font-size:30px;line-height:1.1}.dstats span{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.dbar{position:relative;height:12px;border-radius:99px;background:rgba(255,255,255,.12);margin:6px 0 10px}.dbar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--ice),var(--cream))}.dbar u{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:var(--cream);border-radius:2px}
+.dleg{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;font-size:13px}.dleg em{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--muted);margin-right:6px}.dleg .got em{background:#6fd06f;border-color:#6fd06f}
+.dstrip{display:flex;gap:6px}.dstrip span{flex:1;min-width:0;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px;position:relative}.dstrip .w{background:rgba(63,160,90,.35);color:#9be39b}.dstrip .l{background:rgba(236,68,61,.3);color:#ff9a94}.dstrip .o{background:rgba(232,190,70,.3);color:#f0d27a}.dstrip .e{background:rgba(255,255,255,.1);height:8px;align-self:center}.dstrip .k{outline:2px solid var(--cream)}.dstrip .k small{position:absolute;top:-9px;right:-3px;font-size:11px}
 .gmark{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(236,68,61,.22);color:var(--cream);border:1px solid rgba(236,68,61,.55)}.gmark.t{background:rgba(234,230,202,.2)}
 .upnext{grid-column:1/-1;border-color:rgba(236,68,61,.7)!important;box-shadow:0 0 0 1px rgba(236,68,61,.55),0 0 26px rgba(236,68,61,.35)}.upnext .upk{font-weight:800;font-size:16px;color:var(--cream)}.upnext .upt{font-size:20px;font-weight:700;margin-top:2px}
 .kpi.hi{background:linear-gradient(135deg,rgba(99,166,221,.28),rgba(99,166,221,.08))}
@@ -775,7 +779,18 @@ function playerLines(g){
     const txt=goalie?`${nz(p.glsaves)}/${nz(p.glshots)} saves · ${n(p.glshots)?f1(n(p.glsaves)/n(p.glshots)*100)+'%':'–'} · ${nz(p.glga)} GA`:`${nz(p.skgoals)} G · ${nz(p.skassists)} A · ${nz(p.skshots)} SOG · ${nz(p.skgiveaways)} GV`;
     return `<div class="pl"><b>${esc(dn(p.name))}</b><span class="num">${txt}</span></div>`}).join('');
 }
-function gameMark(g){const mk=(SEA&&SEA.marks||[]).find(x=>String(x.id)===String(g.m&&g.m.id||g.id));return mk?`<span class="gmark ${mk.kind==='title'?'t':'p'}">${mk.kind==='title'?'🏆 Title game':'⬆️ Promotion game'}</span>`:''}
+function divSeason(){
+  const cs=(D&&D.clubStats)||{},rr=cs.recentResults||[],cfg=(SEA&&SEA.race)||{},tot=n(cfg.total)||n(SEA&&SEA.divisionRecord&&SEA.divisionRecord.total)||10;
+  const PT={wins:2,otl:1,losses:0},rows=[];
+  for(let i=0;i<rr.length;i++){if(!rr[i])continue;const opp=String(cs['recentOpponent'+i]||''),sc=String(cs['recentScore'+i]||'');
+    const m=MS.find(g=>String(g.m&&g.m.opp&&g.m.opp.clubId)===opp&&sc===(g.th+'-'+g.us));
+    rows.unshift({lab:rr[i],opp:m?m.opp:null,score:sc,id:m?m.id:null,pt:PT[rr[i]]??0})}
+  let pts=0,w=0,l=0,o=0;const pr=n(cfg.promotion)||11,ti=n(cfg.title)||13;
+  rows.forEach(r=>{r.before=pts;pts+=r.pt;r.after=pts;if(r.lab==='wins')w++;else if(r.lab==='otl')o++;else l++;
+    r.mark=r.before<ti&&r.after>=ti?'title':r.before<pr&&r.after>=pr?'promotion':null});
+  return {rows,pts,w,l,o,gp:rows.length,total:tot,safe:n(cfg.safe)||7,promo:pr,title:ti,left:Math.max(0,tot-rows.length),div:n(cs.currentDivision)||n(SEA&&SEA.division)}}
+function gameMark(g){const dm=divSeason().rows.find(r=>r.id&&String(r.id)===String(g.id)&&r.mark);if(dm)return `<span class="gmark ${dm.mark==='title'?'t':'p'}">${dm.mark==='title'?'🏆 Title clinched':'⬆️ Promotion clinched'}</span>`;
+  const mk=(SEA&&SEA.marks||[]).find(x=>String(x.id)===String(g.m&&g.m.id||g.id));return mk?`<span class="gmark ${mk.kind==='title'?'t':'p'}">${mk.kind==='title'?'🏆 Title game':'⬆️ Promotion game'}</span>`:''}
 function gameRow(g,id){
   const r=g.res;
   return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}</b><small>${gdate(g)?gdate(g)+' · ':''}Shots ${g.sf}–${g.sa}${r.dnf?' · DNF':''}</small>${gameMark(g)}</span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden>${playerLines(g)}</div></div>`}
@@ -907,14 +922,22 @@ function vHome(){
   const go=[['🎙️','Coach','coach'],['🧑‍🚀','Players','players'],['🏒','Games','games'],['⚔️','Compare','compare'],['⚡','Lineups','lineups'],['📈','Ratings','ratings'],['🏆','Club & trophies','club'],['📊','Stat tables','stats']];
   const deep=`<section class="card" id="cDeep"><div class="h"><h2>Dive deeper</h2><span class="small muted">Charts, every stat, player compare</span></div><div class="deep">${go.map(([e,l,h])=>`<a href="#${h}"><span aria-hidden="true">${e}</span>${l}</a>`).join('')}</div></section>`;
   const kpi=(k,v,sub,cls)=>`<div class="kpi${cls?' '+cls:''}"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${sub}</div></div>`;
-  const dr=SEA&&SEA.divisionRecord,up=SEA&&SEA.upcoming;
-  const rc=SEA&&SEA.race,pts=dr?n(dr.pts):0,left=dr?n(dr.total)-n(dr.gp):0;
+  const DV=divSeason(),dr=DV.gp?{w:DV.w,l:DV.l,otl:DV.o,pts:DV.pts,gp:DV.gp,total:DV.total}:(SEA&&SEA.divisionRecord),up=SEA&&SEA.upcoming;
+  const pts=dr?n(dr.pts):0,left=dr?n(dr.total)-n(dr.gp):0;
   let nxt=up;
-  if(!nxt&&rc&&dr&&left>0){if(n(rc.title)>pts&&pts+2>=n(rc.title))nxt={type:'title'};else if(n(rc.promotion)>pts&&pts+2>=n(rc.promotion))nxt={type:'promotion'}}
+  if(!nxt&&dr&&left>0){if(DV.title>pts&&pts+2>=DV.title)nxt={type:'title'};else if(DV.promo>pts&&pts+2>=DV.promo)nxt={type:'promotion'}}
   const upK=nxt&&(nxt.type==='title'?'Division title game':'Promotion game');
   const banner=nxt?`<section class="card upnext" aria-label="${esc(upK)}"><div class="upk">${nxt.type==='title'?'🏆':'⬆️'} Next game is a ${esc(upK.toLowerCase())}</div><div class="upt">${esc(nxt.opp?'vs '+nxt.opp:'A win clinches it')}${nxt.date?' · '+esc(nxt.date):''}</div>${nxt.note?`<div class="small">${esc(nxt.note)}</div>`:''}</section>`:'';
-  const drTxt=dr?`${n(dr.w)}–${n(dr.l)}${n(dr.otl)?'–'+n(dr.otl):''}`:'–',drSub=dr?(dr.note||`${pts} pts · ${n(dr.gp)} of ${n(dr.total)} played`):'Not set yet';
-  const kpis=`${banner}<section class="zkpi" aria-label="Season at a glance">${kpi('Club record',n(cs.wins)+'–'+n(cs.losses)+(n(cs.otl)?'–'+n(cs.otl):''),'EA, all games','hi')}${kpi('Division',n(cs.currentDivision)||'–','1 is the best')}${kpi('Division record',drTxt,drSub,nxt?'hi':'')}${kpi('Last '+last10.length,recText(t10),f1(pct)+'% wins')}</section>`;
+  const drTxt=dr?`${n(dr.w)}–${n(dr.l)}${n(dr.otl)?'–'+n(dr.otl):''}`:'–',drSub=dr?`${pts} pts · ${n(dr.gp)} of ${n(dr.total)} played`:'Not set yet';
+  const pc=v=>Math.min(100,v/(DV.title+0)*100);
+  const divCard=DV.gp?`<section class="card divcard" aria-label="Current division record"><div class="h"><h2>Current division record</h2><span class="small">Division ${DV.div||'–'} · ${DV.gp} of ${DV.total} games played</span></div>
+    <div class="dstats"><div><b class="num">${DV.pts}</b><span>Points</span></div><div><b class="num">${DV.w}-${DV.l}-${DV.o}</b><span>Record</span></div><div><b class="num">${Math.round(DV.pts/(DV.gp*2)*100)}%</b><span>Points %</span></div></div>
+    <div class="dbar" role="img" aria-label="Points toward promotion and title"><i style="width:${pc(DV.pts)}%"></i><u style="left:${pc(DV.safe)}%"></u><u style="left:${pc(DV.promo)}%"></u><u style="left:${pc(DV.title)}%"></u></div>
+    <div class="dleg">${[['Safe',DV.safe],['Promotion',DV.promo],['Title',DV.title]].map(([k,v])=>`<span class="${DV.pts>=v?'got':''}"><em></em>${k} ${v}</span>`).join('')}</div>
+    <p class="small" style="margin:10px 0">${DV.pts>=DV.title?'Title clinched.':DV.pts>=DV.promo?`Promotion clinched. Needs ${DV.title-DV.pts} pts of the ${DV.left*2} left for the title.`:`Needs ${DV.promo-DV.pts} pts of the ${DV.left*2} left for promotion, ${DV.title-DV.pts} pts for the title.`}</p>
+    <div class="dstrip">${DV.rows.map(r=>`<span class="${r.lab==='wins'?'w':r.lab==='otl'?'o':'l'}${r.mark?' k':''}" title="${esc((r.opp||'')+' '+r.score)}">${r.lab==='wins'?'W':r.lab==='otl'?'OT':'L'}${r.mark?'<small>'+(r.mark==='title'?'🏆':'⬆️')+'</small>':''}</span>`).join('')}${Array.from({length:DV.left},()=>'<span class="e"></span>').join('')}</div>
+  </section>`:'';
+  const kpis=`${banner}<section class="zkpi" aria-label="Season at a glance">${kpi('Club record',n(cs.wins)+'–'+n(cs.losses)+(n(cs.otl)?'–'+n(cs.otl):''),'EA, all games','hi')}${kpi('Division',n(cs.currentDivision)||'–','1 is the best')}${kpi('Division record',drTxt,drSub,nxt?'hi':'')}${kpi('Last '+last10.length,recText(t10),f1(pct)+'% wins')}</section>${divCard}`;
   /* Z reading order: KPIs across the top, main visual and coach top-left to top-right, then down-left to the detail and across to the summary bottom-right */
   return `<div class="zgrid">${kpis}<div class="zA">${hero}</div><div class="zB">${coach}</div><div class="zC">${snap}</div><div class="zD">${cards}</div><div class="zE">${earl}</div><div class="zF">${deep}</div></div>`;
 }
