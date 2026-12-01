@@ -1,8 +1,9 @@
 // One-off probe: shows every field ChelHead's club-matches feed gives for the newest match, so we can find DTW.
-const H = {'user-agent': 'Mozilla/5.0', accept: 'application/json'};
+const H = {'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', accept: 'application/json, text/plain, */*', origin: 'https://chelhead.com', referer: 'https://chelhead.com/view-club/common-gen5/69789'};
 (async () => {
   const r = await fetch('https://stats.chelhead.com/club-matches?platform=common-gen5&clubId=69789&matchType=all', {headers: H});
   console.log('club-matches HTTP', r.status);
+  if (!r.ok) return console.log('blocked', (await r.text()).slice(0, 200));
   const raw = await r.json();
   const first = (raw.find(a => a && a.length) || [])[0];
   if (!first) return console.log('no matches');
