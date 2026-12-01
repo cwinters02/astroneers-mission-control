@@ -181,15 +181,17 @@ details[open]>summary::before{content:"–"}
 .grade.c{background:rgba(234,230,202,.16);color:var(--cream)}
 .grade.d,.grade.f{background:rgba(236,68,61,.18);color:var(--badText)}
 .grade.n{background:var(--card);color:var(--muted);font-size:12px}
-.fc{perspective:1100px;background:none}
-.fcin{display:grid;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;position:relative}
-.fc.flipped .fcin{transform:rotateY(180deg)}
-.fcf,.fcb{grid-area:1/1;background:var(--chip);border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;min-width:0}
-.fcb{transform:rotateY(180deg);padding:14px}
-.fc:not(.flipped) .fcb,.fc.flipped .fcf{pointer-events:none}
+.fc{background:none}
+.fcin{transition:transform .16s ease-in;transform-origin:50% 0}
+.fcf,.fcb{background:var(--chip);border-radius:18px;min-width:0}
+.fcb{padding:14px;display:none}
+.fc.flipped .fcb{display:block}.fc.flipped .fcf{display:none}
+.fc.fl .fcin{transform:rotateY(90deg);opacity:.2}
+.pbtn0{display:flex;align-items:center;gap:10px;padding:12px 14px 4px}.pbtn0 .pname{flex:1;font-weight:700;font-size:16px}
+.pmore{padding:0 14px 14px}.rhead{display:flex;justify-content:space-between;align-items:center;margin:2px 0 6px}.rovr{font-size:13px;color:var(--muted)}.rovr b{color:var(--cream);font-size:16px}
+.rchips{margin:0 0 8px}.nxt{margin-top:6px}
 .fch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
 .flipbtn{background:rgba(127,150,180,.18);border:0;color:inherit;border-radius:999px;padding:7px 12px;font:600 12px/1 inherit;cursor:pointer;min-height:32px}
-.pmore .flipbtn{margin-top:4px}.pmore{padding:0 14px 14px 60px}
 .pchips{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px}
 .fcb .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fcb .stat{padding:8px 10px}.fcb .stat .v{font-size:17px}
 @media (prefers-reduced-motion:reduce){.fcin{transition:none}}
@@ -652,8 +654,8 @@ function parseReport(txt){
     const m=ls[0].match(/^(.*?)\s*·\s*Night Grade\s+(\S+)\s*·\s*Astroneers Overall\s+(\d+)/u);
     if(m){
       const emo=(m[1].match(/^[^\p{L}\p{N}]+/u)||[''])[0].trim();
-      const p={emoji:emo,name:m[1].replace(/^[^\p{L}\p{N}]+/u,'').trim(),grade:m[2],overall:m[3],body:[],bullets:[],next:'',quote:''};
-      ls.slice(1).forEach(l=>{if(isQ(l))p.quote=clean(l);else if(/^Next (skate|game):/i.test(l))p.next=l.replace(/^Next (skate|game):\s*/i,'');else if(/^[•\-]\s/.test(l))p.bullets.push(l.replace(/^[•\-]\s*/,''));else p.body.push(l)});
+      const p={emoji:emo,name:m[1].replace(/^[^\p{L}\p{N}]+/u,'').trim(),grade:m[2],overall:m[3],body:[],bullets:[],stat:'',next:'',quote:''};
+      ls.slice(1).forEach(l=>{if(isQ(l))p.quote=clean(l);else if(/^Next (skate|game):/i.test(l))p.next=l.replace(/^Next (skate|game):\s*/i,'');else if(/^[•\-]\s*📊/u.test(l))p.stat=l.replace(/^[•\-]\s*📊\s*/u,'');else if(/^[•\-]\s/.test(l))p.bullets.push(l.replace(/^[•\-]\s*/,''));else p.body.push(l)});
       p.body=p.body.join(' ');out.players.push(p);return}
     if(/THREE STARS/i.test(ls[0])){ls.slice(1).forEach(l=>{if(isQ(l))out.starsQuote=clean(l);else{const mm=l.match(/^\d\.\s*(.+)$/);if(mm)out.stars.push(mm[1])}});return}
     if(/THE NEXT (SKATE|GAME)/i.test(ls[0])){out.next=ls.slice(1).join(' ');return}
@@ -743,28 +745,43 @@ function cardStatTiles(rows,isG){
     return [T('Saves',sv),T('Shots',sh),T('Save %',sh?f1(sv/sh*100)+'%':'–'),T('Goals against',ga),T('Shutouts',sum('glso')),T('Pokechecks',sum('glpokechecks')),T('Breakaway saves',sum('glbrksaves')),T('Penalty-shot saves',sum('glpensaves')),T('Desperation saves',sum('gldsaves'))].join('')}
   const g=sum('skgoals'),a=sum('skassists'),ps=sum('skpasses'),pa=sum('skpassattempts'),fw=sum('skfow'),fl=sum('skfol');
   return [T('Games',rows.length),T('Goals',g),T('Assists',a),T('Points',g==null?null:n(g)+n(a)),T('Shots',sum('skshots')),T('Hits',sum('skhits')),T('Takeaways',sum('sktakeaways')),T('Giveaways',sum('skgiveaways')),T('Blocks',sum('skbs')),T('+/-',sum('skplusmin')),T('Pass %',pa?f1(ps/pa*100)+'%':'–'),T('Faceoff %',fw!=null&&fl!=null&&fw+fl>0?f1(fw/(fw+fl)*100)+'%':'–'),T('PIM',sum('skpim'))].join('')}
-function cardBack(pl,i,night){
-  const first=String(pl.name||'').split(' ')[0],base=P.find(x=>x.nick.split(' ')[0]===first);
+function cardBack(base,night){
   const sn=SESS.find(x=>x.key===night);
   if(!base||!sn)return '<p class="small muted">Detailed stats are not available for this night.</p>';
-  const wantG=/\(Goalie\)/.test(pl.name)?true:/\(Skater\)/.test(pl.name)?false:base.isG;
   const all=nightRows(sn)[base.key]||[];
-  const rows=wantG?all.filter(r=>r.position==='goalie'&&n(r.glshots)>0):all.filter(r=>r.position!=='goalie'&&isActive(r));
-  if(!rows.length)return '<p class="small muted">No recorded games for that role this night.</p>';
-  const groups={};rows.forEach(r=>{const k=POSLBL[r.position]||'?';(groups[k]=groups[k]||[]).push(r)});
-  const keys=Object.keys(groups);
-  const chips=keys.length>1?`<div class="chips pchips" role="group" aria-label="Stats by position played"><button class="chip" type="button" data-ppos="all" aria-pressed="true">All</button>${keys.map(k=>`<button class="chip" type="button" data-ppos="${k}" aria-pressed="false">${k} · ${groups[k].length}</button>`).join('')}</div>`:`<div class="small muted" style="margin:0 0 8px">Played ${esc(POSFULL[keys[0]]||keys[0])}</div>`;
-  const pane=(id,rs,on)=>`<div class="ppane" data-pane="${id}"${on?'':' hidden'}><div class="stats">${cardStatTiles(rs,wantG)}</div></div>`;
-  return `${chips}${pane('all',rows,true)}${keys.length>1?keys.map(k=>pane(k,groups[k],false)).join(''):''}`}
+  const sk=all.filter(r=>r.position!=='goalie'&&isActive(r)),gk=all.filter(r=>r.position==='goalie'&&n(r.glshots)>0);
+  const groups={};sk.forEach(r=>{const k=POSLBL[r.position]||'?';(groups[k]=groups[k]||{rows:[],g:false}).rows.push(r)});
+  if(gk.length)groups.G={rows:gk,g:true};
+  let keys=Object.keys(groups);
+  if(!keys.length)return '<p class="small muted">No recorded games this night.</p>';
+  const first=base.isG&&groups.G?'G':keys.find(k=>k!=='G')||keys[0];
+  keys=[first,...keys.filter(k=>k!==first)];
+  const skKeys=keys.filter(k=>k!=='G');
+  const hasAll=skKeys.length>1;
+  const chips=keys.length>1||hasAll?`<div class="chips pchips" role="group" aria-label="Stats by position played">${keys.map((k,i)=>`<button class="chip" type="button" data-ppos="${k}" aria-pressed="${i===0}">${k} · ${groups[k].rows.length}</button>`).join('')}${hasAll?`<button class="chip" type="button" data-ppos="SK" aria-pressed="false">All skater</button>`:''}</div>`:`<div class="small muted" style="margin:0 0 8px">Played ${esc(POSFULL[keys[0]]||keys[0])}</div>`;
+  const pane=(id,rs,g,on)=>`<div class="ppane" data-pane="${id}"${on?'':' hidden'}><div class="stats">${cardStatTiles(rs,g)}</div></div>`;
+  return `${chips}${keys.map((k,i)=>pane(k,groups[k].rows,groups[k].g,i===0)).join('')}${hasAll?pane('SK',sk,false,false):''}`}
 function reportCards(p,night){
-  const mem={};P.forEach(x=>{mem[x.nick]=x});
-  return `<div class="preps">${p.players.map((pl,i)=>{
-    const m=mem[pl.name];
-    const tot=!m?'':(m.isG?`${f0(m.sv)} saves · ${f0(m.svp)}% save rate, club career`:`${f0(m.g)} G · ${f0(m.a)} A, club career`);
+  const mem={};P.forEach(x=>{mem[x.nick.split(' ')[0]]=x});
+  const nm=pl=>String(pl.name||'').split(' ')[0];
+  const grp=[];p.players.forEach(pl=>{let g=grp.find(x=>x.first===nm(pl));if(!g){g={first:nm(pl),list:[]};grp.push(g)}g.list.push(pl)});
+  /* goalie-first players (Gumbo) sit at the bottom */
+  grp.sort((a,b)=>(mem[a.first]&&mem[a.first].isG?1:0)-(mem[b.first]&&mem[b.first].isG?1:0));
+  return `<div class="preps">${grp.map(gr=>{
+    const base=mem[gr.first];
+    const roleOf=pl=>/\(Goalie\)/.test(pl.name)?'G':/\(Skater\)/.test(pl.name)?'S':(base&&base.isG?'G':'S');
+    const list=[...gr.list].sort((a,b)=>(roleOf(a)==='G'?1:0)-(roleOf(b)==='G'?1:0));
+    const dual=list.length>1;
+    const dflt=base&&base.isG?list.find(x=>roleOf(x)==='G')||list[0]:list[0];
+    const pane=pl=>{const on=pl===dflt;
+      const ins=pl.bullets&&pl.bullets.length?`<ul class="blt">${pl.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:(pl.body?`<p>${esc(pl.body)}</p>`:(pl.quote?`<p>“${esc(pl.quote)}”</p>`:''));
+      return `<div class="rpane" data-role="${roleOf(pl)}"${on?'':' hidden'}><div class="rhead"><span class="rovr">Overall <b>${esc(pl.overall||'–')}</b></span><span class="grade ${gcls(pl.grade)}" aria-label="Night grade ${esc(pl.grade)}">${esc(pl.grade)}</span></div>${ins}${pl.next?`<p class="nxt"><b>Next game:</b> ${esc(pl.next)}</p>`:''}</div>`};
+    const rchips=dual?`<div class="chips pchips rchips" role="group" aria-label="Switch role">${list.map(pl=>`<button class="chip" type="button" data-crole="${roleOf(pl)}" aria-pressed="${pl===dflt}">${roleOf(pl)==='G'?'🥅 Goalie':'🏒 Skater'}</button>`).join('')}</div>`:'';
+    const nick=base?base.nick.split(' ')[0]:gr.first;
     return `<div class="prep fc"><div class="fcin">
-     <div class="fcf"><button class="pbtn" type="button" data-flip="1" aria-label="Flip ${esc(pl.name)} card for detailed stats"><span class="pemo">${esc(pl.emoji||'🏒')}</span><span><span class="pname">${esc(pl.name)}${pl.overall?`<small>Overall ${esc(pl.overall)}</small>`:''}</span></span><span class="grade ${gcls(pl.grade)}" aria-label="Night grade ${esc(pl.grade)}">${esc(pl.grade)}</span></button>
-      <div class="pmore">${pl.bullets&&pl.bullets.length?`<ul class="blt">${pl.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:(pl.body?`<p>${esc(pl.body)}</p>`:(pl.quote?`<p>“${esc(pl.quote)}”</p>`:''))}${pl.next?`<p><b>Next game:</b> ${esc(pl.next)}</p>`:''}${tot?`<p class="small muted">${esc(tot)}</p>`:''}<button class="flipbtn" type="button" data-flip="1">Flip for stats ↻</button></div></div>
-     <div class="fcb"><div class="fch"><b>${esc(pl.name)}</b><button class="flipbtn" type="button" data-flip="1">↻ Back</button></div>${cardBack(pl,i,night)}</div>
+     <div class="fcf"><div class="pbtn0"><span class="pemo">${esc(list[0].emoji||'🏒')}</span><span class="pname">${esc(nick)}</span><button class="flipbtn" type="button" data-flip="1" aria-label="Flip ${esc(nick)} card for detailed stats">Stats ↻</button></div>
+      <div class="pmore">${rchips}${list.map(pane).join('')}</div></div>
+     <div class="fcb"><div class="fch"><b>${esc(nick)}</b><button class="flipbtn" type="button" data-flip="1">↻ Insights</button></div>${cardBack(base,night)}</div>
     </div></div>`}).join('')}</div>`}
 function coachBlock(rep,withLate){
   if(!rep)return '<div class="coachhead"><div class="coachpic">🎙️</div><div><b>Coach Finklestein</b><span class="small muted">No report yet</span></div></div><p class="empty">The next coach report shows up here as soon as it is posted.</p>';
@@ -862,7 +879,7 @@ function recapText(rep){
     const nick=p.name.split(' ')[0];
     const em=p.emoji||'🏒';
     if(/N\/A/.test(p.grade)){lines.push(`${em} ${nick} · no game (OVR ${p.overall})`);lines.push('');return}
-    if(p.bullets&&p.bullets.length){lines.push(`${em} ${nick}${/\((Goalie|Skater)\)/.test(p.name)?' ('+(/Goalie/.test(p.name)?'G':'S')+')':''} · ${p.grade} (OVR ${p.overall})`);p.bullets.forEach(b=>lines.push('• '+b));if(p.next)lines.push('Next: '+p.next.replace(/\.$/,''));lines.push('');return}
+    if((p.bullets&&p.bullets.length)||p.stat){lines.push(`${em} ${nick}${/\((Goalie|Skater)\)/.test(p.name)?' ('+(/Goalie/.test(p.name)?'G':'S')+')':''} · ${p.grade} (OVR ${p.overall})`);if(p.stat)lines.push('• '+p.stat);p.bullets.forEach(b=>lines.push('• '+b));if(p.next)lines.push('Next: '+p.next.replace(/\.$/,''));lines.push('');return}
     const ss=sents(p.body);
     const stat=ss.find(x=>/\d/.test(x)&&/(points|saves|goals)/i.test(x));
     const crit=ss.find(x=>/^The critique:/i.test(x));
@@ -1584,7 +1601,7 @@ function overallAt(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g)})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v8';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v9';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -1633,39 +1650,98 @@ function buildReport(night){
   const shTxt=T.sf+T.sa>0?`We took ${Math.round(T.sf/(T.sf+T.sa)*100)}% of the shots (${T.sf}–${T.sa}).`:'';
   const dnTxt=dnfs.length?`${dnfs.length} of the ${N} games ended in a DNF, so ${dnfs.length>1?'those results are':'that result is'} real but the minutes are not.`:'';
   const details=`Details: ${[dt.length?dt.join('; ').replace(/^./,m=>m.toUpperCase())+'.':'',shTxt,dnTxt].filter(Boolean).join(' ')}\nThe context: ${[qTxt,gTxt].filter(Boolean).join(' ')}`;
-  /* cards */
+  /* cards: every bullet comes from this night's numbers, so no two nights read alike */
   const cards=[],grades=[];
   const EM={astroneer_moose:'🫎',astroneer_flappy:'🐦',astroneer_gordy:'💪',astroneer_gumbo:'🥅'};
+  const sIdx=SESS.findIndex(x=>x.key===night),prevNight=SESS[sIdx+1]?SESS[sIdx+1].key:null;
+  const wlw=gm=>gm.res.w?'win':'loss';
+  const trendOf=(pp)=>{const a=overallAt(pp,night),b=prevNight?overallAt(pp,prevNight):null;return a!=null&&b!=null&&a!==b?{a,b,d:a-b}:null};
+  const pushTop=(c,arr)=>{arr.sort((x,y)=>y.w-x.w);const out=[],seen=new Set();for(const x of arr){if(seen.has(x.k))continue;seen.add(x.k);out.push(x);if(out.length>=3)break}
+    /* keep at least one positive and one negative when both exist */
+    const pos=arr.find(x=>x.t>0),neg=arr.find(x=>x.t<0);
+    if(neg&&!out.includes(neg))out[out.length-1]=neg;if(pos&&!out.includes(pos))out[0]=pos;
+    return out.sort((x,y)=>y.t-x.t||y.w-x.w)};
+  function skIns(p,g,hs){
+    const L=s.games.map(gm=>{const r=gm.rows.find(x=>x.name===p.key&&x.position!=='goalie'&&isActive(x));return r?{gm,r}:null}).filter(Boolean);
+    if(!L.length)return {stat:'',bul:[],next:''};
+    const T=k=>L.reduce((t,x)=>t+n(x.r[k]),0),gp=L.length,G_=T('skgoals'),A_=T('skassists'),sh=T('skshots'),tk=T('sktakeaways'),gv=T('skgiveaways'),hit=T('skhits'),bl=T('skbs'),pm=T('skplusmin'),ps=T('skpasses'),pa=T('skpassattempts'),fw=T('skfow'),fl=T('skfol'),pim=T('skpim');
+    const role=rkey(L[0].r.position),defn=role==='defenseMen';
+    const bk=benchOf(p,'giveaways'),perG=gv/gp,C=[];
+    const pts=x=>n(x.r.skgoals)+n(x.r.skassists),by=f=>[...L].sort((u,v)=>f(v)-f(u))[0];
+    const top=by(pts),worstGv=by(x=>n(x.r.skgiveaways)),mostSh=by(x=>n(x.r.skshots)),bestPm=by(x=>n(x.r.skplusmin)),worstPm=by(x=>-n(x.r.skplusmin));
+    if(top&&pts(top)>=2)C.push({k:'best',t:1,w:3+pts(top),s:`${pts(top)} points in the ${score(top.gm)} ${wlw(top.gm)} vs ${top.gm.opp} (${n(top.r.skgoals)}G, ${n(top.r.skassists)}A)`});
+    if(G_>=2)C.push({k:'goals',t:1,w:2.5+G_,s:`${G_} goals on ${sh} shot${sh===1?'':'s'} (${sh?Math.round(G_/sh*100):0}% shooting)`});
+    else if(G_===0&&sh>=5)C.push({k:'goals',t:-1,w:2+sh/3,s:`0 goals on ${sh} shots. Pick a corner, don't just shoot at the goalie`});
+    if(A_>=3)C.push({k:'ast',t:1,w:2+A_/2,s:`${A_} assists, the playmaker tonight`});
+    if(!pts(top)&&gp>=2)C.push({k:'best',t:-1,w:3,s:`No points in ${gp} games${sh?`, ${sh} shots`:''}. Get to the slot sooner`});
+    if(n(worstGv.r.skgiveaways)>=4)C.push({k:'gv',t:-1,w:2+n(worstGv.r.skgiveaways)/1.5,s:`${n(worstGv.r.skgiveaways)} giveaways vs ${worstGv.gm.opp} (${score(worstGv.gm)} ${wlw(worstGv.gm).charAt(0).toUpperCase()})`});
+    else if(bk&&perG>bk*1.25&&gv>=3)C.push({k:'gv',t:-1,w:2,s:`${f1(perG)} giveaways a game vs ${f1(bk)} ${p.bench||role} average`});
+    if(tk>=gv+3)C.push({k:'tk',t:1,w:2+(tk-gv)/2,s:`Won the puck back: ${tk} takeaways to ${gv} giveaways`});
+    else if(gv>=tk+4)C.push({k:'gv',t:-1,w:2+(gv-tk)/2,s:`Turnover math is off: ${gv} giveaways to ${tk} takeaways`});
+    if(hit>=8)C.push({k:'hit',t:1,w:1.5+hit/8,s:`${hit} hits, set the tone physically`});
+    if(defn&&bl>=4)C.push({k:'bl',t:1,w:1.5+bl/3,s:`${bl} blocked shots, bodies in lanes`});
+    if(defn&&sh===0&&gp>=2)C.push({k:'sh',t:-1,w:1.5,s:`0 shots from the blue line in ${gp} games. Put pucks on net`});
+    if(!defn&&role!=='center'&&sh<=gp&&sh<=2&&gp>=2)C.push({k:'sh',t:-1,w:1.6,s:`Only ${sh} shot${sh===1?'':'s'} in ${gp} games. Be a threat`});
+    if(pm>=3)C.push({k:'pm',t:1,w:1.5+pm/3,s:`+${pm} on the night, best ${bestPm.gm.opp?`vs ${bestPm.gm.opp}`:''}`});
+    if(pm<=-3)C.push({k:'pm',t:-1,w:1.5+Math.abs(pm)/3,s:`${pm} on the night, worst vs ${worstPm.gm.opp}`});
+    if(pa>=8){const pp=ps/pa*100;if(pp>=85)C.push({k:'ps',t:1,w:1.4,s:`${f1(pp)}% passing on ${pa} attempts`});else if(pp<70)C.push({k:'ps',t:-1,w:1.8,s:`${f1(pp)}% passing (${ps}/${pa}). Too many reaching passes`})}
+    if(role==='center'&&fw+fl>=8){const fp=fw/(fw+fl)*100;if(fp>=58)C.push({k:'fo',t:1,w:1.6,s:`Faceoffs ${fw}-${fl} (${f1(fp)}%)`});else if(fp<45)C.push({k:'fo',t:-1,w:2,s:`Lost the draw: ${fw}-${fl} on faceoffs (${f1(fp)}%)`})}
+    if(pim>=4)C.push({k:'pim',t:-1,w:1.5+pim/4,s:`${pim} penalty minutes. Stay out of the box`});
+    const tr=hs?trendOf(hs):null;
+    if(tr&&Math.abs(tr.d)>=2)C.push({k:'tr',t:tr.d>0?1:-1,w:1.2+Math.abs(tr.d)/3,s:`Overall ${tr.d>0?'up':'down'} ${Math.abs(tr.d)} to ${tr.a} from ${tr.b}`});
+    if(g&&g.parts&&g.parts.length){const ps2=[...g.parts].filter(x=>typeof x.l==='string'&&isFinite(x.v*x.w));const mx=[...ps2].sort((u,v)=>v.v*v.w-u.v*u.w)[0],mn=[...ps2].sort((u,v)=>u.v*u.w-v.v*v.w)[0];
+      if(mx&&mx.v*mx.w>.04)C.push({k:'gp',t:1,w:1.1,s:`Grade boost: ${mx.l.toLowerCase()}`});if(mn&&mn.v*mn.w<-.04)C.push({k:'gp2',t:-1,w:1.1,s:`Grade drag: ${mn.l.toLowerCase()}`})}
+    const bul=pushTop('sk',C).map(x=>x.s);
+    /* next-game target, tied to the weakest number */
+    let nx;
+    if(gv>=tk+3||(bk&&perG>bk*1.25))nx=`${Math.max(1,Math.round(bk&&bk<perG?bk:perG*.7))} giveaways a game or fewer (had ${f1(perG)})`;
+    else if(G_===0&&pts(top)===0)nx=`get a puck to the slot: ${Math.max(3,sh+2)}+ shots`;
+    else if(sh<=gp&&!defn)nx=`${gp*3}+ shots across ${gp} game${gp===1?'':'s'}, you had ${sh}`;
+    else if(pm<=-3)nx=`be a net positive on the ice, you finished ${pm}`;
+    else if(tk<=gp&&tk<gv)nx=`${gp*2}+ takeaways, stick on the passing lane (had ${tk})`;
+    else nx=`repeat the ${pts(top)}-point effort vs ${top.gm.opp}, and keep it to ${Math.max(1,Math.ceil(perG))} giveaways a game`;
+    const stat=`${G_+A_} PTS (${G_}G ${A_}A) · ${sh} SH · ${tk} TK / ${gv} GV · ${gp} GP`;
+    return {stat,bul,next:nx,pts:G_+A_,gs:G_,as:A_};
+  }
+  function gkIns(p,g,hs){
+    const L=s.games.map(gm=>{const r=gm.rows.find(x=>x.name===p.key&&x.position==='goalie'&&n(x.glshots)>0);return r?{gm,r}:null}).filter(Boolean);
+    if(!L.length)return {stat:'',bul:[],next:''};
+    const T=k=>L.reduce((t,x)=>t+n(x.r[k]),0),sh=T('glshots'),sv=T('glsaves'),ga=T('glga'),so=T('glso'),pk=T('glpokechecks'),bk=T('glbrksaves'),pen=T('glpensaves'),ds=T('gldsaves'),sp=sh?sv/sh*100:0,par=goalieBench().sv*100,C=[];
+    const svp=x=>n(x.r.glshots)?n(x.r.glsaves)/n(x.r.glshots)*100:0;
+    const best=[...L].sort((u,v)=>svp(v)-svp(u)||n(v.r.glshots)-n(u.r.glshots))[0],worst=[...L].sort((u,v)=>svp(u)-svp(v))[0];
+    C.push({k:'par',t:sp>=par?1:-1,w:3,s:`${f1(sp)}% vs ${f1(par)}% par (${sp>=par?'+':'-'}${f1(Math.abs(sp-par))})`});
+    if(L.length>1&&best!==worst){C.push({k:'best',t:1,w:2.5,s:`Best: ${n(best.r.glsaves)} of ${n(best.r.glshots)} vs ${best.gm.opp} (${score(best.gm)} ${wlw(best.gm).charAt(0).toUpperCase()})`});C.push({k:'worst',t:-1,w:2.6,s:`Rough: ${n(worst.r.glga)} in on ${n(worst.r.glshots)} vs ${worst.gm.opp}`})}
+    else{if(sp>=par)C.push({k:'best',t:1,w:2.5,s:`${n(best.r.glsaves)} of ${n(best.r.glshots)} vs ${best.gm.opp}, ${wlw(best.gm)} ${score(best.gm)}`});else C.push({k:'worst',t:-1,w:2.6,s:`${n(worst.r.glga)} in on ${n(worst.r.glshots)} vs ${worst.gm.opp}, ${wlw(worst.gm)} ${score(worst.gm)}`})}
+    if(so>0)C.push({k:'so',t:1,w:5,s:`Shutout${so>1?'s: '+so:''}. Door closed`});
+    if(bk>=1)C.push({k:'bk',t:1,w:2+bk,s:`${bk} breakaway save${bk===1?'':'s'}`});
+    if(pen>=1)C.push({k:'pen',t:1,w:3,s:`Stopped ${pen} penalty shot${pen===1?'':'s'}`});
+    if(ds>=2)C.push({k:'ds',t:1,w:1.5+ds/2,s:`${ds} desperation saves`});
+    if(pk>=3)C.push({k:'pk',t:1,w:1.5+pk/3,s:`${pk} pokechecks, cleaned up the crease`});
+    else if(pk===0&&sh>=20)C.push({k:'pk',t:-1,w:1.4,s:`0 pokechecks on ${sh} shots. Use the stick`});
+    if(ga>=L.length*4)C.push({k:'ga',t:-1,w:2+ga/L.length/2,s:`${ga} goals against, ${f1(ga/L.length)} a game`});
+    const tr=hs?trendOf(hs):null;
+    if(tr&&Math.abs(tr.d)>=2)C.push({k:'tr',t:tr.d>0?1:-1,w:1.2+Math.abs(tr.d)/3,s:`Overall ${tr.d>0?'up':'down'} ${Math.abs(tr.d)} to ${tr.a} from ${tr.b}`});
+    const bul=pushTop('gk',C).map(x=>x.s);
+    const goal=Math.min(94,Math.max(Math.ceil(par)+1,Math.ceil(sp)));
+    const nx=sp>=par?`hold ${goal}%+ again (par ${f1(par)}%)`:`get back to ${Math.ceil(par)}%+: ${Math.max(0,Math.round(sh*par/100)-sv)} more saves on the same ${sh} shots`;
+    const stat=`${sv} SV on ${sh} SH · ${f1(sp)}% · ${ga} GA · ${L.length} GP`;
+    return {stat,bul,next:nx,sv,sh};
+  }
+  const cardOut=(hd,r)=>`${hd}\n• 📊 ${r.stat}\n${r.bul.map(b=>'• '+b).join('\n')}\nNext game: ${r.next}`;
   P.forEach(p=>{
     const g=G.rows[p.key],rows=NR[p.key];
     if(!g){if(!rows.some(r=>isActive(r)||n(r.glshots)>0)){cards.push(`${EM[p.key]||'🏒'} ${p.nick} · Night Grade N/A · Astroneers Overall ${overallAt(p,night)??'N/A'}\nNo recorded appearance this night, so no grade. If you are out, tell the group before first puck drop so we can set the lineup.`)}return}
     const ov=overallAt(p,night),hd=`${EM[p.key]||'🏒'} ${p.nick} · Night Grade ${g.grade} · Astroneers Overall ${ov??'N/A'}`;
-    if(p.isG){
-      const gr=rows.filter(r=>r.position==='goalie'&&n(r.glshots)>0);const sh=gr.reduce((a,r)=>a+n(r.glshots),0),sv=gr.reduce((a,r)=>a+n(r.glsaves),0),sp=sh?sv/sh*100:0,hi=sp>=goalieBench().sv*100,diff=Math.abs(sp-goalieBench().sv*100);
-      const ga=gr.reduce((t,r)=>t+n(r.glga),0),bnc=goalieBench().sv*100;
-      const gfix=hi?pick(['Steal one extra save on the breakaway.','Keep the rebound control, same job next game.'],h):pick(['Rebounds have to die. First save clean, then freeze it.','Track it all the way in and talk to the D about the slot.'],h);
-      cards.push(`${hd}\n• ${sv} saves on ${sh} shots · ${f1(sp)}% (${hi?'+':'-'}${f1(diff)} vs ${f1(bnc)}% par)\n• ${ga} goals against in ${gr.length} game${gr.length>1?'s':''}\nNext game: ${gfix}`);
-      grades.push({p,g,line:`${sv}/${sh} saves`});return}
-    const x=sk.find(q=>q.p.key===p.key);if(!x)return;
-    const act=rows.filter(r=>r.position!=='goalie'&&isActive(r));
-    const gv=act.reduce((a,r)=>a+n(r.skgiveaways),0),tk=act.reduce((a,r)=>a+n(r.sktakeaways),0),bl=act.reduce((a,r)=>a+n(r.skbs),0);
-    const bk=benchOf(p,'giveaways'),perG=gv/x.gp,hot=g.grade==='A'||g.grade==='B';
-    const prod=`• ${x.pts} pt${x.pts===1?'':'s'} (${x.gs}G, ${x.as}A) in ${x.gp} GP${x.top&&x.top.pts>1?` · best: ${x.top.pts} vs ${x.top.gm.opp}`:''}`;
-    const care=`• ${tk} takeaways · ${gv} giveaways${bk?` (${f1(perG)}/g vs ${f1(bk)} ${p.bench} avg)`:''}${p.bench==='defender'&&bl?` · ${bl} blocks`:''}`;
-    const fix=perG>(bk||99)?`• Fix: puck care. ${gv} giveaways${x.worstGv&&x.worstGv.gv>=5?`, ${x.worstGv.gv} vs ${x.worstGv.gm.opp}`:''}.`:`• Clean on the puck. Next level: more takeaways than giveaways.`;
-    const asg=pick([`Find the short outlet before the puck arrives, then move for the return.`,`Scan the lane first. If it is closed, chip it out and reset.`,`Keep one skater above the play and take the simple first pass.`],h+p.key.length);
-    const q=pick([`“${x.pts} points is fine. ${gv>=5?gv+' giveaways is a meeting.':'Clean it up and keep going.'}”`,`“I count ${x.pts} on the sheet. Now let me count fewer turnovers next time.”`,`“Good production. The next step is protecting the puck.”`],h+p.nick.length);
-    cards.push(`${hd}\n${prod}\n${care}\n${fix}\nNext game: ${asg}\n🎙️ ${q}`);
-    grades.push({p,g,pts:x.pts,gs:x.gs,as:x.as});
+    if(p.isG){const r=gkIns(p,g,p);cards.push(cardOut(hd,r));grades.push({p,g,line:`${r.sv}/${r.sh} saves`});return}
+    if(!sk.find(q=>q.p.key===p.key))return;
+    const r=skIns(p,g,p);cards.push(cardOut(hd,r));grades.push({p,g,pts:r.pts,gs:r.gs,as:r.as});
   });
   /* second role: Moose in net / Gumbo skating, graded separately */
   P.forEach(p=>{
     const ap=PALT[p.key],ag=G.alt&&G.alt[p.key];if(!ap||!ag)return;
-    const rows=NR[p.key],ov=overallAt(ap,night),hd=`${EM[p.key]||'🏒'} ${p.nick.split(' ')[0]} (${ap.isG?'Goalie':'Skater'}) · Night Grade ${ag.grade} · Astroneers Overall ${ov??'N/A'}`;
-    if(ap.isG){const gr=rows.filter(r=>r.position==='goalie'&&n(r.glshots)>0),sh=gr.reduce((t,r)=>t+n(r.glshots),0),sv=gr.reduce((t,r)=>t+n(r.glsaves),0),ga=gr.reduce((t,r)=>t+n(r.glga),0);
-      cards.push(`${hd}\n• ${sv} saves on ${sh} shots · ${f1(sh?sv/sh*100:0)}%\n• ${ga} goals against in ${gr.length} game${gr.length>1?'s':''}\nNext game: Stay square, freeze the first shot.`);grades.push({p:ap,g:ag,line:`in net, ${sv}/${sh} saves`})}
-    else{const act=rows.filter(r=>r.position!=='goalie'&&isActive(r)),T2=k=>act.reduce((t,r)=>t+n(r[k]),0);
-      cards.push(`${hd}\n• ${T2('skgoals')+T2('skassists')} pts (${T2('skgoals')}G, ${T2('skassists')}A) in ${act.length} GP\n• ${T2('sktakeaways')} takeaways · ${T2('skgiveaways')} giveaways\nNext game: Keep it simple and support the puck.`);grades.push({p:ap,g:ag,line:`as a skater, ${T2('skgoals')+T2('skassists')} points (${T2('skgoals')}G, ${T2('skassists')}A)`})}
+    const ov=overallAt(ap,night),hd=`${EM[p.key]||'🏒'} ${p.nick.split(' ')[0]} (${ap.isG?'Goalie':'Skater'}) · Night Grade ${ag.grade} · Astroneers Overall ${ov??'N/A'}`;
+    if(ap.isG){const r=gkIns(ap,ag,ap);cards.push(cardOut(hd,r));grades.push({p:ap,g:ag,line:`in net, ${r.sv}/${r.sh} saves`})}
+    else{const r=skIns(ap,ag,ap);cards.push(cardOut(hd,r));grades.push({p:ap,g:ag,line:`as a skater, ${r.pts} points (${r.gs}G, ${r.as}A)`})}
   });
   const stars=[...grades].sort((u,v)=>v.g.score-u.g.score).slice(0,3);
   const star=stars.map((u,i)=>`${i+1}. ${short(u.p)} — Night Grade ${u.g.grade}, ${u.line||`${u.pts} points (${u.gs}G, ${u.as}A)`}.`).join('\n');
@@ -1904,7 +1980,8 @@ window.addEventListener('hashchange',()=>render(false));
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,a');if(!t)return;
   const d=t.dataset||{};
-  if(t.dataset.flip!=null){const c=t.closest('.fc');if(c){c.classList.toggle('flipped');return}}
+  if(t.dataset.flip!=null){const c=t.closest('.fc');if(c){c.classList.add('fl');setTimeout(()=>{c.classList.toggle('flipped');requestAnimationFrame(()=>c.classList.remove('fl'))},160);return}}
+  if(d.crole){const c=t.closest('.fc');if(c){c.querySelectorAll('.rchips .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===t)));c.querySelectorAll('.rpane').forEach(x=>{x.hidden=x.dataset.role!==d.crole});const bk=c.querySelector('.fcb');if(bk){const want=d.crole==='G'?'G':null;const chips=[...bk.querySelectorAll('.pchips .chip')];const tgt=want?chips.find(x=>x.dataset.ppos==='G'):chips.find(x=>x.dataset.ppos!=='G'&&x.dataset.ppos!=='SK');if(tgt)tgt.click()}}return}
   if(d.ppos){const c=t.closest('.fc');if(c){c.querySelectorAll('.pchips .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===t)));c.querySelectorAll('.ppane').forEach(x=>{x.hidden=x.dataset.pane!==d.ppos});}return}
   if(t.classList.contains('gbtn')||t.classList.contains('pbtn')){
     const open=t.getAttribute('aria-expanded')==='true';t.setAttribute('aria-expanded',String(!open));
