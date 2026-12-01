@@ -714,7 +714,7 @@ function playerLines(g){
   if(!g.rows.length)return `<p class="small" style="margin:6px 0 0">No player lines were captured for this game.</p>`;
   return g.rows.map(p=>{
     const goalie=p.position==='goalie';
-    const txt=goalie?`${nz(p.glsaves)}/${nz(p.glshots)} saves · ${nz(p.glga)} GA`:`${nz(p.skgoals)} G · ${nz(p.skassists)} A · ${nz(p.skshots)} SOG · ${nz(p.skgiveaways)} GV`;
+    const txt=goalie?`${nz(p.glsaves)}/${nz(p.glshots)} saves · ${n(p.glshots)?f1(n(p.glsaves)/n(p.glshots)*100)+'%':'–'} · ${nz(p.glga)} GA`:`${nz(p.skgoals)} G · ${nz(p.skassists)} A · ${nz(p.skshots)} SOG · ${nz(p.skgiveaways)} GV`;
     return `<div class="pl"><b>${esc(dn(p.name))}</b><span class="num">${txt}</span></div>`}).join('');
 }
 function gameRow(g,id){
@@ -730,7 +730,7 @@ function sessionBox(games){
   const rows=Object.values(agg).sort((x,y)=>(x.goalie-y.goalie)||((y.g+y.a)-(x.g+x.a)));
   if(!rows.length)return '';
   return `<div class="box"><h3>Session box score</h3><div class="tiles">${rows.map(a=>a.goalie
-    ?`<div class="tile"><div class="k">${esc(dn(a.name))} · goalie</div><div class="v num">${a.sv}/${a.sh} saves</div></div>`
+    ?`<div class="tile"><div class="k">${esc(dn(a.name))} · goalie</div><div class="v num">${a.sv}/${a.sh} saves</div><div class="small muted">${a.sh?f1(a.sv/a.sh*100)+'% save':'–'}</div></div>`
     :`<div class="tile"><div class="k">${esc(dn(a.name))}</div><div class="v num">${a.g} G · ${a.a} A · ${a.g+a.a} P</div></div>`).join('')}</div>
     <p class="note">${withStats} of ${games.length} games have player lines${partial?'. DNF games can be missing numbers.':'.'}</p></div>`;
 }
