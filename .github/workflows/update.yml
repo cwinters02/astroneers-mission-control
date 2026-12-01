@@ -40,6 +40,9 @@ jobs:
         run: |
           npm install --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
+      - name: Pull Deserve to Win from the ChelHead club page
+        continue-on-error: true
+        run: NODE_PATH="$PWD/node_modules" node tools/pull_dtw.cjs .
       - name: Write the morning report draft
         run: NODE_PATH="$PWD/node_modules" node tools/gen_report.cjs .
       - name: Smoke test
