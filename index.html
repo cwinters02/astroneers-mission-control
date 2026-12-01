@@ -62,6 +62,10 @@ a{color:inherit}
 .h h2{margin:0;font-size:16px;font-weight:700}
 .h h3{margin:0;font-size:14px}
 .eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.dtw{display:inline-block;margin:3px 0 0 6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(99,166,221,.18);color:var(--ice);border:1px solid rgba(99,166,221,.45)}
+.dtw.hi{background:rgba(120,200,140,.18);color:#8fd8a0;border-color:rgba(120,200,140,.5)}
+.dtw.lo{background:rgba(236,68,61,.16);color:var(--rose);border-color:rgba(236,68,61,.5)}
+.dtw.big{font-size:13px;padding:3px 11px}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--chip);color:var(--body);white-space:nowrap}
 .pill.i{background:rgba(99,166,221,.14);color:var(--goodText)}
 .pill.hot{background:rgba(236,118,61,.2);color:#f0a070}.pill.cold{background:rgba(99,166,221,.2);color:#9fcdf0}
@@ -849,7 +853,7 @@ function gameMark(g){const dm=divSeason().rows.find(r=>r.id&&String(r.id)===Stri
   const mk=(SEA&&SEA.marks||[]).find(x=>String(x.id)===String(g.m&&g.m.id||g.id));return mk?`<span class="gmark ${mk.kind==='title'?'t':'p'}">${mk.kind==='title'?'🏆 Title game':'⬆️ Promotion game'}</span>`:''}
 function gameRow(g,id){
   const r=g.res;
-  return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}</b><small>${gdate(g)?gdate(g)+' · ':''}Shots ${g.sf}–${g.sa}${g.m&&g.m.dtw!=null?` · <span title="Deserve to Win, from ChelHead: how well we played, ignoring goals and saves. 50% is even.">DTW ${f0(n(g.m.dtw))}%</span>`:''}${r.dnf?' · DNF':''}</small>${gameMark(g)}</span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden>${playerLines(g)}</div></div>`}
+  return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}</b><small>${gdate(g)?gdate(g)+' · ':''}Shots ${g.sf}–${g.sa}${g.m&&g.m.dtw!=null?`<span class="dtw ${n(g.m.dtw)>=55?'hi':n(g.m.dtw)<45?'lo':''}" title="From ChelHead: how well we played, ignoring goals and saves. 50% is even.">Deserved to win ${f0(n(g.m.dtw))}%</span>`:''}${r.dnf?' · DNF':''}</small>${gameMark(g)}</span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden>${playerLines(g)}</div></div>`}
 function sessionBox(games){
   const agg={};let withStats=0,partial=false;
   games.forEach(g=>{if(g.rows.length)withStats++;g.rows.forEach(p=>{
@@ -967,7 +971,7 @@ function vHome(){
   const last10=MS.slice(0,10),t10=tally(last10),c=last10.length||1,pct=t10.w/c*100,ordered=[...last10].reverse();
   const cs=D.clubStats||{};
   const hero=`<section class="card accent" id="cRes" aria-label="Last night"><div class="h"><span class="eyebrow">${esc(L.title)}</span><span class="small">${esc(L.sub)}</span></div>
-   <div class="hero-score"><div class="bigrec num">${recText(t)}<small>W–L${t.o?'–OTL':''}</small></div><div class="hero-meta">${t.n} ${t.n===1?'game':'games'}<br>Goals ${t.gf}–${t.ga}${(()=>{const d=s0.games.map(g=>g.m&&g.m.dtw).filter(v=>v!=null).map(Number);return d.length?`<br><span title="Deserve to Win, from ChelHead: how well we played, ignoring goals and saves. 50% is even.">DTW ${f0(d.reduce((a,b)=>a+b,0)/d.length)}%${d.length<s0.games.length?` (${d.length} of ${s0.games.length} games)`:''}</span>`:''})()}</div></div>
+   <div class="hero-score"><div class="bigrec num">${recText(t)}<small>W–L${t.o?'–OTL':''}</small></div><div class="hero-meta">${t.n} ${t.n===1?'game':'games'}<br>Goals ${t.gf}–${t.ga}${(()=>{const d=s0.games.map(g=>g.m&&g.m.dtw).filter(v=>v!=null).map(Number);return d.length?`<br><span class="dtw big ${(d.reduce((a,b)=>a+b,0)/d.length)>=55?'hi':(d.reduce((a,b)=>a+b,0)/d.length)<45?'lo':''}" title="From ChelHead: how well we played, ignoring goals and saves. 50% is even.">Deserved to win ${f0(d.reduce((a,b)=>a+b,0)/d.length)}%${d.length<s0.games.length?` · ${d.length} of ${s0.games.length} games`:''}</span>`:''})()}</div></div>
    <div class="games">${s0.games.map((g,i)=>gameRow(g,'h0-'+i)).join('')}</div>${sessionBox(s0.games)}</section>`;
   const coach=`<section class="card" id="cCoach" aria-label="Coach Finklestein">${coachBlock(rep,true)}</section>`;
   const cards=`<section class="card" id="cPlayers"><div class="h"><h2>Player report cards</h2><span class="pill i">Tap a player</span></div>${rep?reportCards(parseReport(rep.summary),rep.night):'<p class="empty">Report cards appear with the next coach report.</p>'}</section>`;
