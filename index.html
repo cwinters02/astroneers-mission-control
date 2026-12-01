@@ -150,7 +150,7 @@ a{color:inherit}
 .tile .v{font-size:15px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note{margin:10px 0 0;font-size:12px;color:rgba(255,255,255,.7)}
 .zgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);align-items:start}
-.zkpi{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.zkpi{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
 .kpi{padding:14px 16px;border-radius:var(--r,18px);background:var(--card);border:1px solid var(--line)}
 .divcard{grid-column:1/-1}.dstats{display:flex;gap:26px;margin:4px 0 14px;flex-wrap:wrap}.dstats b{display:block;font-size:30px;line-height:1.1}.dstats span{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .dbar{position:relative;height:12px;border-radius:99px;background:rgba(255,255,255,.12);margin:6px 0 10px}.dbar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--ice),var(--cream))}.dbar u{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:var(--cream);border-radius:2px}
@@ -162,8 +162,8 @@ a{color:inherit}
 .kpi .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}.kpi .v{font-size:26px;font-weight:700;line-height:1.15;margin:4px 0 2px}.kpi .s{font-size:12px;opacity:.7}
 .zA{grid-column:span 7}.zB{grid-column:span 5}.zC{grid-column:span 5}.zD{grid-column:span 7}.zE,.zF{grid-column:span 6}
 .zA>.card,.zB>.card,.zC>.card,.zD>.card,.zE>.card,.zF>.card{height:100%}
-@media (max-width:1100px){.zkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.zA,.zB,.zC,.zD,.zE,.zF{grid-column:1/-1}}
-@media (max-width:700px){.zkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.zkpi{grid-template-columns:repeat(3,minmax(0,1fr))}.zA,.zB,.zC,.zD,.zE,.zF{grid-column:1/-1}}
+@media (max-width:700px){.zkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.zkpi .kpi:last-child{grid-column:1/-1}}
 .homegrid{display:flex;flex-direction:column;gap:var(--gap)}
 .homegrid .col{display:contents}
 #cRes{order:1}#cCoach{order:2}#cPlayers{order:3}#cSnap{order:4}#cEarlier{order:5}#cDeep{order:6}
@@ -937,7 +937,7 @@ function vHome(){
     <p class="small" style="margin:10px 0">${DV.pts>=DV.title?'Title clinched.':DV.pts>=DV.promo?`Promotion clinched. Needs ${DV.title-DV.pts} pts of the ${DV.left*2} left for the title.`:`Needs ${DV.promo-DV.pts} pts of the ${DV.left*2} left for promotion, ${DV.title-DV.pts} pts for the title.`}</p>
     <div class="dstrip">${DV.rows.map(r=>`<span class="${r.lab==='wins'?'w':r.lab==='otl'?'o':'l'}${r.mark?' k':''}" title="${esc((r.opp||'')+' '+r.score)}">${r.lab==='wins'?'W':r.lab==='otl'?'OT':'L'}${r.mark?'<small>'+(r.mark==='title'?'🏆':'⬆️')+'</small>':''}</span>`).join('')}${Array.from({length:DV.left},()=>'<span class="e"></span>').join('')}</div>
   </section>`:'';
-  const kpis=`${banner}<section class="zkpi" aria-label="Season at a glance">${kpi('Club record',n(cs.wins)+'–'+n(cs.losses)+(n(cs.otl)?'–'+n(cs.otl):''),'EA, all games','hi')}${kpi('Division',n(cs.currentDivision)||'–','1 is the best')}${kpi('Division record',drTxt,drSub,nxt?'hi':'')}${kpi('Last '+last10.length,recText(t10),f1(pct)+'% wins')}</section>${divCard}`;
+  const kpis=`${banner}<section class="zkpi" aria-label="Season at a glance">${kpi('Club record',n(cs.wins)+'–'+n(cs.losses)+(n(cs.otl)?'–'+n(cs.otl):''),'EA, all games','hi')}${kpi('Division',n(cs.currentDivision)||'–','1 is the best')}${kpi('Last '+last10.length,recText(t10),f1(pct)+'% wins')}</section>${divCard}`;
   /* Z reading order: KPIs across the top, main visual and coach top-left to top-right, then down-left to the detail and across to the summary bottom-right */
   return `<div class="zgrid">${kpis}<div class="zA">${hero}</div><div class="zB">${coach}</div><div class="zC">${snap}</div><div class="zD">${cards}</div><div class="zE">${earl}</div><div class="zF">${deep}</div></div>`;
 }
