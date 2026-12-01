@@ -823,7 +823,7 @@ function playerLines(g){
     if(goalie){const t=glTone(p);cells=stT('Saves',`${nz(p.glsaves)}/${nz(p.glshots)}`,t)+stT('Save %',n(p.glshots)?f1(n(p.glsaves)/n(p.glshots)*100)+'%':'–',t)+stT('Goals against',nz(p.glga),t)}
     else{const t=skTones(p);cells=stT('Goals',nz(p.skgoals),t.g)+stT('Assists',nz(p.skassists),t.a)+stT('Shots',nz(p.skshots),t.sh)+stT('Shooting %',n(p.skshots)?Math.round(n(p.skgoals)/n(p.skshots)*100)+'%':'–',t.shp)+stT('Hits',nz(p.skhits),t.hit)+stT('Takeaways',nz(p.sktakeaways),t.tk)+stT('Giveaways',nz(p.skgiveaways),t.gv);
       const sc=(l,v)=>`<span class="sc"><i>${l}</i><b>${v}</b></span>`;
-      sec=`<div class="sec">${sc('Blocks',nz(p.skbs))}${sc('+/-',(n(p.skplusmin)>0?'+':'')+nz(p.skplusmin))}${sc('PIM',nz(p.skpim))}${sc('Interceptions',nz(p.skinterceptions))}${sc('Deflections',nz(p.skdeflections))}${sc('Penalties drawn',nz(p.skpenaltiesdrawn))}</div>`}
+      sec=`<div class="sec">${sc('Blocks',nz(p.skbs))}${sc('+/-',(n(p.skplusmin)>0?'+':'')+nz(p.skplusmin))}${sc('PIM',nz(p.skpim))}${sc('Interceptions',nz(p.skinterceptions))}${sc('Penalties drawn',nz(p.skpenaltiesdrawn))}</div>`}
     return `<div class="bx"><div class="bxh">${o&&o.star?`<span class="gsn s${o.star}" title="Star ${o.star} of the game">${o.star}</span>`:''}<b>${esc(dn(p.name))}</b><span class="small">${esc(pos)}</span>${badge}</div><div class="hcs${goalie?' n3':' n4'}">${cells}</div>${sec}</div>`}).join('');
   return `${stars?`<div class="gsts"><div class="eyebrow">Three stars of the game</div>${stars}</div>`:''}${rows}<p class="small bxn">Only the headline stats are colored: goals, assists, shooting %, hits, takeaways and giveaways for skaters, and saves, save % and goals against for goalies. Shots show volume only and are not colored, because a lot of shots is not good if they are not going in. Green numbers are better than the 3v3 average for that position, red are worse. A tinted box means far off the average. Giveaways are flipped (fewer is good). Stars use the game grade (the same formula as the night grades).</p>`;
 }
@@ -1851,7 +1851,7 @@ function overallRaw(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v25';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v26';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -1972,13 +1972,11 @@ function buildReport(night){
     if(sh>=gp*4)C.push({k:'sv',t:1,w:1.5+sh/10,s:`${f1(sh/gp)} shots a game. He kept shooting`});
     if(hit>=5&&hs&&hs.hpg>0&&hit/gp>=hs.hpg*1.5)C.push({k:'hit',t:1,w:1.6,s:`${f1(hit/gp)} hits a game vs ${f1(hs.hpg)} career`});
     /* what a coach sees in the tape: finishing, getting pucks on net, net-front work, reads and drawing penalties */
-    const sat=T('skshotattempts'),dfl=T('skdeflections'),ints=T('skinterceptions'),pd=T('skpenaltiesdrawn'),ppg=T('skppg'),spc=sh?G_/sh:0;
+    const sat=T('skshotattempts'),ints=T('skinterceptions'),pd=T('skpenaltiesdrawn'),ppg=T('skppg'),spc=sh?G_/sh:0;
     const finBad=sh>=5&&spc<.15;
-    if(finBad)C.push({k:'fin',t:-1,w:2.8+sh/8,s:`Getting looks (${f1(sh/gp)} shots a game) but only ${Math.round(spc*100)}% are going in. We need him at the crease for rebounds, shooting through traffic, and picking a corner instead of just putting it on the goalie`});
+    if(finBad)C.push({k:'fin',t:-1,w:2.8+sh/8,s:`Getting looks (${f1(sh/gp)} shots a game) but only ${Math.round(spc*100)}% are going in. We need him getting to the dirty areas for rebounds, shooting through traffic, and picking a corner instead of just putting it on the goalie`});
     else if(sh>=6&&spc>=.3&&G_>=2)C.push({k:'fin',t:1,w:2.2+G_/3,s:`${G_} goals on ${sh} shots (${Math.round(spc*100)}%). He finished the chances he got`});
     if(sat>=8&&sh/sat<.6)C.push({k:'net',t:-1,w:2.3+(sat-sh)/6,s:`Only ${sh} of ${sat} shot attempts got to the net (${Math.round(sh/sat*100)}%). Too many are missing or getting blocked, so pick a spot and hit the target`});
-    if(!defn&&dfl>=2)C.push({k:'tip',t:1,w:1.8+dfl/2,s:`${dfl} deflections. He got to the net front and tipped pucks`});
-    else if(!defn&&sh>=8&&dfl===0&&gp>=2)C.push({k:'tip',t:-1,w:1.9,s:`No tips or deflections. We need a body in front of the goalie screening and tipping pointers`});
     if(ints>=gp*3)C.push({k:'int',t:1,w:1.6+ints/10,s:`${f1(ints/gp)} interceptions a game. He read the passing lanes well`});
     if(pd>=2)C.push({k:'draw',t:1,w:1.5+pd/2,s:`Drew ${pd} penalties. Kept his feet moving and forced them to take it`});
     if(ppg>=1)C.push({k:'ppg',t:1,w:2.4,s:`${ppg} power-play goal${ppg===1?'':'s'}. He made them pay`});
