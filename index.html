@@ -202,7 +202,7 @@ details[open]>summary::before{content:"–"}
 .fc.fl .fcin{transform:rotateY(90deg);opacity:.2}
 .pbtn0{display:flex;align-items:center;gap:10px;padding:12px 14px 4px}.pbtn0 .pname{flex:1;font-weight:700;font-size:16px}
 .pmore{padding:0 14px 14px}.rhead{display:flex;justify-content:flex-start;gap:10px;align-items:center;margin:2px 0 8px}.rovr{font-size:13px;color:var(--muted)}.rovr b{color:var(--cream);font-size:26px;margin-left:4px}.rdel{font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px;background:var(--card);color:var(--muted)}.rdel.up{color:var(--goodText);background:rgba(99,166,221,.18)}.rdel.dn{color:var(--badText);background:rgba(236,68,61,.18)}
-.pgu{font-size:11px;font-weight:600;color:var(--muted)}.rchips{margin:0 0 8px}.posg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pg{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:4px 10px 4px 12px;font-size:12.5px}.pg b{font-weight:700}.pg small{color:var(--muted)}.pg .grade{min-width:24px;height:22px;font-size:12px;font-style:normal;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}.nxt{margin-top:6px}
+.pg{gap:8px!important}.pgp{font-weight:700;color:var(--cream);font-size:12.5px}.pgg{display:inline-flex;align-items:center;gap:4px;padding-left:8px;border-left:1px solid rgba(234,230,202,.3)}.pgg em{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.pgu{font-size:11px;font-weight:600;color:var(--muted)}.rchips{margin:0 0 8px}.posg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pg{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:4px 10px 4px 12px;font-size:12.5px}.pg b{font-weight:700}.pg small{color:var(--muted)}.pg .grade{min-width:24px;height:22px;font-size:12px;font-style:normal;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}.nxt{margin-top:6px}
 .fch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
 .flipbtn{background:rgba(127,150,180,.18);border:0;color:inherit;border-radius:999px;padding:7px 12px;font:600 12px/1 inherit;cursor:pointer;min-height:32px}
 .pchips{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px}
@@ -401,7 +401,7 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
   .card .stat .v,.card .kpi .v,.hero-score,.gscore{color:var(--cream)}
   .prep{background:rgba(14,20,36,.38);border-radius:20px}
   .prep .fcf,.prep .fcb{background:transparent}
-  .rp.w{background:var(--cream);color:#1a2338}
+  .rp.w{background:#9fcdf0;color:#141a28}
   .accent{background:linear-gradient(135deg,rgba(83,136,183,.9) 0%,#2c4f7d 38%,#7a2f3a 76%,#c23a40 100%);box-shadow:inset 0 1px 0 rgba(234,230,202,.6),0 10px 28px rgba(0,0,0,.4)}
   .accent::after{background:radial-gradient(circle,rgba(234,230,202,.30),transparent 68%)}
   .rovr b{color:var(--cream)}
@@ -708,7 +708,7 @@ function parseReport(txt){
     if(m){
       const emo=(m[1].match(/^[^\p{L}\p{N}]+/u)||[''])[0].trim();
       const p={emoji:emo,name:m[1].replace(/^[^\p{L}\p{N}]+/u,'').trim(),grade:m[2],overall:m[3],delta:(m[4]||'').replace('-','−'),body:[],bullets:[],stat:'',posg:[],next:'',quote:''};
-      ls.slice(1).forEach(l=>{if(isQ(l))p.quote=clean(l);else if(/^Next (skate|game):/i.test(l))p.next=l.replace(/^Next (skate|game):\s*/i,'');else if(/^[•\-]\s*🏷/u.test(l))p.posg=l.replace(/^[•\-]\s*🏷\s*/u,'').split(' · ').map(x=>{const m=x.match(/^(\S+) (\S+) \((\d+), (\d+) GP\)/);return m?{pos:m[1],grade:m[2],score:m[3],n:m[4]}:null}).filter(Boolean);else if(/^[•\-]\s*📊/u.test(l))p.stat=l.replace(/^[•\-]\s*📊\s*/u,'');else if(/^[•\-]\s/.test(l))p.bullets.push(l.replace(/^[•\-]\s*/,''));else p.body.push(l)});
+      ls.slice(1).forEach(l=>{if(isQ(l))p.quote=clean(l);else if(/^Next (skate|game):/i.test(l))p.next=l.replace(/^Next (skate|game):\s*/i,'');else if(/^[•\-]\s*🏷/u.test(l))p.posg=l.replace(/^[•\-]\s*🏷\s*/u,'').split(' · ').map(x=>{const m=x.match(/^(.+?): (\S+) \((\d+), (\d+) GP\)/);return m?{pos:m[1],grade:m[2],score:m[3],n:m[4]}:null}).filter(Boolean);else if(/^[•\-]\s*📊/u.test(l))p.stat=l.replace(/^[•\-]\s*📊\s*/u,'');else if(/^[•\-]\s/.test(l))p.bullets.push(l.replace(/^[•\-]\s*/,''));else p.body.push(l)});
       p.body=p.body.join(' ');out.players.push(p);return}
     if(/THREE STARS/i.test(ls[0])){ls.slice(1).forEach(l=>{if(isQ(l))out.starsQuote=clean(l);else{const mm=l.match(/^\d\.\s*(.+)$/);if(mm)out.stars.push(mm[1])}});return}
     if(/THE NEXT (SKATE|GAME)/i.test(ls[0])){out.next=ls.slice(1).join(' ');return}
@@ -790,6 +790,8 @@ function sessionBox(games){
     <p class="note">${withStats} of ${games.length} games have player lines${partial?'. DNF games can be missing numbers.':'.'}</p></div>`;
 }
 const POSLBL={center:'C',leftWing:'LW',rightWing:'RW',defenseMen:'D',goalie:'G'};
+const POSNAME={center:'Center',leftWing:'Left wing',rightWing:'Right wing',defenseMen:'Defense',goalie:'Goalie'};
+const GRADEPILL=(pos,g,sub)=>`<span class="pg"><span class="pgp">${esc(pos)}</span><span class="pgg"><em>grade</em><i class="grade ${gcls(g)}">${esc(g)}</i></span>${sub?`<small>${esc(sub)}</small>`:''}</span>`;
 const POSFULL={C:'Center',LW:'Left wing',RW:'Right wing',D:'Defense',G:'Goalie'};
 function sTile(k,vHtml,sk,bul){
   const st=STAFF[sk];
@@ -836,7 +838,7 @@ function cardBack(base,night){
   keys=[first,...keys.filter(k=>k!==first)];
   const skKeys=keys.filter(k=>k!=='G');
   const hasAll=skKeys.length>1;
-  const chips=keys.length>1||hasAll?`<div class="chips pchips" role="group" aria-label="Stats by position played">${keys.map((k,i)=>`<button class="chip" type="button" data-ppos="${k}" aria-pressed="${i===0}">${k} · ${groups[k].rows.length}</button>`).join('')}${hasAll?`<button class="chip" type="button" data-ppos="SK" aria-pressed="false">All skater</button>`:''}</div>`:`<div class="small muted" style="margin:0 0 8px">Played ${esc(POSFULL[keys[0]]||keys[0])}</div>`;
+  const chips=keys.length>1||hasAll?`<div class="chips pchips" role="group" aria-label="Stats by position played">${keys.map((k,i)=>`<button class="chip" type="button" data-ppos="${k}" aria-pressed="${i===0}">${POSFULL[k]||k} · ${groups[k].rows.length}</button>`).join('')}${hasAll?`<button class="chip" type="button" data-ppos="SK" aria-pressed="false">All skater</button>`:''}</div>`:`<div class="small muted" style="margin:0 0 8px">Played ${esc(POSFULL[keys[0]]||keys[0])}</div>`;
   const pane=(id,rs,g,on)=>`<div class="ppane" data-pane="${id}"${on?'':' hidden'}><div class="stats">${cardStatTiles(rs,g,base)}</div></div>`;
   return `${chips}${keys.map((k,i)=>pane(k,groups[k].rows,groups[k].g,i===0)).join('')}${hasAll?pane('SK',sk,false,false):''}`}
 function reportCards(p,night){
@@ -853,7 +855,7 @@ function reportCards(p,night){
     const dflt=list.find(x=>roleOf(x)==='C')||(base&&base.isG?list.find(x=>roleOf(x)==='G')||list[0]:list[0]);
     const pane=pl=>{const on=pl===dflt;
       const ins=pl.bullets&&pl.bullets.length?`<ul class="blt">${pl.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:(pl.body?`<p>${esc(pl.body)}</p>`:(pl.quote?`<p>“${esc(pl.quote)}”</p>`:''));
-      return `<div class="rpane" data-role="${roleOf(pl)}"${on?'':' hidden'}><div class="rhead"><span class="rovr">Overall <b>${esc(pl.overall||'–')}</b></span>${pl.delta?`<span class="rdel ${/^\+/.test(pl.delta)?'up':/^[−-]/.test(pl.delta)?'dn':''}" aria-label="Change since last game night">${/^\+/.test(pl.delta)?'▲':/^[−-]/.test(pl.delta)?'▼':'●'} ${esc(pl.delta)}</span>`:''}</div>${pl.posg&&pl.posg.length?`<div class="posg" aria-label="Grade by position">${pl.posg.map(x=>`<span class="pg"><b>${esc(x.pos)}</b><i class="grade ${gcls(x.grade)}">${esc(x.grade)}</i><small>${esc(x.n)} GP</small></span>`).join('')}</div>`:''}${ins}${pl.next?`<p class="nxt"><b>Next game:</b> ${esc(pl.next)}</p>`:''}</div>`};
+      return `<div class="rpane" data-role="${roleOf(pl)}"${on?'':' hidden'}><div class="rhead"><span class="rovr">Overall <b>${esc(pl.overall||'–')}</b></span>${pl.delta?`<span class="rdel ${/^\+/.test(pl.delta)?'up':/^[−-]/.test(pl.delta)?'dn':''}" aria-label="Change since last game night">${/^\+/.test(pl.delta)?'▲':/^[−-]/.test(pl.delta)?'▼':'●'} ${esc(pl.delta)}</span>`:''}</div>${pl.posg&&pl.posg.length?`<div class="posg" aria-label="Grade by position">${pl.posg.map(x=>GRADEPILL(x.pos,x.grade,x.n+(x.n==1?' game':' games'))).join('')}</div>`:''}${ins}${pl.next?`<p class="nxt"><b>Next game:</b> ${esc(pl.next)}</p>`:''}</div>`};
     const rchips=dual?`<div class="chips pchips rchips" role="group" aria-label="Switch role">${list.map(pl=>`<button class="chip" type="button" data-crole="${roleOf(pl)}" aria-pressed="${pl===dflt}">${roleOf(pl)==='C'?'⭐ Overall':roleOf(pl)==='G'?'🥅 Goalie':'🏒 Skater'}</button>`).join('')}</div>`:'';
     const nick=base?base.nick.split(' ')[0]:gr.first;
     return `<div class="prep fc"><div class="fcin">
@@ -961,10 +963,10 @@ function recapText(rep){
     const nick=p.name.split(' ')[0];
     const em=p.emoji||'🏒';
     if(combSet.has(nick)){if(!/\((?:Combined|Overall)\)/.test(p.name))return;
-      lines.push(`${em} ${nick} · ${p.grade} · OVR ${p.overall}`);const rs=roleStat[nick]||{};if(rs.G)lines.push('🥅 '+rs.G);if(rs.S)lines.push('🏒 '+rs.S);if(p.posg&&p.posg.length)lines.push('📍 '+p.posg.map(x=>`${x.pos} ${x.grade}`).join(' · '));
+      lines.push(`${em} ${nick} · ${p.grade} · OVR ${p.overall}`);const rs=roleStat[nick]||{};if(rs.G)lines.push('🥅 '+rs.G);if(rs.S)lines.push('🏒 '+rs.S);if(p.posg&&p.posg.length)lines.push('📍 '+p.posg.map(x=>`${x.pos}: grade ${x.grade}`).join(' · '));
       if(p.next)lines.push('Work on: '+p.next.charAt(0).toUpperCase()+p.next.slice(1).replace(/\.$/,''));lines.push('');return}
     if(/N\/A/.test(p.grade)){lines.push(`${em} ${nick} · no game (OVR ${p.overall})`);lines.push('');return}
-    if((p.bullets&&p.bullets.length)||p.stat){lines.push(`${em} ${nick}${/\((Goalie|Skater)\)/.test(p.name)?' ('+(/Goalie/.test(p.name)?'G':'S')+')':''} · ${p.grade} · OVR ${p.overall}${p.delta?' '+p.delta:''}`);if(p.stat)lines.push(p.stat);if(p.posg&&p.posg.length)lines.push('📍 '+p.posg.map(x=>`${x.pos} ${x.grade}`).join(' · '));if(p.next)lines.push('Work on: '+p.next.charAt(0).toUpperCase()+p.next.slice(1).replace(/\.$/,''));lines.push('');return}
+    if((p.bullets&&p.bullets.length)||p.stat){lines.push(`${em} ${nick}${/\((Goalie|Skater)\)/.test(p.name)?' ('+(/Goalie/.test(p.name)?'G':'S')+')':''} · ${p.grade} · OVR ${p.overall}${p.delta?' '+p.delta:''}`);if(p.stat)lines.push(p.stat);if(p.posg&&p.posg.length)lines.push('📍 '+p.posg.map(x=>`${x.pos}: grade ${x.grade}`).join(' · '));if(p.next)lines.push('Work on: '+p.next.charAt(0).toUpperCase()+p.next.slice(1).replace(/\.$/,''));lines.push('');return}
     const ss=sents(p.body);
     const stat=ss.find(x=>/\d/.test(x)&&/(points|saves|goals)/i.test(x));
     const crit=ss.find(x=>/^The critique:/i.test(x));
@@ -1154,7 +1156,7 @@ function posBar(p){
   if(!keys.length)return '';
   const cur=(S.pos&&S.pos[p.key])||'';
   const chip=(k,l)=>`<button class="chip" type="button" data-pos="${k}" aria-pressed="${cur===k}">${l}</button>`;
-  return `<section class="card posbar"><div class="h"><h2>Stats by position</h2><span class="pill i">Tracked games</span></div><div class="chips" role="group" aria-label="Position">${chip('','All positions')}${keys.map(k=>chip(k,POSLBL[k]+' · '+cnt[k])).join('')}</div>${(()=>{const pg=posGrades(p);const ks=keys.filter(k=>pg[k]);return ks.length?`<div class="posg" style="margin-top:10px" aria-label="Latest grade by position">${ks.map(k=>`<span class="pg"><b>${POSLBL[k]}</b><i class="grade ${gcls(pg[k].grade)}">${esc(pg[k].grade)}</i><small>${esc(shortDay(pg[k].night))}</small></span>`).join('')}</div>`:''})()}<div class="chips" role="group" aria-label="Stat range" style="margin-top:8px">${['l5','l10','career'].map(k=>`<button class="chip" type="button" data-sc="${k}" aria-pressed="${S.scope===k}">${SCOPE_LBL[k]}</button>`).join('')}</div><p class="small muted" style="margin:8px 0 0">${cur?`${esc(POSFULL[POSLBL[cur]])} only, from ${S.scope==='career'?'every':'the '+SCOPE_LBL[S.scope].toLowerCase()}`+' tracked 3v3 game at that spot. A dash means EA did not record it. Radar and league bars stay career.':'Pick a spot to see only the games played there.'}</p></section>`}
+  return `<section class="card posbar"><div class="h"><h2>Stats by position</h2><span class="pill i">Tracked games</span></div><div class="chips" role="group" aria-label="Position">${chip('','All positions')}${keys.map(k=>chip(k,POSNAME[k]+' · '+cnt[k]+(cnt[k]===1?' game':' games'))).join('')}</div>${(()=>{const pg=posGrades(p);const ks=keys.filter(k=>pg[k]);return ks.length?`<div class="posg" style="margin-top:10px" aria-label="Latest grade by position">${ks.map(k=>GRADEPILL(POSNAME[k],pg[k].grade,shortDay(pg[k].night))).join('')}</div>`:''})()}<div class="chips" role="group" aria-label="Stat range" style="margin-top:8px">${['l5','l10','career'].map(k=>`<button class="chip" type="button" data-sc="${k}" aria-pressed="${S.scope===k}">${SCOPE_LBL[k]}</button>`).join('')}</div><p class="small muted" style="margin:8px 0 0">${cur?`${esc(POSFULL[POSLBL[cur]])} only, from ${S.scope==='career'?'every':'the '+SCOPE_LBL[S.scope].toLowerCase()}`+' tracked 3v3 game at that spot. A dash means EA did not record it. Radar and league bars stay career.':'Pick a spot to see only the games played there.'}</p></section>`}
 function vPlayers(){
   if(!S.sel||!P.find(x=>x.key===S.sel))S.sel=(SK.slice().sort((a,b)=>b.pts-a.pts)[0]||P[0]).key;
   const p=viewP(S.sel),L=LOG[p.key],peers=p.isG?GK:SK;const fin=!!S.flipIn;S.flipIn=false;
@@ -1753,7 +1755,7 @@ function overallRaw(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v21';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v22';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -1882,7 +1884,7 @@ function buildReport(night){
     else if(pm<=-3)nx=`be a net positive on the ice, you were ${f1(pm/gp)} a game`;
     else if(tk<=gp&&tk<gv)nx=`2+ takeaways a game, stick on the passing lane (had ${f1(tk/gp)})`;
     else nx=`repeat the ${pts(top)}-point effort vs ${top.gm.opp}, and keep it to ${Math.max(1,Math.ceil(perG))} giveaways a game`;
-    const stat=`${f1((G_+A_)/gp)} PTS/G (${f1(G_/gp)}G ${f1(A_/gp)}A) · ${f1(sh/gp)} SH/G · ${f1(tk/gp)} TK / ${f1(gv/gp)} GV a game · ${gp} GP`;
+    const stat=`Per game: ${f1((G_+A_)/gp)} points (${f1(G_/gp)} goals, ${f1(A_/gp)} assists) · ${f1(sh/gp)} shots · ${f1(tk/gp)} takeaways · ${f1(gv/gp)} giveaways · ${gp} game${gp===1?'':'s'}`;
     return {stat,bul,next:nx,pts:G_+A_,gs:G_,as:A_,gp};
   }
   function gkIns(p,g,hs){
@@ -1906,11 +1908,11 @@ function buildReport(night){
     const bul=pushTop('gk',C).map(x=>x.s);
     const goal=Math.min(94,Math.max(Math.ceil(par)+1,Math.ceil(sp)));
     const nx=sp>=par?`hold ${goal}%+ again (par ${f1(par)}%)`:`get back to ${Math.ceil(par)}%+: ${f1(Math.max(0,sh*par/100-sv)/L.length)} more saves a game on the same shot volume`;
-    const stat=`${f1(sv/L.length)} SV/G on ${f1(sh/L.length)} SH/G · ${f1(sp)}% · ${f1(ga/L.length)} GA/G · ${L.length} GP`;
+    const stat=`Per game: ${f1(sv/L.length)} saves on ${f1(sh/L.length)} shots · ${f1(sp)}% save % · ${f1(ga/L.length)} goals against · ${L.length} game${L.length===1?'':'s'}`;
     return {stat,bul,next:nx,sv,sh,gp:L.length};
   }
   const lastIns={};
-  const posLine=g=>{if(!g||!g.byPos)return '';const ks=Object.keys(g.byPos);return ks.length?`\n• 🏷 ${ks.map(k=>`${POSLBL[k]||k} ${g.byPos[k].grade} (${g.byPos[k].score}, ${g.byPos[k].n} GP)`).join(' · ')}`:''};
+  const posLine=g=>{if(!g||!g.byPos)return '';const ks=Object.keys(g.byPos);return ks.length?`\n• 🏷 ${ks.map(k=>`${POSNAME[k]||k}: ${g.byPos[k].grade} (${g.byPos[k].score}, ${g.byPos[k].n} GP)`).join(' · ')}`:''};
   const cardOut=(hd,r,g)=>`${hd}\n• 📊 ${r.stat}${posLine(g)}\n${r.bul.map(b=>'• '+b).join('\n')}\nNext game: ${r.next}`;
   P.forEach(p=>{
     const g=G.rows[p.key],rows=NR[p.key];
@@ -1943,8 +1945,8 @@ function buildReport(night){
     const lead=gkN>skN?'his goalie games':skN>gkN?'his skater games':'both roles equally';
     const hd=`${EM[p.key]||'🏒'} ${p.nick.split(' ')[0]} (Overall) · Night Grade ${L.gr} · Astroneers Overall ${ov}`;
     const nxt=(gkN>=skN?lastIns[p.key+'G']:lastIns[p.key+'S'])||lastIns[p.key+'G']||lastIns[p.key+'S']||{};
-    const pgAll=Object.assign({},(r1&&r1.byPos)||{},(r2&&r2.byPos)||{});const pgTxt=Object.keys(pgAll).length?`\n• 🏷 ${Object.keys(pgAll).map(k=>`${POSLBL[k]||k} ${pgAll[k].grade} (${pgAll[k].score}, ${pgAll[k].n} GP)`).join(' · ')}`:'';
-    cards.push(`${hd}\n• 📊 ${gkN} GP in net · ${skN} GP skating (${Math.round(gkN/tot*100)}/${Math.round(skN/tot*100)} split)${pgTxt}\n• Net: ${(lastIns[p.key+'G']||{}).stat||'no games'}\n• Skating: ${(lastIns[p.key+'S']||{}).stat||'no games'}\n• Weighted toward ${lead}${gkN===skN?'':', where he played more'}\nNext game: ${nxt.next||'keep it simple in both roles'}`)});
+    const pgAll=Object.assign({},(r1&&r1.byPos)||{},(r2&&r2.byPos)||{});const pgTxt=Object.keys(pgAll).length?`\n• 🏷 ${Object.keys(pgAll).map(k=>`${POSNAME[k]||k}: ${pgAll[k].grade} (${pgAll[k].score}, ${pgAll[k].n} GP)`).join(' · ')}`:'';
+    cards.push(`${hd}\n• 📊 ${gkN} game${gkN===1?'':'s'} in net · ${skN} game${skN===1?'':'s'} skating (${Math.round(gkN/tot*100)}% net, ${Math.round(skN/tot*100)}% skater)${pgTxt}\n• Net: ${(lastIns[p.key+'G']||{}).stat||'no games'}\n• Skating: ${(lastIns[p.key+'S']||{}).stat||'no games'}\n• Weighted toward ${lead}${gkN===skN?'':', where he played more'}\nNext game: ${nxt.next||'keep it simple in both roles'}`)});
   const stars=[...merged].sort((u,v)=>adj(v)-adj(u)).slice(0,3);
   const star=stars.map((u,i)=>`${i+1}. ${short(u.p)} — Night Grade ${u.g.grade}, ${u.line||`${f1(u.pts/u.gp)} points a game (${f1(u.gs/u.gp)}G, ${f1(u.as/u.gp)}A)`}.`).join('\n');
   const nextItems=[];
