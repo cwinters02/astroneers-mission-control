@@ -1121,7 +1121,7 @@ function vCoach(){
 }
 
 /* ---------- state ---------- */
-S={tab:'home',sel:null,zmode:'shots',cmp:[],cgrp:'Overview',cmode:'tot',gfilter:'all',gq:'',sgrp:'Scoring',sq:'',pgrp:'Last games'};
+S={tab:'home',sel:null,zmode:'shots',cmp:[],cgrp:'Overview',pgmode:'tot',gfilter:'all',gq:'',sgrp:'Scoring',sq:'',pgrp:'Last games'};
 const mtile=(m,p,peers)=>{const v=m.get(p),rk=posSel(p)?null:rankOf(m,p,peers);
   return `<div class="stat"><div class="k">${esc(m.label)}</div><div class="v num">${fmtV(m.type,v)}</div>${rk?`<div class="rk">${rk===1?'<b>Best on team</b>':'#'+rk+' of '+peers.length}</div>`:''}${tkBtn(m.label)}${tkBody(m.label)}</div>`};
 const cmTake=l=>{const t=takeFor(l);if(!t)return '';const S_=STAFF[t.k];return `<div class="cmt"><span class="sbadge sm" style="background:${S_.col}">${S_.ini}</span><span>${esc(t.text)}</span></div>`};
@@ -1248,7 +1248,7 @@ function vCompare(){
   const gnames=['Overview',...groups.map(g=>g[0])];
   if(!gnames.includes(S.cgrp))S.cgrp='Overview';
   const gchips=chipsOf('cg',gnames.map(g=>[g,g]),S.cgrp);
-  const PG=S.cmode==='pg',modeBar=`<div class="toolbar"><div class="chips" role="group" aria-label="Totals or per game"><button class="chip" data-cmode="tot" aria-pressed="${!PG}">Totals</button><button class="chip" data-cmode="pg" aria-pressed="${PG}">Per game</button></div></div>`;
+  const PG=S.pgmode==='pg',modeBar=`<div class="toolbar"><div class="chips" role="group" aria-label="Totals or per game"><button class="chip" data-pgm="tot" aria-pressed="${!PG}">Totals</button><button class="chip" data-pgm="pg" aria-pressed="${PG}">Per game</button></div></div>`;
   const SKIPPG=['gamesCompleted','wins','playerQuitDisc','glgp','glwins','gllosses'];
   const cnt=m=>m.type==='n'&&!SKIPPG.includes(m.key);
   const glRows=p=>(!p.isG?((LOG[p.key]||{}).gl||[]).filter(x=>n(x.r.glshots)>0):[]);
@@ -2214,7 +2214,7 @@ document.addEventListener('click',e=>{
   if(d.zmode){S.zmode=d.zmode;render(true);return}
   if(d.cp){const i=S.cmp.indexOf(d.cp);if(i>=0)S.cmp.splice(i,1);else S.cmp.push(d.cp);render(true);return}
   if(d.cg){S.cgrp=d.cg;render(true);return}
-  if(d.cmode){S.cmode=d.cmode;render(true);return}
+  if(d.pgm){S.pgmode=d.pgm;render(true);return}
   if(d.gf){S.gfilter=d.gf;render(true);return}
   if(d.sg){S.sgrp=d.sg;render(true);return}
   if(d.rep!=null){repSel=+d.rep;render(true);return}
