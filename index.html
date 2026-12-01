@@ -738,13 +738,38 @@ function sessionBox(games){
 }
 const POSLBL={center:'C',leftWing:'LW',rightWing:'RW',defenseMen:'D',goalie:'G'};
 const POSFULL={C:'Center',LW:'Left wing',RW:'Right wing',D:'Defense',G:'Goalie'};
-function cardStatTiles(rows,isG){
+function sTile(k,vHtml,sk,bul){
+  const st=STAFF[sk];
+  if(!st||!bul||!bul.length)return `<div class="stat"><div class="k">${esc(k)}</div><div class="v num">${vHtml}</div></div>`;
+  return `<div class="stat"><div class="k">${esc(k)}</div><div class="v num">${vHtml}</div><button class="tkb" type="button" style="background:${st.col}" aria-label="${esc(st.name)} on ${esc(k)}" title="${esc(st.name)}">${st.ini}</button><div class="tkt"><b>${esc(st.name)}</b> <span class="muted">· ${esc(st.title)}</span><ul class="blt">${bul.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`}
+function teamTake(k,t){
+  if(!t||!t.n)return null;const l=k.toLowerCase(),gpg=t.gf/t.n,apg=t.ga/t.n,loss=t.l+t.o,pct=Math.round(t.w/t.n*100),sh=t.sf+t.sa?t.sf/(t.sf+t.sa)*100:null;
+  if(/record|win rate/.test(l))return {k:'dat',b:[`${t.w}-${loss} over ${t.n} tracked games (${pct}%)`,pct>=55?'We are winning more than we lose. Keep doing the little things.':pct>=45?'Right around .500. We have to find a way to win the close ones.':'We are not where we want to be. We will keep working.']};
+  if(/goals for/.test(l))return {k:'off',b:[`${t.gf} for, ${t.ga} against (${t.gf-t.ga>=0?'+':''}${t.gf-t.ga})`,t.gf>=t.ga?'The goal differential is on our side.':'We are giving up more than we score, so we have to tighten up in our own end.']};
+  if(/goal diff/.test(l))return {k:'off',b:[`${(t.gf-t.ga)>=0?'+':''}${f2((t.gf-t.ga)/t.n)} a game over ${t.n} games`,'That is the number that tells you if the game plan is working.']};
+  if(/per game|goals per/.test(l)&&!/against/.test(l))return {k:'off',b:[`${f2(gpg)} goals for and ${f2(apg)} against per game`,gpg>=apg?'We are scoring more than we allow, which is what you want.':'We have to score a bit more or give up a bit less.']};
+  if(/against per/.test(l))return {k:'def',b:[`${f2(apg)} against per game`,apg<=gpg?'The group is defending well enough to win.':'That needs to come down. Better support for the goalie and cleaner exits.']};
+  if(/shots for|shot share/.test(l)&&sh!=null)return {k:'pos',b:[`${t.sf}-${t.sa} in shots, ${f1(sh)}% ours`,sh>=50?'We have the puck more than they do.':'They out-shoot us. That usually means we are turning it over, so we will clean that up.']};
+  if(/dnf/.test(l)){const d=MS.filter(g=>g.m&&g.m.dnf).length;return {k:'chem',b:[`${d} of ${t.n} games ended early`,d?'We want to finish what we start. That is on all of us.':'Everybody finished every game. Good.']}}
+  return null}
+function cardStatTiles(rows,isG,base){
   const sum=k=>rows.every(r=>r[k]==null||r[k]==='')?null:rows.reduce((t,r)=>t+n(r[k]),0);
-  const T=(k,v)=>`<div class="stat"><div class="k">${k}</div><div class="v num">${v==null?'–':v}</div></div>`;
+  const gp=rows.length,b=(base&&base.raw)||{};
+  const cg=base?(isG?(n(b.glgp)||n(base.gp)):n(base.gp)):0;
+  const T=(k,v,o)=>{o=o||{};const bul=[];const sk=isG?'gol':(o.s||'def');
+    const cr=o.cr!=null?o.cr:(cg&&o.key&&b[o.key]!=null?n(b[o.key])/cg:null);
+    if(v!=null&&cr!=null){const rate=gp?n(v)/gp:0,hi=rate>cr*1.15,lo=rate<cr*.85,good=o.low?lo:hi,bad=o.low?hi:lo;
+      bul.push(`${v} in ${gp} game${gp===1?'':'s'} (${f1(rate)} a game)`);
+      bul.push(`Career pace is ${f1(cr)} a game${hi||lo?`, so ${hi?'above':'below'} his norm`:', right on his norm'}`);
+      bul.push(good?(o.up||'That is what we want. Keep it going.'):bad?(o.dn||'We will work on that.'):'About what we expect from him.')}
+    else if(v!=null&&o.pct!=null&&o.pct>0){const d=parseFloat(v)-o.pct;bul.push(`${v} tonight vs ${f1(o.pct)}% for his career`);bul.push(Math.abs(d)<1?'Right where we expect him to be.':d>0?(o.up||'Above his career mark. Good.'):(o.dn||'Below his career mark. We will look at the video.'))}
+    else if(k==='Games')bul.push(`Dressed for ${gp} game${gp===1?'':'s'} this night`,'Everybody has to be in the lineup and ready before puck drop.');
+    return sTile(k,v==null?'–':v,sk,bul)};
   if(isG){const sh=sum('glshots'),sv=sum('glsaves'),ga=sum('glga');
-    return [T('Saves',sv),T('Shots',sh),T('Save %',sh?f1(sv/sh*100)+'%':'–'),T('Goals against',ga),T('Shutouts',sum('glso')),T('Pokechecks',sum('glpokechecks')),T('Breakaway saves',sum('glbrksaves')),T('Penalty-shot saves',sum('glpensaves')),T('Desperation saves',sum('gldsaves'))].join('')}
+    return [T('Saves',sv,{key:'glsaves'}),T('Shots',sh,{key:'glshots'}),T('Save %',sh?f1(sv/sh*100)+'%':null,{pct:base?n(base.svp):0,up:'Above his career save rate. He gave us a chance.',dn:'Below his career rate. We will find the goals we want back.'}),T('Goals against',ga,{key:'glga',low:true,dn:'We have to help him by clearing the slot.'}),T('Shutouts',sum('glso'),{key:'glso'}),T('Pokechecks',sum('glpokechecks'),{key:'glpokechecks'}),T('Breakaway saves',sum('glbrksaves'),{key:'glbrksaves'}),T('Penalty-shot saves',sum('glpensaves'),{key:'glpensaves'}),T('Desperation saves',sum('gldsaves'),{key:'gldsaves'})].join('')}
   const g=sum('skgoals'),a=sum('skassists'),ps=sum('skpasses'),pa=sum('skpassattempts'),fw=sum('skfow'),fl=sum('skfol');
-  return [T('Games',rows.length),T('Goals',g),T('Assists',a),T('Points',g==null?null:n(g)+n(a)),T('Shots',sum('skshots')),T('Hits',sum('skhits')),T('Takeaways',sum('sktakeaways')),T('Giveaways',sum('skgiveaways')),T('Blocks',sum('skbs')),T('+/-',sum('skplusmin')),T('Pass %',pa?f1(ps/pa*100)+'%':'–'),T('Faceoff %',fw!=null&&fl!=null&&fw+fl>0?f1(fw/(fw+fl)*100)+'%':'–'),T('PIM',sum('skpim'))].join('')}
+  const cps=n(b.skpassattempts)?n(b.skpasses)/n(b.skpassattempts)*100:0,cfo=n(b.skfow)+n(b.skfol)?n(b.skfow)/(n(b.skfow)+n(b.skfol))*100:0;
+  return [T('Games',rows.length,{s:'chem'}),T('Goals',g,{key:'skgoals',s:'off'}),T('Assists',a,{key:'skassists',s:'off'}),T('Points',g==null?null:n(g)+n(a),{cr:cg?(n(b.skgoals)+n(b.skassists))/cg:null,s:'off'}),T('Shots',sum('skshots'),{key:'skshots',s:'off'}),T('Hits',sum('skhits'),{key:'skhits'}),T('Takeaways',sum('sktakeaways'),{key:'sktakeaways'}),T('Giveaways',sum('skgiveaways'),{key:'skgiveaways',low:true,dn:'We have to take care of the puck better.'}),T('Blocks',sum('skbs'),{key:'skbs'}),T('+/-',sum('skplusmin'),{key:'skplusmin',s:'off'}),T('Pass %',pa?f1(ps/pa*100)+'%':null,{pct:cps,s:'pos'}),T('Faceoff %',fw!=null&&fl!=null&&fw+fl>0?f1(fw/(fw+fl)*100)+'%':null,{pct:cfo,s:'pos'}),T('PIM',sum('skpim'),{key:'skpim',low:true,dn:'Discipline. We cannot keep giving them power plays.'})].join('')}
 function cardBack(base,night){
   const sn=SESS.find(x=>x.key===night);
   if(!base||!sn)return '<p class="small muted">Detailed stats are not available for this night.</p>';
@@ -759,7 +784,7 @@ function cardBack(base,night){
   const skKeys=keys.filter(k=>k!=='G');
   const hasAll=skKeys.length>1;
   const chips=keys.length>1||hasAll?`<div class="chips pchips" role="group" aria-label="Stats by position played">${keys.map((k,i)=>`<button class="chip" type="button" data-ppos="${k}" aria-pressed="${i===0}">${k} · ${groups[k].rows.length}</button>`).join('')}${hasAll?`<button class="chip" type="button" data-ppos="SK" aria-pressed="false">All skater</button>`:''}</div>`:`<div class="small muted" style="margin:0 0 8px">Played ${esc(POSFULL[keys[0]]||keys[0])}</div>`;
-  const pane=(id,rs,g,on)=>`<div class="ppane" data-pane="${id}"${on?'':' hidden'}><div class="stats">${cardStatTiles(rs,g)}</div></div>`;
+  const pane=(id,rs,g,on)=>`<div class="ppane" data-pane="${id}"${on?'':' hidden'}><div class="stats">${cardStatTiles(rs,g,base)}</div></div>`;
   return `${chips}${keys.map((k,i)=>pane(k,groups[k].rows,groups[k].g,i===0)).join('')}${hasAll?pane('SK',sk,false,false):''}`}
 function reportCards(p,night){
   const mem={};P.forEach(x=>{mem[x.nick.split(' ')[0]]=x});
@@ -1097,11 +1122,11 @@ function vGames(){
   const fl=SESS.map(s=>({s,games:s.games.filter(g=>(S.gfilter==='all'||(S.gfilter==='W'&&g.res.w)||(S.gfilter==='L'&&!g.res.w)||(S.gfilter==='DNF'&&g.res.dnf))&&(!q||g.opp.toLowerCase().includes(q)))})).filter(x=>x.games.length);
   const shotShare=t.sf+t.sa?t.sf/(t.sf+t.sa)*100:0;
   const sum=`<section class="card s4"><div class="h"><h2>Tracked games</h2><span class="pill">${t.n} games</span></div><div class="snaprow" style="margin:0">${ring(pct,'var(--ice)','Win rate '+Math.round(pct)+'%')}<div class="stats" style="flex:1">
-    <div class="stat"><div class="k">Record</div><div class="v num">${recText(t)}</div></div>
-    <div class="stat"><div class="k">Goals for / against</div><div class="v num">${t.gf}–${t.ga}</div></div>
-    <div class="stat"><div class="k">Per game</div><div class="v num">${f1(t.gf/(t.n||1))}–${f1(t.ga/(t.n||1))}</div></div>
-    <div class="stat"><div class="k">Shot share</div><div class="v num">${f1(shotShare)}%</div></div>
-    <div class="stat"><div class="k">Games with a DNF</div><div class="v num">${dnfs}</div></div></div></div></section>`;
+    ${sTile('Record',`${recText(t)}`,(teamTake('Record',t)||{}).k,(teamTake('Record',t)||{}).b)}
+    ${sTile('Goals for / against',`${t.gf}–${t.ga}`,(teamTake('Goals for / against',t)||{}).k,(teamTake('Goals for / against',t)||{}).b)}
+    ${sTile('Per game',`${f1(t.gf/(t.n||1))}–${f1(t.ga/(t.n||1))}`,(teamTake('Per game',t)||{}).k,(teamTake('Per game',t)||{}).b)}
+    ${sTile('Shot share',`${f1(shotShare)}%`,(teamTake('Shot share',t)||{}).k,(teamTake('Shot share',t)||{}).b)}
+    ${sTile('Games with a DNF',`${dnfs}`,(teamTake('Games with a DNF',t)||{}).k,(teamTake('Games with a DNF',t)||{}).b)}</div></div></section>`;
   const c1=`<section class="card s2"><div class="h"><h2>Goal margin by game</h2><span class="pill">Oldest to newest</span></div>${marginBars({labels:lab,vals:gd,tips:chrono.map((g,i)=>`<b>${esc(tt(i))}</b><br>Margin ${sgn(gd[i])}${g.res.dnf?'<br>DNF':''}`),aria:'Goal margin by game'})}</section>`;
   const c2=`<section class="card s2"><div class="h"><h2>Goals for and against</h2></div>${legend([{name:'Goals for',color:'#63a6dd'},{name:'Goals against',color:'#ec443d'}])}${lineChart({labels:lab,series:[{name:'Goals for',color:'#63a6dd',vals:chrono.map(g=>g.us)},{name:'Goals against',color:'#ec443d',vals:chrono.map(g=>g.th)}],min:0,tipTitle:tt,aria:'Goals for and against by game'})}</section>`;
   const c3=`<section class="card s2"><div class="h"><h2>Shots for and against</h2></div>${legend([{name:'Shots for',color:'#63a6dd'},{name:'Shots against',color:'#d8737c'}])}${lineChart({labels:lab,series:[{name:'Shots for',color:'#63a6dd',vals:chrono.map(g=>g.sf)},{name:'Shots against',color:'#d8737c',vals:chrono.map(g=>g.sa)}],min:0,tipTitle:tt,aria:'Shots for and against by game'})}</section>`;
@@ -1450,13 +1475,13 @@ function ctxTally(){
 }
 const STAFF={
   head:{name:'Coach Finklestein',title:'Head coach',ini:'CF',col:'#d8737c'},
-  off:{name:'Sparks Dunleavy',title:'Offensive coordinator',ini:'SD',col:'#63a6dd'},
-  def:{name:'Bruno Kowalczyk',title:'Defensive coach',ini:'BK',col:'#ec443d'},
-  gol:{name:'Yves Beaulieu',title:'Goalie coach',ini:'YB',col:'#eae6ca'},
-  pos:{name:'Mo Teller',title:'Possession analyst',ini:'MT',col:'#9fcdf0'},
-  dat:{name:'Dr. Priya Raman',title:'Data analyst',ini:'PR',col:'#b59cf0'},
-  chem:{name:'Dana Whitfield',title:'Lines and chemistry analyst',ini:'DW',col:'#63c6a6'},
-  scout:{name:'Skip Okafor',title:'Opponent scout',ini:'SO',col:'#f0b25a'}
+  off:{name:'Pat Mogilny',title:'Offensive coordinator',ini:'PM',col:'#63a6dd'},
+  def:{name:'Jay Housley',title:'Defensive coach',ini:'JH',col:'#ec443d'},
+  gol:{name:'Ryan Hasek',title:'Goalie coach',ini:'RH',col:'#eae6ca'},
+  pos:{name:'Chris Peca',title:'Possession analyst',ini:'CP',col:'#9fcdf0'},
+  dat:{name:'Derek Briere',title:'Data analyst',ini:'DB',col:'#b59cf0'},
+  chem:{name:'Jason Vanek',title:'Lines and chemistry analyst',ini:'JV',col:'#63c6a6'},
+  scout:{name:'Rob Barnaby',title:'Opponent scout',ini:'RB',col:'#f0b25a'}
 };
 const GROUP_STAFF={'Scoring':'off','Shooting':'off','Playmaking and possession':'pos','Faceoffs':'pos','Defense and puck care':'def','Discipline':'def','Goaltending':'gol','Special saves':'gol'};
 const ROWF={'Goals':'skgoals','Assists':'skassists','Shots on goal':'skshots','Hits':'skhits','Blocked shots':'skbs','Takeaways':'sktakeaways','Giveaways':'skgiveaways','Penalty minutes':'skpim'};
@@ -1473,12 +1498,12 @@ function metricTake(sk,m,peers,idx){
   const A=ent[0],Z=ent[ent.length-1],fv=v=>fmtV(m.type,v);
   let t;
   if(ent.length===1){t=`${A.p.nick} sits at ${fv(A.v)}.`}
-  else if(A.v===Z.v){t=`Dead even across the room at ${fv(A.v)}.`}
+  else if(A.v===Z.v){t=`Everybody is right at ${fv(A.v)}. Nobody is separating from the group.`}
   else{
-    const s={off:[`${A.p.nick} leads the room at ${fv(A.v)}; ${Z.p.nick} trails at ${fv(Z.v)}.`,`Top mark goes to ${A.p.nick} (${fv(A.v)}). Bottom is ${Z.p.nick} (${fv(Z.v)}).`],
-      def:[`${m.lower?'Cleanest':'Best'} here is ${A.p.nick} at ${fv(A.v)}. ${Z.p.nick} is the one to coach up at ${fv(Z.v)}.`,`${A.p.nick} ${m.lower?'keeps it tidy':'does the work'} at ${fv(A.v)}; ${Z.p.nick} sits at ${fv(Z.v)}.`],
-      pos:[`${A.p.nick} sets the pace at ${fv(A.v)}, ${Z.p.nick} brings up the rear at ${fv(Z.v)}.`,`Ranking has ${A.p.nick} first (${fv(A.v)}) and ${Z.p.nick} last (${fv(Z.v)}).`],
-      gol:[`${A.p.nick}: ${fv(A.v)}.`],dat:[`${A.p.nick} ${fv(A.v)}, ${Z.p.nick} ${fv(Z.v)}.`]}[sk]||[`${A.p.nick} ${fv(A.v)}.`];
+    const s={off:[`${A.p.nick} leads us at ${fv(A.v)}. ${Z.p.nick} is at ${fv(Z.v)} and we need a little more from there.`,`${A.p.nick} (${fv(A.v)}) has been the driver. ${Z.p.nick} (${fv(Z.v)}) can give us more.`],
+      def:[`${A.p.nick} has been our best at ${fv(A.v)}. ${Z.p.nick} at ${fv(Z.v)} is where we have to be better.`,`${A.p.nick} does it the right way (${fv(A.v)}). ${Z.p.nick} is at ${fv(Z.v)} and we'll work on that.`],
+      pos:[`${A.p.nick} is controlling the puck best at ${fv(A.v)}. ${Z.p.nick} is at ${fv(Z.v)}, and simple plays will help there.`,`${A.p.nick} is first at ${fv(A.v)}, ${Z.p.nick} last at ${fv(Z.v)}. We'll get that evened out.`],
+      gol:[`${A.p.nick}: ${fv(A.v)}. We'll keep building on that.`],dat:[`${A.p.nick} at ${fv(A.v)}, ${Z.p.nick} at ${fv(Z.v)}. Keep the sample size in mind.`]}[sk]||[`${A.p.nick} ${fv(A.v)}.`];
     t=pick(s,idx);
   }
   /* 3v3 context: compare the leader's tracked-3v3 pace to the 3v3 league average for his role */
@@ -1508,17 +1533,17 @@ function staffUpdates(){
   const ctxLine=ai||human?` We saw ${human} human and ${ai} AI goalie${ai===1?'':'s'} across the night.`:' Opposing goalie type is not recorded for these games.';
   /* offense */
   const gF=T.gf,sF=T.sf,pct=sF?gF/sF*100:null,pctAll=all.sf?all.gf/all.sf*100:null;
-  add('off',`${lbl}: ${gF} goals on ${sF} shots`,`${pct!=null?`That is ${f1(pct)}% shooting against ${f1(pctAll)}% across tracked games.`:'Shot counts were not recorded.'} ${nGames<4?'Small sample, so do not overreact.':''}${ctxLine}${ai?' Goals on an AI goalie get a small discount in the grades, see the data analyst for why that is only an assumption.':''}`,lbl);
+  add('off',`${lbl}: ${gF} goals on ${sF} shots`,`${pct!=null?`We shot ${f1(pct)}%, against ${f1(pctAll)}% over our tracked games.`:'Shot counts were not recorded.'} ${nGames<4?`Small sample, so we won't read too much into it.`:''}${ctxLine}${ai?' Goals on an AI goalie get a small discount in the grades, see the data analyst for why that is only an assumption.':''}`,lbl);
   /* defense */
   const gv=sum('skgiveaways'),tk=sum('sktakeaways');
-  if(gv||tk)add('def',`Puck care: ${tk} takeaways to ${gv} giveaways`,`${tk>=gv?'Good, we took more than we gave.':'We gave it away more than we took it.'} Season ratio is ${f2(all.n?SK.reduce((a,p)=>a+p.tk,0)/Math.max(1,SK.reduce((a,p)=>a+p.gv,0)):0)} takeaways per giveaway (club totals, all modes). 3v3 has fewer bodies to cover for a bad pass, so every giveaway here costs more than in 6v6.`);
+  if(gv||tk)add('def',`Puck care: ${tk} takeaways to ${gv} giveaways`,`${tk>=gv?'We took it away more than we gave it away, and that is how you win.':'We gave it away more than we took it. That comes down to puck management.'} Season ratio is ${f2(all.n?SK.reduce((a,p)=>a+p.tk,0)/Math.max(1,SK.reduce((a,p)=>a+p.gv,0)):0)} takeaways per giveaway (club totals, all modes). In 3v3 nobody can bail you out, so every giveaway hurts more.`);
   /* goalie */
   const gk=GK[0];if(gk){const gr=NR[gk.key].filter(r=>r.position==='goalie'&&n(r.glshots)>0);
     if(gr.length){const sh=gr.reduce((a,r)=>a+n(r.glshots),0),sv=gr.reduce((a,r)=>a+n(r.glsaves),0),sp=sv/sh*100;
       add('gol',`${gk.nick}: ${sv} saves on ${sh} shots (${f1(sp)}%)`,`${sp>=goalieBench().sv*100?'At or above':'Below'} the goalie benchmark of ${f1(goalieBench().sv*100)}%. His season mark is ${f1(gk.svp)}%. ${sh<20?'Under 20 shots is a thin sample.':''}`)}
     else add('gol',`${gk.nick} did not record a game`,'No goalie line this night, so there is nothing to grade. If he is out, someone has to be named in net before puck drop.')}
   /* possession */
-  add('pos',`Shot share: ${T.sf}-${T.sa}`,`${T.sf+T.sa?Math.round(T.sf/(T.sf+T.sa)*100):0}% of shots were ours (season ${all.sf+all.sa?Math.round(all.sf/(all.sf+all.sa)*100):0}%). ${T.sf>=T.sa?'We had the puck more than they did.':'They out-shot us, which usually means we gave them the puck.'}`);
+  add('pos',`Shot share: ${T.sf}-${T.sa}`,`${T.sf+T.sa?Math.round(T.sf/(T.sf+T.sa)*100):0}% of shots were ours (season ${all.sf+all.sa?Math.round(all.sf/(all.sf+all.sa)*100):0}%). ${T.sf>=T.sa?'We had the puck more than they did.':'They out-shot us. That usually means we turned it over, so we will clean that up.'}`);
   /* data analyst: honest context */
   const hu=C.human,aiC=C.ai;
   add('dat','Context check on the numbers',`Tracked games with a recorded goalie type: ${hu.n+aiC.n} of ${MS.length}. Our shooting is ${hu.s?f1(hu.g/hu.s*100)+'% vs human goalies ('+hu.n+' games)':'untested vs human goalies'}${aiC.s?' and '+f1(aiC.g/aiC.s*100)+'% vs AI goalies ('+aiC.n+' games)':''}. ${(aiC.s&&hu.s&&aiC.g/aiC.s<hu.g/hu.s)?' That is the opposite of what you would expect, but '+aiC.n+' games is noise, not a trend.':''} ${(aiC.n<4)?'The AI sample is too small to prove an AI goalie is easier, so the grading uses a small, openly assumed '+Math.round((CTX.aiGoalie-1)*100)+'% bump to expected scoring until we have more.':''}`);
@@ -1560,7 +1585,7 @@ function playerStaff(p){
   if(p.isG){
     const gr=((LOG[p.key]||{}).gl||[]).filter(x=>n(x.r.glshots)>0).slice(-N);
     if(gr.length){const sh=gr.reduce((a,x)=>a+n(x.r.glshots),0),sv=gr.reduce((a,x)=>a+n(x.r.glsaves),0),sp=sv/sh*100;
-      out.push({k:'gol',title:`${f1(sp)}% over his last ${gr.length} games`,body:`${sv} saves on ${sh} shots against a goalie benchmark of ${f1(goalieBench().sv*100)}%. ${sp>=goalieBench().sv*100?'That is starter level. Keep the rebounds tight.':'That is below par. Pick the goals you want back and we go through them.'}${gr.length<5?' Small sample.':''}`})}
+      out.push({k:'gol',title:`${f1(sp)}% over his last ${gr.length} games`,body:`${sv} saves on ${sh} shots against a goalie benchmark of ${f1(goalieBench().sv*100)}%. ${sp>=goalieBench().sv*100?'That is starter level. We want him to keep the rebounds tight.':`That is below par. We'll go through the goals together and see what we can do better.`}${gr.length<5?' Small sample.':''}`})}
     return out;
   }
   const rs=rowsOf(p).slice(-N);if(!rs.length)return out;
@@ -1569,7 +1594,7 @@ function playerStaff(p){
   const bg=benchOf(p,'goals'),ba=benchOf(p,'assists'),bgv=benchOf(p,'giveaways'),btk=benchOf(p,'takeaways');
   const cmp=(v,b)=>b?` (3v3 ${p.bench} average ${f1(b)})`:'';
   out.push({k:'off',title:`${g} G, ${a} A in his last ${c} games`,body:`That is ${f1(g/c)} goals and ${f1(a/c)} assists a game${cmp(0,0)}. League 3v3 ${p.bench} pace is ${bg?f1(bg):'n/a'} goals and ${ba?f1(ba):'n/a'} assists. ${sh?f1(g/sh*100)+'% shooting on '+sh+' shots.':''}`});
-  out.push({k:'def',title:`${tk} takeaways to ${gv} giveaways`,body:`${f1(gv/c)} giveaways a game against a 3v3 ${p.bench} average of ${bgv?f1(bgv):'n/a'}, and ${f1(tk/c)} takeaways against ${btk?f1(btk):'n/a'}. ${bgv&&gv/c>bgv*1.3?'The giveaways are the thing to fix.':bgv&&gv/c<bgv?'Puck care is a strength right now.':'About where he should be.'}`});
+  out.push({k:'def',title:`${tk} takeaways to ${gv} giveaways`,body:`${f1(gv/c)} giveaways a game against a 3v3 ${p.bench} average of ${bgv?f1(bgv):'n/a'}, and ${f1(tk/c)} takeaways against ${btk?f1(btk):'n/a'}. ${bgv&&gv/c>bgv*1.3?'The giveaways are what we have to clean up.':bgv&&gv/c<bgv?'He is taking care of the puck well right now.':'About where he should be.'}`});
   return out;
 }
 function playerStaffCard(p){
@@ -1623,7 +1648,7 @@ function overallRaw(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({r,b:B[rkey(r.position)],role:rkey(r.position),f,sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return null;const sg=skaterSignal(items);return sg==null?null:clamp(Math.round(70+25*sg),25,99);
 }
-const GRADING_VERSION='v11';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v12';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
@@ -1650,14 +1675,14 @@ function buildReport(night){
   /* if the night's top grade is a goalie, he gets the headline */
   const topP=P.filter(p=>G.rows[p.key]).sort((u,v)=>G.rows[v.key].score-G.rows[u.key].score)[0];
   const gStar=topP&&topP.isG&&G.rows[topP.key].score>=80?(()=>{const gr=NR[topP.key].filter(r=>r.position==='goalie'&&n(r.glshots)>0),sh=gr.reduce((a,r)=>a+n(r.glshots),0),sv=gr.reduce((a,r)=>a+n(r.glsaves),0);return {p:topP,sh,sv,sp:sh?sv/sh*100:0}})():null;
-  const head=win?`🚨 BREAKING: Astroneers go ${rec} on ${dow}${gStar?` and ${short(gStar.p)} stands on his head, ${gStar.sv} saves`:hero&&hero.pts>=10?` and ${short(hero.p)} is COOKING, ${hero.pts} points`:''}`
-    :split?`🚨 BREAKING: Astroneers split ${word} games on ${dow}, and Coach has questions`
-    :`🚨 BREAKING: Astroneers stumble to ${rec} on ${dow}, and Coach is NOT happy`;
+  const head=win?`🚨 Astroneers go ${rec} on ${dow}${gStar?`; ${short(gStar.p)} makes ${gStar.sv} saves`:hero&&hero.pts>=10?`; ${short(hero.p)} has ${hero.pts} points`:''}`
+    :split?`🚨 Astroneers split ${word} on ${dow}`
+    :`🚨 Astroneers fall to ${rec} on ${dow}`;
   /* lede */
-  const l1=win?pick([`FOLKS, the Astroneers just went ${rec} on ${dow}`,`LET'S GOOO. The Astroneers went ${rec} on ${dow}`,`BOOM. The Astroneers went ${rec} on ${dow}`],h):split?pick([`FOLKS, the Astroneers split ${word} games on ${dow} at ${rec}`,`Wild one, folks. The Astroneers went ${rec} on ${dow}`],h):`Rough one, folks. The Astroneers went ${rec} on ${dow}`;
-  const l1b=gStar?`${win||split?', and':', with'} ${short(gStar.p)} ${win?'was the whole show in the crease':'the lone bright spot'}: ${gStar.sv} saves on ${gStar.sh} shots, ${f1(gStar.sp)}%.${hero&&hero.pts>=5?` Up front, ${short(hero.p)} put up ${hero.pts} points (${hero.gs}G, ${hero.as}A).`:''}`:hero&&hero.pts>0?`${win||split?', and':', with'} ${short(hero.p)} ${win?'was the whole show':'the lone bright spot'}: ${hero.gs} goal${hero.gs===1?'':'s'}, ${hero.as} assist${hero.as===1?'':'s'}, ${hero.pts} points, per the box score.`:'.';
-  const tp=!gStar&&hero&&hero.top&&hero.top.pts>=3?` ${hero.top.pts} of them came against ${hero.top.gm.opp} in a ${score(hero.top.gm)}${hero.top.gm.res.ot?' overtime':''} ${hero.top.gm.res.w?'W':'L'}.`:'';
-  const prob=gvAll>tkAll?pick([` The problem? ${gvAll} giveaways to ${tkAll} takeaways. Coach saw every single one.`,` Now the bad news: ${gvAll} giveaways to ${tkAll} takeaways. Coach has the tape and he is NOT smiling.`],h+3):` The good news: we took it away more than we gave it away, ${tkAll} to ${gvAll}. Clean hockey, folks.`;
+  const l1=win?pick([`Pretty happy with the group. We went ${rec} on ${dow} and I liked how we competed.`,`Good night for us. ${rec} on ${dow}, and the guys stuck with the plan.`,`We went ${rec} on ${dow}. Credit to the guys, they played the right way.`],h):split?pick([`We split ${word} on ${dow}. There was some good and some things to clean up, and we'll look at the video.`,`${rec} on ${dow}. A mixed night, so we'll take the good and work on the rest.`],h):pick([`Not the result we wanted on ${dow}, ${rec}. We have to be better, and that starts with me.`,`Tough night, ${rec} on ${dow}. We didn't play to our identity and that's on all of us.`],h);
+  const l1b=gStar?` ${short(gStar.p)} was outstanding, ${gStar.sv} saves on ${gStar.sh} shots (${f1(gStar.sp)}%). He gave us a chance to win.${hero&&hero.pts>=5?` Up front, ${short(hero.p)} was dangerous with ${hero.pts} points (${hero.gs}G, ${hero.as}A).`:''}`:hero&&hero.pts>0?` ${short(hero.p)} ${win?'was a difference-maker':'was one of the few bright spots'}: ${hero.gs} goal${hero.gs===1?'':'s'}, ${hero.as} assist${hero.as===1?'':'s'}, ${hero.pts} points.`:'';
+  const tp=!gStar&&hero&&hero.top&&hero.top.pts>=3?` He had ${hero.top.pts} of them against ${hero.top.gm.opp} in the ${score(hero.top.gm)}${hero.top.gm.res.ot?' overtime':''} ${hero.top.gm.res.w?'win':'loss'}.`:'';
+  const prob=gvAll>tkAll?pick([` Puck management has to be better: ${gvAll} giveaways to ${tkAll} takeaways. That's what we'll work on.`,` We gave it away ${gvAll} times and took it ${tkAll}. Simple plays, we have to take care of the puck.`],h+3):` I liked our puck management, ${tkAll} takeaways to ${gvAll} giveaways. We kept it simple and made good decisions.`;
   const lede=l1+l1b+tp+prob;
   /* details */
   const wins=s.games.filter(g=>g.res.w).sort((x,y)=>(y.us-y.th)-(x.us-x.th)),loss=s.games.filter(g=>!g.res.w).sort((x,y)=>(y.th-y.us)-(x.th-x.us));
@@ -1695,23 +1720,23 @@ function buildReport(night){
     const top=by(pts),worstGv=by(x=>n(x.r.skgiveaways)),mostSh=by(x=>n(x.r.skshots)),bestPm=by(x=>n(x.r.skplusmin)),worstPm=by(x=>-n(x.r.skplusmin));
     if(top&&pts(top)>=2)C.push({k:'best',t:1,w:3+pts(top),s:`${pts(top)} points in the ${score(top.gm)} ${wlw(top.gm)} vs ${top.gm.opp} (${n(top.r.skgoals)}G, ${n(top.r.skassists)}A)`});
     if(G_>=2)C.push({k:'goals',t:1,w:2.5+G_,s:`${G_} goals on ${sh} shot${sh===1?'':'s'} (${sh?Math.round(G_/sh*100):0}% shooting)`});
-    else if(G_===0&&sh>=5)C.push({k:'goals',t:-1,w:2+sh/3,s:`0 goals on ${sh} shots. Pick a corner, don't just shoot at the goalie`});
-    if(A_>=3)C.push({k:'ast',t:1,w:2+A_/2,s:`${A_} assists, the playmaker tonight`});
-    if(!pts(top)&&gp>=2)C.push({k:'best',t:-1,w:3,s:`No points in ${gp} games${sh?`, ${sh} shots`:''}. Get to the slot sooner`});
+    else if(G_===0&&sh>=5)C.push({k:'goals',t:-1,w:2+sh/3,s:`0 goals on ${sh} shots. We want better shot quality and a bit more finish`});
+    if(A_>=3)C.push({k:'ast',t:1,w:2+A_/2,s:`${A_} assists. He made plays for his linemates all night`});
+    if(!pts(top)&&gp>=2)C.push({k:'best',t:-1,w:3,s:`No points in ${gp} games${sh?`, ${sh} shots`:''}. We have to get to the net front sooner`});
     if(n(worstGv.r.skgiveaways)>=4&&(!bk||n(worstGv.r.skgiveaways)>bk*touchF(worstGv.r,worstGv.gm,role)*1.3))C.push({k:'gv',t:-1,w:2+n(worstGv.r.skgiveaways)/1.5,s:`${n(worstGv.r.skgiveaways)} giveaways vs ${worstGv.gm.opp} (${score(worstGv.gm)} ${wlw(worstGv.gm).charAt(0).toUpperCase()})`});
     else if(exp&&gv>exp*1.25&&gv>=3)C.push({k:'gv',t:-1,w:2,s:`${gv} giveaways vs about ${Math.round(exp)} expected for that much puck time and pace`});
-    else if(exp&&gv>=3&&gv<=exp*.8)C.push({k:'gv',t:1,w:1.8,s:`Careful with it: ${gv} giveaways vs about ${Math.round(exp)} expected for the pace`});
-    if(tk>=gv+3)C.push({k:'tk',t:1,w:2+(tk-gv)/2,s:`Won the puck back: ${tk} takeaways to ${gv} giveaways`});
-    else if(gv>=tk+4&&(!exp||gv>exp*1.1))C.push({k:'gv',t:-1,w:2+(gv-tk)/2,s:`Turnover math is off: ${gv} giveaways to ${tk} takeaways`});
-    if(hit>=8)C.push({k:'hit',t:1,w:1.5+hit/8,s:`${hit} hits, set the tone physically`});
-    if(defn&&bl>=4)C.push({k:'bl',t:1,w:1.5+bl/3,s:`${bl} blocked shots, bodies in lanes`});
-    if(defn&&sh===0&&gp>=2)C.push({k:'sh',t:-1,w:1.5,s:`0 shots from the blue line in ${gp} games. Put pucks on net`});
-    if(!defn&&role!=='center'&&sh<=gp&&sh<=2&&gp>=2)C.push({k:'sh',t:-1,w:1.6,s:`Only ${sh} shot${sh===1?'':'s'} in ${gp} games. Be a threat`});
+    else if(exp&&gv>=3&&gv<=exp*.8)C.push({k:'gv',t:1,w:1.8,s:`Took care of it: ${gv} giveaways vs about ${Math.round(exp)} expected for the pace`});
+    if(tk>=gv+3)C.push({k:'tk',t:1,w:2+(tk-gv)/2,s:`Took the puck away more than gave it: ${tk} takeaways to ${gv} giveaways`});
+    else if(gv>=tk+4&&(!exp||gv>exp*1.1))C.push({k:'gv',t:-1,w:2+(gv-tk)/2,s:`${gv} giveaways to ${tk} takeaways. That has to be cleaner`});
+    if(hit>=8)C.push({k:'hit',t:1,w:1.5+hit/8,s:`${hit} hits. He set the tone physically`});
+    if(defn&&bl>=4)C.push({k:'bl',t:1,w:1.5+bl/3,s:`${bl} blocked shots. Good, he got his body in the lanes`});
+    if(defn&&sh===0&&gp>=2)C.push({k:'sh',t:-1,w:1.5,s:`0 shots from the blue line in ${gp} games. We need pucks on net from the back end`});
+    if(!defn&&role!=='center'&&sh<=gp&&sh<=2&&gp>=2)C.push({k:'sh',t:-1,w:1.6,s:`Only ${sh} shot${sh===1?'':'s'} in ${gp} games. We need more shot volume from him`});
     if(pm>=3)C.push({k:'pm',t:1,w:1.5+pm/3,s:`+${pm} on the night, best ${bestPm.gm.opp?`vs ${bestPm.gm.opp}`:''}`});
     if(pm<=-3)C.push({k:'pm',t:-1,w:1.5+Math.abs(pm)/3,s:`${pm} on the night, worst vs ${worstPm.gm.opp}`});
-    if(pa>=8){const pp=ps/pa*100;if(pp>=85)C.push({k:'ps',t:1,w:1.4,s:`${f1(pp)}% passing on ${pa} attempts`});else if(pp<70)C.push({k:'ps',t:-1,w:1.8,s:`${f1(pp)}% passing (${ps}/${pa}). Too many reaching passes`})}
-    if(role==='center'&&fw+fl>=8){const fp=fw/(fw+fl)*100;if(fp>=58)C.push({k:'fo',t:1,w:1.6,s:`Faceoffs ${fw}-${fl} (${f1(fp)}%)`});else if(fp<45)C.push({k:'fo',t:-1,w:2,s:`Lost the draw: ${fw}-${fl} on faceoffs (${f1(fp)}%)`})}
-    if(pim>=4)C.push({k:'pim',t:-1,w:1.5+pim/4,s:`${pim} penalty minutes. Stay out of the box`});
+    if(pa>=8){const pp=ps/pa*100;if(pp>=85)C.push({k:'ps',t:1,w:1.4,s:`${f1(pp)}% passing on ${pa} attempts`});else if(pp<70)C.push({k:'ps',t:-1,w:1.8,s:`${f1(pp)}% passing (${ps}/${pa}). We'll clean up the pass selection`})}
+    if(role==='center'&&fw+fl>=8){const fp=fw/(fw+fl)*100;if(fp>=58)C.push({k:'fo',t:1,w:1.6,s:`Faceoffs ${fw}-${fl} (${f1(fp)}%)`});else if(fp<45)C.push({k:'fo',t:-1,w:2,s:`${fw}-${fl} on faceoffs (${f1(fp)}%). We have to win more of those draws`})}
+    if(pim>=4)C.push({k:'pim',t:-1,w:1.5+pim/4,s:`${pim} penalty minutes. We can't keep giving them power plays`});
     const tr=hs?trendOf(hs):null;
     if(tr&&Math.abs(tr.d)>=2)C.push({k:'tr',t:tr.d>0?1:-1,w:1.2+Math.abs(tr.d)/3,s:`Overall ${tr.d>0?'up':'down'} ${Math.abs(tr.d)} to ${tr.a} from ${tr.b}`});
     if(g&&g.parts&&g.parts.length){const ps2=[...g.parts].filter(x=>typeof x.l==='string'&&isFinite(x.v*x.w));const mx=[...ps2].sort((u,v)=>v.v*v.w-u.v*u.w)[0],mn=[...ps2].sort((u,v)=>u.v*u.w-v.v*v.w)[0];
@@ -1737,12 +1762,12 @@ function buildReport(night){
     C.push({k:'par',t:sp>=par?1:-1,w:3,s:`${f1(sp)}% vs ${f1(par)}% par (${sp>=par?'+':'-'}${f1(Math.abs(sp-par))})`});
     if(L.length>1&&best!==worst){C.push({k:'best',t:1,w:2.5,s:`Best: ${n(best.r.glsaves)} of ${n(best.r.glshots)} vs ${best.gm.opp} (${score(best.gm)} ${wlw(best.gm).charAt(0).toUpperCase()})`});C.push({k:'worst',t:-1,w:2.6,s:`Rough: ${n(worst.r.glga)} in on ${n(worst.r.glshots)} vs ${worst.gm.opp}`})}
     else{if(sp>=par)C.push({k:'best',t:1,w:2.5,s:`${n(best.r.glsaves)} of ${n(best.r.glshots)} vs ${best.gm.opp}, ${wlw(best.gm)} ${score(best.gm)}`});else C.push({k:'worst',t:-1,w:2.6,s:`${n(worst.r.glga)} in on ${n(worst.r.glshots)} vs ${worst.gm.opp}, ${wlw(worst.gm)} ${score(worst.gm)}`})}
-    if(so>0)C.push({k:'so',t:1,w:5,s:`Shutout${so>1?'s: '+so:''}. Door closed`});
+    if(so>0)C.push({k:'so',t:1,w:5,s:`Shutout${so>1?'s: '+so:''}. They didn't get anything by him`});
     if(bk>=1)C.push({k:'bk',t:1,w:2+bk,s:`${bk} breakaway save${bk===1?'':'s'}`});
     if(pen>=1)C.push({k:'pen',t:1,w:3,s:`Stopped ${pen} penalty shot${pen===1?'':'s'}`});
     if(ds>=2)C.push({k:'ds',t:1,w:1.5+ds/2,s:`${ds} desperation saves`});
-    if(pk>=3)C.push({k:'pk',t:1,w:1.5+pk/3,s:`${pk} pokechecks, cleaned up the crease`});
-    else if(pk===0&&sh>=20)C.push({k:'pk',t:-1,w:1.4,s:`0 pokechecks on ${sh} shots. Use the stick`});
+    if(pk>=3)C.push({k:'pk',t:1,w:1.5+pk/3,s:`${pk} pokechecks. He cleaned up the crease`});
+    else if(pk===0&&sh>=20)C.push({k:'pk',t:-1,w:1.4,s:`0 pokechecks on ${sh} shots. We'd like him using the stick more`});
     if(ga>=L.length*4)C.push({k:'ga',t:-1,w:2+ga/L.length/2,s:`${ga} goals against, ${f1(ga/L.length)} a game`});
     const tr=hs?trendOf(hs):null;
     if(tr&&Math.abs(tr.d)>=2)C.push({k:'tr',t:tr.d>0?1:-1,w:1.2+Math.abs(tr.d)/3,s:`Overall ${tr.d>0?'up':'down'} ${Math.abs(tr.d)} to ${tr.a} from ${tr.b}`});
@@ -1927,7 +1952,7 @@ function insCard(i){
 }
 function vProfile(){
   const t=tally(MS),c=D.clubStats||{};const latest=SESS.find(s=>/^\d{4}/.test(s.key));const lt=latest?tally(latest.games):null;
-  const tile=(k,v)=>`<div class="stat"><div class="k">${esc(k)}</div><div class="v num">${esc(String(v))}</div></div>`;
+  const tile=(k,v)=>{const tt=teamTake(k,t);return tt?sTile(k,esc(String(v)),tt.k,tt.b):`<div class="stat"><div class="k">${esc(k)}</div><div class="v num">${esc(String(v))}</div></div>`};
   const tiles=[['Tracked record',recText(t)],['Games tracked',t.n],['Goals for / against',t.gf+' / '+t.ga],['Goals per game',t.n?f2(t.gf/t.n):'–'],['Against per game',t.n?f2(t.ga/t.n):'–'],['Shots for / against',t.sf+' / '+t.sa],['Shot share',t.sf+t.sa?Math.round(t.sf/(t.sf+t.sa)*100)+'%':'–'],['Latest night',lt?recText(lt)+' · '+lt.n+' games':'–']];
   const ea=[['Division',c.currentDivision],['EA season record',c.record],['Ranking points',c.rankingPoints],['Cups won',c.totalCupsWon],['Best division',c.bestDivision],['Promotions',c.promotions]].filter(x=>x[1]!=null&&x[1]!=='');
   const ins=(M.chelhead&&M.chelhead.insights)||[],tr=(M.chelhead&&M.chelhead.matchTrends)||[];
