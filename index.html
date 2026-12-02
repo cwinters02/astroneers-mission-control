@@ -983,6 +983,11 @@ function vHome(){
    <div class="pips" aria-label="Results, oldest to newest">${ordered.map(g=>`<span class="pip ${g.res.cls}" title="${esc(g.opp)} ${g.us}–${g.th}">${g.res.code==='OTW'?'W':g.res.code==='OTL'?'OL':g.res.code}</span>`).join('')}</div>
    <div class="small muted" style="margin-top:6px">Oldest on the left, newest on the right</div>${spark(ordered.map(g=>g.us-g.th))}
 </section>`;
+  /* record against each opponent division (Div 1 is the best) */
+  const divFold=(()=>{const by={};MS.forEach(g=>{const od=gameCtx(g).od,k=od==null?'?':od;const o=by[k]=by[k]||{ts:[],n:0};o.ts.push(g);o.n++});
+    const ks=Object.keys(by).sort((a,b)=>(a==='?')-(b==='?')||a-b);if(!ks.length)return '';
+    const rows=ks.map(k=>{const t=tally(by[k].ts),gp=t.w+t.l+t.o;return `<tr><td><b>${k==='?'?'Not recorded':'Div '+k}</b></td><td class="num">${t.w}–${t.l}${t.o?'–'+t.o:''}</td><td class="num">${f0(gp?t.w/gp*100:0)}%</td><td class="num">${t.gf}–${t.ga}</td><td class="num">${gp}</td></tr>`}).join('');
+    return `<section class="card" id="cByDiv"><details class="fold"><summary><span>Record by opponent division</span><span class="pill">${ks.filter(k=>k!=='?').length} divisions</span></summary><div class="tscroll" style="margin-top:12px"><table><thead><tr><th>Their division</th><th>Record</th><th>Win %</th><th>Goals</th><th>GP</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small muted" style="margin:10px 0 0">Div 1 is the best. Record is W–L–OTL across every tracked game.</p></details></section>`})();
   const earlier=SESS.slice(1,5);
   const earl=earlier.length?`<section class="card" id="cEarlier"><div class="h"><h2>Earlier sessions</h2><a class="link" href="#games" style="color:var(--goodText);font-weight:700;font-size:13px">All games →</a></div>${earlier.map((s,gi)=>{const l=slabel(s),tt=tally(s.games);return `<details class="sess"><summary><span>${esc(l.title)}</span><span class="pill num">${recText(tt)} · ${tt.gf}–${tt.ga}</span></summary><div class="games" style="padding:4px 0 12px">${s.games.map((g,i)=>gameRow(g,`h${gi+1}-${i}`)).join('')}</div></details>`}).join('')}</section>`:'';
   const go=[['🎙️','Coach','coach'],['🧑‍🚀','Players','players'],['🏒','Games','games'],['⚔️','Compare','compare'],['⚡','Lineups','lineups'],['📈','Ratings','ratings'],['🏆','Club & trophies','club'],['📊','Stat tables','stats']];
@@ -1005,7 +1010,7 @@ function vHome(){
   </section>`:'';
   const kpis=`${banner}<section class="zkpi" aria-label="Season at a glance">${kpi('Club record',n(cs.wins)+'–'+n(cs.losses)+(n(cs.otl)?'–'+n(cs.otl):''),'EA, all games','hi')}${kpi('Division',n(cs.currentDivision)||'–','1 is the best')}</section>${divCard}`;
   /* Z reading order: KPIs across the top, main visual and coach top-left to top-right, then down-left to the detail and across to the summary bottom-right */
-  return `<div class="zgrid">${kpis}<div class="zA">${hero}</div><div class="zB">${coach}</div><div class="zC">${snap}</div><div class="zD">${cards}</div><div class="zE">${earl}</div><div class="zF">${deep}</div></div>`;
+  return `<div class="zgrid">${kpis}<div class="zA">${hero}</div><div class="zB">${coach}</div><div class="zC">${snap}${divFold}</div><div class="zD">${cards}</div><div class="zE">${earl}</div><div class="zF">${deep}</div></div>`;
 }
 
 /* ---------- COACH tab ---------- */
