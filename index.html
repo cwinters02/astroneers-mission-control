@@ -324,6 +324,9 @@ td.best{color:var(--cream);font-weight:700}
 .rv{padding:8px 0}.rvh{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}
 .shame{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.shame:first-of-type{border-top:0}.sh-ic{font-size:26px;width:36px;text-align:center}.sh-v{font-size:13px;margin:2px 0}.shame small{font-size:11.5px}
 .simres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.simres div{background:var(--chip);border-radius:14px;padding:10px;text-align:center}.simres b{display:block;font-size:22px}.simres span{font-size:11px;color:var(--muted)}
+.simlist{display:flex;flex-direction:column;gap:6px}.simrow{display:grid;grid-template-columns:22px 1fr 64px;gap:8px;align-items:center;background:var(--chip);border:0;border-radius:12px;padding:8px 10px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.simrow.on{outline:2px solid var(--cream)}.sr-rk{font-size:12px;color:var(--muted)}.sr-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-size:12px}.sr-l span{display:flex;flex-direction:column;align-items:center;font-size:11px;white-space:nowrap}.sr-l i{font-style:normal;font-size:18px;line-height:1.2}.sr-l small{display:block;font-size:9px;color:var(--muted);letter-spacing:.05em}
+.sr-w{text-align:right}.sr-w b{display:block;font-size:16px}.sr-w small{font-size:9.5px;color:var(--muted)}
 .simbars{display:flex;gap:4px;align-items:flex-end;height:110px}.sb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.sb i{display:block;width:100%;border-radius:5px 5px 0 0;min-height:2px}.sb small{font-size:10px;color:var(--muted);margin-top:3px}
 .mood{color:var(--cream)!important;font-size:10.5px!important;line-height:1.2;margin-top:2px}
 .sday{width:84px!important}
@@ -554,7 +557,7 @@ function derive(r,asG){
 const dualRole=p=>p.isG?n(p.raw.skgp)>=5:n(p.raw.glgp)>=5;
 function sessionKey(m){return m.sessionNight||m.observedDate||(m.ts?etKey(new Date(m.ts*1000-4*3600e3)):'unknown')}
 function prep(){
-  SCACHE={};_aiF=null;_odds=null;
+  SCACHE={};_aiF=null;_odds=null;_simF=null;
   P=D.members.map(derive).sort((a,b)=>Object.keys(NICK).indexOf(a.key)-Object.keys(NICK).indexOf(b.key));
   P.forEach((p,i)=>{p.color=COL[i%4]});
   SK=P.filter(p=>!p.isG);GK=P.filter(p=>p.isG);
@@ -1694,32 +1697,57 @@ function oddsCard(){const m=oddsModel();if(m.n<10)return '';const cg=chronoGames
    ${rows.map(([x,l])=>{const p=m.p(x);return `<div class="odr"><span>${l} <small class="muted">(Div ${ud+x})</small></span><div class="bt"><i style="width:${(p*100).toFixed(0)}%"></i></div><b class="num">${Math.round(p*100)}%</b></div>`}).join('')}
    <p class="small muted" style="margin:8px 0 0">Beat the odds ${ups.length} times (won as the underdog) · blew it ${chokes.length} times (lost as the favorite).</p></section>`}
 /* what-if sim */
-S.simDiv=null;S.simG='human';S.simNet='gumbo';
+S.simDiv=null;S.simG='human';S.simOut='none';S.simPick=0;
+const SIMR={center:'C',leftWing:'W',rightWing:'W',defenseMen:'D',goalie:'G'},SIMPOS=['C','W','D','G'],SIMPN={C:'Center',W:'Wing',D:'Defense',G:'Goalie'};
 function poisson(l,rnd){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=rnd()}while(p>L);return k-1}
+function perms(a){if(a.length<=1)return [a];return a.flatMap((x,i)=>perms(a.slice(0,i).concat(a.slice(i+1))).map(r=>[x,...r]))}
+/* each player's (or a guest's) effect in each spot: team goals for and against per game when he played there, vs our average, pulled toward average when the sample is small */
+let _simF=null;
+function simFactors(){if(_simF)return _simF;const cg=chronoGames().filter(g=>!g.res.dnf);const gf=cg.reduce((a,g)=>a+g.us,0)/Math.max(1,cg.length),ga=cg.reduce((a,g)=>a+g.th,0)/Math.max(1,cg.length);
+  const acc={};const add=(who,pos,g)=>{const k=who+'|'+pos,o=acc[k]=acc[k]||{n:0,gf:0,ga:0};o.n++;o.gf+=g.us;o.ga+=g.th};
+  cg.forEach(g=>{let hasG=false;g.rows.forEach(r=>{const pos=SIMR[r.position];if(!pos)return;if(pos==='G')hasG=true;const who=NICK[r.name]?r.name:'guest';if(pos!=='G'&&!isActive(r))return;add(who,pos,g)});
+    if(!hasG&&g.rows.filter(r=>r.position!=='goalie').length>=3)add('ai','G',g)});
+  const F={};Object.entries(acc).forEach(([k,o])=>{F[k]={n:o.n,ro:o.gf/o.n/gf,rd:o.ga/o.n/ga}});
+  _simF={F,gf,ga,cg};return _simF}
+/* a spot a player knows (5+ games there) starts from average; a new spot starts from a penalty (a skater thrown in net gets a big one), and real games there pull it toward what actually happened */
+function spotF(who,pos){const {F}=simFactors(),f=F[who+'|'+pos],K=who==='ai'?20:6,n_=f?f.n:0,known=n_>=5;
+  const pri=known?{o:1,d:1}:pos==='G'?(who==='ai'?{o:1,d:1.1}:{o:1,d:1.4}):{o:.92,d:1.08};const w=n_/(n_+K);
+  return {off:f?pri.o+w*(f.ro-pri.o):pri.o,def:f?pri.d+w*(f.rd-pri.d):pri.d,n:n_,known}}
+function simLineup(L,lf0,la0,seed0,N){let off=1,def=1,untested=[];
+  ['C','W','D'].forEach(pos=>{const f=spotF(L[pos],pos);if(!f.known&&L[pos]!=='guest')untested.push(pos);off*=Math.pow(f.off,1/3);def*=Math.pow(f.def,1/6)});
+  const g=spotF(L.G,'G');if(!g.known&&L.G!=='ai')untested.push('G');def*=Math.pow(g.def,.5);
+  const lf=lf0*off,la=la0*def;let seed=seed0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return (seed+.5)/4294967296};
+  let W=0,OT=0,gfT=0,gaT=0;const marg={},sc={};
+  for(let i=0;i<N;i++){let a=poisson(lf,rnd),b=poisson(la,rnd);gfT+=a;gaT+=b;if(a===b){OT++;if(rnd()<lf/(lf+la))a++;else b++}if(a>b)W++;const m=Math.max(-5,Math.min(5,a-b));marg[m]=(marg[m]||0)+1;const k=a+'–'+b;sc[k]=(sc[k]||0)+1}
+  return {L,win:W/N,gf:gfT/N,ga:gaT/N,ot:OT/N,marg,sc,untested,N}}
+function simHistory(L){const ks=SIMPOS.map(p=>L[p]);let w=0,l=0;chronoGames().forEach(g=>{const m={};g.rows.forEach(r=>{const pos=SIMR[r.position];if(pos&&NICK[r.name])m[pos]=r.name});if(SIMPOS.every(p=>m[p]===L[p])){if(g.res.w)w++;else l++}});return {w,l,n:w+l}}
 function simView(){const cg=chronoGames();if(cg.length<10)return '<div class="card"><div class="empty">Need more games.</div></div>';const ud=gameCtx(cg[cg.length-1]).ud||5;if(S.simDiv==null)S.simDiv=ud;
-  /* goals for/against per game against each division gap, fitted as a straight line and clamped */
-  const D_=cg.filter(g=>!g.res.dnf).map(g=>({x:gameCtx(g).gap,gf:g.us,ga:g.th,g})).filter(d=>d.x!=null);
+  const {cg:fin}=simFactors();const D_=fin.map(g=>({x:gameCtx(g).gap,gf:g.us,ga:g.th})).filter(d=>d.x!=null);
   const fit=k=>{const N=D_.length,mx=D_.reduce((a,d)=>a+d.x,0)/N,my=D_.reduce((a,d)=>a+d[k],0)/N,sxx=D_.reduce((a,d)=>a+(d.x-mx)**2,0),sxy=D_.reduce((a,d)=>a+(d.x-mx)*(d[k]-my),0);const b=sxx?sxy/sxx:0;return x=>Math.max(.8,my+b*(x-mx))};
-  const fGF=fit('gf'),fGA=fit('ga'),gap=S.simDiv-ud;let lf=fGF(gap),la=fGA(gap);
-  if(S.simG==='ai')lf*=aiFactor();
-  const gl=k=>{const L=glLog(k);const sh=L.reduce((a,x)=>a+n(x.r.glshots),0),ga_=L.reduce((a,x)=>a+n(x.r.glga),0);return {sh,ga:ga_,n:L.length}};
-  const tA=cg.filter(g=>!g.res.dnf);const teamSv=1-tA.reduce((a,g)=>a+g.th,0)/Math.max(1,tA.reduce((a,g)=>a+g.sa,0));
-  const netOpts=[['gumbo','Gumbo'],['moose','Moose']];const gk=gl('astroneer_'+S.simNet),gSv=gk.sh?1-gk.ga/gk.sh:teamSv,w=gk.sh/(gk.sh+200),sv=w*gSv+(1-w)*teamSv;
-  la*=Math.max(.6,Math.min(1.6,(1-sv)/Math.max(.05,1-teamSv)));
-  let seed=hash(S.simDiv+S.simG+S.simNet);const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return (seed+.5)/4294967296};
-  const N=2000,marg={},sc={};let W=0,OTW=0,L_=0,OTL=0,gfT=0,gaT=0;
-  for(let i=0;i<N;i++){let a=poisson(lf,rnd),b=poisson(la,rnd);gfT+=a;gaT+=b;if(a===b){if(rnd()<lf/(lf+la)){a++;OTW++}else{b++;OTL++}}if(a>b)W++;else L_++;const m=Math.max(-5,Math.min(5,a-b));marg[m]=(marg[m]||0)+1;const k=a+'–'+b;sc[k]=(sc[k]||0)+1}
-  const topSc=Object.entries(sc).sort((x,y)=>y[1]-x[1]).slice(0,3);
-  const ms=[-5,-4,-3,-2,-1,1,2,3,4,5],mx=Math.max(...ms.map(k=>marg[k]||0));
-  const bars_=`<div class="simbars">${ms.map(k=>`<div class="sb"><i style="height:${((marg[k]||0)/mx*100).toFixed(0)}%;background:${k>0?'#63a6dd':'#ec443d'}"></i><small>${k>0?'+'+k:k}${Math.abs(k)===5?'+':''}</small></div>`).join('')}</div>`;
-  return `<div class="grid"><section class="card s4"><div class="h"><h2>🔮 What-if simulator</h2><span class="pill">${N.toLocaleString()} sims</span></div>
+  const gap=S.simDiv-ud;let lf=fit('gf')(gap);const la=fit('ga')(gap);if(S.simG==='ai')lf*=aiFactor();
+  const keys=P.map(p=>p.key),out=S.simOut==='none'?null:S.simOut,players=keys.filter(k=>k!==out);
+  /* everyone in: every way to put the four of us in C/W/D/G. Someone out: the three left plus a guest skater or our AI goalie in the open spot */
+  const lineups=[];if(!out)perms(keys).forEach(a=>lineups.push({C:a[0],W:a[1],D:a[2],G:a[3]}));
+  else SIMPOS.forEach(open=>perms(players).forEach(a=>{const L={},rest=SIMPOS.filter(p=>p!==open);rest.forEach((p,i)=>L[p]=a[i]);L[open]=open==='G'?'ai':'guest';lineups.push(L)}));
+  const N=1500,base=hash(S.simDiv+S.simG+(out||''));
+  const res=lineups.map((L,i)=>simLineup(L,lf,la,base+i*7919,N)).sort((a,b)=>b.win-a.win||((b.gf-b.ga)-(a.gf-a.ga)));
+  const nm=k=>k==='guest'?'👤 Guest':k==='ai'?'🤖 AI':`${PEM[k]||''} ${first(k)}`;
+  const pick=res[Math.min(S.simPick,res.length-1)];
+  const ms=[-5,-4,-3,-2,-1,1,2,3,4,5],mx=Math.max(...ms.map(k=>pick.marg[k]||0)),hist=simHistory(pick.L);
+  const topSc=Object.entries(pick.sc).sort((x,y)=>y[1]-x[1]).slice(0,3);
+  const rows=res.map((r,i)=>{const h=simHistory(r.L);return `<button class="simrow ${i===Math.min(S.simPick,res.length-1)?'on':''}" data-simpick="${i}"><span class="sr-rk num">${i+1}</span><span class="sr-l">${SIMPOS.map(p=>{const t=nm(r.L[p]).trim().split(' ');return `<span><small>${p}</small><i>${t[0]}</i>${esc(t.slice(1).join(' '))}</span>`}).join('')}</span><span class="sr-w"><b class="num">${Math.round(r.win*100)}%</b><small>${h.n?`${h.w}–${h.l} real`:r.untested.length?(r.untested.includes('G')?'skater in net':'new spot'):'never together'}</small></span></button>`}).join('');
+  return `<div class="grid"><section class="card s4"><div class="h"><h2>🔮 What-if simulator</h2><span class="pill">${res.length} lineups · ${(N*res.length).toLocaleString()} sims</span></div>
    <div class="eyebrow" style="margin:4px 0 6px">Opponent division</div>${chipsOf('simdiv',[1,2,3,4,5,6,7,8,9,10].map(d=>[d,'Div '+d]),S.simDiv)}
    <div class="eyebrow" style="margin:12px 0 6px">Their goalie</div>${chipsOf('simg',[['human','Human'],['ai','AI']],S.simG)}
-   <div class="eyebrow" style="margin:12px 0 6px">Our goalie</div>${chipsOf('simnet',netOpts,S.simNet)}
-   <div class="simres"><div><b class="num">${Math.round(W/N*100)}%</b><span>win chance</span></div><div><b class="num">${f1(gfT/N)}–${f1(gaT/N)}</b><span>average score</span></div><div><b class="num">${Math.round((OTW+OTL)/N*100)}%</b><span>go to OT</span></div></div>
-   <div class="eyebrow" style="margin:12px 0 4px">Final margin</div>${bars_}
-   <p class="small" style="margin:10px 0 0">Most likely finals: ${topSc.map(([k,v])=>`<b>${k}</b> (${Math.round(v/N*100)}%)`).join(' · ')}</p>
-   <p class="small muted" style="margin:8px 0 0">Built from our ${D_.length} finished games: goals for and against are fitted to how far up or down the opponent sits, adjusted for the goalie matchup, then each game is played out with random scoring. It's for fun, but it's using our real numbers.</p></section></div>`}
+   <div class="eyebrow" style="margin:12px 0 6px">Who's playing</div>${chipsOf('simout',[['none','All four'],...keys.map(k=>[k,first(k)+' out'])],S.simOut)}
+   <div class="eyebrow" style="margin:14px 0 6px">Every lineup, best to worst</div><div class="simlist">${rows}</div>
+   <p class="small muted" style="margin:8px 0 0">"Real" is how that exact lineup has actually done together. "New spot" means someone is somewhere he's played fewer than 5 games for us, so the sim knocks it down. "Skater in net" gets knocked down a lot. 🤖 AI in our net is an estimate from games with no goalie line recorded.</p></section>
+   <section class="card s4" id="simDet"><div class="h"><h2>#${Math.min(S.simPick,res.length-1)+1}: ${SIMPOS.map(p=>`${p} ${nm(pick.L[p]).replace(/^\S+ /,'')}`).join(' · ')}</h2></div>
+   <div class="simres"><div><b class="num">${Math.round(pick.win*100)}%</b><span>win chance</span></div><div><b class="num">${f1(pick.gf)}–${f1(pick.ga)}</b><span>average score</span></div><div><b class="num">${Math.round(pick.ot*100)}%</b><span>go to OT</span></div></div>
+   <div class="eyebrow" style="margin:12px 0 4px">Final margin</div><div class="simbars">${ms.map(k=>`<div class="sb"><i style="height:${((pick.marg[k]||0)/mx*100).toFixed(0)}%;background:${k>0?'#63a6dd':'#ec443d'}"></i><small>${k>0?'+'+k:k}${Math.abs(k)===5?'+':''}</small></div>`).join('')}</div>
+   <p class="small" style="margin:10px 0 0">Most likely finals: ${topSc.map(([k,v])=>`<b>${k}</b> (${Math.round(v/pick.N*100)}%)`).join(' · ')}</p>
+   <p class="small" style="margin:6px 0 0">${hist.n?`This exact lineup is <b>${hist.w}–${hist.l}</b> for real.`:'We have never played this exact lineup.'}${pick.untested.length?` Untested: ${pick.untested.map(p=>SIMPN[p]).join(', ')}.`:''}</p>
+   <p class="small muted" style="margin:8px 0 0">How it works: our goals for and against are fitted to how far up or down the opponent sits. Each player then nudges them based on how we've scored and allowed goals when he played that spot (the goalie counts for half the defense), pulled toward average when he hasn't played there much. Then each game is played out ${N.toLocaleString()} times. It's for fun, but it's using our real numbers.</p></section></div>`}
 /* trading card */
 function cardData(p){const ov=(()=>{const G=computeGrades();return G.length?overallAt(p,G[G.length-1].night):null})(),ar=archetype(p),b=ladderBadges(p),lv=b.reduce((a,x)=>a+Math.max(0,x.level),0),top=[...b].sort((a,c)=>c.tier-a.tier||c.pct-a.pct)[0];
   const stats=p.isG?[['SV%',f1(p.svp)],['GAA',f2(p.gaa)],['W',f0(p.glw)],['SO',f0(p.so)]]:[['GP',f0(p.gp)],['PTS',f0(p.pts)],['P/GP',f2(p.ppg)],['SH%',f1(p.shp)]];
@@ -2909,9 +2937,10 @@ document.addEventListener('click',e=>{
   if(d.pm){S.pairm=d.pm;render(true);return}
   if(d.psel){S.sel=d.psel;render(true);return}
   if(d.hotnext){S.htI=(S.htI||0)+1;render(true);return}
-  if(d.simdiv){S.simDiv=+d.simdiv;render(true);return}
-  if(d.simg){S.simG=d.simg;render(true);return}
-  if(d.simnet){S.simNet=d.simnet;render(true);return}
+  if(d.simdiv){S.simDiv=+d.simdiv;S.simPick=0;render(true);return}
+  if(d.simg){S.simG=d.simg;S.simPick=0;render(true);return}
+  if(d.simout){S.simOut=d.simout;S.simPick=0;render(true);return}
+  if(d.simpick){S.simPick=+d.simpick;render(true);const el=document.getElementById('simDet');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(d.tcard){t.disabled=true;shareTradingCard(d.tcard,d.tg==='1').finally(()=>{t.disabled=false});return}
   if(d.grange){S.grange=d.grange;render(true);return}
   if(d.split){S.split=d.split;render(true);return}
