@@ -309,8 +309,17 @@ td.best{color:var(--cream);font-weight:700}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .badge{display:flex;gap:12px;align-items:center;background:var(--chip);border-radius:18px;padding:12px}
 .badge.locked{opacity:.6}
+button.badge{font:inherit;color:inherit;border:0;width:100%;cursor:pointer;align-items:flex-start;transition:transform .15s,background .15s}
+button.badge:active{transform:scale(.98)}button.badge.open{background:var(--card);outline:2px solid var(--line);grid-column:1/-1}
+.badge.fresh{outline:2px solid #f2c14e;animation:bglow 2.4s ease-in-out 3}@keyframes bglow{50%{box-shadow:0 0 14px rgba(242,193,78,.55)}}
+.newtag{font-size:12px}.bdet{margin-top:8px}
+.bpath{display:flex;flex-wrap:wrap;gap:6px 4px;padding:8px 0 2px}
+.bstep{display:flex;flex-direction:column;align-items:center;min-width:58px;gap:2px;opacity:.55}.bstep.got{opacity:1}
+.bstep small{font-size:10px;color:var(--muted);white-space:nowrap}.bstep b{font-size:11px}
+.medal.mini{width:30px;height:30px;font-size:14px;border-width:2px;font-style:normal}
 .medal{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;border:2.5px solid var(--line);flex:none;background:var(--card)}
 .medal.gold{border-color:var(--cream)}.medal.silver{border-color:var(--ice)}.medal.bronze{border-color:var(--rose)}
+.medal.plat{border-color:#b9d7e8;box-shadow:0 0 0 2px rgba(185,215,232,.25)}.medal.diam{border-color:#7fd3ff;box-shadow:0 0 8px rgba(127,211,255,.45)}.medal.legend{border-color:#f2c14e;box-shadow:0 0 10px rgba(242,193,78,.5)}.medal.hof{border-color:#e63946;border-width:3px;box-shadow:0 0 12px rgba(230,57,70,.55),inset 0 0 0 2px #f2c14e}
 .badge b{display:block;font-size:13.5px}
 .badge small{display:block;color:var(--muted);font-size:11.5px;line-height:1.35}
 .badge .bt{height:5px;background:var(--line);border-radius:9px;margin-top:6px;overflow:hidden}
@@ -1475,24 +1484,46 @@ function vCompare(){
 }
 
 /* ---------- TROPHIES ---------- */
-const TIERS=[['Bronze','bronze','🥉'],['Silver','silver','🥈'],['Gold','gold','🥇']];
+/* 7 named tiers, then Hall of Fame keeps repeating (x2, x3...) every `more`, so nobody ever maxes out */
+const TIERS=[['Bronze','bronze','🥉'],['Silver','silver','🥈'],['Gold','gold','🥇'],['Platinum','plat','💠'],['Diamond','diam','💎'],['Legend','legend','👑'],['Hall of Fame','hof','🏆']];
+const RAW=k=>p=>n(p.raw&&p.raw[k]);
+/* k: per-game box score field(s) used to spot a level earned last night */
 const LADD=[
- {id:'g',name:'Goals',ic:'🚨',f:p=>p.g,steps:[50,100,250,500]},
- {id:'a',name:'Assists',ic:'🎯',f:p=>p.a,steps:[50,100,250,500]},
- {id:'pt',name:'Points',ic:'⭐',f:p=>p.pts,steps:[100,250,500,1000]},
- {id:'hat',name:'Hat tricks',ic:'🎩',f:p=>p.hat,steps:[5,15,30,50]},
- {id:'gw',name:'Game-winning goals',ic:'🏁',f:p=>p.gwg,steps:[5,15,30,50]},
- {id:'hit',name:'Hits',ic:'💥',f:p=>p.hits,steps:[100,250,500,1000]},
- {id:'tk',name:'Takeaways',ic:'🧲',f:p=>p.tk,steps:[100,250,500,1000]},
- {id:'bs',name:'Blocked shots',ic:'🛡️',f:p=>p.bs,steps:[50,100,250,500]},
- {id:'sv',name:'Saves',ic:'🧤',f:p=>p.sv,steps:[100,250,500,1000],g:true},
- {id:'so',name:'Shutouts',ic:'🚫',f:p=>p.so,steps:[1,5,10,25],g:true}
+ {id:'g',name:'Goals',ic:'🚨',f:p=>p.g,k:['skgoals'],steps:[50,100,250,500,750,1000,1500],more:500,desc:'Career goals'},
+ {id:'a',name:'Assists',ic:'🎯',f:p=>p.a,k:['skassists'],steps:[50,100,250,500,750,1000,1500],more:500,desc:'Career assists'},
+ {id:'pt',name:'Points',ic:'⭐',f:p=>p.pts,k:['skgoals','skassists'],steps:[100,250,500,1000,1500,2000,3000],more:1000,desc:'Goals plus assists'},
+ {id:'hat',name:'Hat tricks',ic:'🎩',f:p=>p.hat,steps:[5,15,30,50,75,100,150],more:50,desc:'Games with 3+ goals'},
+ {id:'gw',name:'Game-winning goals',ic:'🏁',f:p=>p.gwg,steps:[5,15,30,50,75,100,150],more:50,desc:'Goals that ended up winning the game'},
+ {id:'brk',name:'Breakaway goals',ic:'🏃',f:RAW('skbrkgoals'),steps:[5,15,30,50,75,100,150],more:50,desc:'Goals scored on breakaways'},
+ {id:'dk',name:'Dangles',ic:'🪄',f:RAW('skdekesmade'),steps:[50,150,300,500,750,1000,1500],more:500,desc:'Successful dekes'},
+ {id:'win',name:'Wins',ic:'✅',f:RAW('skwins'),steps:[10,25,50,100,150,250,400],more:150,desc:'Games won as a skater'},
+ {id:'gp',name:'Games played',ic:'🗓️',f:p=>p.gp,steps:[10,25,50,100,200,300,500],more:200,desc:'Skater games played'},
+ {id:'hit',name:'Hits',ic:'💥',f:p=>p.hits,k:['skhits'],steps:[100,250,500,1000,1500,2000,3000],more:1000,desc:'Career hits'},
+ {id:'tk',name:'Takeaways',ic:'🧲',f:p=>p.tk,k:['sktakeaways'],steps:[100,250,500,1000,1500,2000,3000],more:1000,desc:'Pucks stolen'},
+ {id:'int',name:'Interceptions',ic:'✂️',f:RAW('skinterceptions'),k:['skinterceptions'],steps:[25,50,100,200,300,500,750],more:250,desc:'Passes picked off'},
+ {id:'pd',name:'Penalties drawn',ic:'🎭',f:RAW('skpenaltiesdrawn'),k:['skpenaltiesdrawn'],steps:[10,25,50,100,150,200,300],more:100,desc:'Penalties drawn on opponents'},
+ {id:'poss',name:'Puck time',ic:'⏱️',f:p=>Math.floor(n(p.raw&&p.raw.skpossession)/60),k:['skpossession'],div:60,steps:[120,300,600,1200,1800,2700,4000],more:1500,desc:'Minutes with the puck on your stick'},
+ {id:'bs',name:'Blocked shots',ic:'🛡️',f:p=>p.bs,k:['skbs'],steps:[50,100,250,500,750,1000,1500],more:500,desc:'Shots blocked'},
+ {id:'sv',name:'Saves',ic:'🧤',f:p=>p.sv,k:['glsaves'],steps:[100,250,500,1000,2000,3000,5000],more:2000,g:true,desc:'Career saves'},
+ {id:'glw',name:'Wins in net',ic:'🥅',f:p=>p.glw,steps:[5,15,30,50,75,100,150],more:50,g:true,desc:'Games won in goal'},
+ {id:'so',name:'Shutouts',ic:'🚫',f:p=>p.so,steps:[1,5,10,25,40,60,100],more:40,g:true,desc:'Games with zero goals against'},
+ {id:'bks',name:'Breakaway stops',ic:'🧱',f:RAW('glbrksaves'),steps:[5,15,30,50,75,100,150],more:50,g:true,desc:'Breakaway saves'},
+ {id:'pk',name:'Pokechecks',ic:'🏒',f:RAW('glpokechecks'),k:['glpokechecks'],steps:[10,25,50,100,150,250,400],more:150,g:true,desc:'Pucks poked away'},
+ {id:'ggp',name:'Starts in net',ic:'🗓️',f:p=>p.glgp,steps:[10,25,50,100,200,300,500],more:200,g:true,desc:'Games played in goal'}
 ];
+/* what each player added on the latest night, for the "new" tag */
+function ladLastNight(p,L){if(!L.k)return 0;const s=SESS.filter(x=>/^\d{4}/.test(x.key)).sort((a,b)=>a.key<b.key?1:-1)[0];if(!s)return 0;
+  let t=0;s.games.forEach(g=>g.rows.forEach(r=>{if(r.name!==p.key)return;if(L.g?r.position!=='goalie':r.position==='goalie')return;L.k.forEach(k=>t+=n(r[k]))}));return L.div?t/L.div:t}
+const ladStep=(L,i)=>i<L.steps.length?L.steps[i]:L.steps[L.steps.length-1]+(i-L.steps.length+1)*L.more;
 function ladderBadges(p){
-  return LADD.filter(L=>p.isG?L.g:!L.g).map(L=>{const v=L.f(p);let tier=-1;L.steps.forEach((s,i)=>{if(v>=s)tier=i});
-    const next=L.steps[tier+1],prev=tier>=0?L.steps[tier]:0;
-    const t=tier>=0?TIERS[Math.min(tier,2)]:null;
-    return {ic:L.ic,name:L.name,v,tier,label:tier>=0?(tier>=3?'Legend ':t[0]+' ')+L.steps[tier]:'Locked',cls:tier>=3?'gold':(t?t[1]:''),emoji:tier>=3?'👑':(t?t[2]:L.ic),next,pct:next?Math.min(100,(v-prev)/(next-prev)*100):100}});
+  return LADD.filter(L=>p.isG?L.g:!L.g).map(L=>{const v=n(L.f(p));let tier=-1;while(v>=ladStep(L,tier+1))tier++;
+    const next=ladStep(L,tier+1),prev=tier>=0?ladStep(L,tier):0,top=TIERS.length-1;
+    const t=tier>=0?TIERS[Math.min(tier,top)]:null,hofN=tier-top+1;
+    const name=t?(tier>top?`${t[0]} ×${hofN}`:t[0]):'Locked';
+    const add=ladLastNight(p,L),fresh=tier>=0&&add>0&&v-add<ladStep(L,tier);
+    const gp=L.g?n(p.glgp):n(p.gp),pace=gp?v/gp:0,togo=pace>0?Math.ceil((next-v)/pace):null;
+    const path=[];for(let k=0;k<Math.max(TIERS.length,tier+2);k++){const T=TIERS[Math.min(k,TIERS.length-1)];path.push({at:ladStep(L,k),nm:k>=TIERS.length?`${T[0]} ×${k-TIERS.length+2}`:T[0],em:T[2],cls:T[1],got:k<=tier})}
+    return {id:L.id,desc:L.desc,ic:L.ic,name:L.name,v,tier,level:tier+1,fresh,pace,togo,path,label:t?`${name} · ${f0(ladStep(L,tier))}`:'Locked',cls:t?t[1]:'',emoji:t?t[2]:L.ic,next,nextName:tier+1>top?`Hall of Fame ×${tier+2-top}`:TIERS[tier+1][0],pct:Math.min(100,(v-prev)/(next-prev)*100)}});
 }
 function gameRecords(){
   const recs=[];
@@ -1531,7 +1562,15 @@ function vTrophies(){
   const grc=`<section class="card s2"><div class="h"><h2>Single-game records</h2><span class="pill">Tracked games</span></div><div class="recs" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${gr.map(r=>`<div class="rec"><span class="eyebrow">${esc(r.label)}</span><b class="num">${esc(r.txt)}</b><small>${esc(r.who)} vs ${esc(r.vs)}${r.day?' · '+esc(r.day):''}</small></div>`).join('')}</div></section>`;
   const pods=[['Most points',p=>p.pts,'n'],['Most goals',p=>p.g,'n'],['Most assists',p=>p.a,'n'],['Best points per game',p=>p.ppg,'r'],['Most hits',p=>p.hits,'n'],['Most takeaways',p=>p.tk,'n'],['Best shooting %',p=>p.shp,'p'],['Most game-winners',p=>p.gwg,'n']];
   const podc=`<section class="card s4"><div class="h"><h2>Club leaders</h2><span class="pill">Career with the club</span></div><div class="recs">${pods.map(([l,f,t])=>{const r=SK.slice().sort((a,b)=>f(b)-f(a)).slice(0,3);return `<div class="rec"><span class="eyebrow">${l}</span><div class="pod" style="margin-top:8px">${r.map((p,i)=>`<div class="r"><i>${i+1}</i><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="cdot" style="background:${p.color};display:inline-block;margin-right:7px"></span>${esc(p.nick)}</span><b class="num">${fmtV(t,f(p))}</b></div>`).join('')}</div></div>`}).join('')}</div></section>`;
-  const ach=P.map(p=>{const b=ladderBadges(p),got=b.filter(x=>x.tier>=0).length;return `<section class="card s2"><div class="h"><div style="display:flex;gap:10px;align-items:center"><span class="cdot" style="background:${p.color};width:12px;height:12px"></span><h2>${esc(p.nick)}</h2></div><span class="pill">${got} of ${b.length} earned</span></div><div class="badges" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${b.map(x=>`<div class="badge ${x.tier<0?'locked':''}"><div class="medal ${x.cls}" aria-hidden="true">${x.emoji}</div><div style="min-width:0;flex:1"><b>${esc(x.name)}</b><small>${esc(x.label)} · ${f0(x.v)} so far${x.next?' · next at '+f0(x.next):''}</small><div class="bt"><i style="width:${x.pct.toFixed(0)}%"></i></div></div></div>`).join('')}</div></section>`}).join('');
+  const bsort=S.bsort||'level';
+  const sorters={level:(a,b)=>b.tier-a.tier||b.pct-a.pct,close:(a,b)=>(b.pct-a.pct),az:(a,b)=>a.name.localeCompare(b.name)};
+  const bctl=`<section class="card s4"><div class="h"><h2>Milestone medals</h2><span class="pill i">Tap a medal</span></div><p class="small muted" style="margin:0 0 10px">Bronze → Silver → Gold → Platinum → Diamond → Legend → Hall of Fame, and Hall of Fame keeps stacking (×2, ×3…) so nobody maxes out. 🆕 means it was earned on the latest night.</p><div class="chips" role="group" aria-label="Sort medals">${[['level','Highest level'],['close','Closest to next'],['az','A to Z']].map(([k,l])=>`<button class="chip" data-bsort="${k}" aria-pressed="${bsort===k}">${l}</button>`).join('')}</div></section>`;
+  const bdet=(x,p)=>`<div class="bdet" hidden><div class="small muted">${esc(x.desc)}${x.pace?` · ${x.pace>=10?f0(x.pace):f2(x.pace)} a game`:''}</div>
+    <div class="bpath">${x.path.map(t=>`<span class="bstep ${t.got?'got':''}" title="${esc(t.nm)}"><i class="medal mini ${t.got?t.cls:''}">${t.got?t.em:'🔒'}</i><small>${esc(t.nm)}</small><b>${f0(t.at)}</b></span>`).join('')}</div>
+    <div class="small" style="margin-top:6px">${f0(Math.max(0,x.next-x.v))} to ${esc(x.nextName)}${x.togo!=null?` · about ${x.togo} game${x.togo===1?'':'s'} at ${esc(p.nick.split(' ')[0])}'s pace`:''}</div></div>`;
+  const ach=bctl+P.map(p=>{const b=ladderBadges(p).concat(PALT[p.key]?ladderBadges(PALT[p.key]).map(x=>({...x,name:x.name+(PALT[p.key].isG?' (in net)':' (skating)')})):[]).sort(sorters[bsort]||sorters.level),got=b.reduce((a,x)=>a+Math.max(0,x.level),0),fresh=b.filter(x=>x.fresh).length,
+    nxt=[...b].filter(x=>x.togo!=null).sort((a,c)=>a.togo-c.togo)[0];
+    return `<section class="card s2"><div class="h"><div style="display:flex;gap:10px;align-items:center"><span class="cdot" style="background:${p.color};width:12px;height:12px"></span><h2>${esc(p.nick)}</h2></div><span class="pill">${got} levels${fresh?` · 🆕 ${fresh}`:''}</span></div>${nxt?`<p class="small muted" style="margin:0 0 10px">Next up: ${esc(nxt.nextName)} ${esc(nxt.name.toLowerCase())}, about ${nxt.togo} game${nxt.togo===1?'':'s'} away</p>`:''}<div class="badges" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${b.map(x=>`<button type="button" class="badge ${x.tier<0?'locked':''} ${x.fresh?'fresh':''}" data-bdg="1" aria-expanded="false"><div class="medal ${x.cls}" aria-hidden="true">${x.emoji}</div><div style="min-width:0;flex:1;text-align:left"><b>${esc(x.name)}${x.fresh?' <span class="newtag">🆕</span>':''}</b><small>${esc(x.label)} · ${f0(x.v)} so far · ${esc(x.nextName)} at ${f0(x.next)}</small><div class="bt"><i style="width:${x.pct.toFixed(0)}%"></i></div>${bdet(x,p)}</div></button>`).join('')}</div></section>`}).join('');
   return `<div class="ph"><h2>Trophies</h2><p>Club honors, records, leaders, and the milestone badges each player has earned.</p></div><div class="grid">${hon}${trc}${grc}${podc}${ach}</div>`;
 }
 
@@ -2526,6 +2565,8 @@ document.addEventListener('click',e=>{
   if(d.cl){S.club=d.cl;render(true);return}
   if(d.pm){S.pairm=d.pm;render(true);return}
   if(d.psel){S.sel=d.psel;render(true);return}
+  if(d.bsort){S.bsort=d.bsort;render(true);return}
+  if(d.bdg){const x=t.querySelector('.bdet');if(x){x.hidden=!x.hidden;t.setAttribute('aria-expanded',String(!x.hidden));t.classList.toggle('open',!x.hidden)}return}
   if(d.pos!=null){S.pos=S.pos||{};S.pos[S.sel]=d.pos||null;render(true);return}
   if(d.role){const fw=document.querySelector('.flipwrap'),go=()=>{S.role=S.role||{};S.role[S.sel]=d.role;S.flipIn=true;render(true)};
     if(fw&&!matchMedia('(prefers-reduced-motion: reduce)').matches){fw.classList.add('fout');setTimeout(go,170)}else go();return}
