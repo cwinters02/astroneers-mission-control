@@ -359,6 +359,11 @@ td.best{color:var(--cream);font-weight:700}
 .rp-puck{display:inline-block;width:12px;height:8px;border-radius:50%;background:#0b0b0b;box-shadow:0 1px 0 #444}
 .rp-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}
 .emo-beef{display:inline-block;position:relative;z-index:0}
+.emo-leaf,.emo-stew{display:inline-block;position:relative}
+.emo-leaf::before,.emo-leaf::after{content:"";position:absolute;bottom:-.04em;width:.18em;height:.11em;border-radius:50% 50% 40% 40%;background:#f2c9a0;box-shadow:inset 0 -1px 0 rgba(0,0,0,.25);pointer-events:none;transform-origin:50% 100%}
+.emo-leaf::before{left:33%}.emo-leaf::after{left:50%}
+.emo-stew::before{content:"🗡️";position:absolute;right:-.32em;top:-.12em;font-size:.6em;line-height:1;transform:rotate(-20deg);transform-origin:20% 85%;pointer-events:none}
+.emo-stew::after{content:"";position:absolute;left:-.1em;right:-.1em;top:40%;height:.08em;border-radius:50%;background:linear-gradient(90deg,transparent,#fff 40%,#cfe8ff 60%,transparent);box-shadow:0 0 6px rgba(255,255,255,.9);opacity:0;pointer-events:none}
 .emo-beef::before,.emo-beef::after{content:"";position:absolute;top:.14em;width:.44em;height:.3em;z-index:-1;pointer-events:none;
  background:repeating-linear-gradient(100deg,#fff 0 .07em,#e4ebf3 .07em .09em);border:1px solid rgba(120,140,170,.6);box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .emo-beef::before{left:-.2em;border-radius:90% 10% 30% 70%/80% 10% 60% 40%;transform-origin:100% 70%;transform:rotate(-18deg)}
@@ -399,13 +404,13 @@ td.best{color:var(--cream);font-weight:700}
  .fx-flap.emo-beef::before{animation:fxwingl .18s ease-in-out 6}.fx-flap.emo-beef::after{animation:fxwingr .18s ease-in-out 6}
  .fx-flap.fx-loop.emo-beef::before,.fx-flap.fx-loop.emo-beef::after{animation-iteration-count:18}
  .fx-leaf{animation:fxtiptoe 1.6s ease-in-out 1;transform-origin:50% 100%}.fx-leaf.fx-loop{animation-iteration-count:3}
- .fx-leaf::before,.fx-leaf::after{content:"";position:absolute;bottom:-.04em;width:.18em;height:.11em;border-radius:50% 50% 40% 40%;background:#f2c9a0;box-shadow:inset 0 -1px 0 rgba(0,0,0,.25);opacity:0;animation:fxtoe 1.6s ease-in-out 1;pointer-events:none}
- .fx-leaf::before{left:33%}.fx-leaf::after{left:50%;animation-delay:.2s}
- .fx-leaf.fx-loop::before,.fx-leaf.fx-loop::after{animation-iteration-count:3}
+ .fx-leaf::before,.fx-leaf::after{animation:fxtoe .4s ease-in-out 4}
+ .fx-leaf::after{animation-delay:.2s}
+ .fx-leaf.fx-loop::before,.fx-leaf.fx-loop::after{animation-iteration-count:12}
  .fx-stew{animation:fxstew 1.2s ease-in-out 1;transform-origin:50% 100%}.fx-stew.fx-loop{animation-iteration-count:3}
- .fx-stew::before,.fx-stew::after{content:"";position:absolute;left:38%;top:-2px;width:.28em;height:.28em;border-radius:50%;background:rgba(255,255,255,.75);filter:blur(1px);animation:fxwisp 1.2s ease-out 1;pointer-events:none}
- .fx-stew::after{left:58%;animation-delay:.4s}
+ .fx-stew::before{animation:fxslice 1.2s cubic-bezier(.5,0,.3,1) 1}.fx-stew::after{animation:fxslash 1.2s ease-out 1}
  .fx-stew.fx-loop::before,.fx-stew.fx-loop::after{animation-iteration-count:3}
+
  .replay.go .rp-p{animation:fxpuck .9s cubic-bezier(.4,0,.2,1) both;animation-delay:calc(var(--i) * .22s + .3s)}
  .replay.go .rp-net{animation:fxnet .35s ease-out 3}
 }
@@ -431,9 +436,10 @@ td.best{color:var(--cream);font-weight:700}
 @keyframes fxtiptoe{0%,100%{transform:none}10%{transform:translateY(-5px) scaleY(1.08) rotate(-8deg)}20%{transform:translate(3px,-2px) rotate(6deg)}30%{transform:translate(6px,-6px) scaleY(1.1) rotate(-8deg)}40%{transform:translate(9px,-2px) rotate(6deg)}50%{transform:translate(9px,-7px) scaleY(1.12) rotate(0)}60%{transform:translate(6px,-2px) rotate(-6deg)}70%{transform:translate(3px,-6px) scaleY(1.08) rotate(8deg)}85%{transform:translate(0,-2px) rotate(-4deg)}}
 @keyframes fxwingl{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(28deg) scaleY(.8)}}
 @keyframes fxwingr{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-28deg) scaleY(.8)}}
-@keyframes fxtoe{0%,100%{opacity:0}10%,90%{opacity:1}20%,40%,60%,80%{transform:translateY(-2px)}30%,50%,70%{transform:none}}
+@keyframes fxtoe{0%,100%{transform:none}50%{transform:translateY(-.06em) scaleX(1.15)}}
 @keyframes fxstew{0%,100%{transform:none}20%{transform:scaleY(.9) scaleX(1.08)}40%{transform:scaleY(1.06) scaleX(.96) translateY(-2px)}60%{transform:scaleY(.94) scaleX(1.05)}80%{transform:scaleY(1.03)}}
-@keyframes fxwisp{0%{opacity:0;transform:translateY(4px) scale(.6)}30%{opacity:.9}100%{opacity:0;transform:translateY(-22px) scale(1.6)}}
+@keyframes fxslice{0%,100%{transform:rotate(-20deg)}15%{transform:rotate(-75deg) translate(-.05em,-.05em)}30%{transform:rotate(70deg) translate(.05em,.05em)}45%{transform:rotate(-20deg)}60%{transform:rotate(-75deg)}75%{transform:rotate(70deg)}}
+@keyframes fxslash{0%,22%{opacity:0;transform:rotate(-30deg) scaleX(.1)}30%{opacity:1;transform:rotate(-30deg) scaleX(1)}42%,57%{opacity:0;transform:rotate(-30deg) scaleX(1.1)}67%{opacity:0;transform:rotate(25deg) scaleX(.1)}75%{opacity:1;transform:rotate(25deg) scaleX(1)}90%,100%{opacity:0;transform:rotate(25deg) scaleX(1.1)}}
 @keyframes fxpuck{0%{transform:translateX(-110vw)}80%{transform:translateX(4px)}100%{transform:none}}
 @keyframes fxnet{50%{transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.fx-horn,.fx-conf{display:none!important}}
@@ -3136,12 +3142,12 @@ function fxPromo(root){const rd=root.querySelector('#cRoad .rladder');if(!rd)ret
   const now=rd.querySelector('.rstep.now');const rows=[...root.querySelectorAll('#cRoad .rstep')];const promoted=(()=>{const d=s=>{const v=s.games.map(g=>gameCtx(g).ud).filter(v=>v!=null&&v!==1);return v.length?Math.min(...v):null};const a=d(pts[pts.length-1]),b=d(pts[pts.length-2]);return a!=null&&b!=null&&a<b})();
   if(now&&(promoted||FX.force.includes('promo'))&&!fxSeen('amc-promo-'+ln)){fxMark('amc-promo-'+ln);now.classList.add('fx-climb');const top=rows[rows.length-1];if(top)top.classList.add('fx-bounce')}}
 /* emoji reactions: hat trick = shake, shutout in net = steam */
-/* each player's emoji has its own move: Moose shakes his antlers, Flappy Beef is a steak with wings that flops and flaps around, Gordy's maple leaf tiptoes on its toes (Mappletoes), Gumbo bubbles and steams.
+/* each player's emoji has its own move: Moose charges and sweeps, Flappy Beef is a steak with wings that flops and flaps around, Gordy's maple leaf always has toes and tiptoes on them (Mappletoes), Gumbo carries a sword and slices (Gumbo Slice).
    It plays on its own after a hat trick or a shutout last night, and any time someone taps the emoji. ?fx=react makes everyone go. */
 /* Moose: a head-down charge, then a broom sweeps underneath (he's a McBroom) */
 const EMOVE={'🫎':'fx-moose','🥩':'fx-flap','🍁':'fx-leaf','🍲':'fx-stew'};
 function fxReact(root){const ln=fxLastNight(),all=FX.force.includes('react');const em={};Object.keys(PEM).forEach(k=>em[PEM[k]]=k);
-  root.querySelectorAll('.pemo,.potwe,.tc-em,.pemi').forEach(el=>{const e=el.textContent.trim(),k=em[e],mv=EMOVE[e];if(!k||!mv)return;el.dataset.emove=mv;el.classList.add('emo');if(mv==='fx-flap')el.classList.add('emo-beef');if(all||ln.hat.has(k)||ln.so.has(k))el.classList.add(mv,'fx-loop')})}
+  root.querySelectorAll('.pemo,.potwe,.tc-em,.pemi').forEach(el=>{const e=el.textContent.trim(),k=em[e],mv=EMOVE[e];if(!k||!mv)return;el.dataset.emove=mv;el.classList.add('emo');el.classList.add(mv==='fx-flap'?'emo-beef':mv==='fx-leaf'?'emo-leaf':mv==='fx-stew'?'emo-stew':'emo-x');if(all||ln.hat.has(k)||ln.so.has(k))el.classList.add(mv,'fx-loop')})}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-emove]');if(!el||FX.rm)return;const mv=el.dataset.emove;el.classList.remove(mv,'fx-loop');void el.offsetWidth;el.classList.add(mv);clearTimeout(el._emt);el._emt=setTimeout(()=>{if(!el.classList.contains('fx-loop'))el.classList.remove(mv)},1600)},true);
 /* last night's goals: pucks slide into a net, one per goal */
 function replayStrip(){const ln=fxLastNight();if(!ln.goals.length)return '';const cnt={};ln.goals.forEach(k=>cnt[k]=(cnt[k]||0)+1);
