@@ -532,7 +532,7 @@ function derive(r,asG){
 const dualRole=p=>p.isG?n(p.raw.skgp)>=5:n(p.raw.glgp)>=5;
 function sessionKey(m){return m.sessionNight||m.observedDate||(m.ts?etKey(new Date(m.ts*1000-4*3600e3)):'unknown')}
 function prep(){
-  SCACHE={};
+  SCACHE={};_aiF=null;
   P=D.members.map(derive).sort((a,b)=>Object.keys(NICK).indexOf(a.key)-Object.keys(NICK).indexOf(b.key));
   P.forEach((p,i)=>{p.color=COL[i%4]});
   SK=P.filter(p=>!p.isG);GK=P.filter(p=>p.isG);
@@ -845,7 +845,7 @@ function gameScores(g){
     if(!P.find(p=>p.key===r.name))return;
     if(r.position==='goalie'){if(n(r.glshots)>0){const sig=goalieSignal([{r,g}],B,[])??0;out.push({r,name:r.name,goalie:true,score:clamp(Math.round(78+25*sig),0,99)})}}
     else if(isActive(r)){const role=rkey(r.position),b=B[role];if(!b)return;
-      const sig=skaterSignal([{r,b,role,f:gameCtx(g).f*gameEnv(g),lv:gameCtx(g).lv,cov:statCover(g),sw:slotMult(r.name),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,role)}]);
+      const sig=skaterSignal([{r,b,role,f:gameCtx(g).f*gameEnv(g),lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(r.name),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,role)}]);
       if(sig!=null)out.push({r,name:r.name,goalie:false,score:clamp(Math.round(78+25*sig),0,99)})}});
   out.sort((x,y)=>y.score-x.score||(n(y.r.skgoals)+n(y.r.skassists))-(n(x.r.skgoals)+n(x.r.skassists)));
   out.forEach((o,i)=>{o.star=i<3?i+1:0;o.grade=letter(o.score)});
@@ -1217,8 +1217,8 @@ function askNight(p,q){
   /* how much the night should count */
   const soft=ctx.filter(({c})=>c.od!=null&&c.ud!=null&&c.od>=c.ud+2).length,tough=ctx.filter(({c})=>c.od!=null&&c.ud!=null&&c.od<=c.ud-1).length,
     dnf=ctx.filter(({g})=>g.res.dnf).length,ai=ctx.filter(({c})=>c.goalie==='ai').length,notes=[];
-  if(gp===1)notes.push('one game');if(soft)notes.push(soft===gp?(gp===1?'a weaker-division opponent':'all weaker-division opponents'):`${soft} weaker-division opponents`);if(dnf)notes.push(`${dnf===gp&&gp===1?'they quit early (DNF)':dnf+' DNF'}`);if(ai&&!isG)notes.push(`${ai===gp&&gp===1?'an':ai} AI goalie${ai>1?'s':''}`);
-  if(soft*2>=gp&&soft||(gp===1&&(dnf||(ai&&!isG))))L.push(`Context: ${notes.join(', ')}. Good to see, but I need it against the Div 1 to 5 clubs before I read much into it. His Overall barely moves on a night like this, and that's on purpose.`);
+  if(gp===1)notes.push('one game');if(soft)notes.push(soft===gp?(gp===1?'a weaker-division opponent':'all weaker-division opponents'):`${soft} weaker-division opponents`);if(dnf)notes.push(`${dnf===gp&&gp===1?'they quit early (DNF)':dnf+' DNF'}`);
+  if(soft*2>=gp&&soft||(gp===1&&dnf))L.push(`Context: ${notes.join(', ')}. Good to see, but I need it against the Div 1 to 5 clubs before I read much into it. His Overall barely moves on a night like this, and that's on purpose.`);
   else if(tough)L.push(`Context: ${tough} of ${gp} game${gp>1?'s':''} against higher-division clubs. That's the kind of night that counts.`);
   return L.join('\n')}
 function askLastNight(){
@@ -1471,7 +1471,7 @@ function splitsCard(){
     body=splitRows([{label:'vs human goalie',games:by('human')},{label:'vs AI goalie',games:by('ai')},{label:'Unknown',games:MS.filter(g=>!['human','ai'].includes(gameCtx(g).goalie))}]);
     const sh={};SK.concat(GK.filter(p=>PALT[p.key])).forEach(p=>{const o={human:[0,0],ai:[0,0]};MS.forEach(g=>{const k=gameCtx(g).goalie;if(!o[k])return;g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&r.skshots!=null){o[k][0]+=n(r.skgoals);o[k][1]+=n(r.skshots)}})});sh[p.key]=o});
     body+=`<div class="eyebrow" style="margin:14px 0 6px">Shooting % by goalie type</div><div class="tscroll"><table><thead><tr><th></th><th>vs human</th><th>vs AI</th></tr></thead><tbody>${Object.keys(sh).map(k=>{const o=sh[k];return `<tr><td><b>${esc(NICK[k].split(' ')[0])}</b></td><td class="num">${pctTxt(o.human[0],o.human[1])} <span class="small muted">${o.human[0]}/${o.human[1]}</span></td><td class="num">${pctTxt(o.ai[0],o.ai[1])} <span class="small muted">${o.ai[0]}/${o.ai[1]}</span></td></tr>`}).join('')}</tbody></table></div>`;
-    note='AI goalies are easier, so numbers against human goalies are the ones that hold up as we move up divisions.';
+    ;{const a=tally(by('ai')),h=tally(by('human')),as=a.sf?a.gf/a.sf:0,hs=h.sf?h.gf/h.sf:0;note=a.n&&h.n?`As a team we shoot ${f1(hs*100)}% on human goalies and ${f1(as*100)}% on AI goalies${as<hs?', so the AI has actually been harder to beat':', so the AI has been easier to beat'}. Only ${a.n} AI games so far, so treat it as a lean, not a rule. Grades adjust using this measured gap.`:'Not enough tagged games to compare yet.'}
   }else{
     const w=MS.filter(g=>g.res.w),dw=w.filter(g=>g.res.dnf),l=MS.filter(g=>!g.res.w),dl=l.filter(g=>g.res.dnf);
     body=`<div class="stats">${sTile('Wins where they quit',`${dw.length} of ${w.length}`)}${sTile('Share of our wins',pctTxt(dw.length,w.length))}${sTile('Losses ending in a DNF',`${dl.length} of ${l.length}`)}${sTile('All games ending early',pctTxt(dw.length+dl.length,MS.length))}</div>`;
@@ -1825,7 +1825,7 @@ function skaterSignal(items,out){
   items.forEach(it=>{const {r,b}=it;/* time played: when a club quits early everyone's expected numbers shrink to the minutes actually played (a full game is 3600s) */const tmf=n(r.toiseconds)>=300?clamp(n(r.toiseconds)/3600,.3,1.25):1;const X0=extraBench(it.role),po0=n(r.skpossession),hasP=po0>0&&X0.pos>0;
     if(hasP){T.po+=po0;T.epo+=X0.pos;T.nb+=n(r.sktakeaways)-n(r.skgiveaways);T.enb+=X0.nb5*po0/300}
     T.a+=4*n(r.skgoals)+3*n(r.skassists);T.e+=(4*b.goals+3*b.assists)*(it.f||1)*tmf*(it.cov||1)*(hasP?clamp(.5+.5*po0/X0.pos,.6,1.7):1);
-    if(it.iv!=null){T.iv+=it.iv;T.eiv+=.55;}const X=extraBench(it.role);T.cnt++;if(it.w!=null){T.w+=it.w;T.nw++}T.ps+=n(r.skpasses);T.pa+=n(r.skpassattempts);T.eps+=X.pp*n(r.skpassattempts);T.gl+=n(r.skgoals);T.sh+=n(r.skshots);T.egp+=X.sp*n(r.skshots);T.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;T.epen+=X.pen;T.ch+=chanceVal(r)*(it.sw||1);T.ech+=chanceBench(it.role)*(it.lv||1)*tmf;T.ic+=n(r.skinterceptions);T.eic+=X.ic*(it.lv||1)*tmf;T.ta+=n(r.sktakeaways);T.eta+=b.takeaways*(it.lv||1)*tmf;T.gv+=n(r.skgiveaways);T.egv+=b.giveaways*(it.tf||1)*(it.lv||1)*tmf;T.bl+=n(r.skbs);T.ebl+=b.blocks*(it.lv||1)*tmf});
+    if(it.iv!=null){T.iv+=it.iv;T.eiv+=.55;}const X=extraBench(it.role);T.cnt++;if(it.w!=null){T.w+=it.w;T.nw++}T.ps+=n(r.skpasses);T.pa+=n(r.skpassattempts);T.eps+=X.pp*n(r.skpassattempts);T.gl+=n(r.skgoals);T.sh+=n(r.skshots);T.egp+=X.sp*n(r.skshots);T.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;T.epen+=X.pen;T.ch+=chanceVal(r)*(it.sw||1);T.ech+=chanceBench(it.role)*(it.lv||1)*tmf;T.ic+=n(r.skinterceptions);T.eic+=X.ic*(it.lv||1)*tmf;T.ta+=n(r.sktakeaways);T.eta+=b.takeaways*(it.lv||1)*tmf;T.gv+=n(r.skgiveaways);T.egv+=b.giveaways*(it.tf||1)*(it.lvGv||1)*tmf;T.bl+=n(r.skbs);T.ebl+=b.blocks*(it.lv||1)*tmf});
   const rel=(x,e)=>e>0?clamp((x-e)/e/.60,-1,1):null;
   /* scoring: full marks are the production of the top 100 players on ChelHead 3v3 (about +48% on an average forward, +43% on a defenseman); below average still bottoms out at -60% */
   const topUp=items[0].role==='defender'?.43:.48,sx=T.e>0?(T.a-T.e)/T.e:null,sc=sx==null?null:sx>=0?clamp(sx/topUp,0,1):clamp(sx/.60,-1,0),ta=rel(T.ta,T.eta);
@@ -2000,7 +2000,14 @@ function scopeNote(peers){
 window.AST.avail=()=>{const out={};['l5','l10'].forEach(sc=>{S.scope=sc;SCACHE={};P.forEach(p=>{const cats=p.isG?GLG:SKG;let t=0,a=0;const miss=[];cats.forEach(([,ms])=>ms.forEach(m=>{t++;if(Number.isFinite(m.get(p)))a++;else miss.push(m.label)}));out[sc+' '+p.nick]={n:scopedP(p)?scopedP(p).scopeN:0,avail:a+'/'+t,miss:miss.join(', ')}})});S.scope='l5';SCACHE={};return out};
 
 /* ---------- GAME CONTEXT (3v3 mode, human vs AI goalie, opponent tier) ---------- */
-const CTX={aiGoalie:1.10,perDivision:.08,cap:.40,anchor:5}; /* assumptions, kept in one place so they are easy to tune */
+const CTX={perDivision:.08,cap:.40,anchor:5,aiPrior:300}; /* assumptions, kept in one place so they are easy to tune */
+/* AI goalie effect is measured, not assumed: our shooting % vs AI goalies over our shooting % vs human goalies,
+   pulled toward 1.0 until we have a lot of AI-goalie shots (aiPrior shots = half weight). Below 1 means AI goalies are harder. */
+let _aiF=null;
+function aiFactor(){if(_aiF!=null)return _aiF;const o={human:[0,0],ai:[0,0]};
+  (MS||[]).forEach(g=>{const k=g.m.oppContext&&g.m.oppContext.goalie;if(o[k]){o[k][0]+=g.us;o[k][1]+=g.sf}});
+  const h=o.human[1]?o.human[0]/o.human[1]:0,a=o.ai[1]?o.ai[0]/o.ai[1]:0;
+  if(!h||!o.ai[1]){_aiF=1;return 1}const w=o.ai[1]/(o.ai[1]+CTX.aiPrior);_aiF=clamp(1+(a/h-1)*w,.8,1.2);return _aiF}
 function gameCtx(g){
   /* The ChelHead feed numbers divisions with 10 as the top division. The site shows Div 1 as the best,
      so feed values are flipped (11 - x). Stored us/opp.division on older games already use the site scale. */
@@ -2012,7 +2019,8 @@ function gameCtx(g){
   /* level of competition is absolute: the opponent's own division against the Div 5 baseline (Div 1 = +32%, Div 10 = -40%), so a Div 1 game against another Div 1 club still counts as the hardest games */
   const q=od==null?0:clamp(CTX.perDivision*(CTX.anchor-od),-CTX.cap,CTX.cap);
   const goalie=c?c.goalie:'unknown';
-  return {goalie,gap,ud,od,lv:1+q,f:(goalie==='ai'?CTX.aiGoalie:1)*(1+q)};
+  /* tougher opponent (q>0) = fewer points and takeaways expected, more giveaways expected; softer opponent the reverse */
+  return {goalie,gap,ud,od,lv:1-q,lvGv:1+q,f:(goalie==='ai'?aiFactor():1)*(1-q)};
 }
 function ctxTally(){
   const o={human:{g:0,s:0,n:0,w:0},ai:{g:0,s:0,n:0,w:0},unknown:{n:0}};
@@ -2092,7 +2100,7 @@ function staffUpdates(){
   add('pos',`Shot share: ${T.sf}-${T.sa}`,`${T.sf+T.sa?Math.round(T.sf/(T.sf+T.sa)*100):0}% of shots were ours (season ${all.sf+all.sa?Math.round(all.sf/(all.sf+all.sa)*100):0}%). ${T.sf>=T.sa?'We had the puck more than they did.':'They out-shot us. That usually means we turned it over, so we will clean that up.'}`);
   /* data analyst: honest context */
   const hu=C.human,aiC=C.ai;
-  add('dat','Context check on the numbers',`Tracked games with a recorded goalie type: ${hu.n+aiC.n} of ${MS.length}. Our shooting is ${hu.s?f1(hu.g/hu.s*100)+'% vs human goalies ('+hu.n+' games)':'untested vs human goalies'}${aiC.s?' and '+f1(aiC.g/aiC.s*100)+'% vs AI goalies ('+aiC.n+' games)':''}. ${(aiC.s&&hu.s&&aiC.g/aiC.s<hu.g/hu.s)?' That is the opposite of what you would expect, but '+aiC.n+' games is noise, not a trend.':''} ${(aiC.n<4)?'The AI sample is too small to prove an AI goalie is easier, so the grading uses a small, openly assumed '+Math.round((CTX.aiGoalie-1)*100)+'% bump to expected scoring until we have more.':''}`);
+  add('dat','Context check on the numbers',`Tracked games with a recorded goalie type: ${hu.n+aiC.n} of ${MS.length}. Our shooting is ${hu.s?f1(hu.g/hu.s*100)+'% vs human goalies ('+hu.n+' games)':'untested vs human goalies'}${aiC.s?' and '+f1(aiC.g/aiC.s*100)+'% vs AI goalies ('+aiC.n+' games)':''}. ${(aiC.s&&hu.s)?(aiC.g/aiC.s<hu.g/hu.s?' So far AI goalies have been harder on us, not easier.':' So far AI goalies have been easier on us.'):''} Based on that, ${(()=>{const f=aiFactor();return Math.abs(f-1)<.01?'grading treats AI and human goalies the same until there is a real difference':`grading ${f<1?'lowers':'raises'} the expected scoring by ${Math.round(Math.abs(1-f)*100)}% against an AI goalie`})()}.`);
   /* chemistry */
   const names=P.filter(p=>NR[p.key].some(r=>isActive(r)||n(r.glshots)>0)).map(p=>p.nick);
   add('chem',`Who dressed: ${names.join(', ')||'unknown'}`,`${names.length<P.length?'Not everyone has a recorded line this night ('+P.filter(p=>!names.includes(p.nick)).map(p=>p.nick).join(', ')+'), so lineup ratings for these games are incomplete.':'Full roster recorded.'}`);
@@ -2110,7 +2118,7 @@ function vStaff(){
      <div style="margin-top:12px">${every[k].map(g=>`<div class="eyebrow" style="margin:14px 0 6px">${esc(g.group)}</div>${g.items.map(i=>`<div class="srow"><b>${esc(i.label)}</b><span>${esc(i.text)}</span></div>`).join('')}`).join('')}</div></details></section>`}).join('');
   const roster=Object.keys(STAFF).map(k=>`<div class="stf">${staffBadge(k)}<div><b>${esc(STAFF[k].name)}</b><div class="small muted">${esc(STAFF[k].title)}</div></div></div>`).join('');
   const C=ctxTally();
-  const method=`<section class="card s4"><details class="fold"><summary><span>How the staff reads the numbers</span><span class="pill o">3v3 aware</span></summary><div class="small" style="line-height:1.6;color:var(--body);margin-top:12px"><p style="margin:0 0 8px"><b>3v3, not 6v6.</b> Per-game comparisons use ChelHead's 3v3 averages for each role (a center scores about 1.6 goals a game in this mode). Three skaters a side means more space, more shots and more goals than 6v6, so a raw point total says little on its own. Club-report career totals can include other game modes, and the staff says so where it uses them.</p><p style="margin:0 0 8px"><b>Human or AI goalie.</b> Each game is tagged by the opposing goalie. A club with only three skaters and no goalie line was playing with an AI goalie. Right now ${C.human.n} games are tagged human and ${C.ai.n} AI, and ${C.unknown.n} older games are untagged because they fell out of ChelHead's recent-games window. Against an AI goalie the grading raises the expected scoring by ${Math.round((CTX.aiGoalie-1)*100)}% before giving credit. That number is an assumption, not a finding. The data analyst shows the real shooting split as the sample grows.</p><p style="margin:0"><b>Opponent quality.</b> Where the game feed gives both clubs' divisions, expected scoring moves ${Math.round(CTX.perDivision*100)}% per division of gap, capped at ${Math.round(CTX.cap*100)}%, so beating a stronger club earns a little more and running up the score on a weaker one a little less. Untagged games get no adjustment.</p></div></details></section>`;
+  const method=`<section class="card s4"><details class="fold"><summary><span>How the staff reads the numbers</span><span class="pill o">3v3 aware</span></summary><div class="small" style="line-height:1.6;color:var(--body);margin-top:12px"><p style="margin:0 0 8px"><b>3v3, not 6v6.</b> Per-game comparisons use ChelHead's 3v3 averages for each role (a center scores about 1.6 goals a game in this mode). Three skaters a side means more space, more shots and more goals than 6v6, so a raw point total says little on its own. Club-report career totals can include other game modes, and the staff says so where it uses them.</p><p style="margin:0 0 8px"><b>Human or AI goalie.</b> Each game is tagged by the opposing goalie. A club with only three skaters and no goalie line was playing with an AI goalie. Right now ${C.human.n} games are tagged human and ${C.ai.n} AI, and ${C.unknown.n} older games are untagged because they fell out of ChelHead's recent-games window. The adjustment is measured from our own games: we compare our shooting % against AI goalies with our shooting % against human goalies, and pull it toward even until the AI sample is big. Right now ${(()=>{const f=aiFactor();return Math.abs(f-1)<.01?'grading treats AI and human goalies the same until there is a real difference':`grading ${f<1?'lowers':'raises'} the expected scoring by ${Math.round(Math.abs(1-f)*100)}% against an AI goalie`})()}.</p><p style="margin:0"><b>Opponent quality.</b> Where the game feed gives both clubs' divisions, expected scoring moves ${Math.round(CTX.perDivision*100)}% per division of gap, capped at ${Math.round(CTX.cap*100)}%, so beating a stronger club earns a little more and running up the score on a weaker one a little less. Untagged games get no adjustment.</p></div></details></section>`;
   return `<div class="grid">
    <section class="card s4"><div class="h"><h2>Staff room</h2><span class="pill i">${s?esc(slabel(s).title):''}</span></div><p class="small muted" style="margin:0 0 12px">Updates are written from the newest games and refresh whenever new stats land.</p><div class="stfgrid">${roster}</div></section>
    <section class="card s4"><div class="h"><h2>Latest updates</h2><span class="pill">${s?esc(fmtDay(s.key,true)):''}</span></div>${feed||'<div class="empty">No recorded night yet.</div>'}</section>
@@ -2206,10 +2214,10 @@ function overallCalc(p,night){
   if(p.isG){const it=[];SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===p.key&&r.position==='goalie'&&n(r.glshots)>0)it.push({r,g})}))});
     if(it.length<3)return {raw:null};const GB_=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},sg=goalieSignal(it,GB_);if(sg==null)return {raw:null};it.sort((a,b)=>(b.g.m.ts||0)-(a.g.m.ts||0));const rc=it.length>=OVR_MIN_RECENT?goalieSignal(it.slice(0,OVR_RECENT),GB_):null;const f5=it.length>=OVR_STEP?goalieSignal(it.slice(0,5),GB_):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),it.length))),25,99),n:it.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)}}
   const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{};const items=[];
-  SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
+  SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
-const GRADING_VERSION='v45';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v46';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
