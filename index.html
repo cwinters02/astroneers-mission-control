@@ -1088,7 +1088,15 @@ function recapText(rep){
 }
 /* ---------- COACH'S OFFICE (ask-the-coach bot): answers from the site's own data, no outside service ---------- */
 const ASK_TIPS={'Scoring':'Get to the slot and finish what you start. One more shot on net each game.','Goal involvement':'Be on the ice for goals: support the puck and go to the net.','Scoring chances':'Shoot from the slot and the crease, tip pucks, screen the goalie.','Takeaways':'Stick on stick, cut passing lanes, be first to loose pucks.','Blocks':'Get in lanes and block more shots.','Puck battles':'Win the 50/50s: strip the carrier before you have it, then protect it once it is yours.','Puck impact':'When the puck is on your stick a lot, make it count: scoring plays, clean exits, few turnovers.','Puck care':'Chip it deep instead of forcing the middle. Take the simple first pass.','Win bonus':'Wins move the grade. Finish games and play to the horn.','Passing %':'Find the short outlet, make the safe pass first.','Shooting %':'Pick your spots, put it on net before you shoot from the perimeter.','Penalties':'Stay out of the box and draw penalties by keeping your feet moving.','Save %':'Control rebounds and track the puck all the way in.','Saves above average':'Stay square and cut off the high-danger shots.','Goals against':'Talk to the D so we clear the slot.','Special saves':'Stay patient on breakaways and desperation chances.','Pokechecks':'Use the poke check when the shooter is too close to read.','Shutout':'Nothing to fix, just keep the door closed.'};
-const ASK_SUGG=['How was last night?','How did Moose play last night?','Break down Gordy\'s night','Why is Flappy a C?','Gumbo skater grade','What should Moose work on?','How many goals does Moose have?','Who was the star last night?','How do grades work?','Gumbo save percentage','What is our next game focus?'];
+const ASK_SUGG_BASE=['How was last night?','Who was the star last night?','What is our next game focus?','Gumbo save percentage','How do grades work?'];
+/* Quick-tap questions built from the latest graded night, so they never point at a stale grade */
+function askSugg(){
+  try{const G=computeGrades(),g=G[G.length-1];if(!g)return ASK_SUGG_BASE;
+    const r=[];P.forEach(p=>{const nm=p.nick.split(' ')[0],x=g.rows[p.key];if(x)r.push({nm,x});const a=g.alt&&g.alt[p.key];if(a)r.push({nm,x:a,role:a.role})});
+    if(!r.length)return ASK_SUGG_BASE;r.sort((a,b)=>b.x.score-a.x.score);
+    const top=r[0],low=r[r.length-1],mid=r.find(y=>y.nm!==top.nm)||top,an=gr=>/^[AF]/.test(gr)?'an':'a';
+    return [ASK_SUGG_BASE[0],`How did ${top.nm} play last night?`,`Break down ${mid.nm}'s night`,`Why is ${low.nm} ${an(low.x.grade)} ${low.x.grade}?`,`What should ${low.nm} work on?`,`How many goals does ${top.nm} have?`,...ASK_SUGG_BASE.slice(1)]}
+  catch(e){return ASK_SUGG_BASE}}
 function askFindPlayer(q){q=q.toLowerCase();const p=P.find(p=>q.includes(p.nick.split(' ')[0].toLowerCase())||q.includes(p.key.replace('astroneer_','')));if(!p)return null;
   const alt=PALT[p.key];if(alt){const wantG=/goalie|in net|between the pipes|save|saves|\bga\b|shutout/.test(q),wantS=/skater|skating|as a (player|skater|forward|center)|\bgoals?\b|assist|points?|hits?|giveaway|takeaway/.test(q);
     if(wantG&&!alt.isG===false&&false){}
@@ -1140,7 +1148,7 @@ function askNightPick(p,q){
 function askNight(p,q){
   const c=askNightPick(p,q);const nm=p.nick.split(' ')[0];
   if(!c)return `${nm} doesn't have a game on record yet.`;
-  const {pp,g:isG,nights}=c,nt=nights[0],prior=nights.slice(1).flatMap(x=>x.rs.map(y=>y.r)),rows=nt.rs.map(y=>y.r),gp=rows.length;
+  const {pp,g:isG,nights}=c,nt=nights[0],prior=nights.flatMap(x=>x.rs.map(y=>y.r)),rows=nt.rs.map(y=>y.r),gp=rows.length;
   const latest=SESS.filter(s=>/^\d{4}/.test(s.key)).map(s=>s.key).sort().pop();
   const L=[];
   if(latest&&nt.night!==latest&&/last night|yesterday|tonight/.test(q))L.push(`${nm} didn't dress on ${shortDay(latest)}. His last game was ${shortDay(nt.night)}.`);
@@ -1154,7 +1162,7 @@ function askNight(p,q){
   const good=[],bad=[],pg=v=>v.toFixed(v%1?1:0),pc=v=>v.toFixed(1)+'%';
   L.push(isG?`• Line: ${S0(rows,'glsaves')} saves on ${S0(rows,'glshots')} shots, ${S0(rows,'glga')} against`:`• Line: ${S0(rows,'skgoals')}G, ${S0(rows,'skassists')}A, ${S0(rows,'skshots')} shots, ${S0(rows,'skhits')} hit${S0(rows,'skhits')===1?'':'s'}, ${S0(rows,'sktakeaways')} takeaway${S0(rows,'sktakeaways')===1?'':'s'}, ${S0(rows,'skgiveaways')} giveaway${S0(rows,'skgiveaways')===1?'':'s'}`);
   const cmp=(label,now,car,hi,fmt,min)=>{if(now==null||car==null)return;const diff=now-car,isP=fmt===pc,rel=isP?Math.abs(diff)/20:car?Math.abs(diff)/Math.abs(car):Math.abs(diff);if(Math.abs(diff)<(min||0)||(!isP&&rel<0.2))return;
-    ((diff>0)===hi?good:bad).push({w:rel,t:`${label}: ${fmt(now)} (usually ${fmt(car)})`})};
+    ((diff>0)===hi?good:bad).push({w:rel,t:`${label}: ${fmt(now)} (career ${fmt(car)})`})};
   
   if(!isG){
     const pts=rows=>S0(rows,'skgoals')+S0(rows,'skassists');
@@ -1168,7 +1176,7 @@ function askNight(p,q){
     cmp(gp>1?'Hits a game':'Hits',S0(rows,'skhits')/gp,avg(prior,'skhits'),true,pg,1.5);
     const paN=pct(rows,'skpasses','skpassattempts');if(paN!=null)cmp(`Passing ${S0(rows,'skpasses')}/${S0(rows,'skpassattempts')}`,paN,pct(prior,'skpasses','skpassattempts'),true,pc,5);
     const fw=S0(rows,'skfow'),fl=S0(rows,'skfol');if(fw+fl>=5){const fN=fw/(fw+fl)*100,fh=prior.filter(r=>r.skfow!=null&&r.skfol!=null),fT=S0(fh,'skfow')+S0(fh,'skfol'),fC=fT?S0(fh,'skfow')/fT*100:null;
-      if(fC!=null&&Math.abs(fN-fC)>=8)(fN>fC?good:bad).push({w:Math.abs(fN-fC)/fC,t:`Faceoffs ${fw}-${fl}: ${pc(fN)} (usually ${pc(fC)})`});}
+      if(fC!=null&&Math.abs(fN-fC)>=8)(fN>fC?good:bad).push({w:Math.abs(fN-fC)/fC,t:`Faceoffs ${fw}-${fl}: ${pc(fN)} (career ${pc(fC)})`});}
     const pim=S0(rows,'skpim');if(pim>0)bad.push({w:0.15,t:`${pim} penalty minutes. Stay out of the box`});
   }else{
     const sv=S0(rows,'glsaves'),sh=S0(rows,'glshots'),ga=S0(rows,'glga');
@@ -1223,7 +1231,7 @@ function coachRaw(q){
   if(p)return /(grade|rating|overall|ovr)/.test(L)?R('grade',p,askGradeWhy(p)):R('stat',p,askStat(p,L));
   if(/(team|club).*(goal|record)|how many (wins|games)/.test(L)){const T=tally(SESS.flatMap(x=>x.games));return R('team',null,`Tracked record: ${T.w}-${T.l}${T.o?'-'+T.o:''}, goals ${T.gf}-${T.ga}.`)}
   return R('none',null,'')}
-function coachAnswer(q){const r=coachRaw(q);return r.t||`I can answer questions about grades, stats and last night. Try: "${ASK_SUGG.slice(0,4).join('", "')}".`}
+function coachAnswer(q){const r=coachRaw(q);return r.t||`I can answer questions about grades, stats and last night. Try: "${askSugg().slice(0,4).join('", "')}".`}
 /* Coach's voice: straight talk. Praise when it is earned, blunt when it is not. */
 function coachTier(r){
   if(r.p){const g=askLastGrade(r.p);if(g){const sc=g.row.score;return sc>=85?'good':sc>=72?'ok':sc>=62?'poor':'bad'}}
@@ -1231,7 +1239,7 @@ function coachTier(r){
   return 'ok'}
 function coachSay(q){
   const r=coachRaw(q);
-  if(!r.t)return `I'm not sure I follow. Ask me about a player's grade, what to work on, how we did last night or what we're focusing on next.\n• Try: "${ASK_SUGG[0]}" or "${ASK_SUGG[1]}"`;
+  if(!r.t)return `I'm not sure I follow. Ask me about a player's grade, what to work on, how we did last night or what we're focusing on next.\n• Try: "${askSugg()[0]}" or "${askSugg()[1]}"`;
   const t=coachTier(r),h=hash(q+(S.askLog||[]).length),nm=r.p?r.p.nick.split(' ')[0]:'',pk=(a)=>pick(a,h);
   const I={
    grade:{good:[`${nm} earned it. Here's why.`,`Good night from ${nm}. Here's the breakdown.`],ok:[`Fair question. Here's how I saw ${nm}'s night.`,`Let me walk you through ${nm}'s grade.`],poor:[`I'll be straight with you: ${nm} wasn't good enough. Here's why.`,`${nm}'s night was below where it needs to be. Here's the tape.`],bad:[`That was a bad night from ${nm}, plain and simple. Here's what happened.`,`Honestly? Unacceptable from ${nm}. Look at this.`]},
@@ -1256,7 +1264,7 @@ function officeBody(){
   const typing=S.askTyping?`<div class="askm c"><i class="cav" aria-hidden="true">🎙️</i><span class="typing" aria-label="Coach is typing"><b></b><b></b><b></b></span></div>`:'';
   return `<div class="oh"><div class="ohl"><i class="cav big" aria-hidden="true">🎙️</i><div><b>Coach's Office</b><div class="small muted">Coach Finklestein</div></div></div><button class="oclose" data-office="0" aria-label="Close">✕</button></div>
    <div class="askLog" id="askLog" aria-live="polite">${hello}${log}${typing}</div>
-   <div class="askchips">${ASK_SUGG.map(x=>`<button class="chip" data-ask="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+   <div class="askchips">${askSugg().map(x=>`<button class="chip" data-ask="${esc(x)}">${esc(x)}</button>`).join('')}</div>
    <form id="askForm" class="askform"><input id="askq" type="text" autocomplete="off" placeholder="Ask Coach…" ${S.askTyping?'':''}><button class="askgo" type="submit" aria-label="Send">➤</button></form>`}
 function officeDraw(focus){const p=document.getElementById('officePanel'),b=document.getElementById('officeBtn');if(!p||!b)return;
   p.hidden=!S.officeOpen;b.hidden=!!S.officeOpen;if(S.officeOpen){p.innerHTML=officeBody();const l=p.querySelector('.askLog');if(l)l.scrollTop=l.scrollHeight;if(focus&&!matchMedia('(pointer:coarse)').matches){const i=document.getElementById('askq');if(i)i.focus()}}}
