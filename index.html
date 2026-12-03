@@ -448,6 +448,32 @@ td.best{color:var(--cream);font-weight:700}
 @keyframes fxnet{50%{transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.fx-horn,.fx-conf{display:none!important}}
 
+
+/* Player of the Week scene: a skater scores, a goalie makes a save. The resting frame is the finished play. */
+.potwe.pscene{position:relative;width:118px;height:72px;border-radius:16px;border:0;padding:0;font-size:36px;cursor:pointer;overflow:hidden;display:block;
+ background:linear-gradient(180deg,rgba(234,240,248,.16),rgba(234,240,248,.30)),linear-gradient(90deg,transparent 48%,rgba(236,68,61,.5) 48% 52%,transparent 52%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.ps-net{position:absolute;right:6px;top:18px;width:22px;height:34px;border:3px solid #ec443d;border-left:0;border-radius:0 8px 8px 0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 6px);transform-origin:0 50%}
+.ps-puck{position:absolute;width:11px;height:7px;border-radius:50%;background:#0b0b0b;box-shadow:0 1px 0 #555;z-index:3}
+.ps-actor{position:absolute;bottom:6px;line-height:1;display:block;z-index:2}
+.ps-emo{display:inline-block}
+.ps-goal .ps-actor{left:8px}.ps-goal .ps-puck{right:13px;top:36px}
+.ps-save .ps-actor{right:16px}.ps-save .ps-puck{right:30px;top:30px;opacity:0}
+.pscene::after{content:attr(data-txt);position:absolute;left:0;right:0;top:2px;text-align:center;font:900 15px/1 inherit;font-weight:900;font-size:15px;color:#fff;letter-spacing:.08em;text-shadow:0 0 8px rgba(236,68,61,.9),0 2px 0 #8f2a31;z-index:4}
+.ps-save::after{text-shadow:0 0 8px rgba(99,166,221,.95),0 2px 0 #1d3f66}
+@media (prefers-reduced-motion:no-preference){
+ .pscene.play .ps-actor,.pscene.play .ps-puck,.pscene.play .ps-net,.pscene.play::after{animation-duration:2.6s;animation-timing-function:ease-in-out;animation-iteration-count:2;animation-fill-mode:both}
+ .ps-goal.play .ps-actor{animation-name:psShooter}.ps-goal.play .ps-puck{animation-name:psShot}.ps-goal.play .ps-net{animation-name:psBulge}.ps-goal.play::after{animation-name:psText}
+ .ps-goal.play{animation:psLamp 2.6s ease-in-out 2}
+ .ps-save.play .ps-actor{animation-name:psDive}.ps-save.play .ps-puck{animation-name:psRebound}.ps-save.play::after{animation-name:psText}
+}
+@keyframes psShooter{0%,100%{transform:none}25%{transform:translateX(-4px) rotate(-14deg)}38%{transform:translateX(10px) rotate(12deg)}55%{transform:translateX(6px) rotate(4deg)}}
+@keyframes psShot{0%,30%{transform:translate(-68px,6px);opacity:1}55%,100%{transform:none;opacity:1}}
+@keyframes psBulge{0%,52%,100%{transform:none}60%{transform:scaleX(1.35)}70%{transform:scaleX(1.1)}}
+@keyframes psLamp{0%,55%,100%{box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}62%,78%{box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 0 18px rgba(236,68,61,.9),inset 0 0 22px rgba(236,68,61,.45)}}
+@keyframes psText{0%,55%{opacity:0;transform:scale(.4)}65%{opacity:1;transform:scale(1.25)}75%,100%{opacity:1;transform:none}}
+@keyframes psDive{0%,30%,100%{transform:none}42%{transform:translate(-8px,4px) rotate(-24deg) scale(1.1)}58%{transform:translate(-6px,3px) rotate(-18deg)}}
+@keyframes psRebound{0%{transform:translate(-82px,8px);opacity:1}40%{transform:translate(-10px,0);opacity:1}62%{transform:translate(-40px,-34px);opacity:1}70%,100%{transform:translate(-50px,-40px);opacity:0}}
+
 .chsel:empty{display:none}.chsel{margin-top:10px}
 .srow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.srow:first-of-type{border-top:0}
 .sday{width:64px;flex:none;display:flex;flex-direction:column}.sday small{color:var(--muted);font-size:11px}
@@ -1707,7 +1733,7 @@ function potw(){const G=computeGrades();if(!G.length)return null;const wk=weekOf
   const isG=w.role==='G'||(!w.alt&&P.find(p=>p.key===w.pk).isG&&w.role!=='S');
   return {isG,pk:w.pk,wk,avg:Math.round(w.avg),grade:letter(Math.round(w.avg)),n:w.n,nights:w.nights,line:sh&&isG?`${sv} saves on ${sh} shots (${f1(sv/sh*100)}%)`:`${g+a} points (${g}G, ${a}A) in ${gp} games`,runner:L[1]?{pk:L[1].pk,grade:letter(Math.round(L[1].avg))}:null}}
 function potwCard(){const w=potw();if(!w)return '';const wkEnd=addDays(w.wk,6);
-  return `<section class="card potw" id="cPotw"><div class="potwin"><div class="potwe" aria-hidden="true">${PEM[w.pk]||'⭐'}</div><div style="flex:1;min-width:0"><div class="eyebrow">🏅 Player of the Week · ${esc(shortDay(w.wk))}–${esc(shortDay(wkEnd))}</div><h2 style="margin:2px 0">${esc(NICK[w.pk])}${(P.find(p=>p.key===w.pk)||{}).isG!==w.isG?(w.isG?' <span class="pill">in net</span>':' <span class="pill">skating</span>'):''}</h2><div class="small">Avg night grade <b>${w.grade} (${w.avg})</b> · ${esc(w.line)}</div>${w.runner?`<div class="small muted" style="margin-top:2px">Runner-up: ${esc(first(w.runner.pk))} (${w.runner.grade})</div>`:''}</div></div></section>`}
+  return `<section class="card potw" id="cPotw"><div class="potwin"><button type="button" class="potwe pscene ${w.isG?'ps-save':'ps-goal'}" data-txt="${w.isG?'SAVE!':'GOAL!'}" data-pscene="1" aria-label="${w.isG?'Replay the save':'Replay the goal'}"><i class="ps-net"></i><i class="ps-puck"></i><span class="ps-actor"><span class="ps-emo">${PEM[w.pk]||'⭐'}</span></span></button><div style="flex:1;min-width:0"><div class="eyebrow">🏅 Player of the Week · ${esc(shortDay(w.wk))}–${esc(shortDay(wkEnd))}</div><h2 style="margin:2px 0">${esc(NICK[w.pk])}${(P.find(p=>p.key===w.pk)||{}).isG!==w.isG?(w.isG?' <span class="pill">in net</span>':' <span class="pill">skating</span>'):''}</h2><div class="small">Avg night grade <b>${w.grade} (${w.avg})</b> · ${esc(w.line)}</div>${w.runner?`<div class="small muted" style="margin-top:2px">Runner-up: ${esc(first(w.runner.pk))} (${w.runner.grade})</div>`:''}</div></div></section>`}
 /* streaks */
 function streakInfo(){const out={team:null,pl:[]};const cg=chronoGames();
   if(cg.length){const last=cg[cg.length-1];let k=0;for(let i=cg.length-1;i>=0&&cg[i].res.w===last.res.w;i--)k++;let best=0,cur=0;cg.forEach(g=>{if(g.res.w){cur++;best=Math.max(best,cur)}else cur=0});out.team={w:last.res.w,k,best}}
@@ -3053,6 +3079,7 @@ document.addEventListener('click',e=>{
   if(d.cl){S.club=d.cl;render(true);return}
   if(d.pm){S.pairm=d.pm;render(true);return}
   if(d.psel){S.sel=d.psel;render(true);return}
+  if(d.pscene){t.classList.remove('play');void t.offsetWidth;if(!FX.rm)t.classList.add('play');return}
   if(d.replay){t.classList.remove('go');void t.offsetWidth;if(!FX.rm)t.classList.add('go');return}
   if(d.hotnext){S.htI=(S.htI||0)+1;render(true);return}
   if(d.simdiv){S.simDiv=+d.simdiv;S.simPick=0;render(true);return}
@@ -3139,7 +3166,7 @@ function hornBurst(){const ov=document.createElement('div');ov.className='fx-hor
   const cols=['#ec443d','#eae6ca','#63a6dd','#2c4f7d','#ffffff'],P_=Array.from({length:140},(_,i)=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+3,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.4}));
   const t0=performance.now();const tick=now=>{const k=(now-t0)/2600;x.clearRect(0,0,W,H);P_.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(k<1)requestAnimationFrame(tick);else cv.remove()};requestAnimationFrame(tick);
   ov.addEventListener('click',()=>ov.remove());setTimeout(()=>ov.remove(),2400)}
-function fxHome(root){const ln=fxLastNight();if(!ln.night)return;const t=tally(ln.s.games);
+function fxHome(root){const ps=root.querySelector('.pscene');if(ps)setTimeout(()=>ps.classList.add('play'),700);const ln=fxLastNight();if(!ln.night)return;const t=tally(ln.s.games);
   if(t.w>t.l+t.o&&!fxSeen('amc-horn-'+ln.night)){fxMark('amc-horn-'+ln.night);setTimeout(hornBurst,350)}
   const pw=root.querySelector('#cPotw');if(pw){const w=potw(),k='amc-potw-'+(w&&w.wk);if(w&&!fxSeen(k)){fxMark(k);pw.classList.add('fx-flipin')}}}
 function fxPromo(root){const rd=root.querySelector('#cRoad .rladder');if(!rd)return;const pts=nightsAsc();if(pts.length<2)return;const ln=pts[pts.length-1].key;
@@ -3151,7 +3178,7 @@ function fxPromo(root){const rd=root.querySelector('#cRoad .rladder');if(!rd)ret
 /* Moose: a head-down charge, then a broom sweeps underneath (he's a McBroom) */
 const EMOVE={'🫎':'fx-moose','🥩':'fx-flap','🍁':'fx-leaf','🍲':'fx-stew'};
 function fxReact(root){const ln=fxLastNight(),all=FX.force.includes('react');const em={};Object.keys(PEM).forEach(k=>em[PEM[k]]=k);
-  root.querySelectorAll('.pemo,.potwe,.tc-em,.pemi').forEach(el=>{const e=el.textContent.trim(),k=em[e],mv=EMOVE[e];if(!k||!mv)return;el.dataset.emove=mv;el.classList.add('emo');el.classList.add(mv==='fx-flap'?'emo-beef':mv==='fx-leaf'?'emo-leaf':mv==='fx-stew'?'emo-stew':'emo-x');if(mv==='fx-stew'&&!el.querySelector('.g-sword'))el.insertAdjacentHTML('beforeend','<i class="g-sword" aria-hidden="true"></i><i class="g-arms" aria-hidden="true"></i><i class="g-slash" aria-hidden="true"></i>');if(all||ln.hat.has(k)||ln.so.has(k))el.classList.add(mv,'fx-loop')})}
+  root.querySelectorAll('.pemo,.ps-emo,.tc-em,.pemi').forEach(el=>{const e=el.textContent.trim(),k=em[e],mv=EMOVE[e];if(!k||!mv)return;el.dataset.emove=mv;el.classList.add('emo');el.classList.add(mv==='fx-flap'?'emo-beef':mv==='fx-leaf'?'emo-leaf':mv==='fx-stew'?'emo-stew':'emo-x');if(mv==='fx-stew'&&!el.querySelector('.g-sword'))el.insertAdjacentHTML('beforeend','<i class="g-sword" aria-hidden="true"></i><i class="g-arms" aria-hidden="true"></i><i class="g-slash" aria-hidden="true"></i>');if(all||ln.hat.has(k)||ln.so.has(k))el.classList.add(mv,'fx-loop')})}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-emove]');if(!el||FX.rm)return;const mv=el.dataset.emove;el.classList.remove(mv,'fx-loop');void el.offsetWidth;el.classList.add(mv);clearTimeout(el._emt);el._emt=setTimeout(()=>{if(!el.classList.contains('fx-loop'))el.classList.remove(mv)},1600)},true);
 /* last night's goals: pucks slide into a net, one per goal */
 function replayStrip(){const ln=fxLastNight();if(!ln.goals.length)return '';const cnt={};ln.goals.forEach(k=>cnt[k]=(cnt[k]||0)+1);
