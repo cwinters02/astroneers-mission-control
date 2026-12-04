@@ -1726,14 +1726,22 @@ function moodOf(s){const o=inOrder(s)||[...s.games].reverse(),t=tally(s.games),N
   if(N>=3&&o[0].res.w&&o[1]&&o[1].res.w&&!o[N-1].res.w&&!o[N-2].res.w)return ['🪫','Ran Out of Gas'];
   if(t.w>t.l+t.o)return ['✅','Winning Night'];if(t.w<t.l+t.o)return ['📉','Tough Night'];return ['⚖️','Split Night']}
 /* player of the week */
-function potw(){const G=computeGrades();if(!G.length)return null;const wk=weekOf(G[G.length-1].night),nights=G.filter(x=>weekOf(x.night)===wk);
-  const acc={};nights.forEach(x=>[['rows',''],['alt','alt']].forEach(([k])=>Object.entries(x[k]||{}).forEach(([pk,r])=>{const id=pk+(k==='alt'?'|alt':'');const a=acc[id]=acc[id]||{pk,alt:k==='alt',role:r.role,s:0,n:0,nights:0};a.s+=r.score*r.n;a.n+=r.n;a.nights++})));
-  const L=Object.values(acc).filter(a=>a.n).map(a=>({...a,avg:a.s/a.n})).sort((a,b)=>b.avg-a.avg||b.n-a.n);if(!L.length)return null;const w=L[0];
-  const ws=new Set(nights.map(x=>x.night));let gp=0,g=0,a=0,sv=0,sh=0;MS.forEach(gm=>{if(!ws.has(gm.key))return;gm.rows.forEach(r=>{if(r.name!==w.pk)return;if(r.position==='goalie'){if(n(r.glshots)>0){gp++;sv+=n(r.glsaves);sh+=n(r.glshots)}}else if(r.skgoals!=null&&isActive(r)){gp++;g+=n(r.skgoals);a+=n(r.skassists)}})});
-  const isG=w.role==='G'||(!w.alt&&P.find(p=>p.key===w.pk).isG&&w.role!=='S');
-  return {isG,pk:w.pk,wk,avg:Math.round(w.avg),grade:letter(Math.round(w.avg)),n:w.n,nights:w.nights,line:sh&&isG?`${sv} saves on ${sh} shots (${f1(sv/sh*100)}%)`:`${g+a} points (${g}G, ${a}A) in ${gp} games`,runner:L[1]?{pk:L[1].pk,grade:letter(Math.round(L[1].avg))}:null}}
+/* Player of the Week: one entry per player with both roles combined, weighted by games.
+   He needs real volume (at least 3 games and 40% of our games that week), and the week score is pulled toward an average grade (75)
+   by 4 phantom games, so a great 2-game cameo can't beat a strong 9-game week. */
+const POTW_K=4,POTW_BASE=75;
+function potwTable(){const G=computeGrades();if(!G.length)return null;const wk=weekOf(G[G.length-1].night),nights=G.filter(x=>weekOf(x.night)===wk),ws=new Set(nights.map(x=>x.night));
+  const teamGames=MS.filter(g=>ws.has(g.key)).length,minGP=Math.max(3,Math.ceil(teamGames*.4));
+  const acc={};nights.forEach(x=>['rows','alt'].forEach(k=>Object.entries(x[k]||{}).forEach(([pk,r])=>{const a=acc[pk]=acc[pk]||{pk,s:0,n:0,gN:0,sN:0};a.s+=r.score*r.n;a.n+=r.n;if(r.role==='G'||(k==='rows'&&P.find(p=>p.key===pk).isG&&r.role!=='S'))a.gN+=r.n;else a.sN+=r.n})));
+  const L=Object.values(acc).filter(a=>a.n).map(a=>({...a,avg:a.s/a.n,wkScore:(a.s+POTW_BASE*POTW_K)/(a.n+POTW_K),ok:a.n>=minGP})).sort((a,b)=>(b.ok-a.ok)||(b.wkScore-a.wkScore)||(b.n-a.n));
+  return {wk,ws,L,minGP,teamGames}}
+function potw(){const T=potwTable();if(!T||!T.L.length)return null;const w=T.L[0],ws=T.ws;
+  let sk=0,g=0,a=0,gl=0,sv=0,sh=0;MS.forEach(gm=>{if(!ws.has(gm.key))return;gm.rows.forEach(r=>{if(r.name!==w.pk)return;if(r.position==='goalie'){if(n(r.glshots)>0){gl++;sv+=n(r.glsaves);sh+=n(r.glshots)}}else if(r.skgoals!=null&&isActive(r)){sk++;g+=n(r.skgoals);a+=n(r.skassists)}})});
+  const isG=w.gN>w.sN,parts=[];if(sk)parts.push(`${g+a} points (${g}G, ${a}A) in ${sk} game${sk===1?'':'s'}`);if(gl)parts.push(`${sv} saves on ${sh} shots in net (${f1(sv/sh*100)}%)`);if(isG&&parts.length>1)parts.reverse();
+  const ru=T.L[1];
+  return {isG,pk:w.pk,wk:T.wk,avg:Math.round(w.avg),grade:letter(Math.round(w.avg)),n:w.n,wkScore:Math.round(w.wkScore),line:parts.join(' · '),both:sk>0&&gl>0,runner:ru?{pk:ru.pk,grade:letter(Math.round(ru.avg)),n:ru.n,ok:ru.ok}:null,minGP:T.minGP,teamGames:T.teamGames,qualified:w.ok}}
 function potwCard(){const w=potw();if(!w)return '';const wkEnd=addDays(w.wk,6);
-  return `<section class="card potw" id="cPotw"><div class="potwin"><button type="button" class="potwe pscene ${w.isG?'ps-save':'ps-goal'}" data-txt="${w.isG?'SAVE!':'GOAL!'}" data-pscene="1" aria-label="${w.isG?'Replay the save':'Replay the goal'}"><i class="ps-net"></i><i class="ps-puck"></i><span class="ps-actor"><span class="ps-emo">${PEM[w.pk]||'⭐'}</span></span></button><div style="flex:1;min-width:0"><div class="eyebrow">🏅 Player of the Week · ${esc(shortDay(w.wk))}–${esc(shortDay(wkEnd))}</div><h2 style="margin:2px 0">${esc(NICK[w.pk])}${(P.find(p=>p.key===w.pk)||{}).isG!==w.isG?(w.isG?' <span class="pill">in net</span>':' <span class="pill">skating</span>'):''}</h2><div class="small">Avg night grade <b>${w.grade} (${w.avg})</b> · ${esc(w.line)}</div>${w.runner?`<div class="small muted" style="margin-top:2px">Runner-up: ${esc(first(w.runner.pk))} (${w.runner.grade})</div>`:''}</div></div></section>`}
+  return `<section class="card potw" id="cPotw"><div class="potwin"><button type="button" class="potwe pscene ${w.isG?'ps-save':'ps-goal'}" data-txt="${w.isG?'SAVE!':'GOAL!'}" data-pscene="1" aria-label="${w.isG?'Replay the save':'Replay the goal'}"><i class="ps-net"></i><i class="ps-puck"></i><span class="ps-actor"><span class="ps-emo">${PEM[w.pk]||'⭐'}</span></span></button><div style="flex:1;min-width:0"><div class="eyebrow">🏅 Player of the Week · ${esc(shortDay(w.wk))}–${esc(shortDay(wkEnd))}</div><h2 style="margin:2px 0">${esc(NICK[w.pk])}${w.both?' <span class="pill">skater + goalie</span>':(P.find(p=>p.key===w.pk)||{}).isG!==w.isG?(w.isG?' <span class="pill">in net</span>':' <span class="pill">skating</span>'):''}</h2><div class="small">Avg grade <b>${w.grade} (${w.avg})</b> over <b>${w.n} games</b> · ${esc(w.line)}</div>${w.runner?`<div class="small muted" style="margin-top:2px">Runner-up: ${esc(first(w.runner.pk))} (${w.runner.grade} over ${w.runner.n} game${w.runner.n===1?'':'s'})</div>`:''}<div class="small muted" style="margin-top:2px">${w.qualified?`Needs ${w.minGP}+ of our ${w.teamGames} games this week. Quality and volume both count.`:`Nobody has ${w.minGP} games yet this week, so this is the early leader.`}</div></div></div></section>`}
 /* streaks */
 function streakInfo(){const out={team:null,pl:[]};const cg=chronoGames();
   if(cg.length){const last=cg[cg.length-1];let k=0;for(let i=cg.length-1;i>=0&&cg[i].res.w===last.res.w;i--)k++;let best=0,cur=0;cg.forEach(g=>{if(g.res.w){cur++;best=Math.max(best,cur)}else cur=0});out.team={w:last.res.w,k,best}}
@@ -2819,6 +2827,7 @@ function buildReport(night){
     summary:singular(oneGame([head,`THE FINKLESTEIN REPORT | ${mon}`,lede,`TEAM PERFORMANCE\n${rec} · Goals ${T.gf}–${T.ga} · Goal differential ${gd>0?'+':gd<0?'−':''}${Math.abs(gd)} · Shots ${T.sf}–${T.sa}\n${details}\n${lines.join('\n')}`,`PLAYER REPORT CARDS`,cards.join('\n\n'),`🌟 THREE STARS\n${star}`,`🎯 THE NEXT GAME\n${nextItems.slice(0,3).join(', ').replace(/^./,m=>m.toUpperCase())}.`].join('\n\n')))};
 }
 window.AST.buildReport=night=>buildReport(night);
+window.AST.potw=()=>potwTable();
 
 function withAutoReports(){
   const reps=((R&&R.reports)||[]).slice();
