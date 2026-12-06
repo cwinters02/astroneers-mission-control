@@ -2704,13 +2704,13 @@ function overallCalc(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
-const GRADING_VERSION='v47';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v48';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function buildReport(night){
   const s=SESS.find(x=>x.key===night);if(!s)return null;
   const G=computeGrades().find(x=>x.night===night);if(!G)return null;
   const T=tally(s.games),NR=nightRows(s),h=hash(night),N=s.games.length;
-  const rec=`${T.w}–${T.l+T.o}`,gd=T.gf-T.ga;
+  const rec=recText(T),gd=T.gf-T.ga;/* keep OT losses visible: 3–3–1, not 3–4 */
   const mon=new Date(night+'T12:00:00').toLocaleString('en-US',{month:'long',day:'numeric'}).toUpperCase();
   const dow=new Date(night+'T12:00:00').toLocaleString('en-US',{weekday:'long'});
   const dnfs=s.games.filter(g=>g.m.dnf),ai=s.games.filter(g=>gameCtx(g).goalie==='ai').length;
