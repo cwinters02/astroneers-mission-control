@@ -22,6 +22,11 @@
 .ou{display:flex;gap:5px;margin-left:auto;flex:0 0 auto}.ou .chip{min-height:36px;padding:6px 11px;font-size:12.5px}.ou .chip[aria-pressed="true"]{background:var(--cream);color:#1d2535}
 .mypk{display:block;font-size:11.5px;font-weight:700;margin-top:2px}.mypk.w{color:#4fbf7a}.mypk.l{color:var(--badText)}.sharepicks{margin-top:10px;min-height:40px}
 @media (max-width:600px){.pickrow{padding:7px 8px 7px 10px;gap:8px}.pickrow .pt{font-size:13px;line-height:1.25}.ou .chip{padding:6px 9px}}
+.accbox{background:var(--chip);border-radius:14px;padding:12px 14px;margin:12px 0 4px}.acchead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.accbig{font-size:34px;font-weight:800;line-height:1.05}.accside{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:2px;max-width:55%}.accside b{font-size:20px}.accside .up{color:#4fbf7a;font-weight:700}.accside .dn{color:var(--badText);font-weight:700}
+.accmore{margin-top:10px}.accmore summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--goodText);min-height:32px;display:flex;align-items:center}
+.agrp{margin-top:10px}.arow{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 40px 44px;align-items:center;gap:8px;font-size:13px;margin-top:6px}.al{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abar{height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.abar i{display:block;height:100%;background:#63a6dd;border-radius:4px}.arow b{text-align:right}.arow small{text-align:right}
 </style>
 <style>
 /* Same team palette as the live site: steel blue, ice blue, crimson, red, cream on deep navy. Layout: rail on desktop, bottom tabs on phone; each tab opens with the answer, detail sits below it. */
@@ -2176,6 +2181,13 @@ function setPick(basis,id,v){const st=pickStore();const b=st[basis]||(st[basis]=
 /* pick 'o' (over / yes) wins on a hit, 'u' (under / no) wins on a miss */
 const pickWon=(v,res)=>res==='void'?null:(v==='o')===(res==='hit');
 function myPickRecord(){const st=pickStore();let w=0,l=0;nightsAsc().forEach(s=>{const G=gradeProps(s.key),b=st[G.basis];if(!b)return;G.forEach(p=>{const v=b[pickId(p)];if(!v)return;const r=pickWon(v,p.res);if(r===true)w++;else if(r===false)l++})});return {w,l}}
+/* every graded pick you made, for the accuracy panel */
+function myPickStats(){const st=pickStore(),L=[];nightsAsc().forEach(s=>{const G=gradeProps(s.key),b=st[G.basis];if(!b)return;G.forEach(p=>{const v=b[pickId(p)];if(!v)return;const won=pickWon(v,p.res);if(won==null)return;L.push({night:s.key,k:p.k,id:p.id,v,won,res:p.res})})});
+  const rec=a=>{const w=a.filter(x=>x.won).length;return {w,l:a.length-w,n:a.length,pc:a.length?w/a.length:null}};
+  const grp=f=>{const m={};L.forEach(x=>{const k=f(x);(m[k]=m[k]||[]).push(x)});return Object.entries(m).map(([k,a])=>({k,...rec(a)}))};
+  let streak=0,sw=null;for(let i=L.length-1;i>=0;i--){if(sw==null)sw=L[i].won;if(L[i].won!==sw)break;streak++}
+  const nights=grp(x=>x.night).sort((a,b)=>a.k<b.k?-1:1);
+  return {all:rec(L),base:rec(L.map(x=>({won:x.res==='hit'}))),side:grp(x=>x.v),who:grp(x=>x.k),kind:grp(x=>x.k==='team'?'team':x.id==='pts'?'pts':x.id==='sv'?'sv':'stat'),nights,streak,sw}}
 let _propRec=null;
 function propRecord(){if(_propRec)return _propRec;let h=0,m=0;nightsAsc().forEach(s=>gradeProps(s.key).forEach(p=>{if(p.res==='hit')h++;else if(p.res==='miss')m++}));return _propRec={h,m}}
 
@@ -2232,10 +2244,22 @@ function weeklyCard(){
     const mine=p=>{const v=myL[pickId(p)];if(!v)return '';const r=pickWon(v,p.res);return `<small class="mypk ${r?'w':'l'}">You: ${p.yes?(v==='o'?'Yes':'No'):(v==='o'?'Over':'Under')} ${r?'✅':'❌'}</small>`};
     const row=(p,gr)=>gr?`<li class="prop ${p.res}"><span class="pe">${em(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line(p)}${mine(p)}</span><span class="pr">${`${p.act==null?'':p.pct?f1(p.act)+'%':p.act} ${p.res==='hit'?'✅':'❌'}`}</span></li>`
       :`<li class="prop pickrow"><span class="pe">${em(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line2(p)}</span>${btns(p)}</li>`;
-    const nPicked=nx.filter(p=>myN[pickId(p)]).length;
+    const nPicked=nx.filter(p=>myN[pickId(p)]).length,A=myPickStats();
+    const pcT=r=>r.pc==null?'–':Math.round(r.pc*100)+'%',bar=r=>`<span class="abar"><i style="width:${r.pc==null?0:Math.round(r.pc*100)}%"></i></span>`;
+    const arow=(lab,r)=>`<div class="arow"><span class="al">${lab}</span>${bar(r)}<b>${pcT(r)}</b><small class="muted">${r.w}–${r.l}</small></div>`;
+    const KN={pts:'Points props',stat:'Shots, hits, takeaways',sv:'Save % props',team:'Team props'};
+    const acc=!A.all.n?`<div class="accbox"><b>Your accuracy</b><p class="muted small" style="margin:4px 0 0">Make some picks. Your hit rate shows up here after the first graded night.</p></div>`
+      :`<div class="accbox"><div class="acchead"><div><span class="eyebrow">Your accuracy</span><div class="accbig">${pcT(A.all)}</div><small class="muted">${A.all.w}–${A.all.l} on ${A.all.n} graded pick${A.all.n===1?'':'s'}</small></div>
+        <div class="accside"><small class="muted">Picking every over on those same props</small><b>${pcT(A.base)}</b><small class="${A.all.w>A.base.w?'up':A.all.w<A.base.w?'dn':'muted'}">${A.all.w>A.base.w?`You're beating it by ${A.all.w-A.base.w}`:A.all.w<A.base.w?`It's beating you by ${A.base.w-A.all.w}`:'Dead even'}</small>${A.streak>=2?`<small>${A.sw?'🔥':'🧊'} ${A.streak} ${A.sw?'right':'wrong'} in a row</small>`:''}</div></div>
+        <details class="accmore"><summary>Breakdown</summary>
+        <div class="agrp"><small class="eyebrow">By player</small>${A.who.sort((a,b)=>(a.k==='team'?9:WK_ORDER.indexOf(a.k))-(b.k==='team'?9:WK_ORDER.indexOf(b.k))).map(r=>arow(r.k==='team'?'🚀 Team':`${PEM[r.k]||''} ${first(r.k)}`,r)).join('')}</div>
+        <div class="agrp"><small class="eyebrow">By prop type</small>${A.kind.map(r=>arow(KN[r.k]||r.k,r)).join('')}</div>
+        <div class="agrp"><small class="eyebrow">Overs vs unders</small>${A.side.sort((a,b)=>a.k<b.k?-1:1).map(r=>arow(r.k==='o'?'Over / Yes':'Under / No',r)).join('')}</div>
+        <div class="agrp"><small class="eyebrow">By night</small>${A.nights.slice(-6).reverse().map(r=>arow(shortDay(r.k),r)).join('')}</div></details></div>`;
     const hit=G.filter(p=>p.res==='hit').length,miss=G.filter(p=>p.res==='miss').length;
     body=`<div class="h2l"><b>Next session: make your picks</b><span class="muted small">${nPicked} of ${nx.length} picked</span></div><p class="muted small" style="margin:0 0 8px">Lines come from each guy's last 20 games. Picks lock when the next session starts and get graded the morning after.</p><ul class="props">${nx.map(p=>row(p,false)).join('')}</ul>
     ${nPicked?`<button class="chip sharepicks" data-sharepicks="1">📤 Send my picks to the group chat</button>`:''}
+    ${acc}
     ${ln?`<div class="h2l"><b>${fmtDay(ln.key,true)} graded</b><span class="pill ${hit>=miss?'i':'l'}">${hit} of ${hit+miss} hit</span></div><ul class="props">${G.filter(p=>p.res!=='void').map(p=>row(p,true)).join('')}</ul>${G.some(p=>p.res==='void')?`<p class="muted small" style="margin:6px 0 0">Void: ${G.filter(p=>p.res==='void').map(p=>first(p.k)).join(', ')} (sat out or switched roles).</p>`:''}`:''}
     <p class="muted small">${MR.w+MR.l?`Your picks: <b>${MR.w}–${MR.l}</b> all-time. `:''}The overs are ${R.h}–${R.m} all-time, so picking all overs is a coin flip. Picks are saved on this phone. Each guy gets props for the role he has played most lately.</p>`}
   else{const B=bingoWeek(wk);
@@ -3494,7 +3518,7 @@ document.addEventListener('click',e=>{
   if(d.wk){S.wk=d.wk;render(true);return}
   if(d.pick){const [b,id,v]=d.pick.split('|');setPick(b,id,v);render(true);return}
   if(d.sharepicks){const nx=propSheet(null),my=pickStore()[nx.basis]||{};const lines=nx.filter(p=>my[pickId(p)]).map(p=>{const v=my[pickId(p)];return `${p.k==='team'?'Team':first(p.k)}: ${p.yes?`${p.txt} — ${v==='o'?'YES':'NO'}`:`${v==='o'?'OVER':'UNDER'} ${p.pct?p.line.toFixed(1)+'% save %':p.line+' '+p.txt}`}`});
-    const txt=`🎲 My Astroneers picks for next session\n${lines.join('\n')}\n${location.href.split('#')[0]}`;
+    const A=myPickStats(),txt=`🎲 My Astroneers picks for next session${A.all.n?` (I'm ${A.all.w}–${A.all.l}, ${Math.round(A.all.pc*100)}% on picks)`:''}\n${lines.join('\n')}\n${location.href.split('#')[0]}`;
     const done=()=>{t.textContent='Copied ✓ paste it in the chat';setTimeout(()=>{t.textContent='📤 Send my picks to the group chat'},2200)};
     if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{try{navigator.clipboard.writeText(txt).then(done,()=>{})}catch(e){}}return}
   if(d.wkstep){const L=new Set(nightsAsc().map(x=>weekOf(x.key))).size-1;S.wkI=Math.max(0,Math.min(L,(S.wkI==null?L:S.wkI)+Number(d.wkstep)));render(true);return}
