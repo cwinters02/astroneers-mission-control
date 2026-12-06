@@ -39,6 +39,7 @@ a{color:inherit}
 .hello{min-width:0;flex:1}
 .hello h1{margin:0;font-size:clamp(20px,2.4vw,30px);font-weight:700;letter-spacing:-.01em;text-wrap:balance;line-height:1.15}
 .hello p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+@media (max-width:899px){.top{gap:10px;padding-bottom:8px!important;margin-bottom:6px!important}.top img{width:34px!important;height:34px!important}.hello h1{font-size:18px!important}.hello p{display:none}.stamp{margin:0 0 10px!important;font-size:11px}.top .round{width:36px;height:36px}}
 .round{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--card);box-shadow:var(--shadow);text-decoration:none;flex:none;font-size:18px}
 .round:hover{background:var(--hover)}
 #refreshBtn.spin span{display:inline-block;animation:spin 1s linear infinite}
@@ -487,6 +488,18 @@ td.best{color:var(--cream);font-weight:700}
 @media (hover:none){html,body{overscroll-behavior-y:none}}/* our puck pull-to-refresh replaces the browser's */
 .tg .bt{position:relative;overflow:visible}.tg .tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--cream);border-radius:2px}
 
+.hcards{display:flex;flex-direction:column;gap:8px}
+.hcard{background:var(--chip);border-radius:14px}
+.hcard>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;min-height:48px}
+.hcard>summary::-webkit-details-marker{display:none}
+.hcard .pemo{font-size:24px;flex:none}.hc-n{flex:1;min-width:0;display:flex;flex-direction:column}.hc-n small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcard[open]>summary{border-bottom:1px solid var(--line)}.hcard>.preps{padding:10px}
+.hmore{grid-column:1/-1}.zgrid>.divcard{grid-column:1/-1!important}.hmore>details>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;min-height:44px}
+.hmore>details>summary::-webkit-details-marker{display:none}.hmore summary b{display:block;font-size:17px}.hmore summary small{color:var(--muted);font-size:12px}
+.hmore[open] .pill,.hmore details[open] .pill{opacity:.6}
+.moregrid{display:grid;grid-template-columns:1fr;gap:var(--gap,14px);margin-top:14px}
+@media (min-width:900px){.moregrid{grid-template-columns:1fr 1fr}.moregrid>#cStrip,.moregrid>#cEarlier{grid-column:auto}}
+.moregrid>.card{margin:0;background:rgba(0,0,0,.14)}
 .chsel:empty{display:none}.chsel{margin-top:10px}
 .srow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.srow:first-of-type{border-top:0}
 .sday{width:64px;flex:none;display:flex;flex-direction:column}.sday small{color:var(--muted);font-size:11px}
@@ -1139,6 +1152,14 @@ function cardBack(base,night){
   const chips=keys.length>1||hasAll?`<div class="chips pchips" role="group" aria-label="Stats by position played">${keys.map((k,i)=>`<button class="chip" type="button" data-ppos="${k}" aria-pressed="${i===0}">${POSFULL[k]||k} · ${groups[k].rows.length}</button>`).join('')}${hasAll?`<button class="chip" type="button" data-ppos="SK" aria-pressed="false">All skater</button>`:''}</div>`:`<div class="small muted" style="margin:0 0 8px">Played ${esc(POSFULL[keys[0]]||keys[0])}</div>`;
   const pane=(id,rs,g,on)=>`<div class="ppane" data-pane="${id}"${on?'':' hidden'}><div class="stats">${cardStatTiles(rs,g,base)}</div></div>`;
   return `${chips}${keys.map((k,i)=>pane(k,groups[k].rows,groups[k].g,i===0)).join('')}${hasAll?pane('SK',sk,false,false):''}`}
+/* Home: one line per player (emoji, night grade, his best line), tap to open the full card */
+function homeCards(p,night){const G=computeGrades(),g=G.find(x=>x.night===night)||{rows:{},alt:{}};
+  const groups={};p.players.forEach(pl=>{const f=String(pl.name||'').split(' ')[0];(groups[f]=groups[f]||[]).push(pl)});
+  const order=P.filter(x=>!x.isG).concat(P.filter(x=>x.isG));
+  return `<div class="hcards">${order.map(base=>{const f=base.nick.split(' ')[0],list=groups[f];if(!list)return '';
+    const rs=[g.rows[base.key],g.alt&&g.alt[base.key]].filter(Boolean),best=rs.sort((a,b)=>b.n-a.n)[0];
+    const pl=list.find(x=>/\((?:Combined|Overall)\)/.test(x.name))||list[0],line=(pl.bullets&&pl.bullets[0]&&String(pl.bullets[0].t||pl.bullets[0]))||'';
+    return `<details class="hcard"><summary><span class="pemo">${esc(PEM[base.key]||pl.emoji||'🏒')}</span><span class="hc-n"><b>${esc(f)}</b><small>${esc(line.replace(/<[^>]*>/g,''))}</small></span>${best?`<span class="grade g${esc(best.grade[0])}">${esc(best.grade)}</span>`:'<span class="small muted">Didn\'t play</span>'}</summary>${reportCards({...p,players:list},night)}</details>`}).join('')}</div>`}
 function reportCards(p,night){
   const mem={};P.forEach(x=>{mem[x.nick.split(' ')[0]]=x});
   const nm=pl=>String(pl.name||'').split(' ')[0];
@@ -1190,7 +1211,7 @@ function vHome(){
    <div class="hero-score"><div class="bigrec num">${recText(t)}<small>W–L${t.o?'–OTL':''}</small></div><div class="hero-meta">${t.n} ${t.n===1?'game':'games'}<br>Goals ${t.gf}–${t.ga}${(()=>{const d=s0.games.filter(g=>!g.res.dnf).map(g=>g.m&&g.m.dtw).filter(v=>v!=null).map(Number);return d.length?`<br><span class="dtw big ${(d.reduce((a,b)=>a+b,0)/d.length)>=55?'hi':(d.reduce((a,b)=>a+b,0)/d.length)<45?'lo':''}" title="From ChelHead: how well we played, ignoring goals and saves. 50% is even.">Deserved to win ${f0(d.reduce((a,b)=>a+b,0)/d.length)}%${d.length<s0.games.length?` · ${d.length} of ${s0.games.length} games`:''}</span>`:''})()}</div></div>
    <div class="games">${s0.games.map((g,i)=>gameRow(g,'h0-'+i)).join('')}</div>${sessionBox(s0.games)}<button class="chip sharebtn" data-share="1">📤 Share ${esc(L.title.toLowerCase())} as an image</button></section>`;
   const coach=`<section class="card" id="cCoach" aria-label="Coach Finklestein">${coachBlock(rep,true)}</section>`;
-  const cards=`<section class="card" id="cPlayers"><div class="h"><h2>Player report cards</h2><span class="pill i">Tap a player</span></div>${rep?reportCards(parseReport(rep.summary),rep.night):'<p class="empty">Report cards appear with the next coach report.</p>'}</section>`;
+  const cards=`<section class="card" id="cPlayers"><div class="h"><h2>Player report cards</h2><span class="pill i">Tap a player</span></div>${rep?homeCards(parseReport(rep.summary),rep.night):'<p class="empty">Report cards appear with the next coach report.</p>'}</section>`;
   const snap=`<section class="card" id="cSnap"><div class="h"><h2>Where we stand</h2><span class="pill">Last ${last10.length} games</span></div>
    <div class="snaprow">${ring(pct,'var(--ice)','Win rate, last '+last10.length+' games')}<div><div style="font-size:26px;font-weight:700" class="num">${recText(t10)}</div><div class="small muted">Goals ${t10.gf}–${t10.ga} · ${f1(t10.gf/c)} for, ${f1(t10.ga/c)} against a game</div></div></div>
    <div class="pips" aria-label="Results, oldest to newest">${ordered.map(g=>`<span class="pip ${g.res.cls}" title="${esc(g.opp)} ${g.us}–${g.th}">${g.res.code==='OTW'?'W':g.res.code==='OTL'?'OL':g.res.code}</span>`).join('')}</div>
@@ -1854,7 +1875,7 @@ function streakInfo(){const out={team:null,pl:[]};const cg=chronoGames();
   return out}
 function streakCard(){const s=streakInfo();if(!s.team)return '';
   const chip=(t,hot)=>`<span class="stk ${hot?'hot':''}">${t}</span>`;
-  const rows=s.pl.map(x=>`<div class="srk"><b><span class="pemi">${PEM[x.p.key]||''}</span> ${esc(first(x.p.key))}</b><div class="stks">${x.pts?chip(`${x.pts}-game point streak${x.pts>=5?` <span class="flame" style="--s:${Math.min(1.9,1+x.pts/40).toFixed(2)}">🔥</span>`:''}`,x.pts>=5):chip('No active point streak')}${x.gl>=2?chip(`${x.gl}-game goal streak ${x.gl>=3?`<span class="flame" style="--s:${Math.min(1.9,1+x.gl/15).toFixed(2)}">🔥</span>`:'🎯'}`,x.gl>=3):''}${x.dry>=3?chip(`${x.dry} games without a goal 🥶`):''}${x.hat!=null?chip(x.hat===0?'Hat trick last game 🎩':`${x.hat} game${x.hat===1?'':'s'} since a hat trick`):''}${chip(`Best point streak: ${x.best}`)}</div></div>`).join('');
+  const rows=s.pl.map(x=>`<div class="srk"><b><span class="pemi">${PEM[x.p.key]||''}</span> ${esc(first(x.p.key))}</b><div class="stks">${(()=>{const best=x.gl>=2?chip(`${x.gl}-game goal streak <span class="flame" style="--s:${Math.min(1.9,1+x.gl/15).toFixed(2)}">🔥</span>`,x.gl>=3):x.hat===0?chip('Hat trick last game 🎩',true):x.pts>=3?chip(`${x.pts}-game point streak`):x.dry>=3?chip(`${x.dry} games without a goal 🥶`):chip('No streak going');return best})()}</div><div class="stks" hidden>${x.pts?chip(`${x.pts}-game point streak${x.pts>=5?` <span class="flame" style="--s:${Math.min(1.9,1+x.pts/40).toFixed(2)}">🔥</span>`:''}`,x.pts>=5):chip('No active point streak')}${x.gl>=2?chip(`${x.gl}-game goal streak ${x.gl>=3?`<span class="flame" style="--s:${Math.min(1.9,1+x.gl/15).toFixed(2)}">🔥</span>`:'🎯'}`,x.gl>=3):''}${x.dry>=3?chip(`${x.dry} games without a goal 🥶`):''}${x.hat!=null?chip(x.hat===0?'Hat trick last game 🎩':`${x.hat} game${x.hat===1?'':'s'} since a hat trick`):''}${chip(`Best point streak: ${x.best}`)}</div></div>`).join('');
   return `<section class="card" id="cStreaks"><div class="h"><h2>Streaks</h2><span class="pill ${s.team.w?'i':'l'}">Team: ${s.team.k} ${s.team.w?'W':'L'} in a row${s.team.w&&s.team.k>=3?' <span class="flame">🔥</span>':''}</span></div>${rows}<p class="small muted" style="margin:8px 0 0">Team's longest tracked win streak: ${s.team.best}. Streaks count tracked 3v3 games each player skated in.</p></section>`}
 /* hot take: one stat-backed line a day */
 function hotTakes(){const cg=chronoGames();if(!cg.length)return [];const lastN=cg[cg.length-1].key,from=addDays(lastN,-6),wk=cg.filter(g=>g.key>=from),T=[];
@@ -3137,7 +3158,27 @@ VIEWS.home=withNotes(VIEWS.home,h=>{
   {const rd=roadToDiv1().replace('class="card s4" id="cRoad"','class="card divcard half" id="cRoad"');h=h.replace(/(<section[^>]*id="cByDiv")/,m=>rd+m)}
   h=putIn(h,'id="cRes"',U('off','gol'));
   h=putIn(h,'id="cPlayers"',U('def'));
-  h=putIn(h,'id="cSnap"',U('pos','dat'));return h});
+  h=putIn(h,'id="cSnap"',U('pos','dat'));
+  return homeLayout(h)});
+/* Home order (what a teammate needs first): next game + division, last session, Player of the Week + coach,
+   milestones + streaks, report cards, team goals + where we stand, then everything else folded under "More". */
+function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.zgrid');if(!z)return h;
+  const q=s=>z.querySelector(s),take=s=>{const e=q(s);if(e)e.remove();return e};
+  const up=take('.upnext'),pw=take('#cPotw'),kp=take('.zkpi'),dv=take('[aria-label="Current division record"]'),rd=take('#cRoad'),bd=take('#cByDiv'),
+    res=take('#cRes'),strip=take('#cStrip'),keys=take('#cKeys'),hot=take('#cHot'),coach=take('#cCoach'),stk=take('#cStreaks'),gl=take('#cGoals'),snap=take('#cSnap'),
+    mil=take('#cMiles'),odds=take('#cOdds'),pl=take('#cPlayers'),earl=take('#cEarlier'),deep=take('#cDeep');
+  /* the all-time record rides in the division card instead of its own tile */
+  if(dv&&kp){const at=kp.querySelector('.kpi');if(at){const v=at.querySelector('.v,b,.num');const sm=document.createElement('span');sm.className='small muted';sm.style.marginLeft='auto';sm.textContent='All-time '+(v?v.textContent:'');const hh=dv.querySelector('.h');if(hh)hh.appendChild(sm)}}
+  if(coach){const lede=coach.querySelector('.lede'),st=coach.querySelector('.stars'),stH=st&&st.previousElementSibling,tk=coach.querySelector('.take');const more=coach.querySelector('details');
+    if(more){const box=more.querySelector('.prose');[lede,stH,st,tk].filter(Boolean).reverse().forEach(e=>more.insertBefore(e,box))}}
+  z.innerHTML='';const zone=(cls,...els)=>{const d=document.createElement('div');d.className=cls;els.filter(Boolean).forEach(e=>d.appendChild(e));if(d.children.length)z.appendChild(d)};
+  [up,dv].filter(Boolean).forEach(e=>z.appendChild(e));
+  zone('zA',res);zone('zB',pw,coach);zone('zC',mil,stk);zone('zD',pl);zone('zC',gl);zone('zD',snap);
+  const moreEls=[keys,hot,odds,rd,bd,strip,earl].filter(Boolean);
+  if(moreEls.length){const m=document.createElement('section');m.className='card hmore';m.id='cMore';
+    m.innerHTML=`<details><summary><span><b>More</b><small>Key numbers, hot take, odds, Road to Div 1, every night</small></span><span class="pill i">Open</span></summary><div class="moregrid"></div></details>`;
+    const g=m.querySelector('.moregrid');moreEls.forEach(e=>{e.classList.remove('divcard','half','s2','s4');g.appendChild(e)});z.appendChild(m)}
+  return t.innerHTML}
 VIEWS.games=withNotes(VIEWS.games,h=>{
   h=putIn(h,'<h2>Tracked games</h2>',U('scout'));
   h=putIn(h,'<h2>Shots for and against</h2>',U('pos'));
