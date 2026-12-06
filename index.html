@@ -14,6 +14,14 @@
 @keyframes bingoPop{0%{transform:scale(.6);opacity:0}40%{transform:scale(1.15);opacity:1}70%{transform:scale(.95)}100%{transform:scale(1)}}
 .gc4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:600px){.gc4{grid-template-columns:1fr 1fr}.bsq{font-size:9.5px;padding:5px}.bsq b{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.bpill.fx-bingo{animation:none}}
+.jumps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0 4px;margin:0 0 var(--gap,14px);grid-column:1/-1}.jumps::-webkit-scrollbar{display:none}.jumps .chip{flex:0 0 auto;white-space:nowrap;min-height:40px}
+@media (min-width:1101px){.jumps{flex-wrap:wrap;overflow:visible}}
+.asklink{display:inline-flex;margin-top:8px;border:0;cursor:pointer;font:inherit;font-weight:700}
+.jumpflash{animation:jflash 1.4s ease}@keyframes jflash{0%,100%{box-shadow:none}25%{box-shadow:0 0 0 3px var(--cream)}}
+@media (prefers-reduced-motion:reduce){.jumpflash{animation:none}}
+.ou{display:flex;gap:5px;margin-left:auto;flex:0 0 auto}.ou .chip{min-height:36px;padding:6px 11px;font-size:12.5px}.ou .chip[aria-pressed="true"]{background:var(--cream);color:#1d2535}
+.mypk{display:block;font-size:11.5px;font-weight:700;margin-top:2px}.mypk.w{color:#4fbf7a}.mypk.l{color:var(--badText)}.sharepicks{margin-top:10px;min-height:40px}
+@media (max-width:600px){.pickrow{padding:7px 8px 7px 10px;gap:8px}.pickrow .pt{font-size:13px;line-height:1.25}.ou .chip{padding:6px 9px}}
 </style>
 <style>
 /* Same team palette as the live site: steel blue, ice blue, crimson, red, cream on deep navy. Layout: rail on desktop, bottom tabs on phone; each tab opens with the answer, detail sits below it. */
@@ -1519,9 +1527,33 @@ function askLineup(){let r;try{r=lineups().rows}catch(e){r=[]}if(!r.length)retur
 function askTrend(p){const L=skLog(p.key);if(L.length<8)return `${p.nick} doesn't have enough tracked games for a trend yet.`;const h=Math.floor(L.length/2),A=L.slice(0,h),B=L.slice(h),pg=a=>a.reduce((t,x)=>t+n(x.r.skgoals)+n(x.r.skassists),0)/a.length,gv=a=>a.reduce((t,x)=>t+n(x.r.skgiveaways),0)/a.length;
   return `${p.nick}, first ${A.length} tracked games vs last ${B.length}:\n• Points a game: ${f1(pg(A))} → ${f1(pg(B))}\n• Giveaways a game: ${f1(gv(A))} → ${f1(gv(B))}\n${pg(B)>pg(A)*1.1?'Trending up.':pg(B)<pg(A)*.9?'Trending down.':'Holding steady.'}`}
 
+/* "where is X" -> a link that takes you there */
+const WHERE=[
+ [/medal|achievement|badge/,'Medals live on the Club page under Trophies. Milestone watch on Home shows who is closest to the next one.','Medals','trophies','Milestone medals'],
+ [/record(s)? (book|for)|single.?game record|team record|most goals in a game|club record/,'Single-game and team records are on the Club page under Trophies.','Records','trophies','Single-game records'],
+ [/road|div(ision)? 1|promotion|ladder/,'Road to Div 1 is on Home, under your last session.','Road to Div 1','home','cRoad'],
+ [/rating|overall|ovr/,'Every guy\'s Overall and night grades are on the Players page, Ratings view.','Ratings','ratings',''],
+ [/sim|what.?if/,'The What-if simulator is on the Compare page.','What-if sim','sim',''],
+ [/lineup|line chemistry|pairs/,'Lineups and line chemistry are on the Compare page, Lineups view.','Lineups','lineups',''],
+ [/shame|worst/,'The Hall of Shame is on the Club page.','Hall of Shame','shame',''],
+ [/rival|villain|rematch/,'Rivals and rematches are on the Club page.','Rivals','rivals',''],
+ [/award|mvp|race/,'The awards race is on the Club page under Awards.','Awards','awards',''],
+ [/fantasy|prop|bingo|weekly game/,'Fantasy, props and bingo are in the Weekly games card on Home.','Weekly games','home','cWeekly'],
+ [/goalie corner|save % by (opp|div|night)|slot save/,'The goalie corner is on the Players page when you pick a goalie.','Goalie corner','players','cGCorner|astroneer_gumbo'],
+ [/trading card|card/,'Trading cards are at the bottom of each player\'s page.','Trading card','players','cCard'],
+ [/shot map|heat ?map/,'Shot maps are on each player\'s page on the Players tab.','Shot maps','players','Shot'],
+ [/hot take/,'The hot take is on Home, inside the More section.','Hot take','home','cHot'],
+ [/odds/,'Next-game odds are on Home, inside the More section.','Odds','home','cOdds'],
+ [/every (stat|number)|all stats|stat table|full stats/,'All the raw stats are on the Club page under All stats.','All stats','stats',''],
+ [/game log|every game|box score|past games|results/,'Every game we\'ve played, with box scores, is on the Games page.','Games','games',''],
+ [/report|staff room|coach'?s? notes/,'The full coach\'s report is on the Coach page.','Coach report','coach','']];
+function askWhere(L){if(!/\bwhere\b|\bfind\b|how do i (see|get to|find|look)|can'?t find|show me where|take me to|go to/.test(L))return null;
+  const m=WHERE.find(w=>w[0].test(L));if(!m)return /\bwhere\b|\bfind\b/.test(L)&&!/where (do|did|are) we|where we/.test(L)?'Use the Jump to buttons at the top of Home, or ask me "where are the medals", "where is the sim" and I\'ll take you there.':null;
+  return `${m[1]}\n[[${m[2]}|${m[3]}${m[4]?'|'+m[4]:''}]]`}
 function coachRaw(q){
   q=String(q||'').trim();if(!q)return {k:'none',t:''};
   const L=q.toLowerCase(),p=askFindPlayer(L),R=(k,pp,t)=>({k,p:pp,t});
+  {const wh=askWhere(L);if(wh)return R('where',null,wh)}
   const dk=askDate(L);if(dk==='none')return R('team',null,`We didn't play on that date.`);
   if(dk&&p){ASKN=dk;try{return R('night',p,askNight(p,L))}finally{ASKN=null}}
   if(dk)return R('last',null,askTeamNight(dk));
@@ -1573,14 +1605,15 @@ function coachSay(q){
    slot:{good:[`Here's what the shot map tells me.`],ok:[`Here's what the shot map tells me.`],poor:[`Here's what the shot map tells me.`],bad:[`Here's what the shot map tells me.`]},
    opp:{good:[`Here's who we faced.`],ok:[`Here's who we faced.`],poor:[`Here's who we faced.`],bad:[`Here's who we faced.`]},
    team:{good:[`Here's what the numbers say.`,`Let me show you.`],ok:[`Here's what the numbers say.`,`Let me show you.`],poor:[`Here's what the numbers say.`],bad:[`Here's what the numbers say.`]},
+   where:{good:[`Right this way.`],ok:[`Right this way.`],poor:[`Right this way.`],bad:[`Right this way.`]},
    how:{good:[`Here's how we evaluate you guys.`],ok:[`Here's how we evaluate you guys.`],poor:[`Here's how we evaluate you guys.`],bad:[`Here's how we evaluate you guys.`]}
   };
   const O={good:[`Keep it going. One game at a time.`,`That's the standard. Do it again.`],ok:[`We'll look at the video and keep working.`,`Plenty to build on. Back to work.`],poor:[`That has to be better, and it's on everybody to fix it.`,`I expect more. We'll go through the video together.`],bad:[`I expect a lot more next time. Nobody's job is safe if this keeps up.`,`That's not who we are. Fix it.`]};
   const soft=r.k==='night'&&/before I read much/.test(r.t);
-  const intro=pk((I[r.k]||I.stat)[t]||['']),outro=(r.k==='how'||r.k==='opp'||r.k==='team'||r.k==='slot')?'':soft?pk(t==='good'||t==='ok'?[`Nice night. Now let's see it against the good teams.`,`We'll take it. The real test is the top divisions.`]:[`And that was against a weaker club. That has to be better.`,`Against that opponent? I expect a lot more.`]):pk(O[t]);
+  const intro=pk((I[r.k]||I.stat)[t]||['']),outro=(r.k==='where'||r.k==='how'||r.k==='opp'||r.k==='team'||r.k==='slot')?'':soft?pk(t==='good'||t==='ok'?[`Nice night. Now let's see it against the good teams.`,`We'll take it. The real test is the top divisions.`]:[`And that was against a weaker club. That has to be better.`,`Against that opponent? I expect a lot more.`]):pk(O[t]);
   return [intro,r.t,outro].filter(Boolean).join('\n')}
 function officeBody(){
-  const log=(S.askLog||[]).map(m=>m.who==='c'?`<div class="askm c"><i class="cav" aria-hidden="true">🎙️</i><span>${esc(m.t)}</span></div>`:`<div class="askm u"><span>${esc(m.t)}</span></div>`).join('');
+  const log=(S.askLog||[]).map(m=>m.who==='c'?`<div class="askm c"><i class="cav" aria-hidden="true">🎙️</i><span>${esc(m.t).replace(/\[\[([^|\]]+)\|([a-z]+)(?:\|([^\]]*))?\]\]/g,(x,l,r,h)=>`<button class="asklink chip" data-go="${r}"${h?` data-to="${h}"`:''}>${l} →</button>`)}</span></div>`:`<div class="askm u"><span>${esc(m.t)}</span></div>`).join('');
   const hello=`<div class="askm c"><i class="cav" aria-hidden="true">🎙️</i><span>Come on in. Ask me how a guy played last night, about a grade, a stat or what we're working on. I'll give it to you straight.</span></div>`;
   const typing=S.askTyping?`<div class="askm c"><i class="cav" aria-hidden="true">🎙️</i><span class="typing" aria-label="Coach is typing"><b></b><b></b><b></b></span></div>`:'';
   return `<div class="oh"><div class="ohl"><i class="cav big" aria-hidden="true">🎙️</i><div><b>Coach's Office</b><div class="small muted">Coach Finklestein</div></div></div><button class="oclose" data-office="0" aria-label="Close">✕</button></div>
@@ -2107,6 +2140,7 @@ function fantasy(){if(_fant)return _fant;
 const PROPSTAT={shots:['skshots','shots on goal'],hits:['skhits','hits'],takeaways:['sktakeaways','takeaways']};
 function propSheet(night){
   const gs=chronoGames().filter(g=>!night||g.key<night),out=[],last=a=>a.slice(-20),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const basis=gs.length?gs[gs.length-1].key:'none';/* the last night the lines were built from: picks are saved against it */
   WK_ORDER.forEach(k=>{if(!P.some(p=>p.key===k))return;const sk=[],gl=[];
     gs.forEach(g=>g.rows.forEach(r=>{if(r.name!==k)return;if(r.position==='goalie'){if(n(r.glshots)>0)gl.push(r)}else if(isActive(r))sk.push(r)}));
     const s20=last(sk),g20=last(gl);
@@ -2114,17 +2148,17 @@ function propSheet(night){
     const apps=[];gs.forEach(g=>g.rows.forEach(r=>{if(r.name===k&&(r.position==='goalie'?n(r.glshots)>0:isActive(r)))apps.push(r.position==='goalie'?'G':'S')}));
     const rec=last(apps),role=rec.filter(x=>x==='G').length*2>rec.length?'G':'S';
     if(role==='S'&&s20.length>=5){const pts=avg(s20.map(r=>n(r.skgoals)+n(r.skassists)));out.push({k,id:'pts',f:r=>n(r.skgoals)+n(r.skassists),txt:'points a game',line:Math.floor(pts)+.5,role:'S'});
-      const st=['shots','hits','takeaways'][hash(k+(night||'next'))%3],[fld,lab]=PROPSTAT[st],v=avg(s20.map(r=>n(r[fld])));
+      const st=['shots','hits','takeaways'][hash(k+basis)%3],[fld,lab]=PROPSTAT[st],v=avg(s20.map(r=>n(r[fld])));
       out.push({k,id:st,f:r=>n(r[fld]),txt:lab+' a game',line:Math.floor(v)+.5,role:'S'})}
     if(role==='G'&&g20.length>=5){const sh=g20.reduce((a,r)=>a+n(r.glshots),0),sv=g20.reduce((a,r)=>a+n(r.glsaves),0);
       out.push({k,id:'sv',txt:'save %',line:Math.round(sv/sh*1000)/10,role:'G',pct:true})}});
   const t20=last(gs);if(t20.length>=5){const gf=avg(t20.map(g=>g.us));
     out.push({k:'team',id:'gf',txt:'goals a game',line:Math.floor(gf)+.5,team:g=>g.us});
     out.push({k:'team',id:'g1',txt:'Win the first game of the night',yes:true})}
-  return out}
+  out.basis=basis;return out}
 /* grade a sheet against what happened that night: 'hit', 'miss' or 'void' (did not play / order unknown) */
 function gradeProps(night){const s=SESS.find(x=>x.key===night);if(!s)return [];const sheet=propSheet(night);
-  return sheet.map(p=>{let act=null,res='void';
+  const out=sheet.map(p=>{let act=null,res='void';
     if(p.k==='team'){
       if(p.id==='gf'){act=s.games.reduce((a,g)=>a+g.us,0)/s.games.length;res=act>p.line?'hit':'miss'}
       else if(p.id==='g1'){const o=inOrder(s);if(o){act=o[0].res.w?'W':'L';res=o[0].res.w?'hit':'miss'}}
@@ -2133,7 +2167,15 @@ function gradeProps(night){const s=SESS.find(x=>x.key===night);if(!s)return [];c
       if(rs.length){const sh=rs.reduce((a,r)=>a+n(r.glshots),0),sv=rs.reduce((a,r)=>a+n(r.glsaves),0);act=Math.round(sv/sh*1000)/10;res=act>p.line?'hit':'miss'}}
     else{const rs=[];s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===p.k&&r.position!=='goalie'&&isActive(r))rs.push(r)}));
       if(rs.length){act=r1(rs.reduce((a,r)=>a+p.f(r),0)/rs.length);res=act>p.line?'hit':'miss'}}
-    return Object.assign({},p,{act,res})})}
+    return Object.assign({},p,{act,res})});out.basis=sheet.basis;return out}
+/* your own over/under picks, saved on this device against the sheet's basis night */
+const PKEY='amc-picks';
+const pickStore=()=>{try{return JSON.parse(localStorage.getItem(PKEY)||'{}')||{}}catch(e){return {}}};
+const pickId=p=>p.k+':'+p.id;
+function setPick(basis,id,v){const st=pickStore();const b=st[basis]||(st[basis]={});if(b[id]===v)delete b[id];else b[id]=v;try{localStorage.setItem(PKEY,JSON.stringify(st))}catch(e){}}
+/* pick 'o' (over / yes) wins on a hit, 'u' (under / no) wins on a miss */
+const pickWon=(v,res)=>res==='void'?null:(v==='o')===(res==='hit');
+function myPickRecord(){const st=pickStore();let w=0,l=0;nightsAsc().forEach(s=>{const G=gradeProps(s.key),b=st[G.basis];if(!b)return;G.forEach(p=>{const v=b[pickId(p)];if(!v)return;const r=pickWon(v,p.res);if(r===true)w++;else if(r===false)l++})});return {w,l}}
 let _propRec=null;
 function propRecord(){if(_propRec)return _propRec;let h=0,m=0;nightsAsc().forEach(s=>gradeProps(s.key).forEach(p=>{if(p.res==='hit')h++;else if(p.res==='miss')m++}));return _propRec={h,m}}
 
@@ -2184,11 +2226,18 @@ function weeklyCard(){
       <p class="muted small">Matchups rotate every week. Skaters: 3 per goal, 2 per assist, ½ per hit, takeaway and interception, −½ per giveaway, −¼ per penalty minute, 1 per win. Goalies: 1 per save, −1½ per goal against, 5 per win, 5 more for a shutout. The handicap closes 80% of the gap to the group's average points a game (from games before that week), so everybody has a real shot.</p>`}}
   else if(mode==='prop'){const ns=nightsAsc(),ln=ns[ns.length-1],G=ln?gradeProps(ln.key):[],nx=propSheet(null),R=propRecord();
     const line=p=>p.yes?p.txt:`${p.pct?'Over '+p.line.toFixed(1)+'%':'Over '+p.line}${p.pct?'':' '+p.txt}`.replace(/^Over (\S+%)$/,'Save % over $1');
-    const row=(p,gr)=>`<li class="prop${gr?' '+p.res:''}"><span class="pe">${em(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line(p)}</span>${gr?`<span class="pr">${p.res==='void'?'<span class="muted">void</span>':`${p.act==null?'':p.pct?f1(p.act)+'%':p.act} ${p.res==='hit'?'✅':'❌'}`}</span>`:''}</li>`;
+    const st=pickStore(),myN=st[nx.basis]||{},myL=(G.basis&&st[G.basis])||{},MR=myPickRecord();
+    const line2=p=>p.yes?p.txt:(p.pct?`Save % ${p.line.toFixed(1)}%`:`${p.line} ${p.txt}`);
+    const btns=p=>{const v=myN[pickId(p)],L=p.yes?['Yes','No']:['Over','Under'];return `<span class="ou">${['o','u'].map((o,i)=>`<button class="chip" data-pick="${nx.basis}|${pickId(p)}|${o}" aria-pressed="${v===o}">${L[i]}</button>`).join('')}</span>`};
+    const mine=p=>{const v=myL[pickId(p)];if(!v)return '';const r=pickWon(v,p.res);return `<small class="mypk ${r?'w':'l'}">You: ${p.yes?(v==='o'?'Yes':'No'):(v==='o'?'Over':'Under')} ${r?'✅':'❌'}</small>`};
+    const row=(p,gr)=>gr?`<li class="prop ${p.res}"><span class="pe">${em(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line(p)}${mine(p)}</span><span class="pr">${`${p.act==null?'':p.pct?f1(p.act)+'%':p.act} ${p.res==='hit'?'✅':'❌'}`}</span></li>`
+      :`<li class="prop pickrow"><span class="pe">${em(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line2(p)}</span>${btns(p)}</li>`;
+    const nPicked=nx.filter(p=>myN[pickId(p)]).length;
     const hit=G.filter(p=>p.res==='hit').length,miss=G.filter(p=>p.res==='miss').length;
-    body=`<div class="h2l"><b>Next session's sheet</b><span class="muted small">all "over" — lines from each guy's last 20 games</span></div><ul class="props">${nx.map(p=>row(p,false)).join('')}</ul>
+    body=`<div class="h2l"><b>Next session: make your picks</b><span class="muted small">${nPicked} of ${nx.length} picked</span></div><p class="muted small" style="margin:0 0 8px">Lines come from each guy's last 20 games. Picks lock when the next session starts and get graded the morning after.</p><ul class="props">${nx.map(p=>row(p,false)).join('')}</ul>
+    ${nPicked?`<button class="chip sharepicks" data-sharepicks="1">📤 Send my picks to the group chat</button>`:''}
     ${ln?`<div class="h2l"><b>${fmtDay(ln.key,true)} graded</b><span class="pill ${hit>=miss?'i':'l'}">${hit} of ${hit+miss} hit</span></div><ul class="props">${G.filter(p=>p.res!=='void').map(p=>row(p,true)).join('')}</ul>${G.some(p=>p.res==='void')?`<p class="muted small" style="margin:6px 0 0">Void: ${G.filter(p=>p.res==='void').map(p=>first(p.k)).join(', ')} (sat out or switched roles).</p>`:''}`:''}
-    <p class="muted small">The sheet is ${R.h}–${R.m} on overs all-time. Each guy gets props for the role he has played most lately.</p>`}
+    <p class="muted small">${MR.w+MR.l?`Your picks: <b>${MR.w}–${MR.l}</b> all-time. `:''}The overs are ${R.h}–${R.m} all-time, so picking all overs is a coin flip. Picks are saved on this phone. Each guy gets props for the role he has played most lately.</p>`}
   else{const B=bingoWeek(wk);
     const sq=B.ids.map((id,i)=>{const d=BINGO.find(b=>b[0]===id),w=B.hits[id],inLine=B.lines.some(l=>l.includes(i));
       return `<div class="bsq${B.on[i]?' on':''}${inLine?' line':''}" title="${d[1]}"><span>${d[1]}</span>${w.length?`<b>${[...new Set(w.map(x=>em(x.w)))].join('')}</b>`:''}</div>`}).join('');
@@ -3356,6 +3405,13 @@ VIEWS.home=withNotes(VIEWS.home,h=>{
   return homeLayout(h)});
 /* Home order (what a teammate needs first): next game + division, last session, Player of the Week + coach,
    milestones + streaks, report cards, team goals + where we stand, then everything else folded under "More". */
+const JUMPS=[['🛣️','Road to Div 1','home','cRoad'],['🏅','Medals','trophies','Milestone medals'],['📈','Ratings','ratings',''],['🔮','What-if sim','sim',''],['📜','Records','trophies','Single-game records'],['🎲','Weekly games','home','cWeekly'],['😈','Hall of Shame','shame',''],['⚔️','Rivals','rivals',''],['🥅','Goalie corner','players','cGCorner|astroneer_gumbo']];
+/* go to a tab, then scroll to a card (by id) or a heading (by its text) */
+function goTo(route,to){let sel=null;to=to||'';const [tgt,psel]=to.split('|');if(psel){S.sel=psel;S.pmode='player'}
+  const find=()=>{if(!tgt)return null;const byId=document.getElementById(tgt);if(byId)return byId;return [...document.querySelectorAll('#view h2')].find(h=>h.textContent.trim().startsWith(tgt))};
+  const go=()=>{const el=find();if(el){const det=el.closest('details:not([open])');if(det)det.open=true;el.scrollIntoView({behavior:FX.rm?'auto':'smooth',block:'start'});const c=el.closest('.card')||el;c.classList.remove('jumpflash');void c.offsetWidth;c.classList.add('jumpflash')}else window.scrollTo(0,0)};
+  if(('#'+route)===location.hash||(route==='home'&&curTab()==='home'&&(!location.hash||location.hash==='#home'))){if(psel)render(true);setTimeout(go,60);return}
+  location.hash='#'+route;setTimeout(go,450)}
 function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.zgrid');if(!z)return h;
   const q=s=>z.querySelector(s),take=s=>{const e=q(s);if(e)e.remove();return e};
   const up=take('.upnext'),pw=take('#cPotw'),kp=take('.zkpi'),dv=take('[aria-label="Current division record"]'),rd=take('#cRoad'),bd=take('#cByDiv'),
@@ -3367,10 +3423,12 @@ function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;
     if(more){const box=more.querySelector('.prose');[lede,stH,st,tk].filter(Boolean).reverse().forEach(e=>more.insertBefore(e,box))}}
   z.innerHTML='';const zone=(cls,...els)=>{const d=document.createElement('div');d.className=cls;els.filter(Boolean).forEach(e=>d.appendChild(e));if(d.children.length)z.appendChild(d)};
   [up,dv].filter(Boolean).forEach(e=>z.appendChild(e));
-  zone('zA',res);zone('zB',pw,coach);zone('zC',mil,stk);zone('zD',pl);zone('zC',gl,snap);zone('zD',wkly);
-  const moreEls=[keys,hot,odds,rd,bd,strip,earl].filter(Boolean);
+  /* jump bar: one tap to the things people kept asking where to find */
+  {const nav=document.createElement('nav');nav.className='jumps';nav.setAttribute('aria-label','Jump to');nav.innerHTML=JUMPS.map(([e,l,r,h])=>`<button class="chip" data-go="${r}"${h?` data-to="${h}"`:''}><span aria-hidden="true">${e}</span> ${l}</button>`).join('');z.appendChild(nav)}
+  zone('zA',res,strip);zone('zB',pw,coach);zone('zC',mil,stk);zone('zD',pl);zone('zC',rd,gl);zone('zD',wkly,snap);
+  const moreEls=[keys,hot,odds,bd,earl].filter(Boolean);
   if(moreEls.length){const m=document.createElement('section');m.className='card hmore';m.id='cMore';
-    m.innerHTML=`<details><summary><span><b>More</b><small>Key numbers, hot take, odds, Road to Div 1, every night</small></span><span class="pill i">Open</span></summary><div class="moregrid"></div></details>`;
+    m.innerHTML=`<details><summary><span><b>More</b><small>Key numbers · Coach's hot take · Next-game odds · Record by division · Every night we've played</small></span><span class="pill i">Open</span></summary><div class="moregrid"></div></details>`;
     const g=m.querySelector('.moregrid');moreEls.forEach(e=>{e.classList.remove('divcard','half','s2','s4');g.appendChild(e)});z.appendChild(m)}
   return t.innerHTML}
 VIEWS.games=withNotes(VIEWS.games,h=>{
@@ -3387,7 +3445,8 @@ S.pmode='player';
 {const _VP=VIEWS.players,_VR=VIEWS.ratings;
  VIEWS.players=()=>{const seg=`<div class="chips" role="group" aria-label="Players view">${[['player','Player'],['ratings','Ratings']].map(([k,l])=>`<button class="chip" data-pmode="${k}" aria-pressed="${S.pmode===k}">${l}</button>`).join('')}</div>`;
   let body=S.pmode==='ratings'?_VR():_VP();
-  if(S.pmode==='player'){const pv=viewP(S.sel),sp=specialsCard(pv);body+=`<div class="grid" style="margin-top:14px">${tradingCard(pv)}${sp||''}${goalieCorner(pv)}</div>`}
+  if(S.pmode==='player'){const pv=viewP(S.sel),sp=specialsCard(pv),gc=goalieCorner(pv);body+=`<div class="grid" style="margin-top:14px">${tradingCard(pv)}${sp||''}</div>`;
+   if(gc){const i=body.indexOf('<h2>Playing style</h2>'),j=i<0?-1:body.lastIndexOf('<section',i);body=j<0?body+gc:body.slice(0,j)+gc.replace('class="card s4"','class="card s4 gcorner"')+body.slice(j)}}
   const ph=(body.match(/^<div class="ph">[\s\S]*?<\/div>/)||[''])[0];
   return `${ph}<div style="margin:0 0 14px">${seg}</div>${stripHead(body)}`};
  delete VIEWS.ratings}
@@ -3430,8 +3489,14 @@ document.addEventListener('click',e=>{
   if(d.sc){S.scope=d.sc;render(true);return}
   if(d.co){S.coachmode=d.co;render(true);return}
   if(d.cm){S.cmode=d.cm;render(true);return}
+  if(d.go){if(t.classList.contains('asklink')){S.officeOpen=false;officeDraw()}goTo(d.go,d.to);return}
   if(d.cl){S.club=d.cl;render(true);return}
   if(d.wk){S.wk=d.wk;render(true);return}
+  if(d.pick){const [b,id,v]=d.pick.split('|');setPick(b,id,v);render(true);return}
+  if(d.sharepicks){const nx=propSheet(null),my=pickStore()[nx.basis]||{};const lines=nx.filter(p=>my[pickId(p)]).map(p=>{const v=my[pickId(p)];return `${p.k==='team'?'Team':first(p.k)}: ${p.yes?`${p.txt} — ${v==='o'?'YES':'NO'}`:`${v==='o'?'OVER':'UNDER'} ${p.pct?p.line.toFixed(1)+'% save %':p.line+' '+p.txt}`}`});
+    const txt=`🎲 My Astroneers picks for next session\n${lines.join('\n')}\n${location.href.split('#')[0]}`;
+    const done=()=>{t.textContent='Copied ✓ paste it in the chat';setTimeout(()=>{t.textContent='📤 Send my picks to the group chat'},2200)};
+    if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{try{navigator.clipboard.writeText(txt).then(done,()=>{})}catch(e){}}return}
   if(d.wkstep){const L=new Set(nightsAsc().map(x=>weekOf(x.key))).size-1;S.wkI=Math.max(0,Math.min(L,(S.wkI==null?L:S.wkI)+Number(d.wkstep)));render(true);return}
   if(d.pm){S.pairm=d.pm;render(true);return}
   if(d.psel){S.sel=d.psel;render(true);return}
