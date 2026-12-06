@@ -1891,19 +1891,34 @@ function streakCard(){const s=streakInfo();if(!s.team)return '';
   const rows=s.pl.map(x=>`<div class="srk"><b><span class="pemi">${PEM[x.p.key]||''}</span> ${esc(first(x.p.key))}</b><div class="stks">${(()=>{const best=x.gl>=2?chip(`${x.gl}-game goal streak <span class="flame" style="--s:${Math.min(1.9,1+x.gl/15).toFixed(2)}">🔥</span>`,x.gl>=3):x.hat===0?chip('Hat trick last game 🎩',true):x.pts>=3?chip(`${x.pts}-game point streak`):x.dry>=3?chip(`${x.dry} games without a goal 🥶`):chip('No streak going');return best})()}</div><div class="stks" hidden>${x.pts?chip(`${x.pts}-game point streak${x.pts>=5?` <span class="flame" style="--s:${Math.min(1.9,1+x.pts/40).toFixed(2)}">🔥</span>`:''}`,x.pts>=5):chip('No active point streak')}${x.gl>=2?chip(`${x.gl}-game goal streak ${x.gl>=3?`<span class="flame" style="--s:${Math.min(1.9,1+x.gl/15).toFixed(2)}">🔥</span>`:'🎯'}`,x.gl>=3):''}${x.dry>=3?chip(`${x.dry} games without a goal 🥶`):''}${x.hat!=null?chip(x.hat===0?'Hat trick last game 🎩':`${x.hat} game${x.hat===1?'':'s'} since a hat trick`):''}${chip(`Best point streak: ${x.best}`)}</div></div>`).join('');
   return `<section class="card" id="cStreaks"><div class="h"><h2>Streaks</h2><span class="pill ${s.team.w?'i':'l'}">Team: ${s.team.k} ${s.team.w?'W':'L'} in a row${s.team.w&&s.team.k>=3?' <span class="flame">🔥</span>':''}</span></div>${rows}<p class="small muted" style="margin:8px 0 0">Team's longest tracked win streak: ${s.team.best}. Streaks count tracked 3v3 games each player skated in.</p></section>`}
 /* hot take: one stat-backed line a day */
-function hotTakes(){const cg=chronoGames();if(!cg.length)return [];const lastN=cg[cg.length-1].key,from=addDays(lastN,-6),wk=cg.filter(g=>g.key>=from),T=[];
+function hotTakes(){const cg=chronoGames();if(!cg.length)return [];const lastN=cg[cg.length-1].key,from=addDays(lastN,-6),wk=cg.filter(g=>g.key>=from);
+  /* one take per kind: when several players fit the same template, only the most extreme one is kept, so "Another one" never repeats a joke with a new name */
+  const K={};const add=(kind,score,text)=>{if(!K[kind]||score>K[kind].score)K[kind]={score,text}};
   const sum=(key,f)=>{let t=0;wk.forEach(g=>g.rows.forEach(r=>{if(r.name===key&&r.position!=='goalie'&&r.skgoals!=null)t+=n(r[f])}));return t};
+  const gpW=key=>wk.filter(g=>g.rows.some(r=>r.name===key&&r.position!=='goalie'&&isActive(r))).length;
   const sk=SK.concat(GK.filter(p=>PALT[p.key])).map(p=>p.key);
-  sk.forEach(a=>sk.forEach(b=>{if(a===b)return;const as=sum(a,'skassists'),sh=sum(b,'skshots');if(as>=5&&as>sh&&sh>0)T.push(`${first(a)} has ${as} assists in the last week. ${first(b)} has ${sh} shots. Somebody shoot the puck.`)}));
-  sk.forEach(k=>{const gv=sum(k,'skgiveaways'),tk=sum(k,'sktakeaways');if(gv>=12&&gv>=2*tk)T.push(`${first(k)} has ${gv} giveaways and ${tk} takeaways over the last week. The other team should be paying him.`)});
+  sk.forEach(a=>sk.forEach(b=>{if(a===b)return;const as=sum(a,'skassists'),sh=sum(b,'skshots');if(as>=5&&as>sh&&sh>0)add('feed',as/sh,`${first(a)} has ${as} assists in the last week. ${first(b)} has ${sh} shots. Somebody shoot the puck.`)}));
+  sk.forEach(k=>{const gv=sum(k,'skgiveaways'),tk=sum(k,'sktakeaways');if(gv>=12&&gv>=2*tk)add('gift',gv/Math.max(1,tk),`${first(k)} has ${gv} giveaways and ${tk} takeaways over the last week. The other team should be paying him.`)});
   sk.forEach(k=>{const o={human:[0,0],ai:[0,0]};MS.forEach(g=>{const t=gameCtx(g).goalie;if(!o[t])return;g.rows.forEach(r=>{if(r.name===k&&r.position!=='goalie'&&r.skshots!=null){o[t][0]+=n(r.skgoals);o[t][1]+=n(r.skshots)}})});
-    if(o.ai[1]>=15&&o.human[1]>=30&&o.human[0]/o.human[1]-o.ai[0]/o.ai[1]>=.1)T.push(`${first(k)} scores on ${Math.round(o.human[0]/o.human[1]*100)}% of shots against real goalies and ${Math.round(o.ai[0]/o.ai[1]*100)}% against the AI. The computer has his number.`)});
+    const d=o.ai[1]&&o.human[1]?o.human[0]/o.human[1]-o.ai[0]/o.ai[1]:0;
+    if(o.ai[1]>=15&&o.human[1]>=30&&d>=.1)add('ai',d,`${first(k)} scores on ${Math.round(o.human[0]/o.human[1]*100)}% of shots against real goalies and ${Math.round(o.ai[0]/o.ai[1]*100)}% against the AI. The computer has his number.`)});
   const b={e:[],l:[]};nightsAsc().forEach(s=>{const o=inOrder(s);if(!o)return;o.forEach((g,i)=>(i<1?b.e:i>=4?b.l:[]).push(g))});const e=tally(b.e),l=tally(b.l);
-  if(e.n>=5&&l.n>=5&&e.w/e.n-l.w/l.n>=.2)T.push(`We're ${recText(e)} in the first game of a night and ${recText(l)} in game 5 or later. Maybe call it a night earlier.`);
-  const one=tally(MS.filter(g=>Math.abs(g.us-g.th)===1&&!g.res.dnf));if(one.n>=6)T.push(`${recText(one)} in one-goal games. ${one.w>one.l?'This team has ice in its veins.':'We need a closer.'}`);
-  const w=MS.filter(g=>g.res.w),dw=w.filter(g=>g.res.dnf).length;if(w.length>=10&&dw/w.length>=.3)T.push(`${Math.round(dw/w.length*100)}% of our wins came from the other team quitting. We are, statistically, very annoying to play against.`);
-  sk.forEach(k=>{const p=P.find(x=>x.key===k),r=p&&p.raw;if(r&&n(r.skpenaltyattempts)>=20)T.push(`${first(k)} is ${n(r.skpenaltyshotgoals)} for ${n(r.skpenaltyattempts)} on penalty shots (${Math.round(n(r.skpenaltyshotgoals)/n(r.skpenaltyattempts)*100)}%). Shootout specialist or just gets fouled a lot? Yes.`)});
-  return T}
+  if(e.n>=5&&l.n>=5&&e.w/e.n-l.w/l.n>=.2)add('late',1,`We're ${recText(e)} in the first game of a night and ${recText(l)} in game 5 or later. Maybe call it a night earlier.`);
+  const one=tally(MS.filter(g=>Math.abs(g.us-g.th)===1&&!g.res.dnf));if(one.n>=6)add('one',1,`${recText(one)} in one-goal games. ${one.w>one.l?'This team has ice in its veins.':'We need a closer.'}`);
+  const w=MS.filter(g=>g.res.w),dw=w.filter(g=>g.res.dnf).length;if(w.length>=10&&dw/w.length>=.3)add('quit',1,`${Math.round(dw/w.length*100)}% of our wins came from the other team quitting. We are, statistically, very annoying to play against.`);
+  sk.forEach(k=>{const p=P.find(x=>x.key===k),r=p&&p.raw;if(r&&n(r.skpenaltyattempts)>=20){const pc=n(r.skpenaltyshotgoals)/n(r.skpenaltyattempts);add('pens',Math.abs(pc-.33),`${first(k)} is ${n(r.skpenaltyshotgoals)} for ${n(r.skpenaltyattempts)} on penalty shots (${Math.round(pc*100)}%). Shootout specialist or just gets fouled a lot? Yes.`)}});
+  /* more kinds, each with one winner */
+  {const h=sk.map(k=>({k,v:sum(k,'skhits'),g:gpW(k)})).filter(x=>x.g>=3).sort((x,y)=>y.v/y.g-x.v/x.g);if(h.length>=2&&h[0].v>=10&&h[0].v/h[0].g>=2*Math.max(.1,h[h.length-1].v/h[h.length-1].g))add('hits',1,`${first(h[0].k)} threw ${h[0].v} hits this week. ${first(h[h.length-1].k)} threw ${h[h.length-1].v}. One of them is playing a different sport.`)}
+  {const sp=sk.map(k=>{const L=skLog(k).slice(-30),sh=L.reduce((t,x)=>t+n(x.r.skshots),0),g=L.reduce((t,x)=>t+n(x.r.skgoals),0);return {k,sh,g,pc:sh?g/sh:0}}).filter(x=>x.sh>=40).sort((x,y)=>y.pc-x.pc);
+    if(sp.length>=2&&sp[0].pc-sp[sp.length-1].pc>=.1)add('sniper',1,`Last 30 games: ${first(sp[0].k)} scores on ${Math.round(sp[0].pc*100)}% of his shots, ${first(sp[sp.length-1].k)} on ${Math.round(sp[sp.length-1].pc*100)}%. I'm not saying who should shoot. I'm saying it with my eyes.`)}
+  {const pm=sk.map(k=>({k,v:sum(k,'skpim'),g:gpW(k)})).sort((x,y)=>y.v-x.v)[0];if(pm&&pm.v>=6)add('box',1,`${first(pm.k)} spent ${pm.v} minutes in the box this week. In 3v3. We might start charging him rent.`)}
+  {const ps=sk.map(k=>{const L=skLog(k).slice(-30),a=L.reduce((t,x)=>t+n(x.r.skpassattempts),0),c=L.reduce((t,x)=>t+n(x.r.skpasses),0);return {k,a,pc:a?c/a:0}}).filter(x=>x.a>=60).sort((x,y)=>x.pc-y.pc);
+    if(ps.length>=2&&ps[ps.length-1].pc-ps[0].pc>=.08)add('pass',1,`${first(ps[ps.length-1].k)} completes ${Math.round(ps[ps.length-1].pc*100)}% of his passes. ${first(ps[0].k)} completes ${Math.round(ps[0].pc*100)}%. The other team appreciates the second one.`)}
+  {const bs=sk.map(k=>({k,v:sum(k,'skbs')})).sort((x,y)=>y.v-x.v)[0];if(bs&&bs.v>=6)add('blocks',1,`${first(bs.k)} blocked ${bs.v} shots this week. Somebody get that man a bag of ice.`)}
+  {const Z=goalieBench().zone,gk=P.find(p=>p.isG);if(Z&&gk&&Z.slotSv!=null&&Z.outSv!=null&&Z.outSv-Z.slotSv>=.25)add('slot',1,`${first(gk.key)} stops ${Math.round(Z.outSv*100)}% from outside and ${Math.round(Z.slotSv*100)}% from the slot. Boys, it's not complicated: keep them outside.`)}
+  {const pos=sk.map(k=>{const L=skLog(k).slice(-20);return {k,v:L.length?L.reduce((t,x)=>t+n(x.r.skpossession),0)/L.length:0,n:L.length}}).filter(x=>x.n>=8&&x.v>0).sort((x,y)=>y.v-x.v);
+    if(pos.length>=2&&pos[0].v>=1.5*pos[pos.length-1].v)add('hog',1,`${first(pos[0].k)} has the puck for ${Math.round(pos[0].v)} seconds a game. ${first(pos[pos.length-1].k)}: ${Math.round(pos[pos.length-1].v)}. Sharing is caring.`)}
+  return Object.values(K).map(x=>x.text)}
 function hotTakeCard(){const T=hotTakes();if(!T.length)return '';const today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});const i=hash(today)%T.length;S.htI=S.htI==null?i:S.htI%T.length;
   return `<section class="card hot" id="cHot"><div class="h"><h2>🌶️ Coach's hot take</h2><button class="chip" data-hotnext="1" aria-label="Another hot take">Another one</button></div><p style="margin:0;font-size:15px;line-height:1.5">"${esc(T[S.htI])}"</p><div class="small muted" style="margin-top:6px">— Coach Finklestein · ${S.htI+1} of ${T.length}</div></section>`}
 /* weekly team goals, set automatically from our own averages */
@@ -3136,7 +3151,7 @@ function buildReport(night){
 }
 window.AST.buildReport=night=>buildReport(night);
 window.AST.potw=()=>potwTable();
-Object.assign(window.AST,{fantasy:()=>fantasy(),bingoWeek:w=>bingoWeek(w),gradeProps:k=>gradeProps(k),propSheet:k=>propSheet(k),propRecord:()=>propRecord(),fpOf:(r,g)=>fpOf(r,g),games:()=>chronoGames()});
+Object.assign(window.AST,{fantasy:()=>fantasy(),bingoWeek:w=>bingoWeek(w),gradeProps:k=>gradeProps(k),propSheet:k=>propSheet(k),propRecord:()=>propRecord(),fpOf:(r,g)=>fpOf(r,g),games:()=>chronoGames(),hotTakes:()=>hotTakes()});
 
 function withAutoReports(){
   const reps=((R&&R.reports)||[]).slice();
