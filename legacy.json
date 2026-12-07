@@ -1,11 +1,11 @@
 {
-  "_howto": "Past titles for the Hall of Fame and record book. Add one entry per game (e.g. NHL 26). Leave a number out if you don't have it. Player keys: astroneer_moose, astroneer_flappy, astroneer_gordy, astroneer_gumbo.",
+  "_howto": "Past titles for the Hall of Fame and record book. One entry per game (e.g. NHL 26). Each past player gets a plaque. Leave a number out if you don't have it. Fields: name, emoji, pos, gp, g, a, hits, tk, gwg (skating); ggp, gw, sv, sh (in net); awards (list); note.",
   "eras": [
     {
       "title": "NHL 26",
       "loaded": false,
       "club": {},
-      "players": {},
+      "players": [],
       "notes": "Waiting on screenshots of the NHL 26 club record and each player's totals."
     }
   ]
