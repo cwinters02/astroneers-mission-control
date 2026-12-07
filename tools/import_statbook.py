@@ -11,7 +11,7 @@ SKATERS_UNUSED = {  # per-player sheets (kept for reference; the master sheet is
     'Gumbo Skater Box Score': ('Gumbo', '🍲'),
     'Girthquake Skater Box Score': ('Girthquake', '🌋'),
 }
-GOALIES = {'Moose Goalie Box Score': 'Moose', 'Gumbo Goalie Box Score': 'Gumbo'}
+GOALIES = {'Moose Goalie Box Score': 'Moose McBroom', 'Gumbo Goalie Box Score': 'Gumbo Slice'}
 
 def num(v):
     if v is None or v == '': return 0
@@ -36,7 +36,7 @@ def main(path):
     wb = openpyxl.load_workbook(path, data_only=True)
     players = {}
     # skaters come from All_Skater_Box_Scores, the sheet the book's Summary totals use
-    NAMES = {'Moose': ('Moose', '🫎'), 'Beef': ('Beef', '🥩'), 'Mappletoes': ('Mappletoes', '🍁'), 'Gumbo': ('Gumbo', '🍲'), 'Girthquake': ('Girthquake', '🌋')}
+    NAMES = {'Moose': ('Moose McBroom', '🫎'), 'Beef': ('Beef Flap', '🥩'), 'Mappletoes': ('Gordy Mapletoes', '🍁'), 'Gumbo': ('Gumbo Slice', '🍲'), 'Girthquake': ('Gary Girthquake', '🌋')}  # NHL 26 names (this year's are different)
     ws = wb['All_Skater_Box_Scores']; h = [str(c or '').strip().lower() for c in next(ws.iter_rows(min_row=1, max_row=1, values_only=True))]
     ix = {k: col(h, *v) for k, v in {'g': ['goals'], 'a': ['assists'], 'hits': ['hits'], 'shots': ['shots'], 'bs': ['blocked shots'],
           'gv': ['giveaways'], 'tk': ['takeaways'], 'passes': ['passes completed', 'passes']}.items()}
