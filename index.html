@@ -2096,7 +2096,11 @@ function awardsFor(st){const ids=new Set(st.games.map(g=>g.id)),acc={};
    {id:'rocket',name:'Rocket Richard',ic:'🚨',d:'Most goals',L:top(a=>a.g,a=>a.gp>0,v=>`${v} G`)},
    {id:'play',name:'Playmaker',ic:'🎯',d:'Most assists',L:top(a=>a.a,a=>a.gp>0,v=>`${v} A`)},
    {id:'selke',name:'Selke',ic:'🧲',d:'Takeaways + interceptions a game (3+ GP)',L:top(a=>(a.tk+a.ic)/a.gp,a=>a.gp>=3,v=>`${f1(v)} a game`)},
-   {id:'vezina',name:'Vezina',ic:'🧤',d:'Best save % (30+ shots)',L:top(a=>a.sv/a.sh,a=>a.sh>=30,v=>`${f1(v*100)}%`)}]}
+   {id:'vezina',name:'Vezina',ic:'🧤',d:'Save % plus workload: the guy who plays most of the games gets the edge (30+ shots)',L:vezina(E)}]}
+/* Vezina: save % pulled toward the team's save % until a goalie has faced ~100 shots, plus up to ±10 for his share of our games in net.
+   50/50 split = no edge; 90/10 = +8 vs −8, so a small-sample save % can't beat the guy carrying the load */
+function vezina(E){const gs=E.filter(([,a])=>a.ggp>0),tg=gs.reduce((t,[,a])=>t+a.ggp,0),tsv=gs.reduce((t,[,a])=>t+a.sv,0),tsh=gs.reduce((t,[,a])=>t+a.sh,0);if(!tsh)return [];const base=tsv/tsh;
+  return gs.filter(([,a])=>a.sh>=30).map(([k,a])=>{const adj=(a.sv+100*base)/(a.sh+100),share=a.ggp/tg,sc=adj*100+20*(share-.5);return {k,sc,v:`${f1(sc)} · ${f1(a.sv/a.sh*100)}% in ${a.ggp} of ${tg} games`}}).sort((x,y)=>y.sc-x.sc).slice(0,3).map(x=>({k:x.k,v:x.v}))}
 function awardsView(){const ss=stints();if(!ss.length)return '<section class="card s4"><div class="empty">No games yet.</div></section>';const cur=ss[ss.length-1],past=ss.slice(0,-1).reverse();
   const race=awardsFor(cur).map(a=>`<div class="award"><div class="aw-h"><span class="aw-ic" aria-hidden="true">${a.ic}</span><div><b>${a.name}</b><small>${esc(a.d)}</small></div></div>${a.L.length?`<ol class="aw-l">${a.L.map((x,i)=>`<li class="${i===0?'lead':''}"><span>${PEM[x.k]||''} ${esc(first(x.k))}</span><b class="num">${esc(x.v)}</b></li>`).join('')}</ol>`:'<div class="small muted">No one qualifies yet</div>'}</div>`).join('');
   const hist=past.map(st=>{const A=awardsFor(st);return `<div class="aw-past"><b>Div ${st.div} · ${recText(tally(st.games))}</b><div class="aw-chips">${A.filter(a=>a.L.length).map(a=>`<span class="stk">${a.ic} ${a.name}: ${esc(first(a.L[0].k))}</span>`).join('')}</div></div>`}).join('');
@@ -3418,7 +3422,7 @@ function buildReport(night){
 }
 window.AST.buildReport=night=>buildReport(night);
 window.AST.potw=()=>potwTable();
-Object.assign(window.AST,{fantasy:()=>fantasy(),bingoWeek:w=>bingoWeek(w),gradeProps:k=>gradeProps(k),propSheet:k=>propSheet(k),propRecord:()=>propRecord(),fpOf:(r,g)=>fpOf(r,g),rcpts:()=>{const o=[];P.forEach(p=>[p,PALT[p.key]].filter(Boolean).forEach(pp=>LADD.filter(L=>pp.isG?L.g:!L.g).forEach(L=>medalReceipts(pp,L).forEach(r=>o.push([pp.key,L.id,n(L.f(pp)),r.step,r.g.key,r.g.opp])))));return o},games:()=>chronoGames(),hotTakes:()=>hotTakes()});
+Object.assign(window.AST,{fantasy:()=>fantasy(),bingoWeek:w=>bingoWeek(w),gradeProps:k=>gradeProps(k),propSheet:k=>propSheet(k),propRecord:()=>propRecord(),fpOf:(r,g)=>fpOf(r,g),rcpts:()=>{const o=[];P.forEach(p=>[p,PALT[p.key]].filter(Boolean).forEach(pp=>LADD.filter(L=>pp.isG?L.g:!L.g).forEach(L=>medalReceipts(pp,L).forEach(r=>o.push([pp.key,L.id,n(L.f(pp)),r.step,r.g.key,r.g.opp])))));return o},games:()=>chronoGames(),hotTakes:()=>hotTakes(),vzRaw:()=>{const st=stints().slice(-1)[0],acc={};st.games.forEach(g=>g.rows.forEach(r=>{if(NICK[r.name]&&r.position==="goalie"&&n(r.glshots)>0){const a=acc[r.name]=acc[r.name]||{sv:0,sh:0,ggp:0};a.sv+=n(r.glsaves);a.sh+=n(r.glshots);a.ggp++}}));return acc}});
 
 function withAutoReports(){
   const reps=((R&&R.reports)||[]).slice();
