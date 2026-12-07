@@ -1,12 +1,4220 @@
 {
-  "_howto": "Past titles for the Hall of Fame and record book. One entry per game (e.g. NHL 26). Each past player gets a plaque. Leave a number out if you don't have it. Fields: name, emoji, pos, gp, g, a, hits, tk, gwg (skating); ggp, gw, sv, sh (in net); awards (list); note.",
-  "eras": [
+ "_howto": "Built by tools/import_statbook.py from the NHL 26 stat book. Re-run it after adding games. Edit names, emoji, pos, awards, note or the hart field by hand if you like.",
+ "eras": [
+  {
+   "title": "NHL 26",
+   "loaded": true,
+   "partial": true,
+   "club": {
+    "bestDiv": 1,
+    "note": "Played for the Division 1 title"
+   },
+   "notes": "From Connor's stat book. It doesn't have every game yet.",
+   "hart": null,
+   "players": [
     {
-      "title": "NHL 26",
-      "loaded": false,
-      "club": {},
-      "players": [],
-      "notes": "Waiting on screenshots of the NHL 26 club record and each player's totals."
+     "name": "Moose",
+     "emoji": "🫎",
+     "games": [
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 7,
+       "shots": 10,
+       "bs": 0,
+       "gv": 6,
+       "tk": 7,
+       "passes": 5
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 3,
+       "shots": 8,
+       "bs": 0,
+       "gv": 14,
+       "tk": 6,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 6,
+       "shots": 14,
+       "bs": 0,
+       "gv": 22,
+       "tk": 9,
+       "passes": 15
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 1,
+       "shots": 0,
+       "bs": 1,
+       "gv": 2,
+       "tk": 1,
+       "passes": 3
+      },
+      {
+       "g": 5,
+       "a": 3,
+       "hits": 3,
+       "shots": 9,
+       "bs": 1,
+       "gv": 20,
+       "tk": 4,
+       "passes": 6
+      },
+      {
+       "g": 5,
+       "a": 1,
+       "hits": 7,
+       "shots": 10,
+       "bs": 0,
+       "gv": 4,
+       "tk": 5,
+       "passes": 8
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 9,
+       "shots": 10,
+       "bs": 1,
+       "gv": 14,
+       "tk": 6,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 3,
+       "hits": 3,
+       "shots": 2,
+       "bs": 0,
+       "gv": 8,
+       "tk": 2,
+       "passes": 3
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 10,
+       "shots": 8,
+       "bs": 1,
+       "gv": 17,
+       "tk": 9,
+       "passes": 5
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 5,
+       "shots": 5,
+       "bs": 1,
+       "gv": 7,
+       "tk": 1,
+       "passes": 11
+      },
+      {
+       "g": 3,
+       "a": 5,
+       "hits": 10,
+       "shots": 10,
+       "bs": 1,
+       "gv": 9,
+       "tk": 7,
+       "passes": 9
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 9,
+       "shots": 5,
+       "bs": 2,
+       "gv": 4,
+       "tk": 2,
+       "passes": 9
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 0,
+       "shots": 1,
+       "bs": 0,
+       "gv": 2,
+       "tk": 1,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 9,
+       "shots": 12,
+       "bs": 0,
+       "gv": 14,
+       "tk": 8,
+       "passes": 9
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 6,
+       "shots": 13,
+       "bs": 0,
+       "gv": 6,
+       "tk": 3,
+       "passes": 9
+      },
+      {
+       "g": 2,
+       "a": 4,
+       "hits": 12,
+       "shots": 18,
+       "bs": 2,
+       "gv": 12,
+       "tk": 6,
+       "passes": 14
+      },
+      {
+       "g": 3,
+       "a": 4,
+       "hits": 6,
+       "shots": 8,
+       "bs": 1,
+       "gv": 14,
+       "tk": 3,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 8,
+       "shots": 4,
+       "bs": 0,
+       "gv": 10,
+       "tk": 1,
+       "passes": 4
+      },
+      {
+       "g": 3,
+       "a": 5,
+       "hits": 0,
+       "shots": 10,
+       "bs": 0,
+       "gv": 10,
+       "tk": 4,
+       "passes": 13
+      },
+      {
+       "g": 4,
+       "a": 1,
+       "hits": 0,
+       "shots": 6,
+       "bs": 0,
+       "gv": 5,
+       "tk": 2,
+       "passes": 4
+      },
+      {
+       "g": 3,
+       "a": 7,
+       "hits": 4,
+       "shots": 8,
+       "bs": 0,
+       "gv": 11,
+       "tk": 4,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 2,
+       "shots": 3,
+       "bs": 1,
+       "gv": 15,
+       "tk": 4,
+       "passes": 9
+      },
+      {
+       "g": 4,
+       "a": 2,
+       "hits": 4,
+       "shots": 14,
+       "bs": 1,
+       "gv": 8,
+       "tk": 3,
+       "passes": 8
+      },
+      {
+       "g": 1,
+       "a": 4,
+       "hits": 5,
+       "shots": 2,
+       "bs": 1,
+       "gv": 11,
+       "tk": 6,
+       "passes": 12
+      },
+      {
+       "g": 3,
+       "a": 3,
+       "hits": 5,
+       "shots": 9,
+       "bs": 0,
+       "gv": 9,
+       "tk": 3,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 3,
+       "shots": 2,
+       "bs": 0,
+       "gv": 4,
+       "tk": 0,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 0,
+       "shots": 2,
+       "bs": 0,
+       "gv": 2,
+       "tk": 1,
+       "passes": 5
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 6,
+       "shots": 8,
+       "bs": 1,
+       "gv": 10,
+       "tk": 2,
+       "passes": 13
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 2,
+       "shots": 6,
+       "bs": 0,
+       "gv": 5,
+       "tk": 1,
+       "passes": 5
+      },
+      {
+       "g": 6,
+       "a": 2,
+       "hits": 13,
+       "shots": 10,
+       "bs": 0,
+       "gv": 2,
+       "tk": 2,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 5,
+       "shots": 7,
+       "bs": 0,
+       "gv": 14,
+       "tk": 5,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 8,
+       "shots": 7,
+       "bs": 3,
+       "gv": 9,
+       "tk": 5,
+       "passes": 7
+      },
+      {
+       "g": 3,
+       "a": 3,
+       "hits": 6,
+       "shots": 5,
+       "bs": 1,
+       "gv": 6,
+       "tk": 0,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 10,
+       "shots": 7,
+       "bs": 1,
+       "gv": 13,
+       "tk": 4,
+       "passes": 5
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 4,
+       "shots": 6,
+       "bs": 2,
+       "gv": 8,
+       "tk": 7,
+       "passes": 8
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 5,
+       "shots": 2,
+       "bs": 0,
+       "gv": 8,
+       "tk": 4,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 5,
+       "shots": 9,
+       "bs": 0,
+       "gv": 7,
+       "tk": 5,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 0,
+       "shots": 10,
+       "bs": 2,
+       "gv": 7,
+       "tk": 2,
+       "passes": 13
+      },
+      {
+       "g": 3,
+       "a": 0,
+       "hits": 7,
+       "shots": 11,
+       "bs": 0,
+       "gv": 15,
+       "tk": 5,
+       "passes": 13
+      },
+      {
+       "g": 2,
+       "a": 6,
+       "hits": 1,
+       "shots": 5,
+       "bs": 0,
+       "gv": 11,
+       "tk": 2,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 4,
+       "hits": 4,
+       "shots": 6,
+       "bs": 1,
+       "gv": 12,
+       "tk": 5,
+       "passes": 13
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 7,
+       "shots": 13,
+       "bs": 0,
+       "gv": 7,
+       "tk": 8,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 17,
+       "shots": 8,
+       "bs": 1,
+       "gv": 11,
+       "tk": 3,
+       "passes": 20
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 5,
+       "shots": 0,
+       "bs": 0,
+       "gv": 4,
+       "tk": 1,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 7,
+       "shots": 2,
+       "bs": 1,
+       "gv": 0,
+       "tk": 0,
+       "passes": 1
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 6,
+       "shots": 6,
+       "bs": 1,
+       "gv": 14,
+       "tk": 4,
+       "passes": 9
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 4,
+       "shots": 9,
+       "bs": 1,
+       "gv": 5,
+       "tk": 0,
+       "passes": 4
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 4,
+       "shots": 8,
+       "bs": 0,
+       "gv": 10,
+       "tk": 3,
+       "passes": 8
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 6,
+       "shots": 7,
+       "bs": 0,
+       "gv": 6,
+       "tk": 1,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 6,
+       "shots": 4,
+       "bs": 1,
+       "gv": 10,
+       "tk": 1,
+       "passes": 10
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 13,
+       "shots": 1,
+       "bs": 2,
+       "gv": 8,
+       "tk": 1,
+       "passes": 8
+      },
+      {
+       "g": 2,
+       "a": 3,
+       "hits": 22,
+       "shots": 14,
+       "bs": 0,
+       "gv": 3,
+       "tk": 3,
+       "passes": 4
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 16,
+       "shots": 5,
+       "bs": 2,
+       "gv": 14,
+       "tk": 6,
+       "passes": 10
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 6,
+       "shots": 10,
+       "bs": 1,
+       "gv": 9,
+       "tk": 3,
+       "passes": 7
+      },
+      {
+       "g": 4,
+       "a": 1,
+       "hits": 13,
+       "shots": 8,
+       "bs": 1,
+       "gv": 11,
+       "tk": 5,
+       "passes": 3
+      },
+      {
+       "g": 5,
+       "a": 0,
+       "hits": 8,
+       "shots": 8,
+       "bs": 0,
+       "gv": 7,
+       "tk": 2,
+       "passes": 5
+      },
+      {
+       "g": 6,
+       "a": 1,
+       "hits": 4,
+       "shots": 10,
+       "bs": 0,
+       "gv": 10,
+       "tk": 6,
+       "passes": 6
+      },
+      {
+       "g": 3,
+       "a": 0,
+       "hits": 4,
+       "shots": 8,
+       "bs": 2,
+       "gv": 15,
+       "tk": 4,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 3,
+       "shots": 1,
+       "bs": 3,
+       "gv": 0,
+       "tk": 1,
+       "passes": 1
+      },
+      {
+       "g": 4,
+       "a": 0,
+       "hits": 3,
+       "shots": 8,
+       "bs": 1,
+       "gv": 11,
+       "tk": 8,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 2,
+       "shots": 1,
+       "bs": 0,
+       "gv": 4,
+       "tk": 1,
+       "passes": 1
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 7,
+       "shots": 3,
+       "bs": 1,
+       "gv": 11,
+       "tk": 2,
+       "passes": 8
+      },
+      {
+       "g": 4,
+       "a": 2,
+       "hits": 2,
+       "shots": 9,
+       "bs": 0,
+       "gv": 4,
+       "tk": 0,
+       "passes": 6
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 1,
+       "shots": 13,
+       "bs": 1,
+       "gv": 2,
+       "tk": 1,
+       "passes": 11
+      },
+      {
+       "g": 4,
+       "a": 2,
+       "hits": 3,
+       "shots": 16,
+       "bs": 0,
+       "gv": 7,
+       "tk": 1,
+       "passes": 13
+      },
+      {
+       "g": 3,
+       "a": 0,
+       "hits": 6,
+       "shots": 10,
+       "bs": 0,
+       "gv": 6,
+       "tk": 4,
+       "passes": 4
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 3,
+       "shots": 14,
+       "bs": 0,
+       "gv": 6,
+       "tk": 3,
+       "passes": 11
+      },
+      {
+       "g": 1,
+       "a": 6,
+       "hits": 6,
+       "shots": 9,
+       "bs": 1,
+       "gv": 10,
+       "tk": 2,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 10,
+       "shots": 5,
+       "bs": 0,
+       "gv": 14,
+       "tk": 5,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 8,
+       "shots": 4,
+       "bs": 1,
+       "gv": 3,
+       "tk": 1,
+       "passes": 4
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 1,
+       "shots": 1,
+       "bs": 0,
+       "gv": 0,
+       "tk": 1,
+       "passes": 2
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 0,
+       "shots": 4,
+       "bs": 0,
+       "gv": 6,
+       "tk": 1,
+       "passes": 2
+      },
+      {
+       "g": 4,
+       "a": 3,
+       "hits": 4,
+       "shots": 12,
+       "bs": 1,
+       "gv": 10,
+       "tk": 2,
+       "passes": 13
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 3,
+       "shots": 13,
+       "bs": 1,
+       "gv": 6,
+       "tk": 7,
+       "passes": 12
+      },
+      {
+       "g": 4,
+       "a": 1,
+       "hits": 2,
+       "shots": 6,
+       "bs": 0,
+       "gv": 7,
+       "tk": 2,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 4,
+       "shots": 12,
+       "bs": 0,
+       "gv": 15,
+       "tk": 2,
+       "passes": 3
+      },
+      {
+       "g": 4,
+       "a": 0,
+       "hits": 3,
+       "shots": 10,
+       "bs": 1,
+       "gv": 17,
+       "tk": 3,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 2,
+       "shots": 9,
+       "bs": 0,
+       "gv": 6,
+       "tk": 5,
+       "passes": 7
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 6,
+       "shots": 9,
+       "bs": 0,
+       "gv": 8,
+       "tk": 5,
+       "passes": 11
+      },
+      {
+       "g": 5,
+       "a": 1,
+       "hits": 1,
+       "shots": 10,
+       "bs": 0,
+       "gv": 6,
+       "tk": 5,
+       "passes": 4
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 5,
+       "shots": 5,
+       "bs": 1,
+       "gv": 16,
+       "tk": 2,
+       "passes": 10
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 2,
+       "shots": 4,
+       "bs": 0,
+       "gv": 11,
+       "tk": 3,
+       "passes": 9
+      },
+      {
+       "g": 5,
+       "a": 1,
+       "hits": 3,
+       "shots": 9,
+       "bs": 1,
+       "gv": 14,
+       "tk": 3,
+       "passes": 11
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 10,
+       "shots": 16,
+       "bs": 1,
+       "gv": 12,
+       "tk": 4,
+       "passes": 19
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 1,
+       "shots": 0,
+       "bs": 0,
+       "gv": 2,
+       "tk": 0,
+       "passes": 2
+      },
+      {
+       "g": 2,
+       "a": 3,
+       "hits": 5,
+       "shots": 5,
+       "bs": 2,
+       "gv": 12,
+       "tk": 3,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 8,
+       "shots": 9,
+       "bs": 0,
+       "gv": 16,
+       "tk": 2,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 13,
+       "shots": 7,
+       "bs": 0,
+       "gv": 14,
+       "tk": 3,
+       "passes": 2
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 7,
+       "shots": 8,
+       "bs": 0,
+       "gv": 12,
+       "tk": 4,
+       "passes": 14
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 8,
+       "shots": 7,
+       "bs": 0,
+       "gv": 10,
+       "tk": 3,
+       "passes": 7
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 3,
+       "shots": 4,
+       "bs": 1,
+       "gv": 5,
+       "tk": 1,
+       "passes": 8
+      },
+      {
+       "g": 6,
+       "a": 0,
+       "hits": 8,
+       "shots": 12,
+       "bs": 0,
+       "gv": 6,
+       "tk": 4,
+       "passes": 10
+      },
+      {
+       "g": 6,
+       "a": 2,
+       "hits": 3,
+       "shots": 8,
+       "bs": 0,
+       "gv": 6,
+       "tk": 4,
+       "passes": 12
+      },
+      {
+       "g": 3,
+       "a": 3,
+       "hits": 7,
+       "shots": 8,
+       "bs": 1,
+       "gv": 9,
+       "tk": 2,
+       "passes": 6
+      },
+      {
+       "g": 3,
+       "a": 3,
+       "hits": 9,
+       "shots": 6,
+       "bs": 0,
+       "gv": 10,
+       "tk": 1,
+       "passes": 12
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 2,
+       "shots": 1,
+       "bs": 1,
+       "gv": 1,
+       "tk": 3,
+       "passes": 5
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 8,
+       "shots": 6,
+       "bs": 0,
+       "gv": 12,
+       "tk": 4,
+       "passes": 8
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 1,
+       "shots": 6,
+       "bs": 0,
+       "gv": 4,
+       "tk": 0,
+       "passes": 1
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 11,
+       "shots": 3,
+       "bs": 1,
+       "gv": 15,
+       "tk": 6,
+       "passes": 10
+      }
+     ],
+     "gp": 99,
+     "g": 217,
+     "a": 165,
+     "hits": 555,
+     "shots": 726,
+     "bs": 58,
+     "gv": 877,
+     "tk": 322,
+     "passes": 747,
+     "ggames": [
+      {
+       "sv": 11,
+       "ga": 0,
+       "w": true,
+       "otl": false,
+       "brk": 1,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 14,
+       "ga": 9,
+       "w": false,
+       "otl": false,
+       "brk": 1,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 23,
+       "ga": 3,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 18,
+       "ga": 4,
+       "w": false,
+       "otl": true,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 11,
+       "ga": 8,
+       "w": false,
+       "otl": true,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 10,
+       "ga": 2,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 14,
+       "ga": 3,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 15,
+       "ga": 3,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 12,
+       "ga": 6,
+       "w": false,
+       "otl": false,
+       "brk": 1,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 17,
+       "ga": 4,
+       "w": true,
+       "otl": false,
+       "brk": 1,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 7,
+       "ga": 0,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 15,
+       "ga": 4,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 14,
+       "ga": 4,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 10,
+       "ga": 3,
+       "w": true,
+       "otl": false,
+       "brk": 1,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 5,
+       "ga": 5,
+       "w": false,
+       "otl": false,
+       "brk": 2,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 4,
+       "ga": 1,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 19,
+       "ga": 5,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 25,
+       "ga": 3,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": "DIV 1 Title Game"
+      },
+      {
+       "sv": 12,
+       "ga": 3,
+       "w": true,
+       "otl": false,
+       "brk": 1,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 19,
+       "ga": 13,
+       "w": false,
+       "otl": false,
+       "brk": 3,
+       "brksv": 1,
+       "note": ""
+      }
+     ],
+     "ggp": 20,
+     "gw": 14,
+     "gotl": 2,
+     "sv": 275,
+     "ga": 83,
+     "sh": 358,
+     "brk": 11,
+     "brksv": 6
+    },
+    {
+     "name": "Gumbo",
+     "emoji": "🍲",
+     "games": [
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 2,
+       "shots": 4,
+       "bs": 1,
+       "gv": 4,
+       "tk": 0,
+       "passes": 4
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 3,
+       "shots": 5,
+       "bs": 0,
+       "gv": 10,
+       "tk": 2,
+       "passes": 8
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 3,
+       "shots": 6,
+       "bs": 2,
+       "gv": 9,
+       "tk": 6,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 2,
+       "shots": 8,
+       "bs": 0,
+       "gv": 15,
+       "tk": 8,
+       "passes": 11
+      },
+      {
+       "g": 4,
+       "a": 2,
+       "hits": 3,
+       "shots": 6,
+       "bs": 0,
+       "gv": 17,
+       "tk": 6,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 6,
+       "shots": 6,
+       "bs": 2,
+       "gv": 7,
+       "tk": 6,
+       "passes": 9
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 2,
+       "shots": 5,
+       "bs": 0,
+       "gv": 6,
+       "tk": 0,
+       "passes": 3
+      },
+      {
+       "g": 4,
+       "a": 2,
+       "hits": 8,
+       "shots": 8,
+       "bs": 1,
+       "gv": 13,
+       "tk": 4,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 3,
+       "shots": 5,
+       "bs": 1,
+       "gv": 11,
+       "tk": 3,
+       "passes": 8
+      },
+      {
+       "g": 3,
+       "a": 4,
+       "hits": 5,
+       "shots": 3,
+       "bs": 2,
+       "gv": 14,
+       "tk": 3,
+       "passes": 8
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 2,
+       "shots": 4,
+       "bs": 0,
+       "gv": 11,
+       "tk": 3,
+       "passes": 7
+      },
+      {
+       "g": 0,
+       "a": 3,
+       "hits": 5,
+       "shots": 2,
+       "bs": 0,
+       "gv": 10,
+       "tk": 1,
+       "passes": 6
+      },
+      {
+       "g": 3,
+       "a": 3,
+       "hits": 4,
+       "shots": 14,
+       "bs": 2,
+       "gv": 18,
+       "tk": 5,
+       "passes": 4
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 2,
+       "shots": 12,
+       "bs": 0,
+       "gv": 14,
+       "tk": 3,
+       "passes": 4
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 6,
+       "shots": 6,
+       "bs": 0,
+       "gv": 6,
+       "tk": 3,
+       "passes": 4
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 1,
+       "shots": 3,
+       "bs": 1,
+       "gv": 5,
+       "tk": 1,
+       "passes": 0
+      },
+      {
+       "g": 2,
+       "a": 3,
+       "hits": 2,
+       "shots": 4,
+       "bs": 2,
+       "gv": 6,
+       "tk": 1,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 2,
+       "shots": 2,
+       "bs": 1,
+       "gv": 17,
+       "tk": 3,
+       "passes": 7
+      },
+      {
+       "g": 2,
+       "a": 3,
+       "hits": 11,
+       "shots": 2,
+       "bs": 0,
+       "gv": 12,
+       "tk": 6,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 3,
+       "shots": 5,
+       "bs": 0,
+       "gv": 10,
+       "tk": 3,
+       "passes": 8
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 9,
+       "shots": 8,
+       "bs": 0,
+       "gv": 6,
+       "tk": 0,
+       "passes": 7
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 7,
+       "shots": 12,
+       "bs": 1,
+       "gv": 10,
+       "tk": 3,
+       "passes": 7
+      },
+      {
+       "g": 3,
+       "a": 0,
+       "hits": 7,
+       "shots": 8,
+       "bs": 2,
+       "gv": 12,
+       "tk": 4,
+       "passes": 8
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 4,
+       "shots": 6,
+       "bs": 1,
+       "gv": 2,
+       "tk": 2,
+       "passes": 5
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 4,
+       "shots": 2,
+       "bs": 2,
+       "gv": 16,
+       "tk": 4,
+       "passes": 2
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 4,
+       "shots": 5,
+       "bs": 2,
+       "gv": 21,
+       "tk": 2,
+       "passes": 12
+      },
+      {
+       "g": 5,
+       "a": 2,
+       "hits": 11,
+       "shots": 6,
+       "bs": 0,
+       "gv": 12,
+       "tk": 7,
+       "passes": 8
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 0,
+       "shots": 2,
+       "bs": 0,
+       "gv": 0,
+       "tk": 0,
+       "passes": 4
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 1,
+       "shots": 0,
+       "bs": 0,
+       "gv": 2,
+       "tk": 0,
+       "passes": 0
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 1,
+       "shots": 4,
+       "bs": 1,
+       "gv": 10,
+       "tk": 2,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 3,
+       "shots": 3,
+       "bs": 0,
+       "gv": 7,
+       "tk": 2,
+       "passes": 3
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 4,
+       "shots": 3,
+       "bs": 0,
+       "gv": 4,
+       "tk": 2,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 4,
+       "shots": 5,
+       "bs": 0,
+       "gv": 0,
+       "tk": 0,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 2,
+       "shots": 1,
+       "bs": 1,
+       "gv": 8,
+       "tk": 1,
+       "passes": 2
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 10,
+       "shots": 7,
+       "bs": 0,
+       "gv": 10,
+       "tk": 8,
+       "passes": 10
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 5,
+       "shots": 3,
+       "bs": 2,
+       "gv": 4,
+       "tk": 6,
+       "passes": 10
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 3,
+       "shots": 3,
+       "bs": 1,
+       "gv": 7,
+       "tk": 4,
+       "passes": 9
+      },
+      {
+       "g": 2,
+       "a": 4,
+       "hits": 2,
+       "shots": 7,
+       "bs": 0,
+       "gv": 7,
+       "tk": 2,
+       "passes": 11
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 14,
+       "shots": 4,
+       "bs": 1,
+       "gv": 6,
+       "tk": 4,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 3,
+       "shots": 1,
+       "bs": 0,
+       "gv": 14,
+       "tk": 2,
+       "passes": 7
+      },
+      {
+       "g": 3,
+       "a": 0,
+       "hits": 2,
+       "shots": 7,
+       "bs": 1,
+       "gv": 12,
+       "tk": 3,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 5,
+       "shots": 2,
+       "bs": 1,
+       "gv": 8,
+       "tk": 5,
+       "passes": 11
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 2,
+       "shots": 8,
+       "bs": 1,
+       "gv": 1,
+       "tk": 1,
+       "passes": 15
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 7,
+       "shots": 6,
+       "bs": 1,
+       "gv": 7,
+       "tk": 6,
+       "passes": 11
+      },
+      {
+       "g": 3,
+       "a": 4,
+       "hits": 5,
+       "shots": 5,
+       "bs": 0,
+       "gv": 10,
+       "tk": 3,
+       "passes": 7
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 17,
+       "shots": 5,
+       "bs": 0,
+       "gv": 12,
+       "tk": 0,
+       "passes": 8
+      },
+      {
+       "g": 4,
+       "a": 0,
+       "hits": 6,
+       "shots": 7,
+       "bs": 1,
+       "gv": 12,
+       "tk": 2,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 8,
+       "shots": 9,
+       "bs": 0,
+       "gv": 20,
+       "tk": 6,
+       "passes": 12
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 5,
+       "shots": 1,
+       "bs": 0,
+       "gv": 8,
+       "tk": 4,
+       "passes": 5
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 3,
+       "shots": 3,
+       "bs": 0,
+       "gv": 4,
+       "tk": 2,
+       "passes": 3
+      },
+      {
+       "g": 3,
+       "a": 0,
+       "hits": 6,
+       "shots": 7,
+       "bs": 1,
+       "gv": 8,
+       "tk": 6,
+       "passes": 7
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 0,
+       "shots": 1,
+       "bs": 1,
+       "gv": 4,
+       "tk": 1,
+       "passes": 5
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 1,
+       "shots": 4,
+       "bs": 0,
+       "gv": 13,
+       "tk": 4,
+       "passes": 11
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 3,
+       "shots": 5,
+       "bs": 0,
+       "gv": 6,
+       "tk": 5,
+       "passes": 8
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 6,
+       "shots": 4,
+       "bs": 0,
+       "gv": 0,
+       "tk": 3,
+       "passes": 3
+      },
+      {
+       "g": 4,
+       "a": 1,
+       "hits": 5,
+       "shots": 8,
+       "bs": 0,
+       "gv": 3,
+       "tk": 7,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 9,
+       "shots": 5,
+       "bs": 0,
+       "gv": 10,
+       "tk": 0,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 4,
+       "hits": 5,
+       "shots": 9,
+       "bs": 0,
+       "gv": 10,
+       "tk": 4,
+       "passes": 11
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 7,
+       "shots": 10,
+       "bs": 0,
+       "gv": 8,
+       "tk": 6,
+       "passes": 4
+      },
+      {
+       "g": 4,
+       "a": 1,
+       "hits": 5,
+       "shots": 9,
+       "bs": 0,
+       "gv": 6,
+       "tk": 5,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 4,
+       "hits": 4,
+       "shots": 10,
+       "bs": 0,
+       "gv": 6,
+       "tk": 4,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 1,
+       "shots": 5,
+       "bs": 0,
+       "gv": 4,
+       "tk": 5,
+       "passes": 7
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 0,
+       "shots": 2,
+       "bs": 1,
+       "gv": 2,
+       "tk": 2,
+       "passes": 1
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 3,
+       "shots": 6,
+       "bs": 0,
+       "gv": 4,
+       "tk": 7,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 0,
+       "shots": 0,
+       "bs": 1,
+       "gv": 0,
+       "tk": 0,
+       "passes": 0
+      },
+      {
+       "g": 0,
+       "a": 3,
+       "hits": 17,
+       "shots": 6,
+       "bs": 0,
+       "gv": 8,
+       "tk": 2,
+       "passes": 14
+      },
+      {
+       "g": 4,
+       "a": 2,
+       "hits": 4,
+       "shots": 10,
+       "bs": 0,
+       "gv": 7,
+       "tk": 3,
+       "passes": 8
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 8,
+       "shots": 3,
+       "bs": 0,
+       "gv": 16,
+       "tk": 4,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 3,
+       "shots": 5,
+       "bs": 0,
+       "gv": 6,
+       "tk": 3,
+       "passes": 8
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 3,
+       "shots": 2,
+       "bs": 0,
+       "gv": 5,
+       "tk": 2,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 7,
+       "shots": 4,
+       "bs": 1,
+       "gv": 6,
+       "tk": 6,
+       "passes": 18
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 5,
+       "shots": 7,
+       "bs": 1,
+       "gv": 6,
+       "tk": 0,
+       "passes": 6
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 9,
+       "shots": 6,
+       "bs": 0,
+       "gv": 14,
+       "tk": 4,
+       "passes": 15
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 2,
+       "shots": 0,
+       "bs": 0,
+       "gv": 4,
+       "tk": 1,
+       "passes": 3
+      },
+      {
+       "g": 1,
+       "a": 4,
+       "hits": 3,
+       "shots": 3,
+       "bs": 0,
+       "gv": 13,
+       "tk": 1,
+       "passes": 13
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 6,
+       "shots": 10,
+       "bs": 1,
+       "gv": 6,
+       "tk": 3,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 5,
+       "shots": 5,
+       "bs": 1,
+       "gv": 9,
+       "tk": 2,
+       "passes": 3
+      },
+      {
+       "g": 3,
+       "a": 0,
+       "hits": 3,
+       "shots": 14,
+       "bs": 1,
+       "gv": 13,
+       "tk": 5,
+       "passes": 3
+      },
+      {
+       "g": 1,
+       "a": 6,
+       "hits": 2,
+       "shots": 6,
+       "bs": 0,
+       "gv": 16,
+       "tk": 8,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 3,
+       "shots": 7,
+       "bs": 0,
+       "gv": 4,
+       "tk": 0,
+       "passes": 5
+      },
+      {
+       "g": 4,
+       "a": 1,
+       "hits": 4,
+       "shots": 6,
+       "bs": 0,
+       "gv": 12,
+       "tk": 3,
+       "passes": 6
+      },
+      {
+       "g": 4,
+       "a": 1,
+       "hits": 11,
+       "shots": 8,
+       "bs": 0,
+       "gv": 10,
+       "tk": 4,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 5,
+       "shots": 2,
+       "bs": 0,
+       "gv": 2,
+       "tk": 0,
+       "passes": 4
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 11,
+       "shots": 10,
+       "bs": 1,
+       "gv": 3,
+       "tk": 4,
+       "passes": 7
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 2,
+       "shots": 4,
+       "bs": 1,
+       "gv": 6,
+       "tk": 2,
+       "passes": 7
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 9,
+       "shots": 8,
+       "bs": 0,
+       "gv": 8,
+       "tk": 3,
+       "passes": 4
+      }
+     ],
+     "gp": 86,
+     "g": 149,
+     "a": 136,
+     "hits": 410,
+     "shots": 464,
+     "bs": 45,
+     "gv": 725,
+     "tk": 273,
+     "passes": 582,
+     "ggames": [
+      {
+       "sv": 8,
+       "ga": 4,
+       "w": false,
+       "otl": false,
+       "brk": 1,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 5,
+       "ga": 6,
+       "w": false,
+       "otl": false,
+       "brk": 3,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 12,
+       "ga": 4,
+       "w": false,
+       "otl": true,
+       "brk": 1,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 3,
+       "ga": 5,
+       "w": false,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 7,
+       "ga": 1,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 12,
+       "ga": 3,
+       "w": true,
+       "otl": false,
+       "brk": 1,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 3,
+       "ga": 5,
+       "w": false,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 3,
+       "ga": 2,
+       "w": true,
+       "otl": false,
+       "brk": 2,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 9,
+       "ga": 6,
+       "w": false,
+       "otl": true,
+       "brk": 1,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 16,
+       "ga": 7,
+       "w": false,
+       "otl": false,
+       "brk": 3,
+       "brksv": 3,
+       "note": ""
+      },
+      {
+       "sv": 7,
+       "ga": 1,
+       "w": true,
+       "otl": false,
+       "brk": 2,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 0,
+       "ga": 0,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 8,
+       "ga": 5,
+       "w": false,
+       "otl": false,
+       "brk": 1,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 14,
+       "ga": 3,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 15,
+       "ga": 5,
+       "w": true,
+       "otl": false,
+       "brk": 1,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 10,
+       "ga": 4,
+       "w": true,
+       "otl": false,
+       "brk": 1,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 10,
+       "ga": 10,
+       "w": false,
+       "otl": false,
+       "brk": 2,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 7,
+       "ga": 3,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 3,
+       "ga": 1,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 9,
+       "ga": 2,
+       "w": true,
+       "otl": false,
+       "brk": 2,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 7,
+       "ga": 5,
+       "w": false,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 0,
+       "ga": 0,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 5,
+       "ga": 3,
+       "w": true,
+       "otl": false,
+       "brk": 1,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 6,
+       "ga": 3,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 5,
+       "ga": 1,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 12,
+       "ga": 5,
+       "w": false,
+       "otl": false,
+       "brk": 2,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 14,
+       "ga": 5,
+       "w": false,
+       "otl": false,
+       "brk": 1,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 8,
+       "ga": 1,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 15,
+       "ga": 4,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 6,
+       "ga": 1,
+       "w": true,
+       "otl": false,
+       "brk": 0,
+       "brksv": 0,
+       "note": ""
+      },
+      {
+       "sv": 14,
+       "ga": 3,
+       "w": true,
+       "otl": false,
+       "brk": 2,
+       "brksv": 2,
+       "note": ""
+      },
+      {
+       "sv": 12,
+       "ga": 7,
+       "w": false,
+       "otl": false,
+       "brk": 1,
+       "brksv": 1,
+       "note": ""
+      },
+      {
+       "sv": 15,
+       "ga": 3,
+       "w": false,
+       "otl": false,
+       "brk": 2,
+       "brksv": 1,
+       "note": ""
+      }
+     ],
+     "ggp": 33,
+     "gw": 19,
+     "gotl": 2,
+     "sv": 280,
+     "ga": 118,
+     "sh": 398,
+     "brk": 30,
+     "brksv": 15
+    },
+    {
+     "name": "Beef",
+     "emoji": "🥩",
+     "games": [
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 7,
+       "shots": 4,
+       "bs": 0,
+       "gv": 2,
+       "tk": 2,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 5,
+       "shots": 3,
+       "bs": 0,
+       "gv": 5,
+       "tk": 1,
+       "passes": 10
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 3,
+       "shots": 2,
+       "bs": 2,
+       "gv": 4,
+       "tk": 2,
+       "passes": 10
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 1,
+       "shots": 3,
+       "bs": 0,
+       "gv": 2,
+       "tk": 5,
+       "passes": 18
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 1,
+       "shots": 7,
+       "bs": 1,
+       "gv": 8,
+       "tk": 5,
+       "passes": 16
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 0,
+       "shots": 1,
+       "bs": 0,
+       "gv": 0,
+       "tk": 0,
+       "passes": 0
+      },
+      {
+       "g": 0,
+       "a": 5,
+       "hits": 4,
+       "shots": 2,
+       "bs": 0,
+       "gv": 2,
+       "tk": 2,
+       "passes": 7
+      },
+      {
+       "g": 3,
+       "a": 0,
+       "hits": 6,
+       "shots": 2,
+       "bs": 0,
+       "gv": 8,
+       "tk": 2,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 8,
+       "shots": 3,
+       "bs": 1,
+       "gv": 5,
+       "tk": 6,
+       "passes": 10
+      },
+      {
+       "g": 6,
+       "a": 0,
+       "hits": 1,
+       "shots": 8,
+       "bs": 1,
+       "gv": 0,
+       "tk": 3,
+       "passes": 2
+      },
+      {
+       "g": 2,
+       "a": 3,
+       "hits": 3,
+       "shots": 6,
+       "bs": 0,
+       "gv": 6,
+       "tk": 5,
+       "passes": 9
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 4,
+       "shots": 7,
+       "bs": 0,
+       "gv": 9,
+       "tk": 5,
+       "passes": 14
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 0,
+       "shots": 7,
+       "bs": 0,
+       "gv": 0,
+       "tk": 2,
+       "passes": 8
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 4,
+       "shots": 6,
+       "bs": 1,
+       "gv": 2,
+       "tk": 6,
+       "passes": 17
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 4,
+       "shots": 7,
+       "bs": 0,
+       "gv": 8,
+       "tk": 3,
+       "passes": 6
+      },
+      {
+       "g": 4,
+       "a": 3,
+       "hits": 7,
+       "shots": 9,
+       "bs": 1,
+       "gv": 4,
+       "tk": 6,
+       "passes": 12
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 3,
+       "shots": 4,
+       "bs": 4,
+       "gv": 3,
+       "tk": 1,
+       "passes": 15
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 1,
+       "shots": 3,
+       "bs": 0,
+       "gv": 4,
+       "tk": 2,
+       "passes": 4
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 4,
+       "shots": 3,
+       "bs": 0,
+       "gv": 11,
+       "tk": 0,
+       "passes": 7
+      },
+      {
+       "g": 3,
+       "a": 3,
+       "hits": 2,
+       "shots": 4,
+       "bs": 0,
+       "gv": 10,
+       "tk": 6,
+       "passes": 11
+      },
+      {
+       "g": 2,
+       "a": 4,
+       "hits": 1,
+       "shots": 5,
+       "bs": 0,
+       "gv": 0,
+       "tk": 2,
+       "passes": 5
+      },
+      {
+       "g": 3,
+       "a": 3,
+       "hits": 10,
+       "shots": 5,
+       "bs": 0,
+       "gv": 0,
+       "tk": 3,
+       "passes": 11
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 0,
+       "shots": 3,
+       "bs": 0,
+       "gv": 0,
+       "tk": 1,
+       "passes": 3
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 3,
+       "shots": 8,
+       "bs": 0,
+       "gv": 4,
+       "tk": 3,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 3,
+       "shots": 4,
+       "bs": 1,
+       "gv": 6,
+       "tk": 2,
+       "passes": 8
+      },
+      {
+       "g": 4,
+       "a": 2,
+       "hits": 8,
+       "shots": 5,
+       "bs": 3,
+       "gv": 7,
+       "tk": 3,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 2,
+       "shots": 0,
+       "bs": 0,
+       "gv": 3,
+       "tk": 3,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 7,
+       "shots": 6,
+       "bs": 0,
+       "gv": 6,
+       "tk": 6,
+       "passes": 9
+      },
+      {
+       "g": 4,
+       "a": 1,
+       "hits": 5,
+       "shots": 12,
+       "bs": 1,
+       "gv": 4,
+       "tk": 3,
+       "passes": 9
+      },
+      {
+       "g": 5,
+       "a": 0,
+       "hits": 7,
+       "shots": 6,
+       "bs": 0,
+       "gv": 2,
+       "tk": 1,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 3,
+       "shots": 0,
+       "bs": 1,
+       "gv": 0,
+       "tk": 2,
+       "passes": 4
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 3,
+       "shots": 4,
+       "bs": 0,
+       "gv": 0,
+       "tk": 2,
+       "passes": 6
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 1,
+       "shots": 9,
+       "bs": 1,
+       "gv": 7,
+       "tk": 1,
+       "passes": 8
+      },
+      {
+       "g": 6,
+       "a": 1,
+       "hits": 5,
+       "shots": 7,
+       "bs": 0,
+       "gv": 2,
+       "tk": 0,
+       "passes": 1
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 0,
+       "shots": 2,
+       "bs": 0,
+       "gv": 0,
+       "tk": 2,
+       "passes": 6
+      },
+      {
+       "g": 5,
+       "a": 0,
+       "hits": 2,
+       "shots": 7,
+       "bs": 0,
+       "gv": 0,
+       "tk": 0,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 0,
+       "shots": 1,
+       "bs": 6,
+       "gv": 3,
+       "tk": 0,
+       "passes": 1
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 4,
+       "shots": 1,
+       "bs": 0,
+       "gv": 9,
+       "tk": 3,
+       "passes": 10
+      },
+      {
+       "g": 3,
+       "a": 3,
+       "hits": 4,
+       "shots": 7,
+       "bs": 1,
+       "gv": 7,
+       "tk": 4,
+       "passes": 10
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 1,
+       "shots": 3,
+       "bs": 0,
+       "gv": 2,
+       "tk": 3,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 3,
+       "shots": 2,
+       "bs": 3,
+       "gv": 6,
+       "tk": 3,
+       "passes": 12
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 7,
+       "shots": 9,
+       "bs": 0,
+       "gv": 3,
+       "tk": 0,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 2,
+       "shots": 9,
+       "bs": 2,
+       "gv": 1,
+       "tk": 3,
+       "passes": 17
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 8,
+       "shots": 2,
+       "bs": 0,
+       "gv": 6,
+       "tk": 3,
+       "passes": 12
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 0,
+       "shots": 4,
+       "bs": 0,
+       "gv": 0,
+       "tk": 3,
+       "passes": 5
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 8,
+       "shots": 3,
+       "bs": 0,
+       "gv": 1,
+       "tk": 1,
+       "passes": 7
+      },
+      {
+       "g": 0,
+       "a": 3,
+       "hits": 2,
+       "shots": 4,
+       "bs": 1,
+       "gv": 6,
+       "tk": 1,
+       "passes": 9
+      },
+      {
+       "g": 2,
+       "a": 3,
+       "hits": 2,
+       "shots": 3,
+       "bs": 0,
+       "gv": 0,
+       "tk": 2,
+       "passes": 11
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 3,
+       "shots": 2,
+       "bs": 0,
+       "gv": 6,
+       "tk": 4,
+       "passes": 12
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 2,
+       "shots": 2,
+       "bs": 0,
+       "gv": 1,
+       "tk": 4,
+       "passes": 7
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 3,
+       "shots": 0,
+       "bs": 1,
+       "gv": 0,
+       "tk": 3,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 2,
+       "shots": 5,
+       "bs": 1,
+       "gv": 2,
+       "tk": 5,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 3,
+       "hits": 2,
+       "shots": 6,
+       "bs": 0,
+       "gv": 0,
+       "tk": 1,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 5,
+       "shots": 5,
+       "bs": 0,
+       "gv": 4,
+       "tk": 7,
+       "passes": 19
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 1,
+       "shots": 6,
+       "bs": 1,
+       "gv": 6,
+       "tk": 3,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 0,
+       "shots": 7,
+       "bs": 1,
+       "gv": 3,
+       "tk": 5,
+       "passes": 13
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 5,
+       "shots": 1,
+       "bs": 0,
+       "gv": 4,
+       "tk": 3,
+       "passes": 5
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 5,
+       "shots": 11,
+       "bs": 0,
+       "gv": 8,
+       "tk": 4,
+       "passes": 17
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 0,
+       "shots": 4,
+       "bs": 0,
+       "gv": 2,
+       "tk": 2,
+       "passes": 2
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 4,
+       "shots": 2,
+       "bs": 0,
+       "gv": 2,
+       "tk": 0,
+       "passes": 2
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 5,
+       "shots": 4,
+       "bs": 2,
+       "gv": 9,
+       "tk": 5,
+       "passes": 9
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 0,
+       "shots": 5,
+       "bs": 2,
+       "gv": 0,
+       "tk": 0,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 1,
+       "shots": 7,
+       "bs": 0,
+       "gv": 3,
+       "tk": 5,
+       "passes": 14
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 3,
+       "shots": 4,
+       "bs": 0,
+       "gv": 3,
+       "tk": 1,
+       "passes": 2
+      },
+      {
+       "g": 0,
+       "a": 3,
+       "hits": 1,
+       "shots": 3,
+       "bs": 3,
+       "gv": 3,
+       "tk": 1,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 4,
+       "shots": 4,
+       "bs": 1,
+       "gv": 2,
+       "tk": 1,
+       "passes": 6
+      },
+      {
+       "g": 3,
+       "a": 3,
+       "hits": 5,
+       "shots": 7,
+       "bs": 0,
+       "gv": 4,
+       "tk": 3,
+       "passes": 9
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 4,
+       "shots": 5,
+       "bs": 1,
+       "gv": 3,
+       "tk": 3,
+       "passes": 9
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 2,
+       "shots": 4,
+       "bs": 0,
+       "gv": 8,
+       "tk": 1,
+       "passes": 6
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 6,
+       "shots": 6,
+       "bs": 0,
+       "gv": 4,
+       "tk": 5,
+       "passes": 8
+      },
+      {
+       "g": 0,
+       "a": 6,
+       "hits": 5,
+       "shots": 6,
+       "bs": 0,
+       "gv": 4,
+       "tk": 3,
+       "passes": 11
+      },
+      {
+       "g": 1,
+       "a": 4,
+       "hits": 3,
+       "shots": 5,
+       "bs": 1,
+       "gv": 1,
+       "tk": 6,
+       "passes": 17
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 2,
+       "shots": 1,
+       "bs": 1,
+       "gv": 10,
+       "tk": 5,
+       "passes": 10
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 0,
+       "shots": 2,
+       "bs": 0,
+       "gv": 2,
+       "tk": 0,
+       "passes": 2
+      },
+      {
+       "g": 0,
+       "a": 4,
+       "hits": 6,
+       "shots": 4,
+       "bs": 0,
+       "gv": 4,
+       "tk": 3,
+       "passes": 12
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 1,
+       "shots": 1,
+       "bs": 0,
+       "gv": 4,
+       "tk": 1,
+       "passes": 1
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 1,
+       "shots": 4,
+       "bs": 0,
+       "gv": 3,
+       "tk": 2,
+       "passes": 9
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 1,
+       "shots": 5,
+       "bs": 1,
+       "gv": 0,
+       "tk": 3,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 2,
+       "shots": 7,
+       "bs": 0,
+       "gv": 0,
+       "tk": 0,
+       "passes": 8
+      },
+      {
+       "g": 0,
+       "a": 3,
+       "hits": 2,
+       "shots": 2,
+       "bs": 0,
+       "gv": 2,
+       "tk": 3,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 3,
+       "shots": 2,
+       "bs": 1,
+       "gv": 4,
+       "tk": 2,
+       "passes": 11
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 1,
+       "shots": 4,
+       "bs": 0,
+       "gv": 1,
+       "tk": 2,
+       "passes": 17
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 1,
+       "shots": 7,
+       "bs": 0,
+       "gv": 8,
+       "tk": 2,
+       "passes": 9
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 3,
+       "shots": 5,
+       "bs": 0,
+       "gv": 5,
+       "tk": 9,
+       "passes": 11
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 4,
+       "shots": 3,
+       "bs": 1,
+       "gv": 2,
+       "tk": 1,
+       "passes": 5
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 1,
+       "shots": 2,
+       "bs": 0,
+       "gv": 5,
+       "tk": 2,
+       "passes": 1
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 3,
+       "shots": 2,
+       "bs": 1,
+       "gv": 2,
+       "tk": 1,
+       "passes": 5
+      },
+      {
+       "g": 3,
+       "a": 3,
+       "hits": 5,
+       "shots": 10,
+       "bs": 0,
+       "gv": 4,
+       "tk": 3,
+       "passes": 7
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 2,
+       "shots": 4,
+       "bs": 2,
+       "gv": 3,
+       "tk": 2,
+       "passes": 19
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 0,
+       "shots": 2,
+       "bs": 0,
+       "gv": 4,
+       "tk": 1,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 2,
+       "shots": 3,
+       "bs": 1,
+       "gv": 0,
+       "tk": 3,
+       "passes": 16
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 2,
+       "shots": 4,
+       "bs": 0,
+       "gv": 6,
+       "tk": 2,
+       "passes": 12
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 5,
+       "shots": 3,
+       "bs": 0,
+       "gv": 4,
+       "tk": 2,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 1,
+       "shots": 6,
+       "bs": 1,
+       "gv": 8,
+       "tk": 4,
+       "passes": 11
+      },
+      {
+       "g": 0,
+       "a": 4,
+       "hits": 2,
+       "shots": 0,
+       "bs": 1,
+       "gv": 4,
+       "tk": 3,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 2,
+       "shots": 2,
+       "bs": 0,
+       "gv": 12,
+       "tk": 2,
+       "passes": 9
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 3,
+       "shots": 4,
+       "bs": 1,
+       "gv": 6,
+       "tk": 1,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 5,
+       "shots": 11,
+       "bs": 0,
+       "gv": 4,
+       "tk": 4,
+       "passes": 11
+      },
+      {
+       "g": 3,
+       "a": 0,
+       "hits": 2,
+       "shots": 11,
+       "bs": 0,
+       "gv": 2,
+       "tk": 6,
+       "passes": 21
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 1,
+       "shots": 4,
+       "bs": 0,
+       "gv": 2,
+       "tk": 1,
+       "passes": 2
+      },
+      {
+       "g": 4,
+       "a": 0,
+       "hits": 2,
+       "shots": 7,
+       "bs": 1,
+       "gv": 4,
+       "tk": 4,
+       "passes": 5
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 5,
+       "shots": 4,
+       "bs": 0,
+       "gv": 2,
+       "tk": 2,
+       "passes": 11
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 6,
+       "shots": 3,
+       "bs": 0,
+       "gv": 3,
+       "tk": 0,
+       "passes": 7
+      }
+     ],
+     "gp": 103,
+     "g": 159,
+     "a": 150,
+     "hits": 316,
+     "shots": 462,
+     "bs": 57,
+     "gv": 380,
+     "tk": 275,
+     "passes": 877
+    },
+    {
+     "name": "Girthquake",
+     "emoji": "🌋",
+     "games": [
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 0,
+       "shots": 1,
+       "bs": 2,
+       "gv": 1,
+       "tk": 2,
+       "passes": 8
+      },
+      {
+       "g": 1,
+       "a": 5,
+       "hits": 2,
+       "shots": 1,
+       "bs": 3,
+       "gv": 1,
+       "tk": 3,
+       "passes": 23
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 1,
+       "shots": 4,
+       "bs": 6,
+       "gv": 0,
+       "tk": 2,
+       "passes": 15
+      },
+      {
+       "g": 0,
+       "a": 3,
+       "hits": 3,
+       "shots": 0,
+       "bs": 1,
+       "gv": 1,
+       "tk": 2,
+       "passes": 8
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 3,
+       "shots": 5,
+       "bs": 2,
+       "gv": 0,
+       "tk": 6,
+       "passes": 18
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 1,
+       "shots": 3,
+       "bs": 3,
+       "gv": 1,
+       "tk": 1,
+       "passes": 11
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 4,
+       "shots": 5,
+       "bs": 3,
+       "gv": 2,
+       "tk": 5,
+       "passes": 18
+      },
+      {
+       "g": 0,
+       "a": 3,
+       "hits": 9,
+       "shots": 0,
+       "bs": 4,
+       "gv": 1,
+       "tk": 2,
+       "passes": 9
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 5,
+       "shots": 3,
+       "bs": 0,
+       "gv": 0,
+       "tk": 2,
+       "passes": 5
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 6,
+       "shots": 1,
+       "bs": 3,
+       "gv": 0,
+       "tk": 2,
+       "passes": 21
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 7,
+       "shots": 2,
+       "bs": 0,
+       "gv": 5,
+       "tk": 3,
+       "passes": 13
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 3,
+       "shots": 0,
+       "bs": 2,
+       "gv": 0,
+       "tk": 1,
+       "passes": 9
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 13,
+       "shots": 5,
+       "bs": 0,
+       "gv": 2,
+       "tk": 3,
+       "passes": 18
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 5,
+       "shots": 1,
+       "bs": 3,
+       "gv": 2,
+       "tk": 2,
+       "passes": 11
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 10,
+       "shots": 3,
+       "bs": 3,
+       "gv": 2,
+       "tk": 2,
+       "passes": 9
+      },
+      {
+       "g": 1,
+       "a": 4,
+       "hits": 11,
+       "shots": 5,
+       "bs": 0,
+       "gv": 2,
+       "tk": 4,
+       "passes": 11
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 6,
+       "shots": 0,
+       "bs": 0,
+       "gv": 6,
+       "tk": 0,
+       "passes": 12
+      },
+      {
+       "g": 0,
+       "a": 3,
+       "hits": 9,
+       "shots": 6,
+       "bs": 2,
+       "gv": 2,
+       "tk": 2,
+       "passes": 17
+      },
+      {
+       "g": 0,
+       "a": 5,
+       "hits": 8,
+       "shots": 1,
+       "bs": 0,
+       "gv": 6,
+       "tk": 4,
+       "passes": 25
+      }
+     ],
+     "gp": 19,
+     "g": 11,
+     "a": 40,
+     "hits": 106,
+     "shots": 46,
+     "bs": 37,
+     "gv": 34,
+     "tk": 48,
+     "passes": 261
+    },
+    {
+     "name": "Mappletoes",
+     "emoji": "🍁",
+     "games": [
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 3,
+       "shots": 3,
+       "bs": 8,
+       "gv": 4,
+       "tk": 3,
+       "passes": 1
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 4,
+       "shots": 2,
+       "bs": 1,
+       "gv": 4,
+       "tk": 5,
+       "passes": 12
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 6,
+       "shots": 4,
+       "bs": 0,
+       "gv": 4,
+       "tk": 3,
+       "passes": 11
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 1,
+       "shots": 2,
+       "bs": 1,
+       "gv": 10,
+       "tk": 4,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 1,
+       "shots": 3,
+       "bs": 0,
+       "gv": 6,
+       "tk": 4,
+       "passes": 15
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 1,
+       "shots": 1,
+       "bs": 1,
+       "gv": 2,
+       "tk": 1,
+       "passes": 1
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 2,
+       "shots": 4,
+       "bs": 0,
+       "gv": 4,
+       "tk": 1,
+       "passes": 4
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 5,
+       "shots": 6,
+       "bs": 1,
+       "gv": 2,
+       "tk": 3,
+       "passes": 8
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 6,
+       "shots": 4,
+       "bs": 0,
+       "gv": 8,
+       "tk": 6,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 3,
+       "shots": 0,
+       "bs": 1,
+       "gv": 0,
+       "tk": 2,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 3,
+       "hits": 3,
+       "shots": 6,
+       "bs": 0,
+       "gv": 6,
+       "tk": 5,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 5,
+       "shots": 1,
+       "bs": 0,
+       "gv": 4,
+       "tk": 1,
+       "passes": 8
+      },
+      {
+       "g": 2,
+       "a": 3,
+       "hits": 4,
+       "shots": 6,
+       "bs": 0,
+       "gv": 1,
+       "tk": 4,
+       "passes": 10
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 6,
+       "shots": 4,
+       "bs": 0,
+       "gv": 6,
+       "tk": 0,
+       "passes": 7
+      },
+      {
+       "g": 2,
+       "a": 3,
+       "hits": 5,
+       "shots": 4,
+       "bs": 1,
+       "gv": 5,
+       "tk": 2,
+       "passes": 8
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 7,
+       "shots": 1,
+       "bs": 0,
+       "gv": 3,
+       "tk": 3,
+       "passes": 8
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 2,
+       "shots": 6,
+       "bs": 1,
+       "gv": 10,
+       "tk": 3,
+       "passes": 5
+      },
+      {
+       "g": 0,
+       "a": 3,
+       "hits": 1,
+       "shots": 2,
+       "bs": 0,
+       "gv": 0,
+       "tk": 2,
+       "passes": 8
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 1,
+       "shots": 7,
+       "bs": 1,
+       "gv": 2,
+       "tk": 5,
+       "passes": 9
+      },
+      {
+       "g": 2,
+       "a": 4,
+       "hits": 7,
+       "shots": 6,
+       "bs": 0,
+       "gv": 6,
+       "tk": 1,
+       "passes": 8
+      },
+      {
+       "g": 2,
+       "a": 5,
+       "hits": 8,
+       "shots": 3,
+       "bs": 0,
+       "gv": 4,
+       "tk": 4,
+       "passes": 7
+      },
+      {
+       "g": 4,
+       "a": 1,
+       "hits": 1,
+       "shots": 5,
+       "bs": 0,
+       "gv": 3,
+       "tk": 0,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 4,
+       "hits": 5,
+       "shots": 6,
+       "bs": 0,
+       "gv": 2,
+       "tk": 3,
+       "passes": 3
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 0,
+       "shots": 2,
+       "bs": 0,
+       "gv": 0,
+       "tk": 0,
+       "passes": 1
+      },
+      {
+       "g": 0,
+       "a": 4,
+       "hits": 3,
+       "shots": 8,
+       "bs": 0,
+       "gv": 5,
+       "tk": 4,
+       "passes": 15
+      },
+      {
+       "g": 3,
+       "a": 3,
+       "hits": 3,
+       "shots": 6,
+       "bs": 0,
+       "gv": 12,
+       "tk": 2,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 4,
+       "hits": 15,
+       "shots": 6,
+       "bs": 0,
+       "gv": 4,
+       "tk": 6,
+       "passes": 6
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 4,
+       "shots": 1,
+       "bs": 0,
+       "gv": 2,
+       "tk": 1,
+       "passes": 1
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 1,
+       "shots": 12,
+       "bs": 0,
+       "gv": 6,
+       "tk": 3,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 4,
+       "hits": 11,
+       "shots": 5,
+       "bs": 1,
+       "gv": 2,
+       "tk": 5,
+       "passes": 9
+      },
+      {
+       "g": 1,
+       "a": 5,
+       "hits": 3,
+       "shots": 3,
+       "bs": 0,
+       "gv": 4,
+       "tk": 2,
+       "passes": 7
+      },
+      {
+       "g": 2,
+       "a": 0,
+       "hits": 11,
+       "shots": 4,
+       "bs": 0,
+       "gv": 6,
+       "tk": 3,
+       "passes": 3
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 2,
+       "shots": 4,
+       "bs": 1,
+       "gv": 0,
+       "tk": 1,
+       "passes": 6
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 7,
+       "shots": 6,
+       "bs": 0,
+       "gv": 12,
+       "tk": 3,
+       "passes": 5
+      },
+      {
+       "g": 1,
+       "a": 6,
+       "hits": 4,
+       "shots": 6,
+       "bs": 0,
+       "gv": 3,
+       "tk": 4,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 3,
+       "hits": 3,
+       "shots": 0,
+       "bs": 0,
+       "gv": 0,
+       "tk": 1,
+       "passes": 1
+      },
+      {
+       "g": 2,
+       "a": 4,
+       "hits": 2,
+       "shots": 4,
+       "bs": 0,
+       "gv": 7,
+       "tk": 2,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 0,
+       "hits": 4,
+       "shots": 0,
+       "bs": 0,
+       "gv": 7,
+       "tk": 0,
+       "passes": 9
+      },
+      {
+       "g": 4,
+       "a": 2,
+       "hits": 12,
+       "shots": 12,
+       "bs": 0,
+       "gv": 5,
+       "tk": 4,
+       "passes": 6
+      },
+      {
+       "g": 3,
+       "a": 2,
+       "hits": 2,
+       "shots": 7,
+       "bs": 3,
+       "gv": 4,
+       "tk": 3,
+       "passes": 7
+      },
+      {
+       "g": 1,
+       "a": 3,
+       "hits": 2,
+       "shots": 3,
+       "bs": 0,
+       "gv": 4,
+       "tk": 2,
+       "passes": 15
+      },
+      {
+       "g": 3,
+       "a": 3,
+       "hits": 8,
+       "shots": 4,
+       "bs": 1,
+       "gv": 5,
+       "tk": 2,
+       "passes": 10
+      },
+      {
+       "g": 1,
+       "a": 6,
+       "hits": 3,
+       "shots": 4,
+       "bs": 0,
+       "gv": 8,
+       "tk": 5,
+       "passes": 7
+      },
+      {
+       "g": 0,
+       "a": 2,
+       "hits": 3,
+       "shots": 0,
+       "bs": 0,
+       "gv": 5,
+       "tk": 2,
+       "passes": 2
+      },
+      {
+       "g": 3,
+       "a": 1,
+       "hits": 6,
+       "shots": 3,
+       "bs": 1,
+       "gv": 4,
+       "tk": 1,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 6,
+       "shots": 4,
+       "bs": 0,
+       "gv": 10,
+       "tk": 5,
+       "passes": 8
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 4,
+       "shots": 8,
+       "bs": 0,
+       "gv": 6,
+       "tk": 6,
+       "passes": 12
+      },
+      {
+       "g": 1,
+       "a": 2,
+       "hits": 4,
+       "shots": 7,
+       "bs": 0,
+       "gv": 12,
+       "tk": 7,
+       "passes": 13
+      },
+      {
+       "g": 2,
+       "a": 1,
+       "hits": 1,
+       "shots": 4,
+       "bs": 0,
+       "gv": 0,
+       "tk": 0,
+       "passes": 2
+      },
+      {
+       "g": 2,
+       "a": 2,
+       "hits": 12,
+       "shots": 3,
+       "bs": 1,
+       "gv": 4,
+       "tk": 3,
+       "passes": 6
+      },
+      {
+       "g": 1,
+       "a": 0,
+       "hits": 7,
+       "shots": 3,
+       "bs": 0,
+       "gv": 2,
+       "tk": 2,
+       "passes": 5
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 2,
+       "shots": 3,
+       "bs": 1,
+       "gv": 2,
+       "tk": 1,
+       "passes": 5
+      },
+      {
+       "g": 1,
+       "a": 1,
+       "hits": 5,
+       "shots": 5,
+       "bs": 0,
+       "gv": 3,
+       "tk": 1,
+       "passes": 8
+      },
+      {
+       "g": 3,
+       "a": 0,
+       "hits": 2,
+       "shots": 7,
+       "bs": 0,
+       "gv": 0,
+       "tk": 3,
+       "passes": 3
+      },
+      {
+       "g": 2,
+       "a": 5,
+       "hits": 2,
+       "shots": 10,
+       "bs": 0,
+       "gv": 10,
+       "tk": 5,
+       "passes": 9
+      },
+      {
+       "g": 0,
+       "a": 1,
+       "hits": 5,
+       "shots": 3,
+       "bs": 0,
+       "gv": 4,
+       "tk": 1,
+       "passes": 4
+      }
+     ],
+     "gp": 56,
+     "g": 76,
+     "a": 124,
+     "hits": 246,
+     "shots": 243,
+     "bs": 25,
+     "gv": 254,
+     "tk": 155,
+     "passes": 391
     }
-  ]
+   ]
+  }
+ ]
 }
