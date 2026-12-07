@@ -67,6 +67,15 @@
 .zscalebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.zscalebar .chips{margin:0}
 .trio{margin:0 0 14px}.trioh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.smallss{color:#f0c27a;font-size:11.5px;font-weight:700}
 .pill.rng{background:rgba(234,230,202,.14);color:var(--cream);font-weight:700}.gpline{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;font-size:13px}.gpline>span{display:inline-flex;align-items:center;gap:6px}
+svg.chart .dotsel{stroke:#ec443d;stroke-width:2.4;stroke-dasharray:4 3;pointer-events:none}svg.chart .dotsel.pop{animation:dotPop .5s ease}@keyframes dotPop{from{stroke-width:7;opacity:.3}to{stroke-width:2.4;opacity:1}}
+.dotbox{scroll-margin-top:90px}
+.whatchg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:10px 14px;border-radius:16px;background:rgba(99,166,221,.16);border:1px solid rgba(99,166,221,.45);font-size:13px;animation:chgIn .5s ease;transition:opacity 1s ease,transform 1s ease}.whatchg b{margin-right:4px}.whatchg span{background:rgba(14,20,36,.45);border-radius:999px;padding:4px 10px;font-weight:700;color:#bfe0ff}
+.whatchg.fade,.dmark.fade{opacity:0;transform:translateY(-6px)}@keyframes chgIn{from{opacity:0;transform:translateY(-8px)}}
+.dmark{position:absolute;left:0;top:-18px;font-size:12px;font-weight:800;color:#8fd8a0;background:rgba(14,20,36,.7);padding:2px 8px;border-radius:999px;transition:opacity 1s ease,transform 1s ease;white-space:nowrap;animation:chgIn .5s ease}
+.recstack{display:flex;flex-direction:column;gap:4px}.recnew .linkbtn{padding:0;margin-top:2px;font-size:12px}.recold{opacity:.7;text-decoration:line-through;text-decoration-color:rgba(236,68,61,.7)}.recbadge{color:var(--cream);font-weight:800}
+.recbrk{box-shadow:inset 0 0 0 1px rgba(234,230,202,.4)}
+.recgo .recold{animation:recDown .9s cubic-bezier(.2,.8,.2,1) .4s both}.recgo .recnew{animation:recIn .9s cubic-bezier(.2,.8,.2,1.3) 1s both}
+@keyframes recDown{from{transform:translateY(-34px);opacity:1;text-decoration-color:transparent}to{transform:none}}@keyframes recIn{from{transform:translateY(-24px) scale(1.1);opacity:0}60%{opacity:1;text-shadow:0 0 16px rgba(234,230,202,.9)}to{transform:none}}
 </style>
 <style>
 /* Same team palette as the live site: steel blue, ice blue, crimson, red, cream on deep navy. Layout: rail on desktop, bottom tabs on phone; each tab opens with the answer, detail sits below it. */
@@ -854,8 +863,8 @@ function rankOf(m,p,peers){if(peers.length<2)return null;const v=m.get(p);if(!Nu
 
 /* ---------- chart helpers ---------- */
 let CH={},chSeq=0;
-let CHG=null;/* when set, chart points map to these games and a tap opens the box score */
-function box(svg,xs,tips,vbw){const id='c'+(++chSeq);CH[id]={xs,tips,vbw,games:CHG};return `<div class="chartbox" data-c="${id}">${svg}<div class="tip"></div></div>${CHG?`<div class="chsel" data-for="${id}"></div>`:''}`}
+let CHG=null,CHLINK=false;/* when set, chart points map to these games and a tap opens the box score */
+function box(svg,xs,tips,vbw){const id='c'+(++chSeq);CH[id]={xs,tips,vbw,games:CHG,link:CHLINK};return `<div class="chartbox${CHLINK?' linked':''}" data-c="${id}">${svg}<div class="tip"></div></div>${CHG&&!CHLINK?`<div class="chsel" data-for="${id}"></div>`:''}`}
 function ticks(lo,hi,cnt){cnt=cnt||4;const span=(hi-lo)||1,raw=span/cnt,e=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/e;
   const step=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e,t=[];
   for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(Math.round(v*1000)/1000);return {t,step}}
@@ -1011,6 +1020,13 @@ function bars(items,o){
 }
 const legend=items=>`<div class="legend">${items.map(i=>`<span><i style="background:${i.color}"></i>${esc(i.name)}</span>`).join('')}</div>`;
 document.addEventListener('pointermove',onPtr);document.addEventListener('pointerdown',onPtr);
+/* Follow the Dot: one tap marks the same game on every linked chart and opens one box score */
+function followDot(games,i){S.dotI=i;document.querySelectorAll('.chartbox.linked').forEach(b=>{const c=CH[b.dataset.c];if(!c||c.games!==games)return;const svg=b.querySelector('svg.chart');if(!svg)return;
+    let m=svg.querySelector('.dotsel');if(!m){m=document.createElementNS('http://www.w3.org/2000/svg','line');m.setAttribute('class','dotsel');svg.appendChild(m);const vb=svg.viewBox.baseVal;m.setAttribute('y1',8);m.setAttribute('y2',vb.height-26)}
+    m.setAttribute('x1',c.xs[i]);m.setAttribute('x2',c.xs[i]);m.classList.remove('pop');void m.getBoundingClientRect();m.classList.add('pop')});
+  const g=games[i],box_=document.getElementById('dotBox');if(!box_||!g)return;
+  box_.innerHTML=`<div class="h"><h2>🔴 ${esc(fmtDay(g.key))}: ${g.res.code} ${g.us}–${g.th} vs ${esc(g.opp)}</h2><span class="pill">Game ${i+1} of ${games.length}</span></div><p class="small" style="margin:0 0 8px">“${esc(gameNote(g))}”</p><div class="games">${gameRow(g,'dot-'+g.id)}</div>`;
+  const b2=box_.querySelector('.gbtn'),d2=box_.querySelector('.gmore');if(b2&&d2){b2.setAttribute('aria-expanded','true');d2.hidden=false}}
 function onPtr(e){
   const b=e.target.closest&&e.target.closest('.chartbox');
   document.querySelectorAll('.chartbox .tip.on').forEach(t=>{if(!b||t.parentNode!==b){t.classList.remove('on');const g=t.parentNode.querySelector('.guide');if(g)g.style.opacity=0}});
@@ -1020,7 +1036,8 @@ function onPtr(e){
   c.xs.forEach((x,i)=>{const d=Math.abs(x-px);if(d<bd){bd=d;bi=i}});
   const tip=b.querySelector('.tip'),gl=svg.querySelector('.guide');
   tip.innerHTML=c.tips[bi];tip.classList.add('on');
-  if(c.games&&e.type==='pointerdown'&&c.games[bi]){const sel=b.parentNode.querySelector(`.chsel[data-for="${b.dataset.c}"]`);if(sel&&sel.dataset.g!==String(bi)){sel.dataset.g=String(bi);openGameIn(sel,c.games[bi])}}
+  if(c.games&&c.link&&e.type==='pointerdown'&&c.games[bi]){followDot(c.games,bi)}
+  else if(c.games&&e.type==='pointerdown'&&c.games[bi]){const sel=b.parentNode.querySelector(`.chsel[data-for="${b.dataset.c}"]`);if(sel&&sel.dataset.g!==String(bi)){sel.dataset.g=String(bi);openGameIn(sel,c.games[bi])}}
   const x=c.xs[bi]/c.vbw*r.width,tw=tip.offsetWidth;
   tip.style.left=Math.max(0,Math.min(r.width-tw,x-tw/2))+'px';
   if(gl){gl.setAttribute('x1',c.xs[bi]);gl.setAttribute('x2',c.xs[bi]);gl.style.opacity=1}
@@ -1850,15 +1867,19 @@ function vGames(){
     ${sTile('Per game',`${f1(t.gf/(t.n||1))}–${f1(t.ga/(t.n||1))}`,(teamTake('Per game',t)||{}).k,(teamTake('Per game',t)||{}).b)}
     ${sTile('Shot share',`${f1(shotShare)}%`,(teamTake('Shot share',t)||{}).k,(teamTake('Shot share',t)||{}).b)}
     ${sTile('Games with a DNF',`${dnfs}`,(teamTake('Games with a DNF',t)||{}).k,(teamTake('Games with a DNF',t)||{}).b)}</div></div></section>`;
-  CHG=chrono;
+  CHG=chrono;CHLINK=true;
   const c1=`<section class="card s2"><div class="h"><h2>Goal margin by game</h2><span class="pill">Oldest to newest</span></div>${marginBars({labels:lab,vals:gd,tips:chrono.map((g,i)=>`<b>${esc(tt(i))}</b><br>Margin ${sgn(gd[i])}${g.res.dnf?'<br>DNF':''}`),aria:'Goal margin by game'})}</section>`;
   const c2=`<section class="card s2"><div class="h"><h2>Goals for and against</h2></div>${legend([{name:'Goals for',color:'#63a6dd'},{name:'Goals against',color:'#ec443d'}])}${lineChart({labels:lab,series:[{name:'Goals for',color:'#63a6dd',vals:chrono.map(g=>g.us)},{name:'Goals against',color:'#ec443d',vals:chrono.map(g=>g.th)}],min:0,tipTitle:tt,aria:'Goals for and against by game'})}</section>`;
   const c3=`<section class="card s2"><div class="h"><h2>Shots for and against</h2></div>${legend([{name:'Shots for',color:'#63a6dd'},{name:'Shots against',color:'#d8737c'}])}${lineChart({labels:lab,series:[{name:'Shots for',color:'#63a6dd',vals:chrono.map(g=>g.shOk===false?null:g.sf)},{name:'Shots against',color:'#d8737c',vals:chrono.map(g=>g.shOk===false?null:g.sa)}],min:0,tipTitle:tt,aria:'Shots for and against by game'})}</section>`;
   const c4=`<section class="card s2"><div class="h"><h2>Win % over 5-game windows</h2></div>${lineChart({labels:lab,series:[{name:'Win %',color:'#eae6ca',area:true,vals:roll}],min:0,max:100,yfmt:v=>v+'%',fmt:v=>Math.round(v)+'%',tipTitle:tt,aria:'Rolling win percentage'})}</section>`;
-  CHG=null;
+  const tk=chrono.map(g=>g.rows.filter(r=>NICK[r.name]&&r.position!=='goalie').reduce((a,r)=>a+n(r.sktakeaways),0)),gv=chrono.map(g=>g.rows.filter(r=>NICK[r.name]&&r.position!=='goalie').reduce((a,r)=>a+n(r.skgiveaways),0));
+  const c6=`<section class="card s2"><div class="h"><h2>Puck care by game</h2></div>${legend([{name:'Takeaways',color:'#63a6dd'},{name:'Giveaways',color:'#ec443d'}])}${lineChart({labels:lab,series:[{name:'Takeaways',color:'#63a6dd',vals:tk},{name:'Giveaways',color:'#ec443d',vals:gv}],min:0,tipTitle:tt,aria:'Team takeaways and giveaways by game'})}</section>`;
+  const c7=`<section class="card s2"><div class="h"><h2>Goaltending by game</h2><span class="pill">Save %</span></div>${lineChart({labels:lab,series:[{name:'Save %',color:'#eae6ca',area:true,vals:chrono.map(g=>g.shOk===false||!g.sa?null:Math.round((1-g.th/g.sa)*1000)/10)}],min:0,max:100,yfmt:v=>v+'%',fmt:v=>f1(v)+'%',tipTitle:tt,aria:'Our save percentage by game'})}</section>`;
+  CHG=null;CHLINK=false;
+  const dotBox=`<section class="card s4 dotbox" id="dotBox"><div class="h"><h2>🔴 Follow the dot</h2></div><p class="small muted" style="margin:0">Tap any game on the charts above. The same game gets marked on goals, shots, puck care and goaltending, and its box score opens here.</p></section>`;
   const c5=sess.length>1?`<section class="card s4"><div class="h"><h2>Results by night</h2><span class="pill">${sess.length} sessions</span></div>${legend([{name:'Wins',color:'#63a6dd'},{name:'Losses',color:'#ec443d'},{name:'OT losses',color:'#eae6ca'}])}${stackedBars({labels:sess.map(s=>shortDay(s.key)),stacks:[{name:'Wins',vals:sess.map(s=>tally(s.games).w),color:'#63a6dd'},{name:'Losses',vals:sess.map(s=>tally(s.games).l),color:'#ec443d'},{name:'OT losses',vals:sess.map(s=>tally(s.games).o),color:'#eae6ca'}],tipTitle:i=>fmtDay(sess[i].key,true),extra:i=>{const x=tally(sess[i].games);return `Goals ${x.gf}–${x.ga}`},aria:'Wins and losses by night',w:1240,h:250})}</section>`:'';
   const list=fl.length?fl.map(({s,games},si)=>{const l=slabel(s),tt2=tally(games);return `<section class="card s4"><div class="h"><h2>${esc(l.title)}</h2><span class="small muted">${esc(l.sub)}</span><span class="pill num">${recText(tt2)} · ${tt2.gf}–${tt2.ga}</span></div><div class="games">${games.map((g,i)=>gameRow(g,`gm${si}-${i}`)).join('')}</div></section>`}).join(''):'<section class="card s4"><div class="empty">No games match that filter.</div></section>';
-  return `<div class="ph"><h2>Games</h2><p>Every tracked 3v3 game. Charts first, then the full list. Tap a game for the player lines.</p></div><div class="grid">${sum}${roadToDiv1().replace('class="card s4" id="cRoad"','class="card s2" id="cRoad"')}${splitsCard().replace('class="card s4" id="cSplits"','class="card s2" id="cSplits"')}${rangeChips}${c1}${c2}${c3}${c4}${sessionStrip()}${c5}
+  return `<div class="ph"><h2>Games</h2><p>Every tracked 3v3 game. Charts first, then the full list. Tap a game for the player lines.</p></div><div class="grid">${sum}${roadToDiv1().replace('class="card s4" id="cRoad"','class="card s2" id="cRoad"')}${splitsCard().replace('class="card s4" id="cSplits"','class="card s2" id="cSplits"')}${rangeChips}${c1}${c2}${c3}${c4}${c6}${c7}${dotBox}${sessionStrip()}${c5}
    <section class="card s4"><div class="toolbar" style="margin:0">${chipsOf('gf',[['all','All'],['W','Wins'],['L','Losses'],['DNF','DNF']],S.gfilter)}<label class="search" style="flex:1;min-width:180px;max-width:320px"><span style="position:absolute;left:-9999px">Search opponents</span><input id="gq" type="search" placeholder="Search opponents" value="${esc(S.gq)}" autocomplete="off"></label></div></section>${list}</div>`;
 }
 
@@ -2561,7 +2582,9 @@ function gameRecords(){
   /* every game that ties the record is listed, not just the first one found */
   const best=(label,f,opt)=>{let top=-Infinity,all=[];MS.forEach(g=>g.rows.forEach(r=>{if(opt&&opt.goalie!==undefined&&(r.position==='goalie')!==opt.goalie)return;const v=f(r);if(v==null||!Number.isFinite(v))return;if(v>top){top=v;all=[{v,r,g}]}else if(v===top)all.push({v,r,g})}));
     if(!all.length||top<=0)return;const b=all[0],who=[...new Set(all.map(x=>dn(x.r.name)))];
-    recs.push({label,v:top,txt:opt&&opt.fmt?opt.fmt(b):String(top),who:who.join(' & ')+(all.length>1?` (${all.length}×)`:''),vs:all.length>1?all.map(x=>x.g.opp).slice(0,3).join(', ')+(all.length>3?'…':''):b.g.opp,day:all.length>1?'':gdate(b.g)})};
+    /* walk forward in time to find the game that set the current record and the record it broke */
+    let cur=null,brk=null;chronoGames().forEach(g=>g.rows.forEach(r=>{if(opt&&opt.goalie!==undefined&&(r.position==='goalie')!==opt.goalie)return;const v=f(r);if(v==null||!Number.isFinite(v))return;if(!cur||v>cur.v){brk={v,r,g,prev:cur};cur={v,r,g}}}));
+    recs.push({brk:brk&&brk.v===top?brk:null,label,v:top,txt:opt&&opt.fmt?opt.fmt(b):String(top),who:who.join(' & ')+(all.length>1?` (${all.length}×)`:''),vs:all.length>1?all.map(x=>x.g.opp).slice(0,3).join(', ')+(all.length>3?'…':''):b.g.opp,day:all.length>1?'':gdate(b.g)})};
   best('Most goals in a game',r=>r.skgoals!=null?n(r.skgoals):null,{goalie:false});
   best('Most assists in a game',r=>r.skassists!=null?n(r.skassists):null,{goalie:false});
   best('Most points in a game',r=>r.skgoals!=null?n(r.skgoals)+n(r.skassists):null,{goalie:false});
@@ -2593,7 +2616,8 @@ function vTrophies(){
   const tr=teamRecords();
   const trc=`<section class="card s2"><div class="h"><h2>Team records</h2><span class="pill">Tracked games</span></div><div class="recs" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${tr.map(r=>`<div class="rec"><span class="eyebrow">${esc(r.label)}</span><b class="num">${esc(r.txt)}</b><small>${esc(r.sub)}</small></div>`).join('')}</div></section>`;
   const gr=gameRecords();
-  const grc=`<section class="card s2"><div class="h"><h2>Single-game records</h2><span class="pill">Tracked games</span></div><div class="recs" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${gr.map(r=>`<div class="rec"><span class="eyebrow">${esc(r.label)}</span><b class="num">${esc(r.txt)}</b><small>${esc(r.who)} vs ${esc(r.vs)}${r.day?' · '+esc(r.day):''}</small></div>`).join('')}</div></section>`;
+  const grc=`<section class="card s2"><div class="h"><h2>Single-game records</h2><span class="pill">Tracked games</span></div><div class="recs" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${gr.map(r=>{const B=r.brk,f0k=(chronoGames()[0]||{}).key,P_=B&&B.prev&&B.prev.g.key>f0k?B.prev:null,lgk=chronoGames().slice(-1)[0],recent=B&&P_&&lgk&&B.g.key>=addDays(lgk.key,-7);
+    return `<div class="rec${recent?' recbrk':''}"${recent?` data-recid="amc-rec-${esc(r.label.replace(/\W+/g,'-'))}-${esc(String(B.g.id))}"`:''}><span class="eyebrow">${esc(r.label)}</span><div class="recstack"><div class="recnew"><b class="num">${esc(r.txt)}</b><small>${esc(r.who)} vs ${esc(r.vs)}${r.day?' · '+esc(r.day):''}${recent?' · <span class="recbadge">🆕 new record</span>':''}</small>${B?filmLink(B.g):''}</div>${P_?`<div class="recold"><small>Broke ${esc(String(P_.v))} by ${esc(dn(P_.r.name))}, ${esc(fmtDay(P_.g.key))}</small></div>`:''}</div></div>`}).join('')}</div></section>`;
   const pods=[['Most points',p=>p.pts,'n'],['Most goals',p=>p.g,'n'],['Most assists',p=>p.a,'n'],['Best points per game',p=>p.ppg,'r'],['Most hits',p=>p.hits,'n'],['Most takeaways',p=>p.tk,'n'],['Best shooting %',p=>p.shp,'p'],['Most game-winners',p=>p.gwg,'n']];
   const podc=`<section class="card s4"><div class="h"><h2>Club leaders</h2><span class="pill">Career with the club</span></div><div class="recs">${pods.map(([l,f,t])=>{const r=SK.slice().sort((a,b)=>f(b)-f(a)).slice(0,3);return `<div class="rec"><span class="eyebrow">${l}</span><div class="pod" style="margin-top:8px">${r.map((p,i)=>`<div class="r"><i>${i+1}</i><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="cdot" style="background:${p.color};display:inline-block;margin-right:7px"></span>${esc(p.nick)}</span><b class="num">${fmtV(t,f(p))}</b></div>`).join('')}</div></div>`}).join('')}</div></section>`;
   const bsort=S.bsort||'level';
@@ -3810,6 +3834,22 @@ function hornBurst(){const ov=document.createElement('div');ov.className='fx-hor
   const cols=['#ec443d','#eae6ca','#63a6dd','#2c4f7d','#ffffff'],P_=Array.from({length:140},(_,i)=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+3,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.4}));
   const t0=performance.now();const tick=now=>{const k=(now-t0)/2600;x.clearRect(0,0,W,H);P_.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(k<1)requestAnimationFrame(tick);else cv.remove()};requestAnimationFrame(tick);
   ov.addEventListener('click',()=>ov.remove());setTimeout(()=>ov.remove(),2400)}
+/* "what changed": compare against what this phone saw last time, show +N markers, then keep the new totals */
+function snapNow(){const DV=divSeason(),cs=D.clubStats||{},lg=chronoGames().slice(-1)[0],pl={};P.forEach(p=>{pl[p.key]={g:n(p.g),a:n(p.a),tk:n(p.tk),sv:n(p.sv),hits:n(p.hits)}});
+  return {k:lg&&lg.id,pts:DV.pts||0,div:DV.div||0,w:n(cs.wins),l:n(cs.losses),o:n(cs.otl),pl}}
+function whatChanged(root){const cur=snapNow();let prev=null;try{prev=JSON.parse(localStorage.getItem('amc-snap')||'null')}catch(e){}
+  const force=FX.force.split(',').includes('changed');
+  if(force){const ln=nightsAsc().slice(-1)[0];prev=JSON.parse(JSON.stringify(cur));prev.k='x';if(ln){const t=tally(ln.games);prev.w-=t.w;prev.l-=t.l;prev.o-=t.o;prev.pts=Math.max(0,prev.pts-2*t.w-t.o);ln.games.forEach(g=>g.rows.forEach(r=>{const q=prev.pl[r.name];if(!q)return;if(r.position==='goalie')q.sv-=n(r.glsaves);else{q.g-=n(r.skgoals);q.a-=n(r.skassists);q.tk-=n(r.sktakeaways);q.hits-=n(r.skhits)}}))}}
+  try{localStorage.setItem('amc-snap',JSON.stringify(cur))}catch(e){}
+  if(!prev||prev.k===cur.k||prev.div!==cur.div&&!force)return;
+  const chips=[];const dg=cur.w-prev.w+cur.l-prev.l+cur.o-prev.o;if(dg>0)chips.push(`+${dg} game${dg===1?'':'s'} (${cur.w-prev.w}–${cur.l-prev.l}${cur.o-prev.o?'–'+(cur.o-prev.o):''})`);
+  if(cur.pts!==prev.pts)chips.push(`Div points ${prev.pts} → ${cur.pts}`);
+  P.forEach(p=>{const a=prev.pl[p.key],b=cur.pl[p.key];if(!a||!b)return;const parts=[['g','goal'],['a','assist'],['tk','takeaway'],['sv','save']].map(([k,l])=>{const d=Math.round(b[k]-a[k]);return d>0?`+${d} ${l}${d===1?'':'s'}`:''}).filter(Boolean).slice(0,2);if(parts.length)chips.push(`${PEM[p.key]||''} ${first(p.key)} ${parts.join(', ')}`)});
+  if(!chips.length)return;
+  const bar=document.createElement('div');bar.className='whatchg';bar.setAttribute('role','status');bar.innerHTML=`<b>Since you last checked</b>${chips.map(c=>`<span>${esc(c)}</span>`).join('')}`;
+  const anchor=root.querySelector('.zgrid .hrow');if(anchor)anchor.parentNode.insertBefore(bar,anchor);
+  const pe=root.querySelector('.divcard .dstats b');if(pe&&cur.pts!==prev.pts){const d=document.createElement('span');d.className='dmark';d.textContent=`${prev.pts} → ${cur.pts}`;pe.parentNode.style.position='relative';pe.parentNode.appendChild(d)}
+  setTimeout(()=>{bar.classList.add('fade');root.querySelectorAll('.dmark').forEach(x=>x.classList.add('fade'))},7000);setTimeout(()=>{bar.remove();root.querySelectorAll('.dmark').forEach(x=>x.remove())},8200)}
 function fxHome(root){root.querySelectorAll('.newmedal').forEach(el=>{const k=el.dataset.fxid;if(!fxSeen(k)){fxMark(k);if(!FX.rm)el.classList.add('fx-medal')}});const ps=root.querySelector('.pscene');if(ps)setTimeout(()=>ps.classList.add('play'),700);{const hs=root.querySelector('.hstars');if(hs&&!FX.rm){const k='amc-stars-'+hs.dataset.night;if(!fxSeen(k)){fxMark(k);hs.classList.add('reveal')}}}const ln=fxLastNight();if(!ln.night)return;const t=tally(ln.s.games);
   FX.hold=0;let hold=0;if(t.w>t.l+t.o&&!fxSeen('amc-horn-'+ln.night)){fxMark('amc-horn-'+ln.night);setTimeout(hornBurst,350);hold=FX.hold=2600}
   /* one celebration at a time: the weekly POTW flip waits until the horn is done */
@@ -3829,9 +3869,11 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
 /* last night's goals: pucks slide into a net, one per goal */
 function replayStrip(){const ln=fxLastNight();if(!ln.goals.length)return '';const cnt={};ln.goals.forEach(k=>cnt[k]=(cnt[k]||0)+1);
   return `<div class="replay" data-replay="1" role="img" aria-label="${esc(latestLbl())}'s goals: ${Object.entries(cnt).map(([k,v])=>`${first(k)} ${v}`).join(', ')}"><div class="rp-h"><span class="eyebrow">🚨 ${esc(latestLbl())}'s goals</span><span class="small muted">${ln.goals.length} · tap to replay</span></div><div class="rp-ice">${ln.goals.map((k,i)=>`<span class="rp-p" style="--i:${i};--j:${ln.goals.length-1-i};--n:${ln.goals.length}"><i class="rp-puck"></i><b>${PEM[k]||'🏒'}</b></span>`).join('')}<span class="rp-net" aria-hidden="true"></span></div><div class="rp-legend">${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span>${PEM[k]||''} ${esc(first(k))} ×${v}</span>`).join('')}</div></div>`}
-function fxAfterRender(full){const v=$('#view');fxReact(v);if(FX.rm)return;
+/* a freshly broken record: the old mark slides down, the new one drops in on top. Once per record per phone */
+function fxRecords(v){v.querySelectorAll('.recbrk[data-recid]').forEach(el=>{const k=el.dataset.recid;if(fxSeen(k))return;fxMark(k);if(!FX.rm)el.classList.add('recgo')})}
+function fxAfterRender(full){const v=$('#view');fxReact(v);if(full&&S.tab==='home'){try{whatChanged(v)}catch(e){}}if(FX.rm)return;
   if(full){const order=TABS.map(t=>t[0]),a=order.indexOf(FX.prev),b=order.indexOf(S.tab);v.classList.remove('fx-in-l','fx-in-r','fx-in');void v.offsetWidth;v.classList.add(FX.prev==null?'fx-in':b<a?'fx-in-l':'fx-in-r');FX.prev=S.tab;
-    fxObserve(v);if(S.tab==='home')fxHome(v);fxPromo(v);const rp=v.querySelector('.replay');if(rp)rp.classList.add('go')}}
+    fxObserve(v);fxRecords(v);if(S.tab==='home')fxHome(v);fxPromo(v);const rp=v.querySelector('.replay');if(rp)rp.classList.add('go')}}
 /* pull down at the top of the page to refresh, with a spinning puck */
 (function pullToRefresh(){if(!('ontouchstart' in window))return;let y0=null,dy=0;const pk=document.createElement('div');pk.className='fx-ptr';pk.innerHTML='<i></i>';document.body.appendChild(pk);
   addEventListener('touchstart',e=>{y0=window.scrollY<=0&&e.touches.length===1?e.touches[0].clientY:null;dy=0},{passive:true});
