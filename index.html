@@ -55,11 +55,18 @@
 .frts{display:flex;flex-wrap:wrap;gap:6px}.frt{background:var(--chip);border-radius:999px;padding:5px 10px;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}.frt .pemo{font-size:15px}
 @media (max-width:600px){.frstars{grid-template-columns:1fr}.frs{flex-direction:row;align-items:center;gap:8px}.frs small{margin-left:auto}}
 .frs .pemo,.frt .pemo,.hsp .pemo{position:relative;display:inline-block;width:max-content}
+.whyg{margin:8px 0 10px;background:var(--chip);border-radius:12px;padding:4px 12px}.whyg>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--goodText);min-height:40px;display:flex;align-items:center}.whyg ul{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13.5px;line-height:1.4}.whyg .up{color:#4fbf7a;font-weight:700}.whyg .dn{color:var(--badText);font-weight:700}
+.tape{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px}.tot{display:flex;justify-content:space-between;gap:12px;background:var(--chip);border-radius:10px;padding:8px 12px;font-size:13.5px}.tot span{color:var(--muted)}.tot b{text-align:right}
+.frmatch{margin-top:10px;font-size:13px}
+.receipts{margin-top:8px;display:flex;flex-direction:column;gap:6px}.rcpt{font-size:12.5px;background:var(--chip);border-radius:10px;padding:7px 10px;line-height:1.4}
+.newmedal{background:linear-gradient(90deg,rgba(234,230,202,.16),transparent);border-radius:12px;padding:8px!important}.newmedal .chip{min-width:40px;min-height:40px;justify-content:center}
+.fx-medal{animation:medalIn 1.4s cubic-bezier(.2,.8,.2,1.2) .6s both}.fx-medal .medal{animation:medalSpin 1.2s ease .9s both}
+@keyframes medalIn{0%{opacity:0;transform:scale(.8)}50%{opacity:1;transform:scale(1.04);box-shadow:0 0 30px rgba(234,230,202,.55)}100%{transform:none;box-shadow:none}}@keyframes medalSpin{from{transform:rotateY(0)}to{transform:rotateY(720deg)}}
 </style>
 <style>
 /* Same team palette as the live site: steel blue, ice blue, crimson, red, cream on deep navy. Layout: rail on desktop, bottom tabs on phone; each tab opens with the answer, detail sits below it. */
 :root{
-  --bg:#141a28; --card:#1d2535; --ink:#f4f1e4; --muted:#9aa3b5; --line:#2b3549; --chip:#262f42; --hover:#2f3a50; --solid:#3f7bb5; --body:#d6d6cf; --track:#2b3549;
+  --bg:#141a28; --card:#1d2535; --ink:#f4f1e4; --muted:#b4bdcd; --line:#2b3549; --chip:#262f42; --hover:#2f3a50; --solid:#3f7bb5; --body:#d6d6cf; --track:#2b3549;
   --blue:#5388b7; --ice:#63a6dd; --crimson:#a44d57; --rose:#ca5a63; --red:#ec443d; --cream:#eae6ca; --navy:#2c4f7d;
   --accA:#3f7bb5; --accB:#2c4f7d; --accC:#7a2f3a; --goodText:#9fcdf0; --badText:#ff8f88;
   --p1:#63a6dd; --p2:#ec443d; --p3:#eae6ca; --p4:#d8737c;
@@ -196,7 +203,7 @@ a{color:inherit}
 .rp{font-size:12px;font-weight:700;text-align:center;padding:6px 0;border-radius:10px}
 .rp.w{background:#9fcdf0;color:#141a28}.rp.l{background:var(--red);color:#fff}.rp.o{background:var(--cream);color:#141a28}
 .gname{min-width:0}.gname b{display:block;font-size:15px;overflow-wrap:anywhere}
-.odiv{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;vertical-align:1px;background:var(--chip);color:var(--body)}
+.odiv{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:800;vertical-align:1px;background:rgba(234,230,202,.14);color:#f4f1e4}
 .odiv.up{background:rgba(236,68,61,.16);color:var(--rose)}
 .odiv.dn{background:rgba(120,200,140,.16);color:#8fd8a0}
 .gname small{display:block;font-size:12px;opacity:.75}
@@ -322,7 +329,7 @@ details[open]>summary::before{content:"–"}
 /* charts */
 .chartbox{position:relative}
 .chart{width:100%;height:auto;display:block;touch-action:pan-y}
-.axt{fill:var(--muted);font-size:10.5px;font-family:Arial,sans-serif}
+.axt{fill:#c3cad8;font-size:11px;font-family:Arial,sans-serif}
 .gl{stroke:var(--line);stroke-width:1}
 .guide{stroke:var(--muted);stroke-width:1;opacity:0}
 .tip{position:absolute;top:4px;left:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:7px 10px;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5;line-height:1.45}
@@ -687,7 +694,7 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
   .grid>.card:nth-child(even),.col2>.card:nth-child(even),.zgrid>*:nth-child(even) .card{background:linear-gradient(225deg,rgba(194,58,64,.42) 0%,rgba(110,44,56,.58) 40%,rgba(44,79,125,.62) 100%),rgba(20,26,40,.30)}
   .card .h h2{color:var(--cream)}
   .card .eyebrow{color:var(--cream)}
-  .card .muted,.card .small{color:rgba(234,230,202,.72)}
+  .card .muted,.card .small{color:rgba(234,230,202,.86)}
   .card .num{color:inherit}
   .card .stat .v,.card .kpi .v,.hero-score,.gscore{color:var(--cream)}
   .prep{background:rgba(14,20,36,.38);border-radius:20px}
@@ -1208,6 +1215,18 @@ function cardBack(base,night){
   const chips=keys.length>1||hasAll?`<div class="chips pchips" role="group" aria-label="Stats by position played">${keys.map((k,i)=>`<button class="chip" type="button" data-ppos="${k}" aria-pressed="${i===0}">${POSFULL[k]||k} · ${groups[k].rows.length}</button>`).join('')}${hasAll?`<button class="chip" type="button" data-ppos="SK" aria-pressed="false">All skater</button>`:''}</div>`:`<div class="small muted" style="margin:0 0 8px">Played ${esc(POSFULL[keys[0]]||keys[0])}</div>`;
   const pane=(id,rs,g,on)=>`<div class="ppane" data-pane="${id}"${on?'':' hidden'}><div class="stats">${cardStatTiles(rs,g,base)}</div></div>`;
   return `${chips}${keys.map((k,i)=>pane(k,groups[k].rows,groups[k].g,i===0)).join('')}${hasAll?pane('SK',sk,false,false):''}`}
+/* "Why this grade?": the biggest plus, the biggest minus and the benchmark used, in plain words */
+function whyGrade(row,key,night){if(!row||!row.parts||!row.parts.length)return '';const s=SESS.find(x=>x.key===night);
+  const rs=[];if(s)s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===key&&((row.role==='G')===(r.position==='goalie')))rs.push({r,g})}));
+  const S_=f=>rs.reduce((t,x)=>t+n(x.r[f]),0),tw=rs.filter(x=>x.g.res.w).length;
+  const raw=row.role==='G'?{'Save %':`${S_('glsaves')} saves on ${S_('glshots')}${S_('glshots')?` (${f1(S_('glsaves')/S_('glshots')*100)}%)`:''}`,'Saves above average':`${S_('glsaves')} saves`,'Goals against':`${S_('glga')} against`,'Special saves':`${S_('glbrksaves')+S_('glpensaves')+S_('gldsaves')} breakaway, penalty and desperation saves`,'Pokechecks':`${S_('glpokechecks')} pokechecks`,'Win bonus':`${tw} of ${rs.length} won`,'Shutout':'a shutout'}
+    :{'Scoring':`${S_('skgoals')}G ${S_('skassists')}A`,'Goal involvement':`in on ${S_('skgoals')+S_('skassists')} goals`,'Shot quality':`${S_('skshots')} shots, weighted by where he shoots from`,'Takeaways':`${S_('sktakeaways')} takeaways`,'Interceptions':`${S_('skinterceptions')} interceptions`,'Hits':`${S_('skhits')} hits`,'Blocks':`${S_('skbs')} blocks`,'Puck care':`${S_('skgiveaways')} giveaways`,'Puck impact':`puck touches and possession`,'Win bonus':`${tw} of ${rs.length} won`,'Passing %':`${S_('skpasses')} of ${S_('skpassattempts')} passes`,'Shooting %':`${S_('skgoals')} on ${S_('skshots')} shots`,'Penalties':`${S_('skpim')} penalty minutes`};
+  const ps=row.parts.map(x=>({l:x.l,pts:x.v*x.w*25})).sort((a,b)=>b.pts-a.pts),best=ps[0],worst=ps[ps.length-1];
+  const fmt=x=>`<b>${esc(x.l)}</b> <span class="${x.pts>=0?'up':'dn'}">${x.pts>=0?'+':'−'}${f1(Math.abs(x.pts))}</span>${raw[x.l]?` <small class="muted">(${esc(raw[x.l])})</small>`:''}`;
+  const pos=row.byPos?Object.entries(row.byPos).map(([k,v])=>`${POSNAME[k]||k} ${v.grade} (${v.score}, ${v.n} GP)`).join(' · '):'';
+  return `<details class="whyg"><summary>Why this grade?</summary><ul>
+   <li>👍 Biggest plus: ${fmt(best)}</li>${worst&&worst.pts<0?`<li>👎 Biggest minus: ${fmt(worst)}</li>`:`<li>👎 Nothing pulled it down. Weakest part: ${fmt(worst)}</li>`}
+   <li>📏 Benchmark: ${row.role==='G'?'EA league averages for goalies, adjusted for where shots come from':`EA league averages for each position he played${pos?`: ${esc(pos)}`:''}`}. Points are measured from the league-average mark of 78 (a high C), with extra credit against tougher clubs.</li></ul></details>`}
 /* Home: one line per player (emoji, night grade, his best line), tap to open the full card */
 function homeCards(p,night){const G=computeGrades(),g=G.find(x=>x.night===night)||{rows:{},alt:{}};
   const groups={};p.players.forEach(pl=>{const f=String(pl.name||'').split(' ')[0];(groups[f]=groups[f]||[]).push(pl)});
@@ -1215,7 +1234,7 @@ function homeCards(p,night){const G=computeGrades(),g=G.find(x=>x.night===night)
   return `<div class="hcards">${order.map(base=>{const f=base.nick.split(' ')[0],list=groups[f];if(!list)return '';
     const rs=[g.rows[base.key],g.alt&&g.alt[base.key]].filter(Boolean),best=rs.sort((a,b)=>b.n-a.n)[0];
     const pl=list.find(x=>/\((?:Combined|Overall)\)/.test(x.name))||list[0],line=(pl.bullets&&pl.bullets[0]&&String(pl.bullets[0].t||pl.bullets[0]))||'';
-    return `<details class="hcard"><summary><span class="pemo">${esc(PEM[base.key]||pl.emoji||'🏒')}</span><span class="hc-n"><b>${esc(f)}</b><small>${esc(line.replace(/<[^>]*>/g,''))}</small></span>${best?`<span class="grade g${esc(best.grade[0])}">${esc(best.grade)}</span>`:'<span class="small muted">Didn\'t play</span>'}</summary>${reportCards({...p,players:list},night)}</details>`}).join('')}</div>`}
+    return `<details class="hcard"><summary><span class="pemo">${esc(PEM[base.key]||pl.emoji||'🏒')}</span><span class="hc-n"><b>${esc(f)}</b><small>${esc(line.replace(/<[^>]*>/g,''))}</small></span>${best?`<span class="grade g${esc(best.grade[0])}">${esc(best.grade)}</span>`:'<span class="small muted">Didn\'t play</span>'}</summary>${best?whyGrade(best,base.key,night):''}${reportCards({...p,players:list},night)}</details>`}).join('')}</div>`}
 function reportCards(p,night){
   const mem={};P.forEach(x=>{mem[x.nick.split(' ')[0]]=x});
   const nm=pl=>String(pl.name||'').split(' ')[0];
@@ -1885,7 +1904,9 @@ function keyNumbers(){
 function milestoneCard(){
   const all=[];P.forEach(p=>{[p,PALT[p.key]].filter(Boolean).forEach(pp=>ladderBadges(pp).forEach(x=>{if(x.togo!=null&&x.next>x.v)all.push({p,x})}))});
   const top=all.sort((a,b)=>a.x.togo-b.x.togo||b.x.pct-a.x.pct).slice(0,3);if(!top.length)return '';
-  return `<section class="card" id="cMiles"><div class="h"><h2>Milestone watch</h2><a class="link" href="#trophies" style="color:var(--goodText);font-weight:700;font-size:13px">All medals →</a></div>${top.map(({p,x})=>`<div class="mrow"><div class="medal ${x.cls}" aria-hidden="true">${x.emoji}</div><div style="flex:1;min-width:0"><b>${esc(p.nick.split(' ')[0])}: ${f0(x.next-x.v)} ${esc(x.name.toLowerCase().replace(/ \(.*\)/,''))} from ${esc(x.nextName)}</b><small class="muted">${f0(x.v)} of ${f0(x.next)} · about ${x.togo} game${x.togo===1?'':'s'} at his pace</small><div class="bt"><i style="width:${x.pct.toFixed(0)}%"></i></div></div></div>`).join('')}</section>`}
+  const ln=nightsAsc().slice(-1)[0],fresh=[];if(ln)P.forEach(p=>{[p,PALT[p.key]].filter(Boolean).forEach(pp=>LADD.filter(L=>pp.isG?L.g:!L.g).forEach(L=>medalReceipts(pp,L).filter(r=>r.g.key===ln.key).forEach(r=>fresh.push({p,L,r}))))});
+  const freshH=fresh.map(({p,L,r})=>{const id=`amc-rcpt-${p.key}-${L.id}-${r.step}`;return `<div class="mrow newmedal" data-fxid="${esc(id)}"><div class="medal ${r.cls}" aria-hidden="true">${r.em}</div><div style="flex:1;min-width:0"><b>🆕 ${esc(first(p.key))} hit ${f0(r.step)} ${esc(L.name.toLowerCase())}: ${esc(r.nm)}</b><small class="muted">In the ${r.g.res.code} ${r.g.us}–${r.g.th} vs ${esc(r.g.opp)}. ${filmLink(r.g)}</small></div><button class="chip" data-sharemedal="${esc(`🏅 ${NICK[p.key]||first(p.key)} just hit ${f0(r.step)} career ${L.name.toLowerCase()} (${r.nm}) in the ${r.g.us}–${r.g.th} ${r.g.res.w?'win':'loss'} vs ${r.g.opp}!`)}" aria-label="Share this medal">📤</button></div>`}).join('');
+  return `<section class="card" id="cMiles"><div class="h"><h2>Milestone watch</h2><a class="link" href="#trophies" style="color:var(--goodText);font-weight:700;font-size:13px">All medals →</a></div>${freshH}${top.map(({p,x})=>`<div class="mrow"><div class="medal ${x.cls}" aria-hidden="true">${x.emoji}</div><div style="flex:1;min-width:0"><b>${esc(p.nick.split(' ')[0])}: ${f0(x.next-x.v)} ${esc(x.name.toLowerCase().replace(/ \(.*\)/,''))} from ${esc(x.nextName)}</b><small class="muted">${f0(x.v)} of ${f0(x.next)} · about ${x.togo} game${x.togo===1?'':'s'} at his pace</small><div class="bt"><i style="width:${x.pct.toFixed(0)}%"></i></div></div></div>`).join('')}</section>`}
 /* player: efficiency and specialty numbers from the EA career line */
 function specialsCard(p){
   if(!p||p.isG||!p.raw)return '';const R_=p.raw,g=k=>n(R_[k]);
@@ -2043,13 +2064,20 @@ function awardsView(){const ss=stints();if(!ss.length)return '<section class="ca
   return `<div class="grid"><section class="card s4"><div class="h"><h2>Awards race · Div ${cur.div}</h2><span class="pill">${cur.games.length} games · ${recText(tally(cur.games))}</span></div><p class="small muted" style="margin:0 0 10px">Each division stint is a season. Whoever leads when we get promoted takes the hardware.</p><div class="awards">${race}</div></section>
    ${hist?`<section class="card s4"><div class="h"><h2>Past winners</h2><span class="pill">${past.length} seasons</span></div>${hist}</section>`:''}</div>`}
 /* rivals */
+/* tale of the tape against one club (games oldest first) */
+const oppKey=g=>String(g.m.opp&&g.m.opp.clubId||g.opp);
+function taleOfTape(games){const t=tally(games),last=games[games.length-1],wins=games.filter(g=>g.res.w&&!g.res.dnf).sort((a,b)=>(b.us-b.th)-(a.us-a.th)),bw=wins[0];
+  const pts={},gk={};games.forEach(g=>g.rows.forEach(r=>{if(!NICK[r.name])return;if(r.position==='goalie'){const o=gk[r.name]=gk[r.name]||{sv:0,sh:0,n:0};o.sv+=n(r.glsaves);o.sh+=n(r.glshots);o.n++}else{const o=pts[r.name]=pts[r.name]||{g:0,a:0,n:0};o.g+=n(r.skgoals);o.a+=n(r.skassists);o.n++}}));
+  const top=Object.entries(pts).sort((a,b)=>(b[1].g+b[1].a)-(a[1].g+a[1].a))[0],tg=Object.entries(gk).sort((a,b)=>b[1].n-a[1].n)[0];
+  const row=(k,v)=>`<div class="tot"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="tape">${row('Head to head',`${recText(t)} <small class="muted">(goals ${t.gf}–${t.ga})</small>`)}${row('Last meeting',`${last.res.code} ${last.us}–${last.th} · ${esc(fmtDay(last.key))}`)}${row('Biggest win',bw?`${bw.us}–${bw.th} · ${esc(fmtDay(bw.key))}`:'<span class="muted">Not yet</span>')}${top?row('Our top producer',`${PEM[top[0]]||''} ${esc(first(top[0]))}: ${top[1].g+top[1].a} pts (${top[1].g}G, ${top[1].a}A) in ${top[1].n} GP`):''}${tg&&tg[1].sh?row('In net',`${PEM[tg[0]]||''} ${esc(first(tg[0]))}: ${f1(tg[1].sv/tg[1].sh*100)}% on ${tg[1].sh} shots`):''}</div>`}
 function rivalsView(){const by={};chronoGames().forEach(g=>{const k=String(g.m.opp&&g.m.opp.clubId||g.opp);(by[k]=by[k]||{name:g.opp,games:[]}).games.push(g)});
   const R_=Object.values(by),re=R_.filter(x=>x.games.length>=2),cg=chronoGames();
   const list=(arr,id)=>`<div class="games">${arr.map((g,i)=>gameRow(g,id+i)).join('')}</div>`;
   const villains=[...cg].filter(g=>!g.res.w).sort((a,b)=>(b.th-b.us)-(a.th-a.us)||gameCtx(a).od-gameCtx(b).od).slice(0,5);
   const victims=[...cg].filter(g=>g.res.w&&!g.res.dnf).sort((a,b)=>(b.us-b.th)-(a.us-a.th)).slice(0,5);
   const giants=[...cg].filter(g=>g.res.w&&gameCtx(g).od!=null&&gameCtx(g).ud!=null&&gameCtx(g).od<gameCtx(g).ud).sort((a,b)=>(gameCtx(a).od-gameCtx(a).ud)-(gameCtx(b).od-gameCtx(b).ud)).slice(0,5);
-  return `<div class="grid"><section class="card s4"><div class="h"><h2>Rematches</h2><span class="pill">${re.length}</span></div>${re.length?re.map(x=>{const t=tally(x.games);return `<div class="rv"><div class="rvh"><b>${esc(x.name)}</b><span class="pill ${t.w>t.l+t.o?'w':t.w<t.l+t.o?'l':''}">${recText(t)}${t.w<t.l+t.o?' · 😈 Nemesis':t.w>t.l+t.o?' · 😎 We own them':''}</span></div>${list(x.games,'rv-'+x.games[0].id+'-')}</div>`}).join(''):'<div class="small muted">No repeat opponents yet.</div>'}<p class="small muted" style="margin:10px 0 0">EASHL matchmaking rarely repeats opponents (${R_.length} different clubs in ${cg.length} games), so a real rivalry is rare. When we see a team twice they land here.</p></section>
+  return `<div class="grid"><section class="card s4"><div class="h"><h2>Tale of the tape</h2><span class="pill">${re.length}</span></div>${re.length?re.sort((a,b)=>b.games.length-a.games.length).map(x=>{const t=tally(x.games);return `<div class="rv"><div class="rvh"><b>⚔️ ${esc(x.name)}</b><span class="pill ${t.w>t.l+t.o?'w':t.w<t.l+t.o?'l':''}">${recText(t)}${t.w<t.l+t.o?' · 😈 Nemesis':t.w>t.l+t.o?' · 😎 We own them':''}</span></div>${taleOfTape(x.games)}<details class="frbox"><summary>Every game vs ${esc(x.name)}</summary>${list(x.games,'rv-'+x.games[0].id+'-')}</details></div>`}).join(''):'<div class="small muted">No repeat opponents yet.</div>'}<p class="small muted" style="margin:10px 0 0">EASHL matchmaking rarely repeats opponents (${R_.length} different clubs in ${cg.length} games), so a real rivalry is rare. When we see a team twice they land here.</p></section>
    <section class="card s2"><div class="h"><h2>😈 Villains</h2><span class="pill l">Worst losses</span></div>${list(villains,'vil')}</section>
    <section class="card s2"><div class="h"><h2>😎 Favorite victims</h2><span class="pill w">Biggest wins, no DNFs</span></div>${list(victims,'vic')}</section>
    ${giants.length?`<section class="card s4"><div class="h"><h2>🪨 Giant killers</h2><span class="pill i">Wins vs higher divisions</span></div>${list(giants,'gk')}</section>`:''}</div>`}
@@ -2379,12 +2407,13 @@ function filmPanel(s,i){const gs=frGames(s);i=Math.max(0,Math.min(gs.length-1,i)
     return gk?`<tr><td>${nm} <small class="muted">G</small></td><td colspan="5" class="num">${n(r.glsaves)} saves on ${n(r.glshots)}${n(r.glshots)?` (${f1(n(r.glsaves)/n(r.glshots)*100)}%)`:''}</td></tr>`
       :`<tr><td>${nm}</td><td class="num">${n(r.skgoals)}</td><td class="num">${n(r.skassists)}</td><td class="num">${n(r.skshots)}</td><td class="num">${n(r.skhits)}</td><td class="num">${n(r.sktakeaways)}–${n(r.skgiveaways)}</td></tr>`}).join('');
   return `<div class="frscore"><span class="rp ${g.res.cls}">${g.res.code}</span><b class="num">${g.us}–${g.th}</b><span class="frop"><span>vs ${esc(g.opp)}${c.od!=null?` <span class="odiv">Div ${c.od}</span>`:''}</span><small>Game ${i+1} of ${gs.length} · ${g.shOk===false?'Shots unavailable':`Shots ${g.sf}–${g.sa}`}${g.res.dnf?' · '+dnfWho(g):''}${c.goalie==='ai'?' · AI goalie':c.goalie==='human'?' · human goalie':''}</small></span></div>
+   ${(()=>{const prev=chronoGames().filter(x=>oppKey(x)===oppKey(g));const k=prev.indexOf(g),before=prev.slice(0,k);return prev.length>1?`<div class="frmatch">⚔️ Rematch${before.length?`: we were ${recText(tally(before))} against them before this one`:`: first of ${prev.length} meetings`}. <button class="linkbtn" data-go="rivals" data-to="Tale of the tape">Tale of the tape →</button></div>`:''})()}
    ${sw&&sw.i===i?`<div class="frswing">🔀 This is the game that swung the night (${sw.why}).</div>`:''}
    <div class="frnote"><span aria-hidden="true">🎙️</span> “${esc(gameNote(g))}”</div>
    ${st.length?`<div class="frstars">${st.map((x,j)=>`<span class="frs${j===0?' one':''}"><i>${'⭐'.repeat(j+1)}</i><span class="pemo">${PEM[x.r.name]||'🏒'}</span><b>${esc(first(x.r.name))}</b><small>${line(x.r)}</small></span>`).join('')}</div>`:''}
    <details class="frbox"><summary>Box score</summary><div class="tscroll"><table><thead><tr><th>Player</th><th>G</th><th>A</th><th>Sh</th><th>Hits</th><th>TK–GV</th></tr></thead><tbody>${box}</tbody></table></div></details>
    <div class="frrun"><div class="eyebrow">Through game ${i+1}</div><div class="frrec"><b class="num">${recText(T)}</b><span class="num ${gd>0?'up':gd<0?'dn':''}">${gd>0?'+':''}${gd} goal diff</span></div><div class="frts">${run}</div></div>`}
-function filmRoom(){const ns=nightsAsc().slice(-6);if(!ns.length)return '';
+function filmRoom(){const all=nightsAsc(),ns=all.slice(-6);if(!ns.length)return '';if(S.frN&&!ns.some(x=>x.key===S.frN)){const o=all.find(x=>x.key===S.frN);if(o)ns.unshift(o)}
   const key=S.frN&&ns.some(x=>x.key===S.frN)?S.frN:ns[ns.length-1].key,s=ns.find(x=>x.key===key),gs=frGames(s),i=S.frI==null||S.frI>=gs.length?gs.length-1:S.frI,sw=swingGame(gs),t=tally(s.games);
   const chips=`<div class="chips frnights" role="group" aria-label="Pick a night">${[...ns].reverse().map(x=>`<button class="chip" data-frn="${esc(x.key)}" aria-pressed="${x.key===key}">${esc(shortDay(x.key))}</button>`).join('')}</div>`;
   const dots=gs.map((g,j)=>`<button class="sdot ${g.res.cls}${g.res.dnf?' dnf':''}${j===i?' on':''}${sw&&sw.i===j?' swing':''}" data-frg="${j}" aria-label="Game ${j+1}: ${g.res.code} ${g.us}-${g.th} vs ${esc(g.opp)}">${g.res.code==='OTL'?'OT':g.res.code==='OTW'?'W':g.res.code}</button>`).join('');
@@ -2480,6 +2509,13 @@ const LADD=[
 /* what each player added on the latest night, for the "new" tag */
 function ladLastNight(p,L){if(!L.k)return 0;const s=SESS.filter(x=>/^\d{4}/.test(x.key)).sort((a,b)=>a.key<b.key?1:-1)[0];if(!s)return 0;
   let t=0;s.games.forEach(g=>g.rows.forEach(r=>{if(r.name!==p.key)return;if(L.g?r.position!=='goalie':r.position==='goalie')return;L.k.forEach(k=>t+=n(r[k]))}));return L.div?t/L.div:t}
+/* receipts: which tracked game pushed a career total past a medal line. Walks back from today's EA total through the tracked games */
+function medalReceipts(p,L){if(!L.k)return [];const v=n(L.f(p)),cg=chronoGames(),out=[];let after=0;
+  const add=g=>{let t=0;g.rows.forEach(r=>{if(r.name!==p.key)return;if(L.g?r.position!=='goalie':r.position==='goalie')return;L.k.forEach(k=>t+=n(r[k]))});return L.div?t/L.div:t};
+  for(let i=cg.length-1;i>=0;i--){const g=cg[i],a=add(g);if(!a)continue;const end=v-after,start=end-a;after+=a;
+    for(let k=0;;k++){const st=ladStep(L,k);if(st>end)break;if(st>start){const T=TIERS[Math.min(k,TIERS.length-1)];out.push({g,step:st,tier:k,nm:k>=TIERS.length?`${T[0]} ×${k-TIERS.length+2}`:T[0],em:T[2],cls:T[1]})}}}
+  return out}
+const filmLink=g=>{const s=SESS.find(x=>x.key===g.key);const i=s?frGames(s).findIndex(x=>x.id===g.id):-1;return i<0?'':`<a class="linkbtn" href="#home" data-film="${esc(g.key)}|${i}">Watch it in Film Room →</a>`};
 const ladStep=(L,i)=>i<L.steps.length?L.steps[i]:L.steps[L.steps.length-1]+(i-L.steps.length+1)*L.more;
 function ladderBadges(p){
   return LADD.filter(L=>p.isG?L.g:!L.g).map(L=>{const v=n(L.f(p));let tier=-1;while(v>=ladStep(L,tier+1))tier++;
@@ -2536,7 +2572,8 @@ function vTrophies(){
   const bctl=`<section class="card s4"><div class="h"><h2>Milestone medals</h2><span class="pill i">Tap a medal</span></div><p class="small muted" style="margin:0 0 10px">Bronze → Silver → Gold → Platinum → Diamond → Legend → Hall of Fame, and Hall of Fame keeps stacking (×2, ×3…) so nobody maxes out. 🆕 means it was earned on the latest night.</p><div class="chips" role="group" aria-label="Sort medals">${[['level','Highest level'],['close','Closest to next'],['az','A to Z']].map(([k,l])=>`<button class="chip" data-bsort="${k}" aria-pressed="${bsort===k}">${l}</button>`).join('')}</div></section>`;
   const bdet=(x,p)=>`<div class="bdet" hidden><div class="small muted">${esc(x.desc)}${x.pace?` · ${x.pace>=10?f0(x.pace):f2(x.pace)} a game`:''}</div>
     <div class="bpath">${x.path.map(t=>`<span class="bstep ${t.got?'got':''}" title="${esc(t.nm)}"><i class="medal mini ${t.got?t.cls:''}">${t.got?t.em:'🔒'}</i><small>${esc(t.nm)}</small><b>${f0(t.at)}</b></span>`).join('')}</div>
-    <div class="small" style="margin-top:6px">${f0(Math.max(0,x.next-x.v))} to ${esc(x.nextName)}${x.togo!=null?` · about ${x.togo} game${x.togo===1?'':'s'} at ${esc(p.nick.split(' ')[0])}'s pace`:''}</div></div>`;
+    <div class="small" style="margin-top:6px">${f0(Math.max(0,x.next-x.v))} to ${esc(x.nextName)}${x.togo!=null?` · about ${x.togo} game${x.togo===1?'':'s'} at ${esc(p.nick.split(' ')[0])}'s pace`:''}</div>
+    ${(()=>{const L=LADD.find(l=>l.id===x.id),rc=L?medalReceipts(p,L):[];return rc.length?`<div class="receipts">${rc.map(r=>`<div class="rcpt">🧾 <b>${esc(r.nm)}</b> (${f0(r.step)}) came in the ${r.g.res.code} ${r.g.us}–${r.g.th} vs ${esc(r.g.opp)}, ${esc(fmtDay(r.g.key))}. ${filmLink(r.g)}</div>`).join('')}</div>`:''})()}</div>`;
   const ach=bctl+P.map(p=>{const b=ladderBadges(p).concat(PALT[p.key]?ladderBadges(PALT[p.key]).map(x=>({...x,name:x.name+(PALT[p.key].isG?' (in net)':' (skating)')})):[]).sort(sorters[bsort]||sorters.level),got=b.reduce((a,x)=>a+Math.max(0,x.level),0),fresh=b.filter(x=>x.fresh).length,
     nxt=[...b].filter(x=>x.togo!=null).sort((a,c)=>a.togo-c.togo)[0];
     return `<section class="card s2"><div class="h"><div style="display:flex;gap:10px;align-items:center"><span class="cdot" style="background:${p.color};width:12px;height:12px"></span><h2>${esc(p.nick)}</h2></div><span class="pill">${got} levels${fresh?` · 🆕 ${fresh}`:''}</span></div>${nxt?`<p class="small muted" style="margin:0 0 10px">Next up: ${esc(nxt.nextName)} ${esc(nxt.name.toLowerCase())}, about ${nxt.togo} game${nxt.togo===1?'':'s'} away</p>`:''}<div class="badges" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${b.map(x=>`<button type="button" class="badge ${x.tier<0?'locked':''} ${x.fresh?'fresh':''}" data-bdg="1" aria-expanded="false"><div class="medal ${x.cls}" aria-hidden="true">${x.emoji}</div><div style="min-width:0;flex:1;text-align:left"><b>${esc(x.name)}${x.fresh?' <span class="newtag">🆕</span>':''}</b><small>${esc(x.label)} · ${f0(x.v)} so far · ${esc(x.nextName)} at ${f0(x.next)}</small><div class="bt"><i style="width:${x.pct.toFixed(0)}%"></i></div>${bdet(x,p)}</div></button>`).join('')}</div></section>`}).join('');
@@ -3328,7 +3365,7 @@ function buildReport(night){
 }
 window.AST.buildReport=night=>buildReport(night);
 window.AST.potw=()=>potwTable();
-Object.assign(window.AST,{fantasy:()=>fantasy(),bingoWeek:w=>bingoWeek(w),gradeProps:k=>gradeProps(k),propSheet:k=>propSheet(k),propRecord:()=>propRecord(),fpOf:(r,g)=>fpOf(r,g),games:()=>chronoGames(),hotTakes:()=>hotTakes()});
+Object.assign(window.AST,{fantasy:()=>fantasy(),bingoWeek:w=>bingoWeek(w),gradeProps:k=>gradeProps(k),propSheet:k=>propSheet(k),propRecord:()=>propRecord(),fpOf:(r,g)=>fpOf(r,g),rcpts:()=>{const o=[];P.forEach(p=>[p,PALT[p.key]].filter(Boolean).forEach(pp=>LADD.filter(L=>pp.isG?L.g:!L.g).forEach(L=>medalReceipts(pp,L).forEach(r=>o.push([pp.key,L.id,n(L.f(pp)),r.step,r.g.key,r.g.opp])))));return o},games:()=>chronoGames(),hotTakes:()=>hotTakes()});
 
 function withAutoReports(){
   const reps=((R&&R.reports)||[]).slice();
@@ -3626,6 +3663,8 @@ document.addEventListener('click',e=>{
   if(d.cl){S.club=d.cl;render(true);return}
   if(d.starsreplay){const hs=t.closest('.hstars');if(hs){hs.classList.remove('reveal');void hs.offsetWidth;hs.classList.add('reveal')}return}
   if(d.frn){S.frN=d.frn;S.frI=null;render(true);return}
+  if(d.film){e.preventDefault();e.stopPropagation();const [k,i]=d.film.split('|');S.frN=k;S.frI=+i;if(curTab()==='home')render(true);goTo('home','cFilm');return}
+  if(d.sharemedal){const txt=d.sharemedal+' '+location.href.split('#')[0];if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{try{navigator.clipboard.writeText(txt);t.textContent='✓'}catch(e){}}return}
   if(d.frg!=null){frSet(+d.frg);return}
   if(d.wk){S.wk=d.wk;render(true);return}
   if(d.pick){const [b,id,v]=d.pick.split('|');setPick(b,id,v);render(true);return}
@@ -3724,7 +3763,7 @@ function hornBurst(){const ov=document.createElement('div');ov.className='fx-hor
   const cols=['#ec443d','#eae6ca','#63a6dd','#2c4f7d','#ffffff'],P_=Array.from({length:140},(_,i)=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+3,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.4}));
   const t0=performance.now();const tick=now=>{const k=(now-t0)/2600;x.clearRect(0,0,W,H);P_.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(k<1)requestAnimationFrame(tick);else cv.remove()};requestAnimationFrame(tick);
   ov.addEventListener('click',()=>ov.remove());setTimeout(()=>ov.remove(),2400)}
-function fxHome(root){const ps=root.querySelector('.pscene');if(ps)setTimeout(()=>ps.classList.add('play'),700);{const hs=root.querySelector('.hstars');if(hs&&!FX.rm){const k='amc-stars-'+hs.dataset.night;if(!fxSeen(k)){fxMark(k);hs.classList.add('reveal')}}}const ln=fxLastNight();if(!ln.night)return;const t=tally(ln.s.games);
+function fxHome(root){root.querySelectorAll('.newmedal').forEach(el=>{const k=el.dataset.fxid;if(!fxSeen(k)){fxMark(k);if(!FX.rm)el.classList.add('fx-medal')}});const ps=root.querySelector('.pscene');if(ps)setTimeout(()=>ps.classList.add('play'),700);{const hs=root.querySelector('.hstars');if(hs&&!FX.rm){const k='amc-stars-'+hs.dataset.night;if(!fxSeen(k)){fxMark(k);hs.classList.add('reveal')}}}const ln=fxLastNight();if(!ln.night)return;const t=tally(ln.s.games);
   FX.hold=0;let hold=0;if(t.w>t.l+t.o&&!fxSeen('amc-horn-'+ln.night)){fxMark('amc-horn-'+ln.night);setTimeout(hornBurst,350);hold=FX.hold=2600}
   /* one celebration at a time: the weekly POTW flip waits until the horn is done */
   {const bb=root.querySelector('#cWeekly .bpill');const wks=[...new Set(nightsAsc().map(x=>weekOf(x.key)))],kb='amc-bingo-'+wks[wks.length-1];if(bb&&!fxSeen(kb)){fxMark(kb);setTimeout(()=>bb.classList.add('fx-bingo'),hold+400)}}
