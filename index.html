@@ -62,6 +62,11 @@
 .newmedal{background:linear-gradient(90deg,rgba(234,230,202,.16),transparent);border-radius:12px;padding:8px!important}.newmedal .chip{min-width:40px;min-height:40px;justify-content:center}
 .fx-medal{animation:medalIn 1.4s cubic-bezier(.2,.8,.2,1.2) .6s both}.fx-medal .medal{animation:medalSpin 1.2s ease .9s both}
 @keyframes medalIn{0%{opacity:0;transform:scale(.8)}50%{opacity:1;transform:scale(1.04);box-shadow:0 0 30px rgba(234,230,202,.55)}100%{transform:none;box-shadow:none}}@keyframes medalSpin{from{transform:rotateY(0)}to{transform:rotateY(720deg)}}
+.zmap .zr{transition:fill .5s ease,fill-opacity .5s ease}.zmap .zg{cursor:pointer;outline:none}.zmap .zg.zsel .zr{stroke:#0b1a2e;stroke-opacity:1;stroke-width:3;stroke-dasharray:none}.zmap .zg:focus-visible .zr{stroke:#ec443d;stroke-width:3;stroke-dasharray:none}
+.zread{text-align:center;margin-top:6px;min-height:18px}.zread b{color:var(--ink)}
+.zscalebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.zscalebar .chips{margin:0}
+.trio{margin:0 0 14px}.trioh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.smallss{color:#f0c27a;font-size:11.5px;font-weight:700}
+.pill.rng{background:rgba(234,230,202,.14);color:var(--cream);font-weight:700}.gpline{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;font-size:13px}.gpline>span{display:inline-flex;align-items:center;gap:6px}
 </style>
 <style>
 /* Same team palette as the live site: steel blue, ice blue, crimson, red, cream on deep navy. Layout: rail on desktop, bottom tabs on phone; each tab opens with the answer, detail sits below it. */
@@ -935,10 +940,10 @@ function heatCol(a){a=Math.max(0,Math.min(1,a));for(let i=1;i<HEAT.length;i++){i
 const heatSq=a=>Math.sqrt(Math.max(0,Math.min(1,a)));
 const heatOp=a=>a<=0?0:(.35+Math.min(1,a)*.55);
 const heatLegend=(x,y,w)=>`<g><defs><linearGradient id="hl${x}${y}" x1="0" x2="1">${HEAT.map(([t,c])=>`<stop offset="${t}" stop-color="rgb(${c})"/>`).join('')}</linearGradient></defs><rect x="${x}" y="${y}" width="${w}" height="7" rx="3.5" fill="url(#hl${x}${y})" stroke="#7d93ab" stroke-opacity=".5"/><text x="${x}" y="${y+16}" font-size="8" fill="#26405c" font-weight="700">fewer</text><text x="${x+w}" y="${y+16}" text-anchor="end" font-size="8" fill="#26405c" font-weight="700">more</text></g>`;
-function zoneMap(shots,goals,mode){
+function zoneMap(shots,goals,mode,opt){opt=opt||{};
   const gl=k=>n(goals[k]),sh=k=>Math.max(n(shots[k]),gl(k));/* ChelHead logs some goals without a matching shot in that zone; a goal is always a shot */
   const val=k=>mode==='goals'?gl(k):(mode==='pct'||mode==='sv')?(sh(k)>=8?gl(k)/sh(k)*100:0):sh(k);
-  const keys=Object.keys(ZG).map(Number),mx=(mode==='pct'||mode==='sv')?60:Math.max(1,...keys.map(val));/* percentages use a fixed scale so one 97% zone does not wash out the rest */
+  const keys=Object.keys(ZG).map(Number),mx=(mode==='pct'||mode==='sv')?60:(opt.max||Math.max(1,...keys.map(val)));/* percentages use a fixed scale so one 97% zone does not wash out the rest */
   const MAR='#7a2f3a',BLU='#63a6dd',NAV='#2c4f7d';
   let r=`<defs><clipPath id="rk"><rect x="3" y="3" width="334" height="298" rx="45"/></clipPath>
     <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1e4"/><stop offset="1" stop-color="#e0e9f2"/></linearGradient></defs>
@@ -960,11 +965,24 @@ function zoneMap(shots,goals,mode){
     const txt=mode==='pct'?(sh(k)>=8?f1(v)+'%':'–'):mode==='sv'?(sh(k)>=8?f1(100-v)+'%':'–'):f0(v);
     const cx=g[0]+g[2]/2,cy=g[1]+g[3]/2,small=g[3]<40;
     const hc=heatCol(a),fg=strong?'#f4f1e4':'#0b1a2e',bg=strong?'#7a2f3a':'#f4f1e4';
-    s+=`<g><title>${ZNAME[k]}: ${f0(sh(k))} shots, ${f0(gl(k))} goals${sh(k)?' ('+f1(gl(k)/sh(k)*100)+'%)':''}</title><rect x="${g[0]}" y="${g[1]}" width="${g[2]}" height="${g[3]}" rx="9" fill="${hc}" fill-opacity="${a<=0?.06:(.3+a*.6).toFixed(2)}" stroke="${NAV}" stroke-opacity=".3" stroke-dasharray="3 3"/>
-    <text x="${cx}" y="${cy-1}" text-anchor="middle" font-size="${small?11:15}" font-weight="800" fill="${fg}" stroke="${bg}" stroke-width="3" paint-order="stroke">${txt}</text>
-    <text x="${cx}" y="${cy+(small?10:13)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="${strong?'#f6ece8':'#26405c'}" stroke="${strong?'#7a2f3a':'#f4f1e4'}" stroke-width="2.5" paint-order="stroke">${ZNAME[k]}</text></g>`});
-  return `<svg class="zmap" viewBox="0 0 340 304" role="img" aria-label="Shot locations by rink zone, attacking zone">${r}${s}</svg><div class="legend" style="justify-content:center;margin-top:8px"><span>${mode==='sv'?'Saved':'Fewer'}</span><i style="width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,${HEAT.map(([t,c])=>`rgb(${c}) ${t*100}%`).join(',')})"></i><span>${mode==='sv'?'Beaten':'More'}</span></div>`;
+    s+=`<g class="zg" data-zone="${k}" data-sh="${sh(k)}" data-gl="${gl(k)}" role="button" tabindex="0" aria-label="${ZNAME[k]}: ${f0(sh(k))} shots, ${f0(gl(k))} goals"><title>${ZNAME[k]}: ${f0(sh(k))} shots, ${f0(gl(k))} goals${sh(k)?' ('+f1(gl(k)/sh(k)*100)+'%)':''}</title><rect class="zr" x="${g[0]}" y="${g[1]}" width="${g[2]}" height="${g[3]}" rx="9" fill="${hc}" fill-opacity="${a<=0?.06:(.3+a*.6).toFixed(2)}" stroke="${NAV}" stroke-opacity=".3" stroke-dasharray="3 3"/>
+    <text class="zv" x="${cx}" y="${cy-1}" text-anchor="middle" font-size="${small?11:15}" font-weight="800" fill="${fg}" stroke="${bg}" stroke-width="3" paint-order="stroke">${txt}</text>
+    <text class="zn" x="${cx}" y="${cy+(small?10:13)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="${strong?'#f6ece8':'#26405c'}" stroke="${strong?'#7a2f3a':'#f4f1e4'}" stroke-width="2.5" paint-order="stroke">${ZNAME[k]}</text></g>`});
+  return `<div class="zwrap" data-mode="${mode}"${opt.who?` data-who="${esc(opt.who)}"`:''}${opt.g?' data-g="1"':''}><svg class="zmap" viewBox="0 0 340 304" role="img" aria-label="Shot locations by rink zone, attacking zone">${r}${s}</svg><div class="zread small muted">Tap a zone for its numbers</div></div><div class="legend" style="justify-content:center;margin-top:8px"><span>${mode==='sv'?'Saved':'Fewer'}</span><i style="width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,${HEAT.map(([t,c])=>`rgb(${c}) ${t*100}%`).join(',')})"></i><span>${mode==='sv'?'Beaten':'More'}</span></div>`;
 }
+/* repaint maps in place (rink stays still, only zone colors and numbers move). shared=true puts every map on one scale */
+function zRecolor(root,mode,shared){const wraps=[...root.querySelectorAll('.zwrap')];if(!wraps.length)return;
+  const val=(g)=>{const sh=Math.max(+g.dataset.sh,+g.dataset.gl),gl=+g.dataset.gl;return mode==='goals'?gl:(mode==='pct'||mode==='sv')?(sh>=8?gl/sh*100:0):sh};
+  const own=w=>Math.max(1,...[...w.querySelectorAll('.zg')].map(val)),all=Math.max(1,...wraps.map(own));
+  wraps.forEach(w=>{w.dataset.mode=mode;const mx=(mode==='pct'||mode==='sv')?60:shared?all:own(w);w.querySelectorAll('.zg').forEach(g=>{const v=val(g),a=Math.min(1,v/mx),strong=a>.62,sh=Math.max(+g.dataset.sh,+g.dataset.gl);
+    const r=g.querySelector('.zr'),t=g.querySelector('.zv'),nm=g.querySelector('.zn');r.setAttribute('fill',heatCol(a));r.setAttribute('fill-opacity',a<=0?.06:(.3+a*.6).toFixed(2));
+    t.textContent=mode==='pct'?(sh>=8?f1(v)+'%':'–'):mode==='sv'?(sh>=8?f1(100-v)+'%':'–'):f0(v);t.setAttribute('fill',strong?'#f4f1e4':'#0b1a2e');t.setAttribute('stroke',strong?'#7a2f3a':'#f4f1e4');nm.setAttribute('fill',strong?'#f6ece8':'#26405c');nm.setAttribute('stroke',strong?'#7a2f3a':'#f4f1e4')})})}
+/* tap a zone: light the same zone on every map in this card, with each map's numbers */
+function zPick(g){const k=g.dataset.zone,card=g.closest('.card')||document;card.querySelectorAll('.zwrap').forEach(w=>{w.querySelectorAll('.zg').forEach(x=>x.classList.toggle('zsel',x.dataset.zone===k));
+  const z=w.querySelector(`.zg[data-zone="${k}"]`),rd=w.querySelector('.zread');if(!z||!rd)return;const sh=Math.max(+z.dataset.sh,+z.dataset.gl),gl=+z.dataset.gl,G=w.dataset.g;
+  rd.innerHTML=`<b>${w.dataset.who?esc(w.dataset.who)+' · ':''}${ZNAME[k]}</b>: ${G?`${f0(sh)} shots faced, ${f0(sh-gl)} saves${sh?` (${f1((sh-gl)/sh*100)}% saved)`:''}`:`${f0(sh)} shots, ${f0(gl)} goals${sh?` (${f1(gl/sh*100)}% scored)`:''}`}`})}
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.zmap .zg');if(g)zPick(g)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('zg')){e.preventDefault();zPick(e.target)}});
 function netMap(shots,goals){
   const sh=k=>n(shots[k]),gl=k=>n(goals[k]);
   const Z={1:[18,10,102,56,'Top L'],2:[120,10,102,56,'Top R'],3:[18,66,102,58,'Low L'],4:[120,66,102,58,'Low R']};
@@ -1721,7 +1739,7 @@ function vCoach(){
 }
 
 /* ---------- state ---------- */
-S={tab:'home',sel:null,zmode:'shots',cmp:[],cgrp:'Overview',pgmode:'tot',gfilter:'all',gq:'',sgrp:'Scoring',sq:'',pgrp:'Last games'};
+S={tab:'home',sel:null,zmode:'shots',cmp:[],cgrp:'Overview',pgmode:'pg',gfilter:'all',gq:'',sgrp:'Scoring',sq:'',pgrp:'Last games'};
 const mtile=(m,p,peers)=>{const v=m.get(p);let rk=posSel(p)?null:rankOf(m,p,peers);if(rk===1&&(!Number.isFinite(v)||v===0||peers.filter(q=>q!==p&&m.get(q)===v).length))rk=null;/* no 'best' badge for a tie or a zero */
   return `<div class="stat"><div class="k">${esc(m.label)}</div><div class="v num">${fmtV(m.type,v)}</div>${rk?`<div class="rk">${rk===1?'<b>Best on team</b>':'#'+rk+' of '+peers.length}</div>`:''}${tkBtn(m.label)}${tkBody(m.label)}</div>`};
 const cmTake=l=>{const t=takeFor(l);if(!t)return '';const S_=STAFF[t.k];return `<div class="cmt"><span class="sbadge sm" style="background:${S_.col}">${S_.ini}</span><span>${esc(t.text)}</span></div>`};
@@ -2362,11 +2380,17 @@ function goalieCorner(pv){if(!pv||!pv.isG)return '';const L=glLog(pv.key);if(L.l
   const cn=nights.filter(e=>/^\d{4}/.test(e.key));
   const chart=cn.length>=3?lineChart({labels:cn.map(e=>shortDay(e.key)),series:[{name:'Save %',color:'#eae6ca',area:true,vals:cn.map(e=>e.sv==null?null:e.sv*100)}],min:0,max:100,yfmt:v=>v+'%',fmt:v=>f1(v)+'%',aria:'Save percentage by night'}):'';
   const tile=(v,l,bad)=>`<div class="ktile${bad?' bad':''}"><b>${v}</b><span>${l}</span></div>`;
+  /* shot quality from EA's career shot locations: slot + crease (crease, low slot, both net sides) vs the perimeter */
+  const raw=pv.raw||{},zs={},zg={};for(let k=1;k<=16;k++){zs[k]=n(raw['glShotsLocationOnIce'+k]);zg[k]=n(raw['glGoalsLocationOnIce'+k])}
+  const DZ=[4,6,7,8],zt=Object.values(zs).reduce((a,b)=>a+b,0),dS=DZ.reduce((t,k)=>t+zs[k],0),dG=DZ.reduce((t,k)=>t+zg[k],0),aG=Object.values(zg).reduce((a,b)=>a+b,0);
+  const sq=zt>=40?`<div class="h" style="margin-top:16px"><h2 style="font-size:15px">Shot quality faced</h2><span class="pill">${f0(zt)} career shots</span></div>
+   <div class="ktiles gc4">${tile(pc(n(raw.glshots)?n(raw.glsaves)/n(raw.glshots):null),'Career save % (all EA games)')}${tile(pc(dS?1-dG/dS:null),'Slot + crease save %',dS&&1-dG/dS<.6)}${tile(pc(zt-dS?1-(aG-dG)/(zt-dS):null),'Perimeter save %')}${tile(pc(zt?dS/zt:null),'Shots from danger areas')}</div>
+   <div style="max-width:420px;margin:12px auto 0">${zoneMap(zs,zg,'sv',{who:first(pv.key),g:true})}</div><p class="muted small" style="margin:6px 0 0">Slot + crease means the crease, the low slot and both sides of the net. Tap a zone for shots faced and saves.</p>`:'';
   return `<section class="card s4" id="cGCorner"><div class="h"><h2>${PEM[pv.key]||'🥅'} ${first(pv.key)}'s goalie corner</h2><span class="pill">${L.length} game${L.length===1?'':'s'} in net</span></div>
   <div class="ktiles gc4">${tile(recText(T),'Record in net')}${tile(pc(svOf(L)),'Save %')}${tile(so,'Shutout'+(so===1?'':'s'))}${tile(f1(shg),'Shots faced a game')}</div>
   ${tiers.length?`<div class="tscroll" style="margin-top:12px"><table><thead><tr><th>Opponent</th><th>GP</th><th>Record</th><th>Save %</th></tr></thead><tbody>${tiers.map(t=>`<tr><td>${t.lab}</td><td>${t.n}</td><td>${t.rec}</td><td>${pc(t.sv)}</td></tr>`).join('')}</tbody></table></div>`:''}
-  ${Z&&Z.slotSv!=null?`<p class="small" style="margin:10px 0 0">🎯 Slot shots: <b>${pc(Z.slotSv)}</b> saved · outside the slot: <b>${pc(Z.outSv)}</b> · ${Math.round(Z.slotShare*100)}% of the shots he sees come from the slot.</p>`:''}
   ${best?`<p class="small" style="margin:8px 0 0">🏆 Best night in net: <b>${fmtDay(best.key,true)}</b>, ${pc(best.sv)} on ${best.sh} shots, ${recText(best.t)}.</p>`:''}
+  ${sq}
   ${chart?`<div class="h" style="margin-top:14px"><h2 style="font-size:15px">Save % by night</h2></div>${chart}`:''}
   ${tiers.length?`<p class="muted small">Opponent tiers use the other club's own division. Small samples swing a lot.</p>`:''}</section>`}
 
@@ -2445,6 +2469,9 @@ function vCompare(){
   const HEAD=['Points','Goals','Assists','Points / GP','Goals / GP','Assists / GP','Save %','Goals against avg','Saves','Shots against','Goals against','Shots on goal','Shooting %','Puck time / GP (min:sec)','Share of team puck time','Hits','Takeaways','Giveaways'],hr=m=>{const i=HEAD.indexOf(m.label);return i<0?99:i};
   if(sel.length<2)return `<div class="ph"><h2>Compare</h2><p>Pick two or more players to put them side by side.</p></div><div class="toolbar">${picker}</div><div class="card"><div class="empty">Choose at least two players above.</div></div>`;
   let body='';
+  /* say on every chart which games it uses */
+  const RL=`<span class="pill rng" title="Games this chart uses">${esc(SCOPE_LBL[S.scope]||'Career')}${S.scope==='career'?' (EA)':''}</span>`,RC='<span class="pill rng" title="EA keeps shot locations as career totals only">Career (EA)</span>';
+  const gpLine=`<div class="gpline">${sel.map(p=>{const sp=scopedP(p),gp=sp&&sp!==p?(sp.isG?n(sp.raw.glgp):n(sp.gp||sp.raw.skgp||sp.raw.gamesplayed)):(p.isG?n(p.raw.glgp):n(p.gp));return `<span><span class="cdot" style="background:${p.color}"></span>${esc(first(p.key))} <b>${gp||'–'} GP</b></span>`}).join('')}<small class="muted">${esc(SCOPE_LBL[S.scope])}${PG?' · per-game rates':' · totals'}</small></div>`;
   if(S.cgrp==='Overview'){
     const ax=[['Goals / GP',q=>q.gpg],['Assists / GP',q=>q.apg],['Shots / GP',q=>q.spg],['Hits / GP',q=>q.hpg],['Takeaways / GP',q=>q.tkpg],['Pass %',q=>q.pass]];
     const SPf=p=>scopedP(p)||p;ax.forEach(a=>{const f=a[1];a[1]=q=>f(SPf(q))});
@@ -2454,14 +2481,14 @@ function vCompare(){
     const key=[[PG?'Points / GP':'Points',p=>PG?SPf(p).ppg:SPf(p).pts,PG?'r':'n'],[PG?'Goals / GP':'Goals',p=>PG?SPf(p).gpg:SPf(p).g,PG?'r':'n'],[PG?'Assists / GP':'Assists',p=>PG?SPf(p).apg:SPf(p).a,PG?'r':'n'],['Shooting %',p=>SPf(p).shp,'p'],['Takeaway : giveaway',p=>SPf(p).tkgv,'r'],['Puck time / GP (min:sec)',p=>SPf(p).poss,'sec'],['Share of team puck time',p=>{const t=SK.reduce((a,q)=>a+SPf(q).poss,0);return t?SPf(p).poss/t*100:0},'p'],['Giveaways per 5 min of puck time',p=>SPf(p).gv5,'r'],['Net puck battles per 5 min',p=>SPf(p).nb5,'r'],['Overall rating',p=>{const rg=roleGrade(skv(p));return rg&&rg.ov!=null?rg.ov:0},'n']];
     const skv=p=>p.isG&&PALT[p.key]?PALT[p.key]:p,styles=sel.map(p=>({p,a:archetype(skv(p))})).filter(x=>x.a);
     body=`<div class="grid">
-     <section class="card s2"><div class="h"><h2>Skill shape</h2></div>${radar(ax.map(a=>a[0]),sel.map(p=>({vals:ax.map(([,f],i)=>f(p)/mx[i]),color:p.color})))}${legend(sel.map(p=>({name:p.nick,color:p.color})))}<p class="small muted" style="margin:0">The outer ring is the best on the club in each skill.</p></section>
-     <section class="card s2"><div class="h"><h2>Who leads most stats</h2><span class="pill">${total} skater stats</span></div>${bars(sel.map(p=>({label:p.nick,value:tally2[p.key],color:p.color,text:tally2[p.key]+' wins'})),{max:Math.max(...Object.values(tally2),1)})}<p class="small muted" style="margin:10px 0 0">A stat counts when one player is clearly ahead of the others selected. Lower is better for giveaways, penalties and DNFs.</p>
+     <section class="card s2"><div class="h"><h2>Skill shape</h2>${RL}</div>${radar(ax.map(a=>a[0]),sel.map(p=>({vals:ax.map(([,f],i)=>f(p)/mx[i]),color:p.color})))}${legend(sel.map(p=>({name:p.nick,color:p.color})))}<p class="small muted" style="margin:0">The outer ring is the best on the club in each skill.</p></section>
+     <section class="card s2"><div class="h"><h2>Who leads most stats</h2><span class="pill">${total} stats</span>${RL}</div>${bars(sel.map(p=>({label:p.nick,value:tally2[p.key],color:p.color,text:tally2[p.key]+' wins'})),{max:Math.max(...Object.values(tally2),1)})}<p class="small muted" style="margin:10px 0 0">A stat counts when one player is clearly ahead of the others selected. Lower is better for giveaways, penalties and DNFs.</p>
        ${styles.length?`<div class="eyebrow" style="margin:16px 0 6px">Playing style</div><div class="stylerow">${styles.map(x=>`<div class="stylec"><span class="cdot" style="background:${x.p.color}"></span><b>${esc(x.p.nick.split(' ')[0])}</b><span>${x.a.e} ${esc(x.a.name)}${x.a.alt?` <span class="muted">/ ${x.a.alt.e} ${esc(x.a.alt.name)}</span>`:''}</span></div>`).join('')}</div>`:''}<div class="eyebrow" style="margin:16px 0 4px">Headline numbers</div>${key.map(([l,f,t])=>{const vals=sel.map(f),mxv=Math.max(...vals,1e-9);return `<div class="cm"><div class="ml"><span>${l}</span></div>${bars(sel.map((p,i)=>({label:p.nick,value:vals[i],color:p.color,text:fmtV(t,vals[i])})),{max:mxv})}${cmTake(l)}</div>`}).join('')}</section></div>`;
   }else{
     let g=groups.find(x=>x[0]===S.cgrp);
     if(PG){const bases=new Set(g[1].map(m=>m.label));g=[g[0],g[1].filter(m=>!(/ \/ GP$/.test(m.label)&&bases.has(m.label.replace(/ \/ GP$/,'')))&&!SKIPPG.includes(m.key))]}
     g=[g[0],g[1].map((m,i)=>[m,i]).sort((a,b)=>hr(a[0])-hr(b[0])||a[1]-b[1]).map(x=>x[0])];
-    body=`<section class="card"><div class="h"><h2>${esc(g[0])}</h2>${legend(sel.map(p=>({name:p.nick,color:p.color})))}</div>${(GLG.some(x=>x[0]===g[0])&&sel.some(p=>glRows(p).length)?'<p class="small muted" style="margin:-4px 0 10px">Skaters who also play goalie (like Moose) show their tracked games in net, within the range you picked.</p>':'')}${g[1].map(m=>{const vals=sel.map(p=>mval(m,p));const best=m.lower?Math.min(...vals):Math.max(...vals);const mxv=Math.max(...vals.map(Math.abs),1e-9);const uniq=vals.filter(v=>v===best).length===1;
+    body=`<section class="card"><div class="h"><h2>${esc(g[0])}</h2>${RL}${legend(sel.map(p=>({name:p.nick,color:p.color})))}</div>${(GLG.some(x=>x[0]===g[0])&&sel.some(p=>glRows(p).length)?'<p class="small muted" style="margin:-4px 0 10px">Skaters who also play goalie (like Moose) show their tracked games in net, within the range you picked.</p>':'')}${g[1].map(m=>{const vals=sel.map(p=>mval(m,p));const best=m.lower?Math.min(...vals):Math.max(...vals);const mxv=Math.max(...vals.map(Math.abs),1e-9);const uniq=vals.filter(v=>v===best).length===1;
       return `<div class="cm"><div class="ml"><span>${esc(m.label)}${PG&&cnt(m)?' <small>per game</small>':''}${m.lower?' <small>lower is better</small>':''}</span><small>${uniq?'Leader: <b class="lead">'+esc(sel[vals.indexOf(best)].nick)+'</b>':'Tied'}</small></div>${bars(sel.map((p,i)=>({label:p.nick,value:Math.abs(vals[i]),color:p.color,text:fmtV(mt(m),vals[i])})),{max:mxv})}${cmTake(m.label)}</div>`}).join('')}</section>`;
   }
   /* side-by-side shot maps (career shot locations) */
@@ -2472,14 +2499,16 @@ function vCompare(){
       const maps=pl.map(p=>{const sh={},gl={};for(let k=1;k<=16;k++){sh[k]=p.raw[pre+'ShotsLocationOnIce'+k];gl[k]=p.raw[pre+'GoalsLocationOnIce'+k]}
         const tot=Object.values(sh).reduce((x,y)=>x+n(y),0);
         const svp=goalieView&&n(p.raw.glshots)?n(p.raw.glsaves)/n(p.raw.glshots)*100:null;
-        return `<div class="zcol"><div class="zhd"><span class="cdot" style="background:${p.color}"></span><b>${esc(p.nick)}</b><span class="small muted">${f0(tot)} ${goalieView?'shots against':'shots'}</span>${svp!=null?`<span class="pill i" title="Career save percentage">${f1(svp)}% saves</span>`:''}</div>${zoneMap(sh,gl,zm)}</div>`}).join('');
-      body+=`<section class="card" style="margin-top:var(--gap)"><div class="h"><h2>${goalieView?'Shots against maps':'Shot maps'}</h2>${chipsOf('zmode',goalieView?[['shots','Shots against'],['goals','Goals against'],['pct','Goal % against'],['sv','Save %']]:[['shots','Shots'],['goals','Goals'],['pct','Shooting %']],zm)}</div><div class="smgrid">${maps}</div><p class="small muted" style="margin:10px 0 0">Career shot locations, side by side. Each map is shaded against that player's own busiest zone, so compare the shape, not the color. Shooting % only shows for zones with 8 or more shots.</p></section>`}}
+        return {p,sh,gl,tot,svp}});
+      const sharedMax=S.zscale==='shared'?Math.max(1,...maps.map(m=>Math.max(...Object.keys(ZG).map(k=>zm==='goals'?n(m.gl[k]):Math.max(n(m.sh[k]),n(m.gl[k])))))):null;
+      const mapsH=maps.map(({p,sh,gl,tot,svp})=>`<div class="zcol"><div class="zhd"><span class="cdot" style="background:${p.color}"></span><b>${esc(p.nick)}</b><span class="small muted">${f0(tot)} ${goalieView?'shots against':'shots'}</span>${svp!=null?`<span class="pill i" title="Career save percentage">${f1(svp)}% saves</span>`:''}</div>${zoneMap(sh,gl,zm,{who:first(p.key),g:goalieView,max:(zm==='shots'||zm==='goals')?sharedMax:null})}</div>`).join('');
+      body+=`<section class="card" style="margin-top:var(--gap)"><div class="h"><h2>${goalieView?'Shots against maps':'Shot maps'}</h2>${RC}${chipsOf('zmode',goalieView?[['shots','Shots against'],['goals','Goals against'],['pct','Goal % against'],['sv','Save %']]:[['shots','Shots'],['goals','Goals'],['pct','Shooting %']],zm)}</div><div class="zscalebar"><span class="small muted">Color scale</span>${chipsOf('zscale',[['own','Each player\'s own (tendencies)'],['shared','Shared (compare volume)']],S.zscale||'own')}</div><div class="smgrid">${mapsH}</div><p class="small muted" style="margin:8px 0 0">Tap a zone to light it up on every map with each player's numbers side by side.</p><p class="small muted" style="margin:10px 0 0">Career shot locations (EA career totals, not the range picked above). "Own" shades each map against that player's busiest zone, so you compare shape. "Shared" puts everyone on one scale, so you compare volume. Percentages only show for zones with 8 or more shots.</p></section>`}}
   const lg=sel.map(p=>({p,rows:LOG[p.key].sk.slice(-8)})).filter(x=>x.rows.length);
   let recent='';
   if(S.cgrp==='Overview'&&lg.length>1){
     recent=`<section class="card" style="margin-top:var(--gap)"><div class="h"><h2>Last tracked games, points per game</h2><span class="pill">Goals + assists</span></div><div class="tscroll"><table><thead><tr><th>Player</th><th>Games</th><th>Goals</th><th>Assists</th><th>Points / game</th><th>Giveaways / game</th></tr></thead><tbody>${lg.map(({p,rows})=>{const g=rows.reduce((t,x)=>t+n(x.r.skgoals),0),a=rows.reduce((t,x)=>t+n(x.r.skassists),0),gv=rows.reduce((t,x)=>t+n(x.r.skgiveaways),0);return `<tr><td><span class="cdot" style="background:${p.color};display:inline-block;margin-right:8px"></span>${esc(p.nick)}</td><td class="num">${rows.length}</td><td class="num">${g}</td><td class="num">${a}</td><td class="num">${f1((g+a)/rows.length)}</td><td class="num">${f1(gv/rows.length)}</td></tr>`}).join('')}</tbody></table></div><p class="small muted" style="margin:10px 0 0">From the last ${Math.max(...lg.map(x=>x.rows.length))} tracked games each player appeared in.</p></section>`;
   }
-  return `<div class="ph"><h2>Compare</h2><p>Put any players side by side. Pick a category to see every stat in it.</p></div><section class="card panel"><div class="plab">1 · Players</div>${picker}<div class="plab">2 · Stats range</div>${scopeChips()}${scopeNote(sel)}<div class="plab">3 · Category</div>${gchips}<div class="plab">4 · Totals or per game</div>${modeBar}</section>${body}${recent}`;
+  return `<div class="ph"><h2>Compare</h2><p>Put any players side by side. Pick a category to see every stat in it.</p></div><section class="card panel"><div class="plab">1 · Players</div>${picker}<div class="plab">2 · Stats range</div>${scopeChips()}${scopeNote(sel)}<div class="plab">3 · Category</div>${gchips}<div class="plab">4 · Totals or per game</div>${modeBar}${gpLine}</section>${body}${recent}`;
 }
 
 /* ---------- TROPHIES ---------- */
@@ -3416,6 +3445,18 @@ function pairMatrix(mode){
   return `<div class="mx" style="grid-template-columns:70px repeat(${P.length},minmax(0,1fr))">${head}${body}</div>`;
 }
 
+/* the same three skaters, split by who was in our net: one of the guys or EA's AI goalie */
+function trioSplits(){const names=new Set(P.map(p=>p.key)),T=new Map();
+  trackedGames().forEach(g=>{const sk=[...new Set(g.rows.filter(r=>names.has(r.name)&&r.position!=='goalie'&&isActive(r)).map(r=>r.name))];if(sk.length!==3)return;
+    if(g.rows.some(r=>!names.has(r.name)&&r.position!=='goalie'&&r.name&&isActive(r)))return;
+    const gk=g.rows.find(r=>names.has(r.name)&&r.position==='goalie'&&n(r.glshots)>0),net=gk?gk.name:'AI';const key=sk.sort().join('|');
+    if(!T.has(key))T.set(key,{sk,nets:{}});const o=T.get(key);(o.nets[net]=o.nets[net]||[]).push(g)});
+  return [...T.values()].map(o=>({...o,n:Object.values(o.nets).reduce((a,b)=>a+b.length,0)})).filter(o=>o.n>=3).sort((a,b)=>b.n-a.n)}
+function trioCard(){const L=trioSplits();if(!L.length)return '';
+  const st=gs=>{const t=tally(gs),sh=t.sf+t.sa,ss=t.sn?sh?t.sf/sh:null:null;return {t,gd:(t.gf-t.ga)/t.n,ss}};
+  const rows=L.map(o=>{const nets=Object.entries(o.nets).sort((a,b)=>b[1].length-a[1].length);
+    return `<div class="trio"><div class="trioh"><b>${o.sk.map(k=>`${PEM[k]||''} ${esc(first(k))}`).join(' · ')}</b><span class="pill">${o.n} games</span></div><div class="tscroll"><table><thead><tr><th>In our net</th><th>GP</th><th>Record</th><th>Goal diff / g</th><th>Shot share</th></tr></thead><tbody>${nets.map(([k,gs])=>{const x=st(gs);return `<tr><td>${k==='AI'?'🤖 AI goalie':`${PEM[k]||''} ${esc(first(k))}`}${gs.length<5?' <span class="smallss" title="Fewer than 5 games">⚠️ small sample</span>':''}</td><td class="num">${gs.length}</td><td class="num">${recText(x.t)}</td><td class="num">${sgn(Math.round(x.gd*10)/10)}</td><td class="num">${x.ss==null?'–':Math.round(x.ss*100)+'%'}</td></tr>`}).join('')}</tbody></table></div></div>`}).join('');
+  return `<section class="card s4" id="cTrios"><div class="h"><h2>Same three skaters, different goalie</h2><span class="pill i">Human vs AI in net</span></div><p class="small muted" style="margin:0 0 10px">Every trio of our skaters with 3+ games together, split by who was in our net. ⚠️ marks splits under 5 games: one bad game swings those a lot. Shot share skips games with no shot data.</p>${rows}</section>`}
 function partialLineups(){
   const names=new Set(P.map(p=>p.key)),groups=new Map();
   trackedGames().forEach(g=>{
@@ -3445,12 +3486,13 @@ function vLineups(){
      <div class="lplayers">${r.players.map(p=>{const pl=P.find(x=>x.key===p.name);return `<div class="lp"><span class="pos">${POSN[p.position]||''}</span><span class="cdot" style="background:${pl?pl.color:'var(--muted)'}"></span><span>${esc(dn(p.name))}</span></div>`}).join('')}</div>
      <div class="legend" style="margin:12px 0 6px"><span><i style="background:#63a6dd"></i>Goals for ${t.gf}</span><span><i style="background:#ec443d"></i>Goals against ${t.ga}</span></div>
      <div class="split"><i style="width:${(r.share*100).toFixed(1)}%"></i></div>
-     <div class="stats" style="margin-top:12px"><div class="stat"><div class="k">Win rate</div><div class="v num">${Math.round(t.w/t.n*100)}%</div></div><div class="stat"><div class="k">Goal diff / game</div><div class="v num">${sgn(Math.round((t.gf-t.ga)/t.n*100)/100)}</div></div><div class="stat"><div class="k">Goal share</div><div class="v num">${Math.round(r.share*100)}%</div></div></div></section>`}).join('');
+     <div class="stats" style="margin-top:12px"><div class="stat"><div class="k">Win rate</div><div class="v num">${Math.round(t.w/t.n*100)}%</div></div><div class="stat"><div class="k">Goal diff / game</div><div class="v num">${sgn(Math.round((t.gf-t.ga)/t.n*100)/100)}</div></div><div class="stat"><div class="k">Shot share</div><div class="v num">${t.sf+t.sa?Math.round(t.sf/(t.sf+t.sa)*100)+'%':'–'}</div></div></div>
+     <p class="small muted" style="margin:10px 0 0">${t.n} game${t.n===1?'':'s'} together · ${(()=>{const gk=r.players.find(p=>p.position==='goalie');return gk?`${esc(first(gk.name))} in net`:''})()}${t.n<5?' · <b class="smallss">⚠️ Small sample: rating leans on the +2/+4 cushion</b>':''}</p></section>`}).join('');
   const rateBars=L.rows.length?`<section class="card s4"><div class="h"><h2>Lineups ranked</h2><span class="pill">${L.rows.length} full lineups</span></div>${bars(L.rows.map((r,i)=>({label:r.players.map(p=>P.find(x=>x.key===p.name)?P.find(x=>x.key===p.name).short:'').join(' · '),value:r.rating,text:r.rating+' · '+r.t.n+' GP',color:i===0?'#eae6ca':'#63a6dd'})),{max:100})}<p class="small muted" style="margin:10px 0 0">Bars are the 0 to 100 chemistry rating. Lineups with few games are pulled toward 50, so a hot two-game lineup does not top the list.</p></section>`:'';
   return `<div class="ph"><h2>Line chemistry</h2><p>How each full lineup of three skaters and a goalie has done together, and how every pair of players does when they share the ice.</p></div>
   <div class="grid">
    <section class="card s4"><div class="stats"><div class="stat"><div class="k">Full lineups found</div><div class="v num">${L.rows.length}</div></div><div class="stat"><div class="k">Tracked games</div><div class="v num">${L.total}</div></div><div class="stat"><div class="k">Games used</div><div class="v num">${L.total-L.incomplete}</div></div><div class="stat"><div class="k">Not rateable</div><div class="v num">${L.incomplete}</div></div>${best?`<div class="stat"><div class="k">Best rating</div><div class="v num">${best.rating}</div></div>`:''}</div></section>
-   ${rateBars}${cards||'<section class="card s4"><div class="empty">No complete roster lineup has been verified yet.</div></section>'}${partialCard()}
+   ${rateBars}${trioCard()}${cards||'<section class="card s4"><div class="empty">No complete roster lineup has been verified yet.</div></section>'}${partialCard()}
    <section class="card s4"><div class="h"><h2>Pairs</h2>${chipsOf('pm',[['win','Win %'],['gd','Goal diff / game']],S.pairm)}</div>${pairMatrix(S.pairm)}<p class="small muted" style="margin:12px 0 0">Each box counts every tracked game where both players appear. The diagonal is a player's own games. Blue is better than even, red is worse. Tap or hover a box for the record.</p></section>
    <section class="card s4"><div class="h"><h2>How the rating works</h2></div><p class="small" style="margin:0;color:var(--body);line-height:1.55">A lineup is three skaters and one goalie who each played real minutes in the same game. Rating = 100 × (games × performance + 2) ÷ (games + 4). Performance is 60% win rate plus 40% goal share (goals for ÷ goals for and against). The +2 and +4 pull small samples toward 50. ${L.incomplete} of ${L.total} tracked games did not have a complete verified lineup and are left out.</p></section>
   </div>`;
@@ -3695,7 +3737,12 @@ document.addEventListener('click',e=>{
   if(d.pos!=null){S.pos=S.pos||{};S.pos[S.sel]=d.pos||null;render(true);return}
   if(d.role){const fw=document.querySelector('.flipwrap'),go=()=>{S.role=S.role||{};S.role[S.sel]=d.role;S.flipIn=true;render(true)};
     if(fw&&!matchMedia('(prefers-reduced-motion: reduce)').matches){fw.classList.add('fout');setTimeout(go,170)}else go();return}
-  if(d.zmode){S.zmode=d.zmode;render(true);return}
+  if(d.zmode||d.zscale){const card=t.closest('.card');if(d.zmode)S.zmode=d.zmode;if(d.zscale)S.zscale=d.zscale;
+    /* recolor in place so the rink stays still; only re-render if this card has no maps */
+    if(card&&card.querySelector('.zwrap')){const goalieMap=!!card.querySelector('.zwrap[data-g]');const m=(S.zmode==='sv'&&!goalieMap&&!card.querySelector('[data-zmode="sv"]'))?'pct':S.zmode;
+      card.querySelectorAll(d.zmode?'[data-zmode]':'[data-zscale]').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));zRecolor(card,m,S.zscale==='shared'&&!!card.querySelector('[data-zscale]'));
+      card.querySelectorAll('.legend span:first-child').forEach(x=>x.textContent=m==='sv'?'Saved':'Fewer');card.querySelectorAll('.legend span:last-child').forEach(x=>x.textContent=m==='sv'?'Beaten':'More');return}
+    render(true);return}
   if(d.cp){const i=S.cmp.indexOf(d.cp);if(i>=0)S.cmp.splice(i,1);else S.cmp.push(d.cp);render(true);return}
   if(d.cg){S.cgrp=d.cg;render(true);return}
   if(d.pgm){S.pgmode=d.pgm;render(true);return}
