@@ -35,6 +35,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 .crew textarea{width:100%;box-sizing:border-box;margin:6px 0;border-radius:10px;background:rgba(0,0,0,.25);color:var(--ink);border:1px solid var(--line);padding:8px;font:inherit;font-size:13px}
 .av{position:relative;overflow:visible}
 .whophone{background:rgba(99,166,221,.14);border:1px solid rgba(99,166,221,.35);border-radius:12px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px}
+.resblame{margin:14px 0 4px;padding:12px 0 0;border-top:1px solid var(--line)}.resblame .h{margin:0 0 6px}.resblame .chips{margin-top:4px}
 .gfo{background:var(--chip);border-radius:10px;padding:6px 10px;margin:0 0 8px}.gfo .up{color:#7fd8a0}.gfo .dn{color:#f0a0a0}
 .props{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.prop{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:12px;padding:9px 12px;font-size:13.5px}
 .prop .pt{flex:1;min-width:0}.prop .pr{font-weight:700;white-space:nowrap}.prop.hit{box-shadow:inset 3px 0 0 #4fbf7a}.prop.miss{box-shadow:inset 3px 0 0 var(--badText)}.prop.void{opacity:.6}
@@ -3965,10 +3966,10 @@ function goTo(route,to){let sel=null;to=to||'';const [tgt,psel]=to.split('|');if
   if(('#'+route)===location.hash||(route==='home'&&curTab()==='home'&&(!location.hash||location.hash==='#home'))){if(psel)render(true);setTimeout(go,60);return}
   location.hash='#'+route;setTimeout(go,450)}
 function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.zgrid');if(!z)return h;
-  const q=s=>z.querySelector(s),take=s=>{const e=q(s);if(e)e.remove();return e};
+  const q=s=>z.querySelector(s),take=s=>{const e=q(s);if(e)e.remove();return e};let blame=take('#cBlame');
   const up=take('.upnext'),pw=take('#cPotw'),kp=take('.zkpi'),dv=take('[aria-label="Current division record"]'),rd=take('#cRoad'),bd=take('#cByDiv'),
     res=take('#cRes'),strip=take('#cFilm')||take('#cStrip'),keys=take('#cKeys'),hot=take('#cHot'),coach=take('#cCoach'),stk=take('#cStreaks'),gl=take('#cGoals'),snap=take('#cSnap'),
-    mil=take('#cMiles'),wkly=take('#cWeekly'),blame=take('#cBlame'),odds=take('#cOdds'),pl=take('#cPlayers'),earl=take('#cEarlier'),deep=take('#cDeep');
+    mil=take('#cMiles'),wkly=take('#cWeekly'),odds=take('#cOdds'),pl=take('#cPlayers'),earl=take('#cEarlier'),deep=take('#cDeep');
   /* the all-time record rides in the division card instead of its own tile */
   if(dv&&kp){const at=kp.querySelector('.kpi');if(at){const v=at.querySelector('.v,b,.num');const sm=document.createElement('span');sm.className='small muted';sm.style.marginLeft='auto';sm.textContent='EA record '+(v?v.textContent:'');const hh=dv.querySelector('.h');if(hh)hh.appendChild(sm)}}
   if(coach){const lede=coach.querySelector('.lede'),st=coach.querySelector('.stars'),stH=st&&st.previousElementSibling,tk=coach.querySelector('.take');const more=coach.querySelector('details');
@@ -3979,7 +3980,7 @@ function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;
   z.innerHTML='';const zone=(cls,...els)=>{const d=document.createElement('div');d.className=cls;els.filter(Boolean).forEach(e=>d.appendChild(e));if(d.children.length)z.appendChild(d)};
   /* postgame order: alert, the night and the coach side by side, then shortcuts, then the standings */
   /* phone-only sticky index: one tap to each part of Home, the part you're in lights up */
-  {const IX=[['cRes','Recap'],['cWeekly','Props'],['cBlame','Blame'],['cPotw','POTW'],['cFilm','Film'],['cTrends','Trends'],['cPlayers','Cards']].filter(([id])=>[res,wkly,blame,pw,strip,stk,pl].some(e=>e&&(e.id===id||(id==='cTrends'&&(stk||gl||snap)))));
+  {const IX=[['cRes','Recap'],['cWeekly','Props'],['cPotw','POTW'],['cFilm','Film'],['cTrends','Trends'],['cPlayers','Cards']].filter(([id])=>[res,wkly,pw,strip,stk,pl].some(e=>e&&(e.id===id||(id==='cTrends'&&(stk||gl||snap)))));
    if(IX.length>2){const nav=document.createElement('nav');nav.className='hidx';nav.setAttribute('aria-label','Sections on this page');nav.innerHTML=IX.map(([id,l])=>`<button class="chip" data-hidx="${id}">${l}</button>`).join('');z.appendChild(nav)}}
   if(up)z.appendChild(up);zone('zA hrow',res);zone('zB hrow',coach);
   /* jump bar: one tap to the things people kept asking where to find */
@@ -3991,7 +3992,13 @@ function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;
     if(parts.length){const cur=parts.some(x=>x[0]===S.trend)?S.trend:parts[0][0];trends=document.createElement('section');trends.className='card trends';trends.id='cTrends';
       trends.innerHTML=`<div class="h"><h2>Trends</h2></div><div class="chips" role="group">${parts.map(([k,l])=>`<button class="chip" data-trend="${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
       parts.forEach(([k,,el])=>{const d=document.createElement('div');d.className='trp';d.dataset.trp=k;d.hidden=k!==cur;d.appendChild(el);trends.appendChild(d)})}}
-  zone('zA',wkly);zone('zB',blame,pw,rd,mil);zone('zA',strip);zone('zB',trends);zone('zF',pl);
+  /* blame vote rides inside the Last night box when last night had a loss; otherwise it lives in the Hall of Shame only */
+  if(blame){const ln=nightsAsc().slice(-1)[0],b0=blame.querySelector('[data-blame]'),bn=b0&&b0.dataset.blame.split('|')[0];
+    if(res&&ln&&bn===ln.key){const box=document.createElement('div');box.className='resblame';box.id='cBlame';blame.removeAttribute('id');
+      const h=blame.querySelector('.h');if(h){const pill=h.querySelector('.pill');if(pill)pill.remove();const t=h.querySelector('h2');if(t)t.outerHTML='<div class="eyebrow">🔗 Who cost us?</div>'}
+      box.innerHTML=blame.innerHTML;const ha=res.querySelector('.hacts');if(ha)ha.parentNode.insertBefore(box,ha);else res.appendChild(box)}
+    blame=null}
+  zone('zA',wkly);zone('zB',pw,rd,mil);zone('zA',strip);zone('zB',trends);zone('zF',pl);
   const moreEls=[keys,hot,odds,bd,earl].filter(Boolean);
   if(moreEls.length){const m=document.createElement('section');m.className='card hmore';m.id='cMore';
     m.innerHTML=`<details><summary><span><b>More</b><small>Key numbers · Coach's hot take · Next-game odds · Record by division · Every night we've played</small></span><span class="pill i">Open</span></summary><div class="moregrid"></div></details>`;
