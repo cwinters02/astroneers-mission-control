@@ -1,17 +1,18 @@
 /*
   Astroneers Props sync (Google Apps Script for the "Astroneers Props" sheet).
-  Setup, once: Extensions > Apps Script, paste this whole file over the starter code, Save,
+  Setup, once: a standalone Apps Script project (script.google.com, New project) or Extensions > Apps Script; paste this whole file, Save,
   then Deploy > New deployment > Select type: Web app > Execute as: Me > Who has access: Anyone > Deploy.
   Copy the Web app URL (ends in /exec) and send it to Claude.
 
   Tab 1 (the first tab) is a readable log of every pick and bet.
   The "State" tab is created automatically and holds each player's full picks and bets for the site.
 */
+const SHEET_ID = '1As-lxx79RBbIphYsh7zkcjubIyvxXOUqzIULp7iWNmU';
 const PLAYERS = ['astroneer_moose', 'astroneer_flappy', 'astroneer_gordy', 'astroneer_gumbo'];
 const CHUNK = 45000; // a sheet cell holds 50,000 characters, so long data is split across columns
 
 function stateSheet_() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
   let sh = ss.getSheetByName('State');
   if (!sh) { sh = ss.insertSheet('State'); sh.appendRow(['Player', 'Updated', 'Data (JSON, may continue in the next columns)']); }
   return sh;
@@ -42,7 +43,7 @@ function doPost(e) {
     if (row < 0) row = sh.getLastRow() + 1;
     sh.getRange(row, 1, 1, Math.max(sh.getLastColumn(), 2 + parts.length)).clearContent();
     sh.getRange(row, 1, 1, 2 + parts.length).setValues([[d.m, new Date()].concat(parts)]);
-    const log = SpreadsheetApp.getActive().getSheets()[0];
+    const log = SpreadsheetApp.openById(SHEET_ID).getSheets()[0];
     (d.log || []).slice(0, 25).forEach(L => log.appendRow([new Date(), L.who, L.session, L.prop, L.pick, L.bet, L.odds, L.bal]));
     return json_({ ok: true });
   } catch (err) { return json_({ ok: false, error: String(err) }); }

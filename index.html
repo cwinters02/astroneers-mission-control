@@ -2480,7 +2480,7 @@ function slipCode(){const me=meKey();if(!me)return '';const nx=propSheet(null),m
 function addCrew(text){const st=crewStore(),me=meKey();let n=0;(String(text).match(/AMC1:[A-Za-z0-9_-]+/g)||[]).forEach(c=>{try{const o=JSON.parse(unb64u(c.slice(5)));if(!o||!o.m||!NICK[o.m]||o.m===me)return;if(!st[o.m]||st[o.m].t<=o.t){st[o.m]=o;n++}}catch(e){}});
   try{localStorage.setItem('amc-crew',JSON.stringify(st))}catch(e){}return n}
 /* ---------- crew sync through Google Sheets (Apps Script web apps); paste codes still work as a backup ---------- */
-const SYNC=Object.assign({props:'',blame:''},(()=>{try{return JSON.parse(localStorage.getItem('amc-sync-test')||'{}')}catch(e){return {}}})());/* web app URLs (end in /exec); amc-sync-test overrides for local testing */
+const SYNC=Object.assign({props:'https://script.google.com/macros/s/AKfycbxMw3FVCZlgVuP2plowwD5ewF-4rNJJTbr_Z_0CN7F2HxnW_-O5ay05fllRBV5M-w8KNQ/exec',blame:'https://script.google.com/macros/s/AKfycbymwVKIfyW4LcPXpowroCrBC0vLAvwUVAjK4xR20Q5bJqUpltFKLTdMQwKbMuqKJnRt/exec'},(()=>{try{return JSON.parse(localStorage.getItem('amc-sync-test')||'{}')}catch(e){return {}}})());/* web app URLs (end in /exec); amc-sync-test overrides for local testing */
 let REM={players:{},votes:{},at:0,err:false};
 const syncOn=()=>!!(SYNC.props||SYNC.blame);
 function syncPull(){if(!syncOn())return Promise.resolve();const g=u=>u?fetch(u,{cache:'no-store'}).then(r=>r.json()).catch(()=>null):Promise.resolve(null);

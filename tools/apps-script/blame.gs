@@ -1,13 +1,14 @@
 /*
   Astroneers Blame Votes sync (Google Apps Script for the "Astroneers Blame Votes" sheet).
-  Setup, once: Extensions > Apps Script, paste this whole file over the starter code, Save,
+  Setup, once: a standalone Apps Script project (script.google.com, New project) or Extensions > Apps Script; paste this whole file, Save,
   then Deploy > New deployment > Select type: Web app > Execute as: Me > Who has access: Anyone > Deploy.
   Copy the Web app URL (ends in /exec) and send it to Claude.
 
   Columns: Night | Voter | Blamed | Updated. One row per voter per night; a new vote replaces the old one.
 */
+const SHEET_ID = '1tisNCSwUEi0mreJ06i9k1joMu4LTsAeYiV4DfiL7Y6A';
 const PLAYERS = ['astroneer_moose', 'astroneer_flappy', 'astroneer_gordy', 'astroneer_gumbo'];
-function sheet_() { return SpreadsheetApp.getActive().getSheets()[0]; }
+function sheet_() { return SpreadsheetApp.openById(SHEET_ID).getSheets()[0]; }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 const night_ = v => v instanceof Date ? Utilities.formatDate(v, 'America/New_York', 'yyyy-MM-dd') : String(v);
 
