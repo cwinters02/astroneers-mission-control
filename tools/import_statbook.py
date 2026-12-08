@@ -61,10 +61,33 @@ def main(path):
         p['ggames'] = gg; p['ggp'] = len(gg); p['gw'] = sum(x['w'] for x in gg); p['gotl'] = sum(x['otl'] for x in gg)
         p['sv'] = sum(x['sv'] for x in gg); p['ga'] = sum(x['ga'] for x in gg); p['sh'] = p['sv'] + p['ga']
         p['brk'] = sum(x['brk'] for x in gg); p['brksv'] = sum(x['brksv'] for x in gg)
+    # full-season totals from the NHL 26 in-game club screen (Dec 7 photos). These replace the stat book's
+    # partial counts where the screen has the stat. Takeaways, shots and goalie saves/wins aren't on that
+    # screen yet, so those stay as the stat book's logged numbers (kept under 'logged').
+    INGAME = {  # name: (gamertag, skater GP, goalie GP, G, A, +/-, DNF%, PIM, PPG, SHG, hits, pass%, blocks, giveaways)
+        'Moose McBroom':        ('WINTRXS',         538, 89, 952, 867, 257, 14, 340, 6, 0, 2774, 66.9, 387, 4693),
+        'Gumbo Slice':          ('Toastedlemur669', 356, 251, 557, 489, 48, 9, 160, 0, 0, 1576, 71.8, 264, 2972),
+        'Gordy Mapletoes':      ('TheHoax_WP',      529, 0, 839, 919, 146, 9, 333, 6, 4, 3083, 73.5, 230, 2685),
+        'Beef Flap':            ('TheCicc_WP',      523, 0, 692, 809, 181, 15, 289, 2, 2, 1439, 79.2, 328, 2120),
+        'Barry McCahhkner III': ('TheBeast_WP',     120, 4, 66, 164, -17, 9, 132, 1, 0, 749, 75.7, 97, 476),
+        "McBroom's Mom Loo...": ('Tonycloses',      54, 0, 70, 44, -37, 16, 50, 1, 1, 172, 67.2, 23, 375),
+        'Freddy Finklestein':   ('TheSauceWithin',  19, 0, 20, 18, -40, 21, 76, 0, 0, 105, 65.5, 9, 134),
+        'Li Duck':              ('TheLuck_WP',      9, 0, 1, 7, -9, 0, 14, 0, 0, 30, 66.7, 6, 39),
+        'Mike Greco':           ('jeezyy8877',      1, 0, 1, 5, 5, 0, 0, 0, 0, 1, 88.9, 1, 4),
+    }
+    EMO = {'Barry McCahhkner III': '🧔', "McBroom's Mom Loo...": '👵', 'Freddy Finklestein': '🎙️', 'Li Duck': '🦆', 'Mike Greco': '🏒'}
+    for name, t in INGAME.items():
+        p = players.setdefault(name, {'name': name, 'emoji': EMO.get(name, '🏒'), 'games': []})
+        logged = {k: p[k] for k in ('gp', 'g', 'a', 'hits', 'tk', 'shots', 'bs', 'gv', 'passes', 'ggp', 'gw', 'gotl', 'sv', 'ga', 'sh') if k in p}
+        if logged: p['logged'] = logged
+        (p['tag'], p['gp'], p['ggp'], p['g'], p['a'], p['pm'], p['dnf'], p['pim'], p['ppg'], p['shg'], p['hits'], p['passpct'], p['bs'], p['gv']) = t
+        p['full'] = True
+        for k in ('tk', 'shots', 'sv', 'ga', 'sh', 'gw', 'gotl'):  # not on the in-game screen yet: logged games only
+            if k in p: p[k + '_logged'] = p.pop(k)
     out = {'_howto': 'Built by tools/import_statbook.py from the NHL 26 stat book. Re-run it after adding games. Edit names, emoji, pos, awards, note or the hart field by hand if you like.',
            'eras': [{'title': 'NHL 26', 'loaded': True, 'partial': True,
                      'club': {'w': 271, 'l': 232, 'otl': 31, 'bestDiv': 1, 'note': 'Played for the Division 1 title'},  # overall record from the NHL 26 in-game club screen
-                     'notes': "From Connor's stat book. It doesn't have every game yet.",
+                     'notes': 'Full-season totals from the in-game club screen; takeaways, shots and goalie saves still from the stat book.',
                      'hart': None,
                      'players': list(players.values())}]}
     json.dump(out, open('legacy.json', 'w'), ensure_ascii=False, indent=1)
