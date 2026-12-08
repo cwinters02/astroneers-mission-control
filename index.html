@@ -2279,7 +2279,32 @@ function fantasy(){if(_fant)return _fant;
 
 /* prop sheet: lines come from each player's last 20 games before that night */
 const PROPSTAT={shots:['skshots','shots on goal'],hits:['skhits','hits'],takeaways:['sktakeaways','takeaways']};
-function propSheet(night){
+/* from Dec 8 on, every session gets a fresh set of stats (older nights keep the sheet they had, so saved picks still grade) */
+const PROP_V2='2026-12-08';
+const xl=v=>Math.max(.5,Math.round(v-.5)+.5);/* nearest .5 line, never below 0.5 */
+const SKPOOL=[['pts','points',r=>n(r.skgoals)+n(r.skassists)],['g','goals',r=>n(r.skgoals)],['a','assists',r=>n(r.skassists)],['shots','shots on goal',r=>n(r.skshots)],['hits','hits',r=>n(r.skhits)],['takeaways','takeaways',r=>n(r.sktakeaways)],['int','interceptions',r=>n(r.skinterceptions)],['pass','completed passes',r=>n(r.skpasses)],['gv','giveaways',r=>n(r.skgiveaways)]];
+function propSheet(night){if(night&&night<PROP_V2)return propSheetV1(night);
+  const gs=chronoGames().filter(g=>!night||g.key<night),out=[],last=a=>a.slice(-20),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const basis=gs.length?gs[gs.length-1].key:'none',si=new Set(gs.map(g=>g.key)).size;/* si: how many sessions came before, so each new session shifts the stats */
+  WK_ORDER.forEach((k,pi)=>{if(!P.some(p=>p.key===k))return;const sk=[],gl=[],apps=[];
+    gs.forEach(g=>g.rows.forEach(r=>{if(r.name!==k)return;if(r.position==='goalie'){if(n(r.glshots)>0){gl.push(r);apps.push('G')}}else if(isActive(r)){sk.push(r);apps.push('S')}}));
+    const s20=last(sk),g20=last(gl),rec=last(apps),role=rec.filter(x=>x==='G').length*2>rec.length?'G':'S';
+    if(role==='S'&&s20.length>=5)[0,1].forEach(j=>{const [id,lab,f]=SKPOOL[(si*2+pi*2+j)%SKPOOL.length];out.push({k,id,f,txt:lab+' a game',line:xl(avg(s20.map(f))),role:'S'})});
+    if(role==='G'&&g20.length>=5){const sh=g20.reduce((a,r)=>a+n(r.glshots),0),sv=g20.reduce((a,r)=>a+n(r.glsaves),0);
+      const GP=[{id:'sv',txt:'save %',line:Math.round(sv/sh*1000)/10,pct:true,gf:rs=>{const a=rs.reduce((t,r)=>t+n(r.glshots),0),b=rs.reduce((t,r)=>t+n(r.glsaves),0);return Math.round(b/a*1000)/10}},
+        {id:'svg',txt:'saves a game',line:xl(sv/g20.length),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glsaves),0)/rs.length)},
+        {id:'gag',txt:'goals against a game',line:xl((sh-sv)/g20.length),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glshots)-n(r.glsaves),0)/rs.length)},
+        {id:'sag',txt:'shots against a game',line:xl(sh/g20.length),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glshots),0)/rs.length)}];
+      [0,1].forEach(j=>out.push(Object.assign({k,role:'G'},GP[(si*2+j)%4])))}});
+  const t20=last(gs);if(t20.length>=5){const sOk=t20.filter(g=>g.shOk!==false);
+    const TP=[{id:'gf',txt:'team goals a game',line:xl(avg(t20.map(g=>g.us))),tf:G=>r1(G.reduce((a,g)=>a+g.us,0)/G.length)},
+      {id:'ga',txt:'goals against a game',line:xl(avg(t20.map(g=>g.th))),tf:G=>r1(G.reduce((a,g)=>a+g.th,0)/G.length)},
+      sOk.length>=5?{id:'sf',txt:'team shots a game',line:xl(avg(sOk.map(g=>g.sf))),tf:G=>{const o=G.filter(g=>g.shOk!==false);return o.length?r1(o.reduce((a,g)=>a+g.sf,0)/o.length):null}}:null,
+      {id:'g1',txt:'Win the first game of the night',yes:true},
+      {id:'half',txt:'Win at least half the games',yes:true}].filter(Boolean);
+    [0,1].forEach(j=>out.push(Object.assign({k:'team'},TP[(si*2+j)%TP.length])))}
+  out.basis=basis;return out}
+function propSheetV1(night){
   const gs=chronoGames().filter(g=>!night||g.key<night),out=[],last=a=>a.slice(-20),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
   const basis=gs.length?gs[gs.length-1].key:'none';/* the last night the lines were built from: picks are saved against it */
   WK_ORDER.forEach(k=>{if(!P.some(p=>p.key===k))return;const sk=[],gl=[];
@@ -2301,11 +2326,12 @@ function propSheet(night){
 function gradeProps(night){const s=SESS.find(x=>x.key===night);if(!s)return [];const sheet=propSheet(night);
   const out=sheet.map(p=>{let act=null,res='void';
     if(p.k==='team'){
-      if(p.id==='gf'){act=s.games.reduce((a,g)=>a+g.us,0)/s.games.length;res=act>p.line?'hit':'miss'}
+      if(p.tf){act=p.tf(s.games);res=act==null?'void':act>p.line?'hit':'miss'}
+      else if(p.id==='gf'){act=s.games.reduce((a,g)=>a+g.us,0)/s.games.length;res=act>p.line?'hit':'miss'}
       else if(p.id==='g1'){const o=inOrder(s);if(o){act=o[0].res.w?'W':'L';res=o[0].res.w?'hit':'miss'}}
       else if(p.id==='half'){const t=tally(s.games);act=recText(t);res=t.w*2>=s.games.length?'hit':'miss'}}
     else if(p.role==='G'){const rs=[];s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===p.k&&r.position==='goalie'&&n(r.glshots)>0)rs.push(r)}));
-      if(rs.length){const sh=rs.reduce((a,r)=>a+n(r.glshots),0),sv=rs.reduce((a,r)=>a+n(r.glsaves),0);act=Math.round(sv/sh*1000)/10;res=act>p.line?'hit':'miss'}}
+      if(rs.length){if(p.gf)act=p.gf(rs);else{const sh=rs.reduce((a,r)=>a+n(r.glshots),0),sv=rs.reduce((a,r)=>a+n(r.glsaves),0);act=Math.round(sv/sh*1000)/10}res=act>p.line?'hit':'miss'}}
     else{const rs=[];s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===p.k&&r.position!=='goalie'&&isActive(r))rs.push(r)}));
       if(rs.length){act=r1(rs.reduce((a,r)=>a+p.f(r),0)/rs.length);res=act>p.line?'hit':'miss'}}
     return Object.assign({},p,{act,res})});out.basis=sheet.basis;return out}
@@ -2318,12 +2344,12 @@ function setPick(basis,id,v){const st=pickStore();const b=st[basis]||(st[basis]=
 const pickWon=(v,res)=>res==='void'?null:(v==='o')===(res==='hit');
 function myPickRecord(){const st=pickStore();let w=0,l=0;nightsAsc().forEach(s=>{const G=gradeProps(s.key),b=st[G.basis];if(!b)return;G.forEach(p=>{const v=b[pickId(p)];if(!v)return;const r=pickWon(v,p.res);if(r===true)w++;else if(r===false)l++})});return {w,l}}
 /* every graded pick you made, for the accuracy panel */
-function myPickStats(){const st=pickStore(),L=[];nightsAsc().forEach(s=>{const G=gradeProps(s.key),b=st[G.basis];if(!b)return;G.forEach(p=>{const v=b[pickId(p)];if(!v)return;const won=pickWon(v,p.res);if(won==null)return;L.push({night:s.key,k:p.k,id:p.id,v,won,res:p.res})})});
+function myPickStats(){const st=pickStore(),L=[];nightsAsc().forEach(s=>{const G=gradeProps(s.key),b=st[G.basis];if(!b)return;G.forEach(p=>{const v=b[pickId(p)];if(!v)return;const won=pickWon(v,p.res);if(won==null)return;L.push({night:s.key,k:p.k,id:p.id,role:p.role,v,won,res:p.res})})});
   const rec=a=>{const w=a.filter(x=>x.won).length;return {w,l:a.length-w,n:a.length,pc:a.length?w/a.length:null}};
   const grp=f=>{const m={};L.forEach(x=>{const k=f(x);(m[k]=m[k]||[]).push(x)});return Object.entries(m).map(([k,a])=>({k,...rec(a)}))};
   let streak=0,sw=null;for(let i=L.length-1;i>=0;i--){if(sw==null)sw=L[i].won;if(L[i].won!==sw)break;streak++}
   const nights=grp(x=>x.night).sort((a,b)=>a.k<b.k?-1:1);
-  return {all:rec(L),base:rec(L.map(x=>({won:x.res==='hit'}))),side:grp(x=>x.v),who:grp(x=>x.k),kind:grp(x=>x.k==='team'?'team':x.id==='pts'?'pts':x.id==='sv'?'sv':'stat'),nights,streak,sw}}
+  return {all:rec(L),base:rec(L.map(x=>({won:x.res==='hit'}))),side:grp(x=>x.v),who:grp(x=>x.k),kind:grp(x=>x.k==='team'?'team':x.role==='G'||x.id==='sv'?'sv':x.id==='pts'?'pts':'stat'),nights,streak,sw}}
 let _propRec=null;
 function propRecord(){if(_propRec)return _propRec;let h=0,m=0;nightsAsc().forEach(s=>gradeProps(s.key).forEach(p=>{if(p.res==='hit')h++;else if(p.res==='miss')m++}));return _propRec={h,m}}
 
@@ -2373,7 +2399,7 @@ function weeklyCard(){
       body+=`<div class="tscroll"><table><thead><tr><th>Season standings</th><th>W–L–T</th><th>Points for</th></tr></thead><tbody>${st.map((r,i)=>`<tr><td>${i===0?'👑 ':''}${nm(r.k)}</td><td>${r.w}–${r.l}–${r.t}</td><td>${r.pf.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>
       <p class="muted small">Matchups rotate every week. Skaters: 3 per goal, 2 per assist, ½ per hit, takeaway and interception, −½ per giveaway, −¼ per penalty minute, 1 per win. Goalies: 1 per save, −1½ per goal against, 5 per win, 5 more for a shutout. The handicap closes 80% of the gap to the group's average points a game (from games before that week), so everybody has a real shot.</p>`}}
   else if(mode==='prop'){const ns=nightsAsc(),ln=ns[ns.length-1],G=ln?gradeProps(ln.key):[],nx=propSheet(null),R=propRecord();
-    const line=p=>p.yes?p.txt:`${p.pct?'Over '+p.line.toFixed(1)+'%':'Over '+p.line}${p.pct?'':' '+p.txt}`.replace(/^Over (\S+%)$/,'Save % over $1');
+    const line=p=>p.yes?p.txt:(p.pct?`Save % ${p.line.toFixed(1)}%`:`${p.line} ${p.txt}`);
     const st=pickStore(),myN=st[nx.basis]||{},myL=(G.basis&&st[G.basis])||{},MR=myPickRecord();
     const line2=p=>p.yes?p.txt:(p.pct?`Save % ${p.line.toFixed(1)}%`:`${p.line} ${p.txt}`);
     const btns=p=>{const v=myN[pickId(p)],L=p.yes?['Yes','No']:['Over','Under'];return `<span class="ou">${['o','u'].map((o,i)=>`<button class="chip" data-pick="${nx.basis}|${pickId(p)}|${o}" aria-pressed="${v===o}">${L[i]}</button>`).join('')}</span>`};
@@ -2383,7 +2409,7 @@ function weeklyCard(){
     const nPicked=nx.filter(p=>myN[pickId(p)]).length,A=myPickStats();
     const pcT=r=>r.pc==null?'–':Math.round(r.pc*100)+'%',bar=r=>`<span class="abar"><i style="width:${r.pc==null?0:Math.round(r.pc*100)}%"></i></span>`;
     const arow=(lab,r)=>`<div class="arow"><span class="al">${lab}</span>${bar(r)}<b>${pcT(r)}</b><small class="muted">${r.w}–${r.l}</small></div>`;
-    const KN={pts:'Points props',stat:'Shots, hits, takeaways',sv:'Save % props',team:'Team props'};
+    const KN={pts:'Points props',stat:'Other skater stats',sv:'Goalie props',team:'Team props'};
     const acc=!A.all.n?`<div class="accbox"><b>Your accuracy</b><p class="muted small" style="margin:4px 0 0">Make some picks. Your hit rate shows up here after the first graded night.</p></div>`
       :`<div class="accbox"><div class="acchead"><div><span class="eyebrow">Your accuracy</span><div class="accbig">${pcT(A.all)}</div><small class="muted">${A.all.w}–${A.all.l} on ${A.all.n} graded pick${A.all.n===1?'':'s'}</small></div>
         <div class="accside"><small class="muted">Picking every over on those same props</small><b>${pcT(A.base)}</b><small class="${A.all.w>A.base.w?'up':A.all.w<A.base.w?'dn':'muted'}">${A.all.w>A.base.w?`You're beating it by ${A.all.w-A.base.w}`:A.all.w<A.base.w?`It's beating you by ${A.base.w-A.all.w}`:'Dead even'}</small>${A.streak>=2?`<small>${A.sw?'🔥':'🧊'} ${A.streak} ${A.sw?'right':'wrong'} in a row</small>`:''}</div></div>
@@ -2393,7 +2419,7 @@ function weeklyCard(){
         <div class="agrp"><small class="eyebrow">Overs vs unders</small>${A.side.sort((a,b)=>a.k<b.k?-1:1).map(r=>arow(r.k==='o'?'Over / Yes':'Under / No',r)).join('')}</div>
         <div class="agrp"><small class="eyebrow">By night</small>${A.nights.slice(-6).reverse().map(r=>arow(shortDay(r.k),r)).join('')}</div></details></div>`;
     const hit=G.filter(p=>p.res==='hit').length,miss=G.filter(p=>p.res==='miss').length;
-    body=`<div class="h2l"><b>Next session: make your picks</b><span class="muted small">${nPicked} of ${nx.length} picked</span></div><p class="muted small" style="margin:0 0 8px">Lines come from each guy's last 20 games. Picks lock when the next session starts and get graded the morning after.</p><ul class="props">${nx.map(p=>row(p,false)).join('')}</ul>
+    body=`<div class="h2l"><b>Next session: make your picks</b><span class="muted small">${nPicked} of ${nx.length} picked</span></div><p class="muted small" style="margin:0 0 8px">New stats every session. Lines come from each guy's last 20 games. Picks lock when the next session starts and get graded the morning after.</p><ul class="props">${nx.map(p=>row(p,false)).join('')}</ul>
     ${nPicked?`<button class="chip sharepicks" data-sharepicks="1">📤 Send my picks to the group chat</button>`:''}
     ${acc}
     ${ln?`<div class="h2l"><b>${fmtDay(ln.key,true)} graded</b><span class="pill ${hit>=miss?'i':'l'}">${hit} of ${hit+miss} hit</span></div><ul class="props">${G.filter(p=>p.res!=='void').map(p=>row(p,true)).join('')}</ul>${G.some(p=>p.res==='void')?`<p class="muted small" style="margin:6px 0 0">Void: ${G.filter(p=>p.res==='void').map(p=>first(p.k)).join(', ')} (sat out or switched roles).</p>`:''}`:''}
