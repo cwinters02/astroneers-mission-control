@@ -86,7 +86,16 @@ def main(path):
             if k in p: p[k + '_logged'] = p.pop(k)
     out = {'_howto': 'Built by tools/import_statbook.py from the NHL 26 stat book. Re-run it after adding games. Edit names, emoji, pos, awards, note or the hart field by hand if you like.',
            'eras': [{'title': 'NHL 26', 'loaded': True, 'partial': True,
-                     'club': {'w': 271, 'l': 232, 'otl': 31, 'bestDiv': 1, 'note': 'Played for the Division 1 title'},  # overall record from the NHL 26 in-game club screen
+                     'club': {'w': 352, 'l': 283, 'otl': 38, 'gp': 673, 'bestDiv': 1, 'note': 'Played for the Division 1 title',
+                              'altRecord': '271-232-31'},  # EASHL 3v3 Club Stats screen; the Clubs screen shows 271-232-31 (534 games)
+                     # every stat on the NHL 26 EASHL 3v3 Club Stats screen (Dec 7 photos)
+                     'clubStats': [['Games played', '673'], ['Record', '352-283-38'], ['Division titles', '16'], ['Club finals played', '6'],
+                                   ['Goals for', '3,094'], ['Goals against', '2,942'], ['Goal difference', '+152'], ['Avg goals for', '4.60'], ['Avg goals against', '4.37'],
+                                   ['Avg win margin', '3.35'], ['Avg loss margin', '3.63'], ['Shutouts', '46'], ['Wins by DNF', '148'], ['DNF %', '18'],
+                                   ['Shots a game', '16.7'], ['Shots against a game', '15.0'], ['Shooting %', '27.5'], ['Hits', '8,818'], ['Hits a game', '13.1'],
+                                   ['Blocked shots', '1,289'], ['Passing %', '73.5'], ['Faceoff %', '51.4'], ['Faceoffs won', '6,600'], ['Faceoffs lost', '6,238'],
+                                   ['Breakaway goals', '392'], ['Breakaway %', '41.8'], ['One-timer goals', '217'], ['One-timer %', '18.3'],
+                                   ['Penalty shot goals', '183'], ['Avg time on attack', '8:35'], ['Longest current streak', '-5']],
                      'notes': 'Full-season totals from the in-game club screen; takeaways, shots and goalie saves still from the stat book.',
                      'hart': None,
                      # EA cup seasons from the NHL 26 Club Rank screen (Dec 7 photos). Seasons 1 and 5 not sent yet.
