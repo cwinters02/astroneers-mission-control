@@ -10,6 +10,8 @@
 .bank{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--chip);border-radius:14px;padding:10px 14px;margin:0 0 12px}.bankt{display:flex;flex-direction:column;gap:2px}.bankt b{font-size:22px}.bankr{display:flex;flex-direction:column;gap:4px;align-items:flex-end}.stakes{display:flex;gap:5px}.stakes .chip{min-height:34px;padding:5px 11px}.bank .up,.small.dn,.bank .dn{font-weight:700}.bank .up{color:#7fd8a0}.bank .dn,.small.dn{color:#f0a0a0}
 @media (max-width:600px){.bankr{align-items:flex-start}}
 .graded summary{cursor:pointer;list-style:none}.graded summary::-webkit-details-marker{display:none}.graded summary b::after{content:' ▸';opacity:.6}.graded[open] summary b::after{content:' ▾'}
+.flive{background:var(--chip);border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:13px}.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4fbf7a;margin-right:6px;animation:ldp 1.6s ease-in-out infinite}@keyframes ldp{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.ldot{animation:none}}
+.fside.lead b{color:var(--ink)}.fside.lead .fn::after{content:' ↑';color:#7fd8a0}
 .gfo{background:var(--chip);border-radius:10px;padding:6px 10px;margin:0 0 8px}.gfo .up{color:#7fd8a0}.gfo .dn{color:#f0a0a0}
 .props{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.prop{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:12px;padding:9px 12px;font-size:13.5px}
 .prop .pt{flex:1;min-width:0}.prop .pr{font-weight:700;white-space:nowrap}.prop.hit{box-shadow:inset 3px 0 0 #4fbf7a}.prop.miss{box-shadow:inset 3px 0 0 var(--badText)}.prop.void{opacity:.6}
@@ -2269,7 +2271,7 @@ function fantasy(){if(_fant)return _fant;
   const log=chronoGames().map(g=>{const fp={};g.rows.forEach(r=>{if(!keys.includes(r.name))return;const v=fpOf(r,g);if(v!=null)fp[r.name]=v});return {g,wk:weekOf(g.key),fp}});
   const wks=[...new Set(log.map(x=>x.wk))].sort();
   const PAIRS=[[[0,3],[1,2]],[[0,1],[2,3]],[[0,2],[1,3]]];
-  const stand={};keys.forEach(k=>stand[k]={w:0,l:0,t:0,pf:0});
+  const stand={};keys.forEach(k=>stand[k]={w:0,l:0,t:0,pf:0});const curWk=weekOf(etKey(new Date(Date.now()-6*36e5)));
   const weeks=wks.map((wk,i)=>{
     /* handicap: everyone starts the week level. Built from games before this week only, 80% of the gap to the group's average */
     const prior=log.filter(x=>x.wk<wk),fpg={};
@@ -2277,13 +2279,15 @@ function fantasy(){if(_fant)return _fant;
     const known=keys.filter(k=>fpg[k]!=null),avg=known.length?known.reduce((a,k)=>a+fpg[k],0)/known.length:0;
     const pl={};keys.forEach(k=>{const v=log.filter(x=>x.wk===wk).map(x=>x.fp[k]).filter(v=>v!=null);const raw=v.reduce((a,b)=>a+b,0);
       const h=fpg[k]==null?0:r1(.8*(avg-fpg[k]));pl[k]={gp:v.length,raw:r1(raw),h,score:r1(raw+h*v.length),fpg:fpg[k]}});
+    /* this week stays open through Sunday night (a game after midnight still counts): no result and no standings until it closes */
+    const open=wk===curWk;
     const games=PAIRS[i%3].map(([a,b])=>{const A=keys[a],B=keys[b],sa=pl[A].score,sb=pl[B].score;
-      if(!pl[A].gp&&!pl[B].gp)return {a:A,b:B,sa,sb,win:null,nc:true};
-      const win=sa>sb?A:sb>sa?B:null;
+      if(!pl[A].gp&&!pl[B].gp)return {a:A,b:B,sa,sb,win:null,nc:true,open};
+      const win=sa>sb?A:sb>sa?B:null;if(open)return {a:A,b:B,sa,sb,win:null,lead:win,open};
       stand[A].pf=r1(stand[A].pf+sa);stand[B].pf=r1(stand[B].pf+sb);
       if(win===A){stand[A].w++;stand[B].l++}else if(win===B){stand[B].w++;stand[A].l++}else{stand[A].t++;stand[B].t++}
       return {a:A,b:B,sa,sb,win}});
-    return {wk,i,pl,games}});
+    return {wk,i,pl,games,open}});
   return _fant={weeks,stand,keys}}
 
 /* prop sheet: lines come from each player's last 20 games before that night */
@@ -2430,10 +2434,10 @@ function weeklyCard(){
   let body='';
   if(mode==='fan'){const W=F.weeks.find(x=>x.wk===wk);
     if(!W)body='<p class="muted small">No fantasy matchups this week.</p>';
-    else{const side=(k,sc,win)=>{const p=W.pl[k];return `<div class="fside${win===k?' win':''}"><span class="fn">${nm(k)}</span><b>${sc.toFixed(1)}</b><small class="muted">${p.gp} GP · ${p.raw.toFixed(1)} pts · handicap ${p.h>=0?'+':'−'}${Math.abs(p.h).toFixed(1)} a game</small></div>`};
-      body=W.games.map(m=>`<div class="fmatch">${side(m.a,m.sa,m.win)}<span class="fvs">${m.nc?'no games':m.win?'vs':'tie'}</span>${side(m.b,m.sb,m.win)}</div>`).join('');
+    else{const side=(k,sc,win,lead)=>{const p=W.pl[k];return `<div class="fside${win===k?' win':''}${lead===k?' lead':''}"><span class="fn">${nm(k)}</span><b>${sc.toFixed(1)}</b><small class="muted">${p.gp} GP · ${p.raw.toFixed(1)} pts · handicap ${p.h>=0?'+':'−'}${Math.abs(p.h).toFixed(1)} a game</small></div>`};
+      body=(W.open?`<div class="flive"><span class="ldot"></span><b>Live</b> · this week closes Sunday night. Whoever's ahead is highlighted; nothing counts in the standings until then.</div>`:'')+W.games.map(m=>`<div class="fmatch">${side(m.a,m.sa,m.win,m.lead)}<span class="fvs">${m.nc?'no games':m.open?(m.lead?'live':'tied'):m.win?'vs':'tie'}</span>${side(m.b,m.sb,m.win,m.lead)}</div>`).join('');
       const st=F.keys.map(k=>({k,...F.stand[k]})).sort((a,b)=>(b.w+b.t/2)-(a.w+a.t/2)||b.pf-a.pf);
-      body+=`<div class="tscroll"><table><thead><tr><th>Season standings</th><th>W–L–T</th><th>Points for</th></tr></thead><tbody>${st.map((r,i)=>`<tr><td>${i===0?'👑 ':''}${nm(r.k)}</td><td>${r.w}–${r.l}–${r.t}</td><td>${r.pf.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>
+      body+=`<div class="tscroll"><table><thead><tr><th>Season standings${F.weeks.some(x=>x.open)?' <small class="muted">(final weeks only)</small>':''}</th><th>W–L–T</th><th>Points for</th></tr></thead><tbody>${st.map((r,i)=>`<tr><td>${i===0?'👑 ':''}${nm(r.k)}</td><td>${r.w}–${r.l}–${r.t}</td><td>${r.pf.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>
       <p class="muted small">Matchups rotate every week. Skaters: 3 per goal, 2 per assist, ½ per hit, takeaway and interception, −½ per giveaway, −¼ per penalty minute, 1 per win. Goalies: 1 per save, −1½ per goal against, 5 per win, 5 more for a shutout. The handicap closes 80% of the gap to the group's average points a game (from games before that week), so everybody has a real shot.</p>`}}
   else if(mode==='prop'){const ns=nightsAsc(),ln=ns[ns.length-1],G=ln?gradeProps(ln.key):[],nx=propSheet(null),R=propRecord();
     const line=p=>p.yes?p.txt:(p.pct?`Save % ${p.line.toFixed(1)}%`:`${p.line} ${p.txt}`);
