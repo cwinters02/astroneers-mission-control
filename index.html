@@ -2197,10 +2197,10 @@ function blameCard(){const ns=nightsAsc().filter(x=>tally(x.games).l+tally(x.gam
   const T=last.key,tv=votes(T),cnt=v=>{const o={};v.forEach(x=>o[x.k]=(o[x.k]||0)+1);return Object.entries(o).sort((a,b)=>b[1]-a[1])};
   const wk=weekOf(T),wv=ns.filter(x=>weekOf(x.key)===wk).flatMap(x=>votes(x.key)),goat=cnt(wv)[0];
   const allv=ns.flatMap(x=>votes(x.key)),tab=cnt(allv);const t=tally(last.games);
-  return `<section class="card s4 blame"><div class="h"><h2>🐐 Who cost us?</h2><span class="pill l">${fmtDay(T,true)} · ${recText(t)}</span></div>
+  return `<section class="card s4 blame" id="cBlame"><div class="h"><h2>⚓ Who cost us?</h2><span class="pill l">${fmtDay(T,true)} · ${recText(t)}</span></div>
     <p class="small muted" style="margin:0 0 8px">One vote per night. ${mine[T]?`You blamed <b>${esc(first(mine[T]))}</b>. Tap another to change it.`:'Tap who you think cost us (yourself counts).'}</p>
     <div class="chips">${ks.map(k=>`<button class="chip" data-blame="${T}|${k}" aria-pressed="${mine[T]===k}">${PEM[k]||''} ${first(k)}${(()=>{const c=tv.filter(x=>x.k===k).length;return c?` · ${c}`:''})()}</button>`).join('')}</div>
-    ${goat?`<p style="margin:10px 0 4px"><b>Goat of the week:</b> ${PEM[goat[0]]||''} ${esc(first(goat[0]))} (${goat[1]} vote${goat[1]===1?'':'s'})</p>`:''}
+    ${goat?`<p style="margin:10px 0 4px"><b>Anchor of the week:</b> ${PEM[goat[0]]||''} ${esc(first(goat[0]))} (${goat[1]} vote${goat[1]===1?'':'s'})</p>`:''}
     ${tab.length?`<div class="small muted">Most blamed all-time: ${tab.map(([k,c])=>`${esc(first(k))} ${c}`).join(' · ')}</div>`:''}
     <p class="small muted" style="margin:6px 0 0">Counts your vote plus any slips you've pasted on the Props card. Your vote rides along when you share your picks.</p></section>`}
 function shameView(){const rows=[];chronoGames().forEach(g=>g.rows.forEach(r=>{if(NICK[r.name])rows.push({g,r})}));const sk=rows.filter(x=>x.r.position!=='goalie'&&x.r.skgoals!=null),gl=rows.filter(x=>x.r.position==='goalie'&&n(x.r.glshots)>0);
@@ -3922,6 +3922,7 @@ VIEWS.home=withNotes(VIEWS.home,h=>{
   {const rp=replayStrip();if(rp)h=h.replace('<div class="hacts">',m=>rp+m)}
   {const ex=streakCard()+goalsCard();h=h.replace(/(<section class="card"[^>]*id="cMiles")/,m=>ex+m)}
   {const wk=weeklyCard();if(wk)h=h.replace('<section class="card" id="cSnap"',m=>wk+m)}
+  {const bc=blameCard();if(bc)h=h.replace('<section class="card" id="cSnap"',m=>bc+m)}
   /* milestones go to the top of the right column on wide screens so both columns end together */
   {const mm=h.match(/<section class="card" id="cMiles">[\s\S]*?<\/section>/),od=oddsCard();if(mm&&h.includes('id="cPlayers"')){h=h.replace(mm[0],'');h=h.replace(/(<section class="card"[^>]*id="cPlayers")/,m=>mm[0]+od+m)}}
   {const rd=roadToDiv1().replace('class="card s4" id="cRoad"','class="card divcard half" id="cRoad"');h=h.replace(/(<section[^>]*id="cByDiv")/,m=>rd+m)}
@@ -3943,7 +3944,7 @@ function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;
   const q=s=>z.querySelector(s),take=s=>{const e=q(s);if(e)e.remove();return e};
   const up=take('.upnext'),pw=take('#cPotw'),kp=take('.zkpi'),dv=take('[aria-label="Current division record"]'),rd=take('#cRoad'),bd=take('#cByDiv'),
     res=take('#cRes'),strip=take('#cFilm')||take('#cStrip'),keys=take('#cKeys'),hot=take('#cHot'),coach=take('#cCoach'),stk=take('#cStreaks'),gl=take('#cGoals'),snap=take('#cSnap'),
-    mil=take('#cMiles'),wkly=take('#cWeekly'),odds=take('#cOdds'),pl=take('#cPlayers'),earl=take('#cEarlier'),deep=take('#cDeep');
+    mil=take('#cMiles'),wkly=take('#cWeekly'),blame=take('#cBlame'),odds=take('#cOdds'),pl=take('#cPlayers'),earl=take('#cEarlier'),deep=take('#cDeep');
   /* the all-time record rides in the division card instead of its own tile */
   if(dv&&kp){const at=kp.querySelector('.kpi');if(at){const v=at.querySelector('.v,b,.num');const sm=document.createElement('span');sm.className='small muted';sm.style.marginLeft='auto';sm.textContent='EA record '+(v?v.textContent:'');const hh=dv.querySelector('.h');if(hh)hh.appendChild(sm)}}
   if(coach){const lede=coach.querySelector('.lede'),st=coach.querySelector('.stars'),stH=st&&st.previousElementSibling,tk=coach.querySelector('.take');const more=coach.querySelector('details');
@@ -3954,7 +3955,7 @@ function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;
   z.innerHTML='';const zone=(cls,...els)=>{const d=document.createElement('div');d.className=cls;els.filter(Boolean).forEach(e=>d.appendChild(e));if(d.children.length)z.appendChild(d)};
   /* postgame order: alert, the night and the coach side by side, then shortcuts, then the standings */
   /* phone-only sticky index: one tap to each part of Home, the part you're in lights up */
-  {const IX=[['cRes','Recap'],['cWeekly','Props'],['cPotw','POTW'],['cFilm','Film'],['cTrends','Trends'],['cPlayers','Cards']].filter(([id])=>[res,wkly,pw,strip,stk,pl].some(e=>e&&(e.id===id||(id==='cTrends'&&(stk||gl||snap)))));
+  {const IX=[['cRes','Recap'],['cWeekly','Props'],['cBlame','Blame'],['cPotw','POTW'],['cFilm','Film'],['cTrends','Trends'],['cPlayers','Cards']].filter(([id])=>[res,wkly,blame,pw,strip,stk,pl].some(e=>e&&(e.id===id||(id==='cTrends'&&(stk||gl||snap)))));
    if(IX.length>2){const nav=document.createElement('nav');nav.className='hidx';nav.setAttribute('aria-label','Sections on this page');nav.innerHTML=IX.map(([id,l])=>`<button class="chip" data-hidx="${id}">${l}</button>`).join('');z.appendChild(nav)}}
   if(up)z.appendChild(up);zone('zA hrow',res);zone('zB hrow',coach);
   /* jump bar: one tap to the things people kept asking where to find */
@@ -3966,7 +3967,7 @@ function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;
     if(parts.length){const cur=parts.some(x=>x[0]===S.trend)?S.trend:parts[0][0];trends=document.createElement('section');trends.className='card trends';trends.id='cTrends';
       trends.innerHTML=`<div class="h"><h2>Trends</h2></div><div class="chips" role="group">${parts.map(([k,l])=>`<button class="chip" data-trend="${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
       parts.forEach(([k,,el])=>{const d=document.createElement('div');d.className='trp';d.dataset.trp=k;d.hidden=k!==cur;d.appendChild(el);trends.appendChild(d)})}}
-  zone('zA',wkly);zone('zB',pw,rd,mil);zone('zA',strip);zone('zB',trends);zone('zF',pl);
+  zone('zA',wkly);zone('zB',blame,pw,rd,mil);zone('zA',strip);zone('zB',trends);zone('zF',pl);
   const moreEls=[keys,hot,odds,bd,earl].filter(Boolean);
   if(moreEls.length){const m=document.createElement('section');m.className='card hmore';m.id='cMore';
     m.innerHTML=`<details><summary><span><b>More</b><small>Key numbers · Coach's hot take · Next-game odds · Record by division · Every night we've played</small></span><span class="pill i">Open</span></summary><div class="moregrid"></div></details>`;
