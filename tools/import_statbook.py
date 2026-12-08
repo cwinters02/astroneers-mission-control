@@ -63,7 +63,7 @@ def main(path):
         p['brk'] = sum(x['brk'] for x in gg); p['brksv'] = sum(x['brksv'] for x in gg)
     out = {'_howto': 'Built by tools/import_statbook.py from the NHL 26 stat book. Re-run it after adding games. Edit names, emoji, pos, awards, note or the hart field by hand if you like.',
            'eras': [{'title': 'NHL 26', 'loaded': True, 'partial': True,
-                     'club': {'bestDiv': 1, 'note': 'Played for the Division 1 title'},
+                     'club': {'w': 271, 'l': 232, 'otl': 31, 'bestDiv': 1, 'note': 'Played for the Division 1 title'},  # overall record from the NHL 26 in-game club screen
                      'notes': "From Connor's stat book. It doesn't have every game yet.",
                      'hart': None,
                      'players': list(players.values())}]}
