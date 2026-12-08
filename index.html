@@ -43,6 +43,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 .resblame .chips .chip{min-height:40px;font-size:14.5px}.resblame p{margin:8px 0 0}
 .bwho{display:flex;flex-direction:column;gap:4px;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;margin:0 0 10px}.bwho small{color:var(--muted);font-size:12.5px}.bwait{opacity:.4;pointer-events:none}
 .lockhint{min-height:30px;padding:4px 10px;font-size:12.5px}.whophone.flash{box-shadow:0 0 0 3px rgba(99,166,221,.7)}
+.temo{width:1.15em;height:1.15em;vertical-align:-.2em;border-radius:50%;object-fit:cover}.avt{overflow:hidden}.avt img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .gfo{background:var(--chip);border-radius:10px;padding:6px 10px;margin:0 0 8px}.gfo .up{color:#7fd8a0}.gfo .dn{color:#f0a0a0}
 .props{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.prop{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:12px;padding:9px 12px;font-size:13.5px}
 .prop .pt{flex:1;min-width:0}.prop .pr{font-weight:700;white-space:nowrap}.prop.hit{box-shadow:inset 3px 0 0 #4fbf7a}.prop.miss{box-shadow:inset 3px 0 0 var(--badText)}.prop.void{opacity:.6}
@@ -2546,7 +2547,8 @@ function bingoWeek(wk){
 function weeklyCard(){
   const F=fantasy(),wks=[...new Set(nightsAsc().map(s=>weekOf(s.key)))];if(!wks.length)return '';
   const mode=S.wk||'prop',last=wks.length-1,wi=Math.max(0,Math.min(last,S.wkI==null?last:S.wkI)),wk=wks[wi];
-  const nm=k=>k==='team'?'🚀 Team':`${PEM[k]||''} ${first(k)}`,em=k=>k==='team'?'🚀':(PEM[k]||'🏒');
+  const TIMG='<img class="temo" src="logo.png" alt="Team">';/* the team = the astronaut from the logo */
+  const nm=k=>k==='team'?TIMG+' Team':`${PEM[k]||''} ${first(k)}`,em=k=>k==='team'?TIMG:(PEM[k]||'🏒');
   const wkLbl=`Week of ${shortDay(wk)}`;
   const nav=mode==='prop'?'':`<div class="wknav"><button class="chip" data-wkstep="-1" aria-label="Earlier week"${wi===0?' disabled':''}>‹</button><b>${wkLbl}${wi===last?' <span class="muted small">(this week)</span>':''}</b><button class="chip" data-wkstep="1" aria-label="Later week"${wi===last?' disabled':''}>›</button></div>`;
   let body='';
@@ -2565,7 +2567,7 @@ function weeklyCard(){
     const BS=betStore(),myB=BS.b[nx.basis]||{},myBL=(G.basis&&BS.b[G.basis])||{},BK=bankroll(),CRW=crewAll(),ME=meKey();
     const btns=p=>{const v=myN[pickId(p)],L=p.yes?['Yes','No']:['Over','Under'],O=oddsOf(p);return `<span class="ou${ME?'':' bwait'}">${['o','u'].map((o,i)=>`<button class="chip" ${ME?`data-pick="${nx.basis}|${pickId(p)}|${o}"`:'disabled'} aria-pressed="${v===o}">${L[i]}<small class="odd">${oddsTxt(o==='o'?O.o:O.u)}</small></button>`).join('')}</span>`};
     const mine=p=>{const v=myL[pickId(p)];if(!v)return '';const r=pickWon(v,p.res),bx=myBL[pickId(p)];return `<small class="mypk ${r?'w':'l'}">You: ${p.yes?(v==='o'?'Yes':'No'):(v==='o'?'Over':'Under')} ${r?'✅':'❌'}${bx?` ${r?'+'+payOf(bx.stake,bx.odds):'−'+bx.stake} 🪐`:''}</small>`};
-    const pav=k=>k==='team'?'<span class="av" style="--c:var(--cream);--s:28px"><span>🚀</span></span>':avatar(k,28);
+    const pav=k=>k==='team'?'<span class="av avt" style="--c:var(--cream);--s:28px"><img src="logo.png" alt="Team"></span>':avatar(k,28);
     const row=(p,gr)=>gr?`<li class="prop ${p.res}"><span class="pe">${pav(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line(p)}${mine(p)}</span><span class="pr">${`${p.act==null?'':p.pct?f1(p.act)+'%':p.act} ${p.res==='hit'?'✅':'❌'}`}</span></li>`
       :`<li class="prop pickrow"><span class="pe">${pav(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line2(p)}${(()=>{const bx=myB[pickId(p)];return bx?`<small class="betl">🪐 ${bx.stake} at ${oddsTxt(bx.odds)} to win ${payOf(bx.stake,bx.odds)}</small>`:''})()}${(()=>{const sides=CRW.filter(c=>c.b===nx.basis&&c.p&&c.p[pickId(p)]).map(c=>`${first(c.m)} ${p.yes?(c.p[pickId(p)]==='o'?'yes':'no'):(c.p[pickId(p)]==='o'?'over':'under')}`);return sides.length?`<small class="crewl">👥 ${sides.join(' · ')}</small>`:''})()}</span>${btns(p)}</li>`;
     const nPicked=nx.filter(p=>myN[pickId(p)]).length,A=myPickStats();
@@ -2576,7 +2578,7 @@ function weeklyCard(){
       :`<div class="accbox"><div class="acchead"><div><span class="eyebrow">Your accuracy</span><div class="accbig">${pcT(A.all)}</div><small class="muted">${A.all.w}–${A.all.l} on ${A.all.n} graded pick${A.all.n===1?'':'s'}</small></div>
         <div class="accside"><small class="muted">Picking every over on those same props</small><b>${pcT(A.base)}</b><small class="${A.all.w>A.base.w?'up':A.all.w<A.base.w?'dn':'muted'}">${A.all.w>A.base.w?`You're beating it by ${A.all.w-A.base.w}`:A.all.w<A.base.w?`It's beating you by ${A.base.w-A.all.w}`:'Dead even'}</small>${A.streak>=2?`<small>${A.sw?'🔥':'🧊'} ${A.streak} ${A.sw?'right':'wrong'} in a row</small>`:''}</div></div>
         <details class="accmore"><summary>Breakdown</summary>
-        <div class="agrp"><small class="eyebrow">By player</small>${A.who.sort((a,b)=>(a.k==='team'?9:WK_ORDER.indexOf(a.k))-(b.k==='team'?9:WK_ORDER.indexOf(b.k))).map(r=>arow(r.k==='team'?'🚀 Team':`${PEM[r.k]||''} ${first(r.k)}`,r)).join('')}</div>
+        <div class="agrp"><small class="eyebrow">By player</small>${A.who.sort((a,b)=>(a.k==='team'?9:WK_ORDER.indexOf(a.k))-(b.k==='team'?9:WK_ORDER.indexOf(b.k))).map(r=>arow(r.k==='team'?TIMG+' Team':`${PEM[r.k]||''} ${first(r.k)}`,r)).join('')}</div>
         <div class="agrp"><small class="eyebrow">By prop type</small>${A.kind.map(r=>arow(KN[r.k]||r.k,r)).join('')}</div>
         <div class="agrp"><small class="eyebrow">Overs vs unders</small>${A.side.sort((a,b)=>a.k<b.k?-1:1).map(r=>arow(r.k==='o'?'Over / Yes':'Under / No',r)).join('')}</div>
         <div class="agrp"><small class="eyebrow">By night</small>${A.nights.slice(-6).reverse().map(r=>arow(shortDay(r.k),r)).join('')}</div></details></div>`;
@@ -2608,7 +2610,7 @@ function weeklyCard(){
     const sq=B.ids.map((id,i)=>{const d=BINGO.find(b=>b[0]===id),w=B.hits[id],inLine=B.lines.some(l=>l.includes(i));
       return `<div class="bsq${B.on[i]?' on':''}${inLine?' line':''}" title="${d[1]}"><span>${d[1]}</span>${w.length?`<b>${[...new Set(w.map(x=>em(x.w)))].join('')}</b>`:''}</div>`}).join('');
     const msg=B.lines.length?`<div class="bingo-banner">🎉 BINGO! ${B.lines.length>1?B.lines.length+' lines':'Line complete'}</div>`:`<p class="small muted">${B.count} of 16 squares · ${B.nights?`${B.need} more for a line`:'no games yet this week'}</p>`;
-    body=`${msg}<div class="bgrid">${sq}</div><p class="muted small">Squares light up with whoever did it (🚀 = the whole team). The board reshuffles every Monday.</p>`}
+    body=`${msg}<div class="bgrid">${sq}</div><p class="muted small">Squares light up with whoever did it (${TIMG} = the whole team). The board reshuffles every Monday.</p>`}
   const chips=`<div class="chips" role="group" aria-label="Weekly games">${[['prop','Props'],['fan','Fantasy'],['bingo','Bingo']].map(([k,l])=>`<button class="chip" data-wk="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>`;
   const Bnow=bingoWeek(wks[last]),bp=Bnow.lines.length?`<button class="pill o bpill" data-wk="bingo">🎉 Bingo this week</button>`:'';
   return `<section class="card" id="cWeekly"><div class="h"><h2>Weekly games</h2>${bp||`<span class="pill i">${mode==='prop'?'Prop sheet':wkLbl}</span>`}</div>${chips}${nav}<div class="wkbody">${body}</div></section>`}
