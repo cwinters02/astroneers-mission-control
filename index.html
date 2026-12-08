@@ -3507,7 +3507,7 @@ function overallCalc(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
-const GRADING_VERSION='v51';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v53';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 /* three stars per night, as the coach's report picks them (one per player, nudged by who decided the games): Home uses the same list */
 const _RST={};
@@ -3547,9 +3547,11 @@ function buildReport(night){
   const byImp=P.map(p=>({p,o:imp[p.key]}));
   const credit=nWin?byImp.filter(x=>x.o.cr>=3).sort((a,b)=>b.o.cr-a.o.cr)[0]||null:null;
   const blame=nLoss?byImp.filter(x=>x.o.bl>=2).sort((a,b)=>b.o.bl-a.o.bl)[0]||null:null;
-  const dv=(a,b)=>f1(a/Math.max(1,b));/* divide by the games he played in that role, not every team win or loss */
-  const creditTxt=credit?(credit.o.gcr>credit.o.wp?`${dv(credit.o.wsv,credit.o.gW)} saves on ${dv(credit.o.wsh,credit.o.gW)} shots a win in net`:`${dv(credit.o.wp,credit.o.sW)} points a win`):'';
-  const blameTxt=blame?(blame.o.gbl>blame.o.lgv*.25?`${dv(blame.o.lga,blame.o.gL)} goals against on ${dv(blame.o.lsh,blame.o.gL)} shots a loss in net`:`${dv(blame.o.lgv,blame.o.sL)} giveaways a loss`):'';
+  const dv=(a,b)=>f1(a/Math.max(1,b)).replace(/\.0$/,'');/* divide by the games he played in that role, not every team win or loss */
+  /* the whole night for a two-way player: his net and his skating, biggest part first */
+  const both=(o,gk,sk,gFirst)=>{const a=[gk,sk].filter(Boolean);if(!gFirst)a.reverse();return a.join(', and ')};
+  const creditTxt=credit?(()=>{const o=credit.o,two=o.gW&&o.sW;return both(o,o.gW?`${dv(o.wsv,o.gW)} saves on ${dv(o.wsh,o.gW)} shots a win in net`:'',o.sW?`${dv(o.wp,o.sW)} points a win${two?' skating':''}`:'',o.gcr>o.wp)})():'';
+  const blameTxt=blame?(()=>{const o=blame.o,two=o.gL&&o.sL;return both(o,o.gL?`${dv(o.lga,o.gL)} goals against on ${dv(o.lsh,o.gL)} shots a loss in net`:'',o.sL?`${dv(o.lgv,o.sL)} giveaways a loss${two?' skating':''}`:'',o.gbl>o.lgv*.25)})():'';
   const short=p=>p.nick.split(' ')[0];
   const PCn=puckCare(s.games),tkAll=PCn.tk,gvAll=PCn.gv;
   const win=T.w>T.l+T.o,split=T.w===T.l+T.o;
