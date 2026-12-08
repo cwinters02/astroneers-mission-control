@@ -878,6 +878,12 @@ function prep(){
 function tally(gs){let w=0,l=0,o=0,gf=0,ga=0,sf=0,sa=0,sn=0,gfS=0,gaS=0;gs.forEach(g=>{if(g.res.w)w++;else if(g.res.ot)o++;else l++;gf+=g.us;ga+=g.th;sf+=g.sf;sa+=g.sa;if(g.shOk!==false){sn++;gfS+=g.us;gaS+=g.th}});return {w,l,o,gf,ga,sf,sa,n:gs.length,sn,gfS,gaS}}
 /* who left a DNF game. EA flags it on a few games; on the rest EA hands the loss to the side that leaves */
 function dnfWho(g){if(!g||!g.res.dnf)return '';const m=g.m||{};if(m.us&&n(m.us.dnfWin))return 'Opponent quit';if(m.opp&&n(m.opp.dnfWin))return 'Astroneers quit';return g.res.w?'Opponent quit':'Astroneers quit'}
+/* the real score when a game ended early: our skaters' goals vs goals on our goalie (or from plus-minus), and minutes left */
+function atQuit(g){if(!g||!g.res.dnf)return null;const sk=g.rows.filter(r=>r.position!=='goalie'),gk=g.rows.filter(r=>r.position==='goalie'&&n(r.glshots)>0);
+  const min=Math.max(0,...g.rows.map(r=>n(r.toiseconds)))/60;if(min<2||!sk.length)return null;const gf=sk.reduce((t,r)=>t+n(r.skgoals),0);
+  let ga;if(gk.length)ga=gk.reduce((t,r)=>t+(r.glga!=null&&r.glga!==''?n(r.glga):n(r.glshots)-n(r.glsaves)),0);else{const pm=sk.map(r=>n(r.skplusmin)).sort((a,b)=>a-b);ga=gf-pm[Math.floor(pm.length/2)]}
+  if(ga<0)return null;return {gf,ga,left:Math.max(0,Math.round(60-min)),lead:gf>ga?'up':gf<ga?'down':'tied'}}
+const quitTxt=g=>{const q=atQuit(g);return dnfWho(g)+(q?` (${q.lead} ${q.gf}–${q.ga}${q.left>=1?`, ${q.left} min left`:''})`:'')};
 const recText=t=>`${t.w}–${t.l}${t.o?'–'+t.o:''}`;
 /* "last night" only when it really was; otherwise the night's name */
 function latestLbl(){const s=SESS.filter(x=>/^\d{4}/.test(x.key)).sort((a,b)=>a.key<b.key?1:-1)[0];return s?slabel(s).title:'Last night'}
@@ -1244,7 +1250,7 @@ function gameMark(g){const dm=divSeason().rows.find(r=>r.id&&String(r.id)===Stri
   const mk=(SEA&&SEA.marks||[]).find(x=>String(x.id)===String(g.m&&g.m.id||g.id));return mk?`<span class="gmark ${mk.kind==='title'?'t':'p'}">${mk.kind==='title'?'🏆 Title game':'⬆️ Promotion game'}</span>`:''}
 function gameRow(g,id){
   const r=g.res;
-  return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}${(()=>{const c=gameCtx(g);return c.od!=null?` <span class="odiv ${c.ud!=null&&c.od<c.ud?'up':c.ud!=null&&c.od>c.ud?'dn':''}" title="Their division (Div 1 is the best)${c.ud!=null?', ours that night: Div '+c.ud:''}">Div ${c.od}</span>`:''})()}</b><small>${gdate(g)?gdate(g)+' · ':''}${g.shOk===false?'<span class="muted">Shots unavailable</span>':`Shots ${g.sf}–${g.sa}`}${g.m&&g.m.dtw!=null&&!r.dnf?`<span class="dtw ${n(g.m.dtw)>=55?'hi':n(g.m.dtw)<45?'lo':''}" title="From ChelHead: how well we played, ignoring goals and saves. 50% is even.">Deserved to win ${f0(n(g.m.dtw))}%</span>`:''}${r.dnf?` · <span class="dnfl" title="Did not finish. EA gives the loss to the team that leaves.">${dnfWho(g)}</span>`:''}</small>${gameMark(g)}</span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden>${playerLines(g)}</div></div>`}
+  return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}${(()=>{const c=gameCtx(g);return c.od!=null?` <span class="odiv ${c.ud!=null&&c.od<c.ud?'up':c.ud!=null&&c.od>c.ud?'dn':''}" title="Their division (Div 1 is the best)${c.ud!=null?', ours that night: Div '+c.ud:''}">Div ${c.od}</span>`:''})()}</b><small>${gdate(g)?gdate(g)+' · ':''}${g.shOk===false?'<span class="muted">Shots unavailable</span>':`Shots ${g.sf}–${g.sa}`}${g.m&&g.m.dtw!=null&&!r.dnf?`<span class="dtw ${n(g.m.dtw)>=55?'hi':n(g.m.dtw)<45?'lo':''}" title="From ChelHead: how well we played, ignoring goals and saves. 50% is even.">Deserved to win ${f0(n(g.m.dtw))}%</span>`:''}${r.dnf?` · <span class="dnfl" title="Did not finish. EA gives the loss to the team that leaves. In brackets: the real score when it ended.">${quitTxt(g)}</span>`:''}</small>${gameMark(g)}</span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden>${playerLines(g)}</div></div>`}
 function sessionBox(games){
   const agg={};let withStats=0,partial=false;
   games.forEach(g=>{if(g.rows.length)withStats++;g.rows.forEach(p=>{
@@ -1585,7 +1591,7 @@ function askNight(p,q){
   const ov=overallAt(pp,nt.night);
   L.push(`${pp.nick} · ${isG?'in net':'skating'} · ${shortDay(nt.night)}${gr?` · Grade ${gr.grade} (${gr.score})`:''}${ov!=null?` · Overall ${ov}`:''}`);
   const ctx=nt.rs.map(({g})=>({g,c:gameCtx(g)}));
-  ctx.forEach(({g,c})=>L.push(`• ${g.res.code} ${g.us}-${g.th} vs ${g.opp}${c.od!=null?` (Div ${c.od})`:''}${g.res.dnf?' · '+dnfWho(g):''}${c.goalie==='ai'?' · AI goalie':c.goalie==='human'?' · human goalie':''}`));
+  ctx.forEach(({g,c})=>L.push(`• ${g.res.code} ${g.us}-${g.th} vs ${g.opp}${c.od!=null?` (Div ${c.od})`:''}${g.res.dnf?' · '+quitTxt(g):''}${c.goalie==='ai'?' · AI goalie':c.goalie==='human'?' · human goalie':''}`));
   const S0=(rs,k)=>rs.reduce((a,r)=>a+n(r[k]),0),has=(rs,k)=>rs.filter(r=>r[k]!=null&&r[k]!==''),avg=(rs,k)=>{const h=has(rs,k);return h.length?S0(h,k)/h.length:null};
   const pct=(rs,a,b)=>{const h=rs.filter(r=>r[a]!=null&&r[b]!=null);const d=S0(h,b);return d>0?S0(h,a)/d*100:null};
   const good=[],bad=[],pg=v=>v.toFixed(v%1?1:0),pc=v=>v.toFixed(1)+'%';
@@ -1657,7 +1663,7 @@ function askDate(L){const ks=SESS.filter(s=>/^\d{4}/.test(s.key)).map(s=>s.key).
   return null}
 function askTeamNight(key){const s=SESS.find(x=>x.key===key);if(!s)return 'No games that night.';const G=computeGrades(),g=G.find(x=>x.night===key);const t=tally(s.games),o=inOrder(s)||[...s.games].reverse();
   const rows=[];if(g)P.forEach(p=>{const r=g.rows[p.key];if(r)rows.push(`${first(p.key)} ${r.grade}`);const a=g.alt&&g.alt[p.key];if(a)rows.push(`${first(p.key)} (${a.role}) ${a.grade}`)});
-  return [`${shortDay(key)} · ${recText(t)} · goals ${t.gf}-${t.ga}`,...o.map((x,i)=>`• Game ${i+1}: ${x.res.code} ${x.us}-${x.th} vs ${x.opp}${gameCtx(x).od?` (Div ${gameCtx(x).od})`:''}${x.res.dnf?' · '+dnfWho(x):''}`),rows.length?`• Grades: ${rows.join(' · ')}`:''].filter(Boolean).join('\n')}
+  return [`${shortDay(key)} · ${recText(t)} · goals ${t.gf}-${t.ga}`,...o.map((x,i)=>`• Game ${i+1}: ${x.res.code} ${x.us}-${x.th} vs ${x.opp}${gameCtx(x).od?` (Div ${gameCtx(x).od})`:''}${x.res.dnf?' · '+quitTxt(x):''}`),rows.length?`• Grades: ${rows.join(' · ')}`:''].filter(Boolean).join('\n')}
 /* goalie choice: everyone who has been in net for us, plus the AI when we ran three skaters */
 function askNet(){const o={};MS.forEach(g=>{let has=false;g.rows.forEach(r=>{if(r.position==='goalie'&&n(r.glshots)>0&&NICK[r.name]){has=true;const a=o[r.name]=o[r.name]||{sv:0,sh:0,w:0,n:0};a.sv+=n(r.glsaves);a.sh+=n(r.glshots);a.n++;if(g.res.w)a.w++}});
     if(!has&&g.rows.filter(r=>r.position!=='goalie'&&NICK[r.name]).length>=3&&g.sa>0){const a=o.ai=o.ai||{sv:0,sh:0,w:0,n:0};a.sv+=g.sa-g.th;a.sh+=g.sa;a.n++;if(g.res.w)a.w++}});
@@ -1988,7 +1994,8 @@ function splitsCard(){
   }else{
     const w=MS.filter(g=>g.res.w),dw=w.filter(g=>g.res.dnf),l=MS.filter(g=>!g.res.w),dl=l.filter(g=>g.res.dnf);
     body=`<div class="stats">${sTile('Wins where they quit',`${dw.length} of ${w.length}`)}${sTile('Share of our wins',pctTxt(dw.length,w.length))}${sTile('Losses ending in a DNF',`${dl.length} of ${l.length}`)}${sTile('All games ending early',pctTxt(dw.length+dl.length,MS.length))}</div>`;
-    note='A DNF win usually means the other team quit while losing. It still counts, but the minutes and stats are cut short.';
+    {const qq=dw.map(atQuit).filter(Boolean),lo=qq.filter(q=>q.lead==='up').length,gift=qq.filter(q=>q.lead!=='up').length;
+     note=`${qq.length?`Of the ${qq.length} quit wins we can read, they left while losing ${lo} time${lo===1?'':'s'}${gift?` and while winning or tied ${gift} time${gift===1?'':'s'}`:''}. `:''}A DNF win still counts, but the minutes and stats are cut short.`}
   }
   return `<section class="card s4" id="cSplits"><div class="h"><h2>Splits</h2><span class="pill">Tracked games</span></div>${chipsOf('split',tabs,S.split)}<div style="margin-top:12px">${body}</div>${note?`<p class="small muted" style="margin:10px 0 0">${esc(note)}</p>`:''}</section>`}
 function sessionStrip(cnt,home){
@@ -2655,7 +2662,7 @@ function swingGame(gs){const run=[];let d=0;gs.forEach(g=>{d+=g.res.w?1:-1;run.p
 function gameNote(g){const us=g.rows.filter(r=>NICK[r.name]),sk=us.filter(r=>r.position!=='goalie'),gl=us.filter(r=>r.position==='goalie'&&n(r.glshots)>0);
   const who=dnfWho(g),gv=sk.reduce((a,r)=>a+n(r.skgiveaways),0),tk=sk.reduce((a,r)=>a+n(r.sktakeaways),0),m=g.us-g.th,top=[...sk].sort((a,b)=>n(b.skgoals)-n(a.skgoals))[0];
   const sh=g.shOk!==false&&g.sf+g.sa>0?g.sf/(g.sf+g.sa):null,gk=gl[0],sv=gk?n(gk.glsaves)/n(gk.glshots):null;
-  if(g.res.dnf)return who==='Opponent quit'?`They didn't want any more of it. We'll take the two points and move on.`:`We don't leave games early. Doesn't matter the score. Finish it.`;
+  if(g.res.dnf){const q=atQuit(g);if(who==='Opponent quit')return q&&q.lead!=='up'?(q.lead==='down'?`They quit with us down ${q.gf}–${q.ga}${q.left>=1?` and ${q.left} minutes left`:''}. We deserved to lose that one. We'll take the gift, but that's not how we play.`:`They quit with it tied ${q.gf}–${q.ga}. We didn't win that one, they just left.`):`They didn't want any more of it. We'll take the two points and move on.`;return `We don't leave games early. Doesn't matter the score. Finish it.`}
   if(top&&n(top.skgoals)>=3)return `${first(top.name)} with ${n(top.skgoals)}. When a guy's that hot, you get him the puck.`;
   if(gk&&n(gk.glshots)>=10&&sv>=.85)return `${first(gk.name)} was the difference: ${n(gk.glsaves)} saves on ${n(gk.glshots)}. Our goalie won us that one.`;
   if(gk&&n(gk.glshots)>=8&&sv<.6&&!g.res.w)return `${n(gk.glshots)-n(gk.glsaves)} goals on ${n(gk.glshots)} shots. We have to clear the front of our net.`;
@@ -2678,7 +2685,7 @@ function filmPanel(s,i){const gs=frGames(s);i=Math.max(0,Math.min(gs.length-1,i)
   const box=g.rows.filter(r=>NICK[r.name]||r.name).map(r=>{const gk=r.position==='goalie';const nm=NICK[r.name]?`${PEM[r.name]||''} ${esc(first(r.name))}`:'Guest';
     return gk?`<tr><td>${nm} <small class="muted">G</small></td><td colspan="6" class="num">${n(r.glsaves)} saves on ${n(r.glshots)}${n(r.glshots)?` (${f1(n(r.glsaves)/n(r.glshots)*100)}%)`:''}</td></tr>`
       :`<tr><td>${nm}</td><td class="num">${n(r.skgoals)}</td><td class="num">${n(r.skassists)}</td><td class="num">${n(r.skshots)}</td><td class="num">${n(r.skhits)}</td><td class="num">${n(r.sktakeaways)}–${n(r.skgiveaways)}</td><td class="num">${n(r.skfow)+n(r.skfol)?Math.round(n(r.skfow)/(n(r.skfow)+n(r.skfol))*100)+'%':'–'}</td></tr>`}).join('');
-  return `<div class="frscore"><span class="rp ${g.res.cls}">${g.res.code}</span><b class="num">${g.us}–${g.th}</b><span class="frop"><span>vs ${esc(g.opp)}${c.od!=null?` <span class="odiv">Div ${c.od}</span>`:''}</span><small>Game ${i+1} of ${gs.length} · ${g.shOk===false?'Shots unavailable':`Shots ${g.sf}–${g.sa}`}${g.res.dnf?' · '+dnfWho(g):''}${c.goalie==='ai'?' · AI goalie':c.goalie==='human'?' · human goalie':''}</small></span></div>
+  return `<div class="frscore"><span class="rp ${g.res.cls}">${g.res.code}</span><b class="num">${g.us}–${g.th}</b><span class="frop"><span>vs ${esc(g.opp)}${c.od!=null?` <span class="odiv">Div ${c.od}</span>`:''}</span><small>Game ${i+1} of ${gs.length} · ${g.shOk===false?'Shots unavailable':`Shots ${g.sf}–${g.sa}`}${g.res.dnf?' · '+quitTxt(g):''}${c.goalie==='ai'?' · AI goalie':c.goalie==='human'?' · human goalie':''}</small></span></div>
    ${(()=>{const prev=chronoGames().filter(x=>oppKey(x)===oppKey(g));const k=prev.indexOf(g),before=prev.slice(0,k);return prev.length>1?`<div class="frmatch">⚔️ Rematch${before.length?`: we were ${recText(tally(before))} against them before this one`:`: first of ${prev.length} meetings`}. <button class="linkbtn" data-go="rivals" data-to="Tale of the tape">Tale of the tape →</button></div>`:''})()}
    ${sw&&sw.i===i?`<div class="frswing">🔀 This is the game that swung the night (${sw.why}).</div>`:''}
    <div class="frnote"><span aria-hidden="true">🎙️</span> “${esc(gameNote(g))}”</div>
@@ -3507,7 +3514,7 @@ function overallCalc(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
-const GRADING_VERSION='v55';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v56';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 /* three stars per night, as the coach's report picks them (one per player, nudged by who decided the games): Home uses the same list */
 const _RST={};
@@ -3577,14 +3584,15 @@ function buildReport(night){
   const praise=tier==='great'&&gl.length?(()=>{const b=[...gl].sort((a,c)=>c.sc-a.sc)[0];return b&&b.sc>=88&&!(gStar&&gStar.p.key===b.p.key)?` ${short(b.p)} was excellent. That's how you do it.`:''})():'';
   /* a win that only counts because the other club quit, while we were getting outplayed: say so */
   const ord=(inOrder(s)||s.games);
-  const gifts=ord.map((g,i)=>{if(!g.res.w||!g.res.dnf||dnfWho(g)!=='Opponent quit')return null;
+  const gifts=ord.map((g,i)=>{if(!g.res.w||!g.res.dnf||dnfWho(g)!=='Opponent quit')return null;const q=atQuit(g);if(q&&q.lead==='up')return null;/* we were winning when they left: earned */
       const sk=g.rows.filter(r=>NICK[r.name]&&r.position!=='goalie'),gk=g.rows.filter(r=>NICK[r.name]&&r.position==='goalie'&&n(r.glshots)>0);
       const sf=g.sf||sk.reduce((t,r)=>t+n(r.skshots),0),sa=g.sa||gk.reduce((t,r)=>t+n(r.glshots),0),sv=gk.reduce((t,r)=>t+n(r.glsaves),0),gsh=gk.reduce((t,r)=>t+n(r.glshots),0);
       const gv=sk.reduce((t,r)=>t+n(r.skgiveaways),0),tk=sk.reduce((t,r)=>t+n(r.sktakeaways),0),ga=gsh-sv;
       const bad=[];if(sf+sa>=8&&sf/(sf+sa)<.45)bad.push(`we got outshot ${sa} to ${sf}`);if(gsh>=6&&sv/gsh<.7)bad.push(`${short(P.find(p=>p.key===gk[0].name))} stopped ${sv} of ${gsh}`);if(gv>=8&&gv>=tk*2)bad.push(`we had ${gv} giveaways to ${tk} takeaways`);
-      return bad.length>=2||(ga>g.us&&bad.length)?{g,i,bad,ga}:null}).filter(Boolean);
+      if(q&&q.lead!=='up')return {g,i,bad,ga,q};return bad.length>=2?{g,i,bad,ga,q}:null}).filter(Boolean);
   const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];
-  const giftTxt=gifts.map(x=>pick([` Game ${x.i+1} against ${x.g.opp} goes down as a W because they quit, but we did not earn it: ${lst(x.bad)}. Don't let the record fool you.`,` We'll take the win in game ${x.i+1}, but ${x.g.opp} quitting bailed us out. The truth is ${lst(x.bad)}. That one was ugly.`],h+11+x.i)).join('');
+  const qs=x=>x.q?` with us ${x.q.lead==='down'?'down':'tied'} ${x.q.gf}–${x.q.ga}${x.q.left>=1?` and ${x.q.left} minutes left`:''}`:'';
+  const giftTxt=gifts.map(x=>pick([` Game ${x.i+1} against ${x.g.opp} goes down as a W, but they quit${qs(x)}. We did not earn it${x.bad.length?`: ${lst(x.bad)}`:''}. Don't let the record fool you.`,` We'll take the win in game ${x.i+1}, but ${x.g.opp} quitting${qs(x)} bailed us out.${x.bad.length?` The truth is ${lst(x.bad)}.`:''} That one was ugly.`],h+11+x.i)).join('');
   const lede=l1+l1b+tp+prob+giftTxt+(tier==='great'?praise:harsh+blowTxt);
   /* details */
   const wins=s.games.filter(g=>g.res.w).sort((x,y)=>(y.us-y.th)-(x.us-x.th)),loss=s.games.filter(g=>!g.res.w).sort((x,y)=>(y.th-y.us)-(x.th-x.us));
