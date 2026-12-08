@@ -89,6 +89,13 @@ def main(path):
                      'club': {'w': 271, 'l': 232, 'otl': 31, 'bestDiv': 1, 'note': 'Played for the Division 1 title'},  # overall record from the NHL 26 in-game club screen
                      'notes': 'Full-season totals from the in-game club screen; takeaways, shots and goalie saves still from the stat book.',
                      'hart': None,
+                     # EA cup seasons from the NHL 26 Club Rank screen (Dec 7 photos). Seasons 1 and 5 not sent yet.
+                     'seasons': [
+                         {'n': 2, 'cup': 'Pro Cup', 'finish': '3v3 Contender', 'gp': 40, 'w': 20, 'l': 18, 'otl': 2, 'gf': 197, 'ga': 188, 'rank': 18562},
+                         {'n': 3, 'cup': 'Pro Cup', 'finish': '3v3 Contender', 'gp': 47, 'w': 33, 'l': 12, 'otl': 2, 'gf': 212, 'ga': 159, 'rank': 19988},
+                         {'n': 4, 'cup': 'Elite Cup', 'finish': '3v3 Participant', 'gp': 40, 'w': 16, 'l': 20, 'otl': 4, 'gf': 165, 'ga': 215, 'rank': 19500},
+                         {'n': 6, 'cup': 'Elite Cup', 'finish': '3v3 Participant', 'gp': 3, 'w': 0, 'l': 3, 'otl': 0, 'gf': 3, 'ga': 16, 'rank': 19085},
+                     ],
                      'players': list(players.values())}]}
     json.dump(out, open('legacy.json', 'w'), ensure_ascii=False, indent=1)
     for p in players.values():

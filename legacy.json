@@ -14,6 +14,56 @@
    },
    "notes": "Full-season totals from the in-game club screen; takeaways, shots and goalie saves still from the stat book.",
    "hart": null,
+   "seasons": [
+    {
+     "n": 2,
+     "cup": "Pro Cup",
+     "finish": "3v3 Contender",
+     "gp": 40,
+     "w": 20,
+     "l": 18,
+     "otl": 2,
+     "gf": 197,
+     "ga": 188,
+     "rank": 18562
+    },
+    {
+     "n": 3,
+     "cup": "Pro Cup",
+     "finish": "3v3 Contender",
+     "gp": 47,
+     "w": 33,
+     "l": 12,
+     "otl": 2,
+     "gf": 212,
+     "ga": 159,
+     "rank": 19988
+    },
+    {
+     "n": 4,
+     "cup": "Elite Cup",
+     "finish": "3v3 Participant",
+     "gp": 40,
+     "w": 16,
+     "l": 20,
+     "otl": 4,
+     "gf": 165,
+     "ga": 215,
+     "rank": 19500
+    },
+    {
+     "n": 6,
+     "cup": "Elite Cup",
+     "finish": "3v3 Participant",
+     "gp": 3,
+     "w": 0,
+     "l": 3,
+     "otl": 0,
+     "gf": 3,
+     "ga": 16,
+     "rank": 19085
+    }
+   ],
    "players": [
     {
      "name": "Moose McBroom",
