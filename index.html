@@ -6,6 +6,7 @@
 .fside{display:flex;flex-direction:column;gap:2px;min-width:0}.fside:last-child{align-items:flex-end;text-align:right}.fside b{font-size:22px;color:var(--muted)}.fside.win b{color:var(--ink)}.fside.win .fn::after{content:' ✓';color:var(--goodText)}
 .fside .fn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fside small{font-size:11px;line-height:1.3}.fvs{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .h2l{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.gfo{background:var(--chip);border-radius:10px;padding:6px 10px;margin:0 0 8px}.gfo .up{color:#7fd8a0}.gfo .dn{color:#f0a0a0}
 .props{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.prop{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:12px;padding:9px 12px;font-size:13.5px}
 .prop .pt{flex:1;min-width:0}.prop .pr{font-weight:700;white-space:nowrap}.prop.hit{box-shadow:inset 3px 0 0 #4fbf7a}.prop.miss{box-shadow:inset 3px 0 0 var(--badText)}.prop.void{opacity:.6}
 .bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}.bsq{aspect-ratio:1;background:var(--chip);border-radius:12px;padding:6px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;line-height:1.2;color:var(--muted);overflow:hidden}
@@ -1165,6 +1166,8 @@ function gameScores(g){
   out.forEach((o,i)=>{o.star=i<3?i+1:0;o.grade=letter(o.score)});
   _gsc.set(g,out);return out}
 const stT=(l,v,t)=>`<div class="hc ${t||''}"><b>${v}</b><span>${l}</span></div>`;
+/* faceoffs won / taken and the win %, or a dash if he took none */
+const foTxt=(w,l)=>w+l?`${w}/${w+l} · ${Math.round(w/(w+l)*100)}%`:'–';
 function playerLines(g){
   if(!g.rows.length)return `<p class="small" style="margin:6px 0 0">No player lines were captured for this game.</p>`;
   const sc=gameScores(g),by=new Map(sc.map(o=>[o.r,o]));
@@ -1176,10 +1179,12 @@ function playerLines(g){
     if(goalie){const t=glTone(p);cells=stT('Saves',`${nz(p.glsaves)}/${nz(p.glshots)}`,t)+stT('Save %',n(p.glshots)?f1(n(p.glsaves)/n(p.glshots)*100)+'%':'–',t)+stT('Goals against',nz(p.glga),t)}
     else{const t=skTones(p);cells=stT('Goals',nz(p.skgoals),t.g)+stT('Assists',nz(p.skassists),t.a)+stT('Shots',nz(p.skshots),t.sh)+stT('Shooting %',n(p.skshots)?Math.round(n(p.skgoals)/n(p.skshots)*100)+'%':'–',t.shp)+stT('Hits',nz(p.skhits),t.hit)+stT('Takeaways',nz(p.sktakeaways),t.tk)+stT('Giveaways',nz(p.skgiveaways),t.gv);
       const sc=(l,v)=>`<span class="sc"><i>${l}</i><b>${v}</b></span>`,po=n(p.skpossession),tp=g.rows.reduce((a,x)=>a+(x.position==='goalie'||!isActive(x)?0:n(x.skpossession)),0),pt=po>0?Math.floor(Math.round(po)/60)+':'+String(Math.round(po)%60).padStart(2,'0'):'–';
-      sec=`<div class="sec">${sc('Blocks',nz(p.skbs))}${sc('PIM',nz(p.skpim))}${sc('Interceptions',nz(p.skinterceptions))}${sc('Penalties drawn',nz(p.skpenaltiesdrawn))}</div>`}
+      sec=`<div class="sec">${sc('Faceoffs',foTxt(n(p.skfow),n(p.skfol)))}${sc('Blocks',nz(p.skbs))}${sc('PIM',nz(p.skpim))}${sc('Interceptions',nz(p.skinterceptions))}${sc('Penalties drawn',nz(p.skpenaltiesdrawn))}</div>`}
     const pkb=!goalie&&n(p.skpossession)>0?(()=>{const po=n(p.skpossession),tp=g.rows.reduce((a,x)=>a+(x.position==='goalie'||!isActive(x)?0:n(x.skpossession)),0),sh=tp?Math.round(po/tp*100):0,secs=Math.round(po);return `<div class="pk" title="How long he had the puck, and his share of our skaters' puck time"><span class="pkl">Puck time</span><b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b><i class="pkbar"><u style="width:${Math.min(100,sh)}%"></u></i><span class="pks">${sh}% of team</span></div>`})():'';
     return `<div class="bx"><div class="bxh">${o&&o.star?`<span class="gsn s${o.star}" title="Star ${o.star} of the game">${o.star}</span>`:''}<b>${esc(dn(p.name))}</b><span class="small">${esc(pos)}</span>${badge}</div><div class="hcs${goalie?' n3':' n4'}">${cells}</div>${pkb}${sec}</div>`}).join('');
-  return `${stars?`<div class="eyebrow gse">Three stars of the game</div><div class="gsts">${stars}</div>`:''}${rows}`;
+  const tw=g.rows.reduce((a,x)=>a+(x.position==='goalie'?0:n(x.skfow)),0),tl=g.rows.reduce((a,x)=>a+(x.position==='goalie'?0:n(x.skfol)),0);
+  const foT=tw+tl?`<div class="gfo small"><b>Team faceoffs</b> ${tw} of ${tw+tl} won · <b class="${tw*2>=tw+tl?'up':'dn'}">${Math.round(tw/(tw+tl)*100)}%</b></div>`:'';
+  return `${stars?`<div class="eyebrow gse">Three stars of the game</div><div class="gsts">${stars}</div>`:''}${foT}${rows}`;
 }
 function divSeason(){
   const cs=(D&&D.clubStats)||{},rr=cs.recentResults||[],cfg=(SEA&&SEA.race)||{},tot=n(cfg.total)||n(SEA&&SEA.divisionRecord&&SEA.divisionRecord.total)||10;
@@ -2282,6 +2287,8 @@ const PROPSTAT={shots:['skshots','shots on goal'],hits:['skhits','hits'],takeawa
 /* from Dec 8 on, every session gets a fresh set of stats (older nights keep the sheet they had, so saved picks still grade) */
 const PROP_V2='2026-12-08';
 const xl=v=>Math.max(.5,Math.round(v-.5)+.5);/* nearest .5 line, never below 0.5 */
+/* sportsbook-style line: mostly recent form, anchored by the longer run (half last 5, 30% last 10, 20% last 20) */
+const formAvg=v=>{const a=k=>{const s=v.slice(-k);return s.reduce((x,y)=>x+y,0)/s.length};return .5*a(5)+.3*a(10)+.2*a(20)};
 const SKPOOL=[['pts','points',r=>n(r.skgoals)+n(r.skassists)],['g','goals',r=>n(r.skgoals)],['a','assists',r=>n(r.skassists)],['shots','shots on goal',r=>n(r.skshots)],['hits','hits',r=>n(r.skhits)],['takeaways','takeaways',r=>n(r.sktakeaways)],['int','interceptions',r=>n(r.skinterceptions)],['pass','completed passes',r=>n(r.skpasses)],['gv','giveaways',r=>n(r.skgiveaways)]];
 function propSheet(night){if(night&&night<PROP_V2)return propSheetV1(night);
   const gs=chronoGames().filter(g=>!night||g.key<night),out=[],last=a=>a.slice(-20),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
@@ -2289,17 +2296,17 @@ function propSheet(night){if(night&&night<PROP_V2)return propSheetV1(night);
   WK_ORDER.forEach((k,pi)=>{if(!P.some(p=>p.key===k))return;const sk=[],gl=[],apps=[];
     gs.forEach(g=>g.rows.forEach(r=>{if(r.name!==k)return;if(r.position==='goalie'){if(n(r.glshots)>0){gl.push(r);apps.push('G')}}else if(isActive(r)){sk.push(r);apps.push('S')}}));
     const s20=last(sk),g20=last(gl),rec=last(apps),role=rec.filter(x=>x==='G').length*2>rec.length?'G':'S';
-    if(role==='S'&&s20.length>=5)[0,1].forEach(j=>{const [id,lab,f]=SKPOOL[(si*2+pi*2+j)%SKPOOL.length];out.push({k,id,f,txt:lab+' a game',line:xl(avg(s20.map(f))),role:'S'})});
-    if(role==='G'&&g20.length>=5){const sh=g20.reduce((a,r)=>a+n(r.glshots),0),sv=g20.reduce((a,r)=>a+n(r.glsaves),0);
+    if(role==='S'&&s20.length>=5)[0,1].forEach(j=>{const [id,lab,f]=SKPOOL[(si*2+pi*2+j)%SKPOOL.length];out.push({k,id,f,txt:lab+' a game',line:xl(formAvg(s20.map(f))),role:'S'})});
+    if(role==='G'&&g20.length>=5){const sh=formAvg(g20.map(r=>n(r.glshots))),sv=formAvg(g20.map(r=>n(r.glsaves)));
       const GP=[{id:'sv',txt:'save %',line:Math.round(sv/sh*1000)/10,pct:true,gf:rs=>{const a=rs.reduce((t,r)=>t+n(r.glshots),0),b=rs.reduce((t,r)=>t+n(r.glsaves),0);return Math.round(b/a*1000)/10}},
-        {id:'svg',txt:'saves a game',line:xl(sv/g20.length),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glsaves),0)/rs.length)},
-        {id:'gag',txt:'goals against a game',line:xl((sh-sv)/g20.length),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glshots)-n(r.glsaves),0)/rs.length)},
-        {id:'sag',txt:'shots against a game',line:xl(sh/g20.length),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glshots),0)/rs.length)}];
+        {id:'svg',txt:'saves a game',line:xl(sv),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glsaves),0)/rs.length)},
+        {id:'gag',txt:'goals against a game',line:xl(sh-sv),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glshots)-n(r.glsaves),0)/rs.length)},
+        {id:'sag',txt:'shots against a game',line:xl(sh),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glshots),0)/rs.length)}];
       [0,1].forEach(j=>out.push(Object.assign({k,role:'G'},GP[(si*2+j)%4])))}});
   const t20=last(gs);if(t20.length>=5){const sOk=t20.filter(g=>g.shOk!==false);
-    const TP=[{id:'gf',txt:'team goals a game',line:xl(avg(t20.map(g=>g.us))),tf:G=>r1(G.reduce((a,g)=>a+g.us,0)/G.length)},
-      {id:'ga',txt:'goals against a game',line:xl(avg(t20.map(g=>g.th))),tf:G=>r1(G.reduce((a,g)=>a+g.th,0)/G.length)},
-      sOk.length>=5?{id:'sf',txt:'team shots a game',line:xl(avg(sOk.map(g=>g.sf))),tf:G=>{const o=G.filter(g=>g.shOk!==false);return o.length?r1(o.reduce((a,g)=>a+g.sf,0)/o.length):null}}:null,
+    const TP=[{id:'gf',txt:'team goals a game',line:xl(formAvg(t20.map(g=>g.us))),tf:G=>r1(G.reduce((a,g)=>a+g.us,0)/G.length)},
+      {id:'ga',txt:'goals against a game',line:xl(formAvg(t20.map(g=>g.th))),tf:G=>r1(G.reduce((a,g)=>a+g.th,0)/G.length)},
+      sOk.length>=5?{id:'sf',txt:'team shots a game',line:xl(formAvg(sOk.map(g=>g.sf))),tf:G=>{const o=G.filter(g=>g.shOk!==false);return o.length?r1(o.reduce((a,g)=>a+g.sf,0)/o.length):null}}:null,
       {id:'g1',txt:'Win the first game of the night',yes:true},
       {id:'half',txt:'Win at least half the games',yes:true}].filter(Boolean);
     [0,1].forEach(j=>out.push(Object.assign({k:'team'},TP[(si*2+j)%TP.length])))}
@@ -2419,7 +2426,7 @@ function weeklyCard(){
         <div class="agrp"><small class="eyebrow">Overs vs unders</small>${A.side.sort((a,b)=>a.k<b.k?-1:1).map(r=>arow(r.k==='o'?'Over / Yes':'Under / No',r)).join('')}</div>
         <div class="agrp"><small class="eyebrow">By night</small>${A.nights.slice(-6).reverse().map(r=>arow(shortDay(r.k),r)).join('')}</div></details></div>`;
     const hit=G.filter(p=>p.res==='hit').length,miss=G.filter(p=>p.res==='miss').length;
-    body=`<div class="h2l"><b>Next session: make your picks</b><span class="muted small">${nPicked} of ${nx.length} picked</span></div><p class="muted small" style="margin:0 0 8px">New stats every session. Lines come from each guy's last 20 games. Picks lock when the next session starts and get graded the morning after.</p><ul class="props">${nx.map(p=>row(p,false)).join('')}</ul>
+    body=`<div class="h2l"><b>Next session: make your picks</b><span class="muted small">${nPicked} of ${nx.length} picked</span></div><p class="muted small" style="margin:0 0 8px">New stats every session. Lines lean on recent form: half his last 5 games, 30% his last 10, 20% his last 20. Picks lock when the next session starts and get graded the morning after.</p><ul class="props">${nx.map(p=>row(p,false)).join('')}</ul>
     ${nPicked?`<button class="chip sharepicks" data-sharepicks="1">📤 Send my picks to the group chat</button>`:''}
     ${acc}
     ${ln?`<div class="h2l"><b>${fmtDay(ln.key,true)} graded</b><span class="pill ${hit>=miss?'i':'l'}">${hit} of ${hit+miss} hit</span></div><ul class="props">${G.filter(p=>p.res!=='void').map(p=>row(p,true)).join('')}</ul>${G.some(p=>p.res==='void')?`<p class="muted small" style="margin:6px 0 0">Void: ${G.filter(p=>p.res==='void').map(p=>first(p.k)).join(', ')} (sat out or switched roles).</p>`:''}`:''}
@@ -2494,14 +2501,14 @@ function filmPanel(s,i){const gs=frGames(s);i=Math.max(0,Math.min(gs.length-1,i)
   const st=g.rows.filter(r=>NICK[r.name]).map(r=>({r,v:fpOf(r,g)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v).slice(0,3);
   const line=r=>r.position==='goalie'?`${n(r.glsaves)} saves on ${n(r.glshots)}`:`${n(r.skgoals)}G ${n(r.skassists)}A · ${n(r.skshots)} shots`;
   const box=g.rows.filter(r=>NICK[r.name]||r.name).map(r=>{const gk=r.position==='goalie';const nm=NICK[r.name]?`${PEM[r.name]||''} ${esc(first(r.name))}`:'Guest';
-    return gk?`<tr><td>${nm} <small class="muted">G</small></td><td colspan="5" class="num">${n(r.glsaves)} saves on ${n(r.glshots)}${n(r.glshots)?` (${f1(n(r.glsaves)/n(r.glshots)*100)}%)`:''}</td></tr>`
-      :`<tr><td>${nm}</td><td class="num">${n(r.skgoals)}</td><td class="num">${n(r.skassists)}</td><td class="num">${n(r.skshots)}</td><td class="num">${n(r.skhits)}</td><td class="num">${n(r.sktakeaways)}–${n(r.skgiveaways)}</td></tr>`}).join('');
+    return gk?`<tr><td>${nm} <small class="muted">G</small></td><td colspan="6" class="num">${n(r.glsaves)} saves on ${n(r.glshots)}${n(r.glshots)?` (${f1(n(r.glsaves)/n(r.glshots)*100)}%)`:''}</td></tr>`
+      :`<tr><td>${nm}</td><td class="num">${n(r.skgoals)}</td><td class="num">${n(r.skassists)}</td><td class="num">${n(r.skshots)}</td><td class="num">${n(r.skhits)}</td><td class="num">${n(r.sktakeaways)}–${n(r.skgiveaways)}</td><td class="num">${n(r.skfow)+n(r.skfol)?Math.round(n(r.skfow)/(n(r.skfow)+n(r.skfol))*100)+'%':'–'}</td></tr>`}).join('');
   return `<div class="frscore"><span class="rp ${g.res.cls}">${g.res.code}</span><b class="num">${g.us}–${g.th}</b><span class="frop"><span>vs ${esc(g.opp)}${c.od!=null?` <span class="odiv">Div ${c.od}</span>`:''}</span><small>Game ${i+1} of ${gs.length} · ${g.shOk===false?'Shots unavailable':`Shots ${g.sf}–${g.sa}`}${g.res.dnf?' · '+dnfWho(g):''}${c.goalie==='ai'?' · AI goalie':c.goalie==='human'?' · human goalie':''}</small></span></div>
    ${(()=>{const prev=chronoGames().filter(x=>oppKey(x)===oppKey(g));const k=prev.indexOf(g),before=prev.slice(0,k);return prev.length>1?`<div class="frmatch">⚔️ Rematch${before.length?`: we were ${recText(tally(before))} against them before this one`:`: first of ${prev.length} meetings`}. <button class="linkbtn" data-go="rivals" data-to="Tale of the tape">Tale of the tape →</button></div>`:''})()}
    ${sw&&sw.i===i?`<div class="frswing">🔀 This is the game that swung the night (${sw.why}).</div>`:''}
    <div class="frnote"><span aria-hidden="true">🎙️</span> “${esc(gameNote(g))}”</div>
    ${st.length?`<div class="frstars">${st.map((x,j)=>`<span class="frs${j===0?' one':''}"><i>${'⭐'.repeat(j+1)}</i><span class="pemo">${PEM[x.r.name]||'🏒'}</span><b>${esc(first(x.r.name))}</b><small>${line(x.r)}</small></span>`).join('')}</div>`:''}
-   <details class="frbox"><summary>Box score</summary><div class="tscroll"><table><thead><tr><th>Player</th><th>G</th><th>A</th><th>Sh</th><th>Hits</th><th>TK–GV</th></tr></thead><tbody>${box}</tbody></table></div></details>
+   <details class="frbox"><summary>Box score</summary><div class="tscroll"><table><thead><tr><th>Player</th><th>G</th><th>A</th><th>Sh</th><th>Hits</th><th>TK–GV</th><th>FO%</th></tr></thead><tbody>${box}</tbody></table></div></details>
    <div class="frrun"><div class="eyebrow">Through game ${i+1}</div><div class="frrec"><b class="num">${recText(T)}</b><span class="num ${gd>0?'up':gd<0?'dn':''}">${gd>0?'+':''}${gd} goal diff</span></div><div class="frts">${run}</div></div>`}
 function filmRoom(){const all=nightsAsc(),ns=all.slice(-6);if(!ns.length)return '';if(S.frN&&!ns.some(x=>x.key===S.frN)){const o=all.find(x=>x.key===S.frN);if(o)ns.unshift(o)}
   const key=S.frN&&ns.some(x=>x.key===S.frN)?S.frN:ns[ns.length-1].key,s=ns.find(x=>x.key===key),gs=frGames(s),i=S.frI==null||S.frI>=gs.length?gs.length-1:S.frI,sw=swingGame(gs),t=tally(s.games);
