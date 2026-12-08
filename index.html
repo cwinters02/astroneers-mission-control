@@ -2422,7 +2422,7 @@ function bingoWeek(wk){
 
 function weeklyCard(){
   const F=fantasy(),wks=[...new Set(nightsAsc().map(s=>weekOf(s.key)))];if(!wks.length)return '';
-  const mode=S.wk||'fan',last=wks.length-1,wi=Math.max(0,Math.min(last,S.wkI==null?last:S.wkI)),wk=wks[wi];
+  const mode=S.wk||'prop',last=wks.length-1,wi=Math.max(0,Math.min(last,S.wkI==null?last:S.wkI)),wk=wks[wi];
   const nm=k=>k==='team'?'🚀 Team':`${PEM[k]||''} ${first(k)}`,em=k=>k==='team'?'🚀':(PEM[k]||'🏒');
   const wkLbl=`Week of ${shortDay(wk)}`;
   const nav=mode==='prop'?'':`<div class="wknav"><button class="chip" data-wkstep="-1" aria-label="Earlier week"${wi===0?' disabled':''}>‹</button><b>${wkLbl}${wi===last?' <span class="muted small">(this week)</span>':''}</b><button class="chip" data-wkstep="1" aria-label="Later week"${wi===last?' disabled':''}>›</button></div>`;
@@ -2468,7 +2468,7 @@ function weeklyCard(){
       return `<div class="bsq${B.on[i]?' on':''}${inLine?' line':''}" title="${d[1]}"><span>${d[1]}</span>${w.length?`<b>${[...new Set(w.map(x=>em(x.w)))].join('')}</b>`:''}</div>`}).join('');
     const msg=B.lines.length?`<div class="bingo-banner">🎉 BINGO! ${B.lines.length>1?B.lines.length+' lines':'Line complete'}</div>`:`<p class="small muted">${B.count} of 16 squares · ${B.nights?`${B.need} more for a line`:'no games yet this week'}</p>`;
     body=`${msg}<div class="bgrid">${sq}</div><p class="muted small">Squares light up with whoever did it (🚀 = the whole team). The board reshuffles every Monday.</p>`}
-  const chips=`<div class="chips" role="group" aria-label="Weekly games">${[['fan','Fantasy'],['prop','Props'],['bingo','Bingo']].map(([k,l])=>`<button class="chip" data-wk="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>`;
+  const chips=`<div class="chips" role="group" aria-label="Weekly games">${[['prop','Props'],['fan','Fantasy'],['bingo','Bingo']].map(([k,l])=>`<button class="chip" data-wk="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>`;
   const Bnow=bingoWeek(wks[last]),bp=Bnow.lines.length?`<button class="pill o bpill" data-wk="bingo">🎉 Bingo this week</button>`:'';
   return `<section class="card" id="cWeekly"><div class="h"><h2>Weekly games</h2>${bp||`<span class="pill i">${mode==='prop'?'Prop sheet':wkLbl}</span>`}</div>${chips}${nav}<div class="wkbody">${body}</div></section>`}
 
