@@ -3507,7 +3507,7 @@ function overallCalc(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
-const GRADING_VERSION='v53';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v55';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 /* three stars per night, as the coach's report picks them (one per player, nudged by who decided the games): Home uses the same list */
 const _RST={};
@@ -3575,7 +3575,17 @@ function buildReport(night){
   const harsh=blame&&tier!=='great'?pick([` ${short(blame.p)} is the reason we lost: ${blameTxt}. That has to be better, and he knows it.`,` I'll be straight with you, ${short(blame.p)} cost us. ${blameTxt.charAt(0).toUpperCase()+blameTxt.slice(1)}. That's not good enough.`,` The loss falls on ${short(blame.p)}: ${blameTxt}. We expect more.`],h+5):(worst&&worst.sc<72&&tier!=='great'?` ${wn} has to be better. I expect more, plain and simple.`:'');
   const blowTxt=blow>=1&&!win?pick([` Getting beat by four or more is unacceptable.`,` We got run out of the building in ${blow===1?'one game':blow+' games'}. That is not who we are.`],h+7):'';
   const praise=tier==='great'&&gl.length?(()=>{const b=[...gl].sort((a,c)=>c.sc-a.sc)[0];return b&&b.sc>=88&&!(gStar&&gStar.p.key===b.p.key)?` ${short(b.p)} was excellent. That's how you do it.`:''})():'';
-  const lede=l1+l1b+tp+prob+(tier==='great'?praise:harsh+blowTxt);
+  /* a win that only counts because the other club quit, while we were getting outplayed: say so */
+  const ord=(inOrder(s)||s.games);
+  const gifts=ord.map((g,i)=>{if(!g.res.w||!g.res.dnf||dnfWho(g)!=='Opponent quit')return null;
+      const sk=g.rows.filter(r=>NICK[r.name]&&r.position!=='goalie'),gk=g.rows.filter(r=>NICK[r.name]&&r.position==='goalie'&&n(r.glshots)>0);
+      const sf=g.sf||sk.reduce((t,r)=>t+n(r.skshots),0),sa=g.sa||gk.reduce((t,r)=>t+n(r.glshots),0),sv=gk.reduce((t,r)=>t+n(r.glsaves),0),gsh=gk.reduce((t,r)=>t+n(r.glshots),0);
+      const gv=sk.reduce((t,r)=>t+n(r.skgiveaways),0),tk=sk.reduce((t,r)=>t+n(r.sktakeaways),0),ga=gsh-sv;
+      const bad=[];if(sf+sa>=8&&sf/(sf+sa)<.45)bad.push(`we got outshot ${sa} to ${sf}`);if(gsh>=6&&sv/gsh<.7)bad.push(`${short(P.find(p=>p.key===gk[0].name))} stopped ${sv} of ${gsh}`);if(gv>=8&&gv>=tk*2)bad.push(`we had ${gv} giveaways to ${tk} takeaways`);
+      return bad.length>=2||(ga>g.us&&bad.length)?{g,i,bad,ga}:null}).filter(Boolean);
+  const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];
+  const giftTxt=gifts.map(x=>pick([` Game ${x.i+1} against ${x.g.opp} goes down as a W because they quit, but we did not earn it: ${lst(x.bad)}. Don't let the record fool you.`,` We'll take the win in game ${x.i+1}, but ${x.g.opp} quitting bailed us out. The truth is ${lst(x.bad)}. That one was ugly.`],h+11+x.i)).join('');
+  const lede=l1+l1b+tp+prob+giftTxt+(tier==='great'?praise:harsh+blowTxt);
   /* details */
   const wins=s.games.filter(g=>g.res.w).sort((x,y)=>(y.us-y.th)-(x.us-x.th)),loss=s.games.filter(g=>!g.res.w).sort((x,y)=>(y.th-y.us)-(x.th-x.us));
   const dt=[];
