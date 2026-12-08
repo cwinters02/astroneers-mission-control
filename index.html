@@ -41,6 +41,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 .resblame .h{margin:0 0 8px;display:block}.rbt{display:flex;align-items:center;gap:10px}.rbt>div{flex:1;display:flex;flex-direction:column;gap:2px}.rbt b{font-size:17px}.rbt small{font-size:12.5px;color:var(--muted)}.rbi{font-size:26px}
 .rbnew{background:#ec443d;color:#fff;font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:4px 10px}.rbdone{background:rgba(127,216,160,.18);color:#7fd8a0;font-weight:700;font-size:12px;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .resblame .chips .chip{min-height:40px;font-size:14.5px}.resblame p{margin:8px 0 0}
+.bwho{display:flex;flex-direction:column;gap:4px;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;margin:0 0 10px}.bwho small{color:var(--muted);font-size:12.5px}.bwait{opacity:.4;pointer-events:none}
 .gfo{background:var(--chip);border-radius:10px;padding:6px 10px;margin:0 0 8px}.gfo .up{color:#7fd8a0}.gfo .dn{color:#f0a0a0}
 .props{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.prop{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:12px;padding:9px 12px;font-size:13.5px}
 .prop .pt{flex:1;min-width:0}.prop .pr{font-weight:700;white-space:nowrap}.prop.hit{box-shadow:inset 3px 0 0 #4fbf7a}.prop.miss{box-shadow:inset 3px 0 0 var(--badText)}.prop.void{opacity:.6}
@@ -2205,9 +2206,10 @@ function blameCard(){const ns=nightsAsc().filter(x=>tally(x.games).l+tally(x.gam
   const T=last.key,tv=votes(T),cnt=v=>{const o={};v.forEach(x=>o[x.k]=(o[x.k]||0)+1);return Object.entries(o).sort((a,b)=>b[1]-a[1])};
   const wk=weekOf(T),wv=ns.filter(x=>weekOf(x.key)===wk).flatMap(x=>votes(x.key)),goat=cnt(wv)[0];
   const allv=ns.flatMap(x=>votes(x.key)),tab=cnt(allv);const t=tally(last.games);
-  return `<section class="card s4 blame" id="cBlame"><div class="h"><h2>🔗 Who cost us?</h2><span class="pill l">${fmtDay(T,true)} · ${recText(t)}</span></div>
+  return `<section class="card s4 blame" id="cBlame" data-bnight="${T}"><div class="h"><h2>🔗 Who cost us?</h2><span class="pill l">${fmtDay(T,true)} · ${recText(t)}</span></div>
     <p class="small muted" style="margin:0 0 8px">One vote per night. ${mine[T]?`You blamed <b>${esc(first(mine[T]))}</b>. Tap another to change it.`:'Tap who you think cost us (yourself counts).'}</p>
-    <div class="chips">${ks.map(k=>`<button class="chip" data-blame="${T}|${k}" aria-pressed="${mine[T]===k}">${PEM[k]||''} ${first(k)}${(()=>{const c=tv.filter(x=>x.k===k).length;return c?` · ${c}`:''})()}</button>`).join('')}</div>
+    ${!me?`<div class="bwho"><b>First, whose phone is this?</b><small>Pick your name so your vote counts as yours.</small><div class="chips">${ks.map(k=>`<button class="chip" data-me="${k}">${PEM[k]||''} ${first(k)}</button>`).join('')}</div></div>`:''}
+    <div class="chips${me?'':' bwait'}"${me?'':' aria-disabled="true"'}>${ks.map(k=>`<button class="chip" ${me?`data-blame="${T}|${k}"`:'disabled'} aria-pressed="${mine[T]===k}">${PEM[k]||''} ${first(k)}${(()=>{const c=tv.filter(x=>x.k===k).length;return c?` · ${c}`:''})()}</button>`).join('')}</div>
     ${goat?`<p style="margin:10px 0 4px"><b>Weak link of the week:</b> ${PEM[goat[0]]||''} ${esc(first(goat[0]))} (${goat[1]} vote${goat[1]===1?'':'s'})</p>`:''}
     ${tab.length?`<div class="small muted">Most blamed all-time: ${tab.map(([k,c])=>`${esc(first(k))} ${c}`).join(' · ')}</div>`:''}
     <p class="small muted" style="margin:6px 0 0">${syncOn()&&me?'Votes sync to the crew sheet automatically.':syncOn()?"Pick who's holding this phone on the Props card so your vote counts for everyone.":"Counts your vote plus any slips you've pasted on the Props card. Your vote rides along when you share your picks."}</p></section>`}
@@ -3998,9 +4000,9 @@ function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;
       trends.innerHTML=`<div class="h"><h2>Trends</h2></div><div class="chips" role="group">${parts.map(([k,l])=>`<button class="chip" data-trend="${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
       parts.forEach(([k,,el])=>{const d=document.createElement('div');d.className='trp';d.dataset.trp=k;d.hidden=k!==cur;d.appendChild(el);trends.appendChild(d)})}}
   /* blame vote rides inside the Last night box when last night had a loss; otherwise it lives in the Hall of Shame only */
-  if(blame){const ln=nightsAsc().slice(-1)[0],b0=blame.querySelector('[data-blame]'),bn=b0&&b0.dataset.blame.split('|')[0];
+  if(blame){const ln=nightsAsc().slice(-1)[0],bn=blame.dataset.bnight;
     if(res&&ln&&bn===ln.key){const box=document.createElement('div');box.className='resblame';box.id='cBlame';blame.removeAttribute('id');
-      const h=blame.querySelector('.h');if(h){const pill=h.querySelector('.pill');if(pill)pill.remove();const voted=!!blameStore()[bn],nv=blame.querySelectorAll('[data-blame]').length;
+      const h=blame.querySelector('.h');if(h){const pill=h.querySelector('.pill');if(pill)pill.remove();const voted=!!blameStore()[bn]&&!!meKey();
         const t=h.querySelector('h2');if(t)t.outerHTML=`<div class="rbt"><span class="rbi" aria-hidden="true">🔗</span><div><b>Who cost us last night?</b><small>${voted?'Your vote is in. Tap another name to change it.':'Vote for the weak link. Yourself counts.'}</small></div>${voted?'<span class="rbdone">Voted ✓</span>':'<span class="rbnew">Vote</span>'}</div>`;box.classList.toggle('todo',!voted)}
       box.innerHTML=blame.innerHTML;const p0=box.querySelector('.small.muted');if(p0&&/One vote per night/.test(p0.textContent))p0.remove();
       const anc=res.querySelector('.hstars');if(anc)anc.after(box);else{const ha=res.querySelector('.hacts');if(ha)ha.parentNode.insertBefore(box,ha);else res.appendChild(box)}}
