@@ -1413,7 +1413,7 @@ function vHome(){
   const divFold=(()=>{const by={};MS.forEach(g=>{const od=gameCtx(g).od,k=od==null?'?':od;const o=by[k]=by[k]||{ts:[],n:0};o.ts.push(g);o.n++});
     const ks=Object.keys(by).sort((a,b)=>(a==='?')-(b==='?')||a-b);if(!ks.length)return '';
     const rows=ks.map(k=>{const t=tally(by[k].ts),gp=t.w+t.l+t.o;return `<tr><td><b>${k==='?'?'Not recorded':'Div '+k}</b></td><td class="num">${t.w}–${t.l}${t.o?'–'+t.o:''}</td><td class="num">${f0(gp?t.w/gp*100:0)}%</td><td class="num">${t.gf}–${t.ga}</td><td class="num">${gp}</td></tr>`}).join('');
-    return `<section class="card divcard" id="cByDiv"><details class="fold"><summary><span><span aria-hidden="true" style="font-size:20px;margin-right:8px">⚔️</span>Record by opponent division</span><span class="pill">${ks.filter(k=>k!=='?').length} divisions</span></summary><div class="tscroll" style="margin-top:12px"><table><thead><tr><th>Their division</th><th>Record</th><th>Win %</th><th>Goals</th><th>GP</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small muted" style="margin:10px 0 0">Div 1 is the best. Record is W–L–OTL across every tracked game.</p></details></section>`})();
+    return `<section class="card divcard" id="cByDiv"><div class="h"><h2><span aria-hidden="true" style="margin-right:6px">⚔️</span>Record by opponent division</h2><span class="pill">${ks.filter(k=>k!=='?').length} divisions</span></div><div class="tscroll" style="margin-top:4px"><table><thead><tr><th>Their division</th><th>Record</th><th>Win %</th><th>Goals</th><th>GP</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small muted" style="margin:10px 0 0">Div 1 is the best. Record is W–L–OTL across every tracked game.</p></section>`})();
   const earlier=SESS.slice(1,5);
   const earl=earlier.length?`<section class="card" id="cEarlier"><div class="h"><h2>Earlier sessions</h2><a class="link" href="#games" style="color:var(--goodText);font-weight:700;font-size:13px">All games →</a></div>${earlier.map((s,gi)=>{const l=slabel(s),tt=tally(s.games);return `<details class="sess"><summary><span>${esc(l.title)}</span><span class="pill num">${recText(tt)} · ${tt.gf}–${tt.ga}</span></summary><div class="games" style="padding:4px 0 12px">${s.games.map((g,i)=>gameRow(g,`h${gi+1}-${i}`)).join('')}</div></details>`}).join('')}</section>`:'';
   const go=[['🎙️','Coach','coach'],['🧑‍🚀','Players','players'],['🏒','Games','games'],['⚔️','Compare','compare'],['⚡','Lineups','lineups'],['📈','Ratings','ratings'],['🏆','Club & trophies','club'],['📊','Stat tables','stats']];
@@ -4046,8 +4046,12 @@ const SING={games:'game',giveaways:'giveaway',takeaways:'takeaway',hits:'hit',sh
 const singular=h=>String(h).replace(/(^|[^\d.,\w])(?<!of )1 (games|giveaways|takeaways|hits|shots|saves|assists|goals|points|wins|losses|blocks|nights|levels|penalties|interceptions|dangles|pokechecks)\b/g,(m,a,w)=>a+'1 '+SING[w]);
 function render(keepScroll){
   if(!D||!M)return;
-  const y=window.scrollY;S.tab=curTab();CH={};chSeq=0;
+  const y=window.scrollY,prevTab=S.tab;S.tab=curTab();CH={};chSeq=0;
+  /* keep every open/closed drop-down the way you left it when a button re-draws the same page */
+  const dkey=d=>{const sec=d.closest('[id]');const sm=d.querySelector('summary');return (sec?sec.id:'')+'|'+(d.id||'')+'|'+(d.className||'')+'|'+(sm?sm.textContent.trim().replace(/\d+/g,'#').slice(0,40):'')};
+  const dstate=keepScroll&&prevTab===S.tab?new Map([...document.querySelectorAll('#view details')].map(d=>[dkey(d),d.open])):null;
   try{$('#view').innerHTML=singular(VIEWS[S.tab]())}catch(err){console.error(err);$('#view').innerHTML='<div class="card"><div class="empty">Something went wrong drawing this page. ('+esc(err.message)+')</div></div>'}
+  if(dstate)document.querySelectorAll('#view details').forEach(d=>{const k=dkey(d);if(dstate.has(k))d.open=dstate.get(k)});
   document.querySelectorAll('[data-tab]').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const t=new Date(D.fetchedAt);
   {const lg=SESS.filter(x=>/^\d{4}/.test(x.key)).map(x=>x.key).sort().pop();$('#stamp').textContent='Last checked '+t.toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET'+(lg?' · Latest game '+fmtDay(lg):'');
