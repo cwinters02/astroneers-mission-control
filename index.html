@@ -6,6 +6,9 @@
 .fside{display:flex;flex-direction:column;gap:2px;min-width:0}.fside:last-child{align-items:flex-end;text-align:right}.fside b{font-size:22px;color:var(--muted)}.fside.win b{color:var(--ink)}.fside.win .fn::after{content:' ✓';color:var(--goodText)}
 .fside .fn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fside small{font-size:11px;line-height:1.3}.fvs{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .h2l{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.ou .chip{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}.ou .odd{font-size:10.5px;font-weight:600;opacity:.75}.betl{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.bank{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--chip);border-radius:14px;padding:10px 14px;margin:0 0 12px}.bankt{display:flex;flex-direction:column;gap:2px}.bankt b{font-size:22px}.bankr{display:flex;flex-direction:column;gap:4px;align-items:flex-end}.stakes{display:flex;gap:5px}.stakes .chip{min-height:34px;padding:5px 11px}.bank .up,.small.dn,.bank .dn{font-weight:700}.bank .up{color:#7fd8a0}.bank .dn,.small.dn{color:#f0a0a0}
+@media (max-width:600px){.bankr{align-items:flex-start}}
 .gfo{background:var(--chip);border-radius:10px;padding:6px 10px;margin:0 0 8px}.gfo .up{color:#7fd8a0}.gfo .dn{color:#f0a0a0}
 .props{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.prop{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:12px;padding:9px 12px;font-size:13.5px}
 .prop .pt{flex:1;min-width:0}.prop .pr{font-weight:700;white-space:nowrap}.prop.hit{box-shadow:inset 3px 0 0 #4fbf7a}.prop.miss{box-shadow:inset 3px 0 0 var(--badText)}.prop.void{opacity:.6}
@@ -2296,21 +2299,32 @@ function propSheet(night){if(night&&night<PROP_V2)return propSheetV1(night);
   WK_ORDER.forEach((k,pi)=>{if(!P.some(p=>p.key===k))return;const sk=[],gl=[],apps=[];
     gs.forEach(g=>g.rows.forEach(r=>{if(r.name!==k)return;if(r.position==='goalie'){if(n(r.glshots)>0){gl.push(r);apps.push('G')}}else if(isActive(r)){sk.push(r);apps.push('S')}}));
     const s20=last(sk),g20=last(gl),rec=last(apps),role=rec.filter(x=>x==='G').length*2>rec.length?'G':'S';
-    if(role==='S'&&s20.length>=5)[0,1].forEach(j=>{const [id,lab,f]=SKPOOL[(si*2+pi*2+j)%SKPOOL.length];out.push({k,id,f,txt:lab+' a game',line:xl(formAvg(s20.map(f))),role:'S'})});
+    if(role==='S'&&s20.length>=5)[0,1].forEach(j=>{const [id,lab,f]=SKPOOL[(si*2+pi*2+j)%SKPOOL.length];out.push({k,id,f,txt:lab+' a game',line:xl(formAvg(s20.map(f))),role:'S',hist:s20.map(f)})});
     if(role==='G'&&g20.length>=5){const sh=formAvg(g20.map(r=>n(r.glshots))),sv=formAvg(g20.map(r=>n(r.glsaves)));
       const GP=[{id:'sv',txt:'save %',line:Math.round(sv/sh*1000)/10,pct:true,gf:rs=>{const a=rs.reduce((t,r)=>t+n(r.glshots),0),b=rs.reduce((t,r)=>t+n(r.glsaves),0);return Math.round(b/a*1000)/10}},
         {id:'svg',txt:'saves a game',line:xl(sv),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glsaves),0)/rs.length)},
         {id:'gag',txt:'goals against a game',line:xl(sh-sv),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glshots)-n(r.glsaves),0)/rs.length)},
         {id:'sag',txt:'shots against a game',line:xl(sh),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glshots),0)/rs.length)}];
-      [0,1].forEach(j=>out.push(Object.assign({k,role:'G'},GP[(si*2+j)%4])))}});
+      const GH={sv:g20.map(r=>n(r.glsaves)/n(r.glshots)*100),svg:g20.map(r=>n(r.glsaves)),gag:g20.map(r=>n(r.glshots)-n(r.glsaves)),sag:g20.map(r=>n(r.glshots))};
+      [0,1].forEach(j=>{const q=GP[(si*2+j)%4];out.push(Object.assign({k,role:'G',hist:GH[q.id]},q))})}});
   const t20=last(gs);if(t20.length>=5){const sOk=t20.filter(g=>g.shOk!==false);
     const TP=[{id:'gf',txt:'team goals a game',line:xl(formAvg(t20.map(g=>g.us))),tf:G=>r1(G.reduce((a,g)=>a+g.us,0)/G.length)},
       {id:'ga',txt:'goals against a game',line:xl(formAvg(t20.map(g=>g.th))),tf:G=>r1(G.reduce((a,g)=>a+g.th,0)/G.length)},
       sOk.length>=5?{id:'sf',txt:'team shots a game',line:xl(formAvg(sOk.map(g=>g.sf))),tf:G=>{const o=G.filter(g=>g.shOk!==false);return o.length?r1(o.reduce((a,g)=>a+g.sf,0)/o.length):null}}:null,
       {id:'g1',txt:'Win the first game of the night',yes:true},
       {id:'half',txt:'Win at least half the games',yes:true}].filter(Boolean);
-    [0,1].forEach(j=>out.push(Object.assign({k:'team'},TP[(si*2+j)%TP.length])))}
+    const ns=nightsAsc().filter(x=>!night||x.key<night).slice(-15),TH={gf:t20.map(g=>g.us),ga:t20.map(g=>g.th),sf:sOk.map(g=>g.sf),
+      g1:ns.map(x=>inOrder(x)).filter(Boolean).map(o=>o[0].res.w?1:0),half:ns.map(x=>{const t=tally(x.games);return t.w*2>=x.games.length?1:0})};
+    [0,1].forEach(j=>{const q=TP[(si*2+j)%TP.length];out.push(Object.assign({k:'team',hist:TH[q.id]},q))})}
+  out.forEach(p=>p.po=probOver(p));
   out.basis=basis;return out}
+/* odds: chance of the over from how often he's cleared this line lately (recent games count double), pulled toward 50/50, clamped 30-70% so nothing gets sillier than about -270 */
+function probOver(p){const h=p.hist||[];if(!h.length)return .5;let w=0,o=0;h.forEach((v,i)=>{const wt=i>=h.length-5?2:1;w+=wt;if(p.yes?v>0:v>p.line)o+=wt});return Math.min(.7,Math.max(.3,(o+3)/(w+6)))}
+/* American odds with a sportsbook's cut (about 4.5% on each side), rounded to 5 */
+const amer=q=>{const v=q>=.5?-q/(1-q)*100:(1-q)/q*100;return Math.round(v/5)*5};
+const oddsOf=p=>{const po=p.po==null?.5:p.po,vig=1.045;return {o:amer(Math.min(.95,po*vig)),u:amer(Math.min(.95,(1-po)*vig))}};
+const oddsTxt=a=>a>0?'+'+a:'−'+Math.abs(a);
+const payOf=(stake,a)=>Math.round(a>0?stake*a/100:stake*100/-a);/* profit on a win */
 function propSheetV1(night){
   const gs=chronoGames().filter(g=>!night||g.key<night),out=[],last=a=>a.slice(-20),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
   const basis=gs.length?gs[gs.length-1].key:'none';/* the last night the lines were built from: picks are saved against it */
@@ -2357,6 +2371,21 @@ function myPickStats(){const st=pickStore(),L=[];nightsAsc().forEach(s=>{const G
   let streak=0,sw=null;for(let i=L.length-1;i>=0;i--){if(sw==null)sw=L[i].won;if(L[i].won!==sw)break;streak++}
   const nights=grp(x=>x.night).sort((a,b)=>a.k<b.k?-1:1);
   return {all:rec(L),base:rec(L.map(x=>({won:x.res==='hit'}))),side:grp(x=>x.v),who:grp(x=>x.k),kind:grp(x=>x.k==='team'?'team':x.role==='G'||x.id==='sv'?'sv':x.id==='pts'?'pts':'stat'),nights,streak,sw}}
+/* fake betting: Astro Bucks, saved on this device. Every device starts with 1,000; odds lock when the bet goes in */
+const BETKEY='amc-bets',BANK0=1000,STAKES=[10,25,50,100];
+const betStore=()=>{try{const o=JSON.parse(localStorage.getItem(BETKEY)||'{}')||{};o.b=o.b||{};o.refills=o.refills||0;return o}catch(e){return {b:{},refills:0}}};
+const betSave=o=>{try{localStorage.setItem(BETKEY,JSON.stringify(o))}catch(e){}};
+function bankroll(){const st=betStore(),graded=new Set();let pl=0,w=0,l=0,push=0;const log=[];
+  nightsAsc().forEach(s=>{const G=gradeProps(s.key),bb=st.b[G.basis];if(!bb)return;graded.add(G.basis);
+    G.forEach(p=>{const x=bb[pickId(p)];if(!x)return;const won=pickWon(x.v,p.res);let d=0;if(won===true){d=payOf(x.stake,x.odds);w++}else if(won===false){d=-x.stake;l++}else push++;pl+=d;log.push({night:s.key,p,x,d,won})})});
+  let pend=0;Object.entries(st.b).forEach(([bs,bb])=>{if(graded.has(bs))return;Object.values(bb).forEach(x=>pend+=x.stake)});
+  const start=BANK0*(1+st.refills);return {bal:start+pl-pend,pl,pend,w,l,push,log,refills:st.refills,start}}
+/* tapping Over/Under also places (or moves, or pulls) the bet at the current size */
+function setBet(basis,p,v){const st=betStore(),bb=st.b[basis]||(st.b[basis]={}),id=pickId(p),cur=bb[id];
+  if(cur&&cur.v===v){delete bb[id];betSave(st);return 'off'}
+  const stake=S.stake||25,O=oddsOf(p),free=bankroll().bal+(cur?cur.stake:0);
+  if(free<stake){if(cur)delete bb[id];betSave(st);return 'broke'}
+  bb[id]={v,stake,odds:v==='o'?O.o:O.u};betSave(st);return 'on'}
 let _propRec=null;
 function propRecord(){if(_propRec)return _propRec;let h=0,m=0;nightsAsc().forEach(s=>gradeProps(s.key).forEach(p=>{if(p.res==='hit')h++;else if(p.res==='miss')m++}));return _propRec={h,m}}
 
@@ -2409,10 +2438,11 @@ function weeklyCard(){
     const line=p=>p.yes?p.txt:(p.pct?`Save % ${p.line.toFixed(1)}%`:`${p.line} ${p.txt}`);
     const st=pickStore(),myN=st[nx.basis]||{},myL=(G.basis&&st[G.basis])||{},MR=myPickRecord();
     const line2=p=>p.yes?p.txt:(p.pct?`Save % ${p.line.toFixed(1)}%`:`${p.line} ${p.txt}`);
-    const btns=p=>{const v=myN[pickId(p)],L=p.yes?['Yes','No']:['Over','Under'];return `<span class="ou">${['o','u'].map((o,i)=>`<button class="chip" data-pick="${nx.basis}|${pickId(p)}|${o}" aria-pressed="${v===o}">${L[i]}</button>`).join('')}</span>`};
-    const mine=p=>{const v=myL[pickId(p)];if(!v)return '';const r=pickWon(v,p.res);return `<small class="mypk ${r?'w':'l'}">You: ${p.yes?(v==='o'?'Yes':'No'):(v==='o'?'Over':'Under')} ${r?'✅':'❌'}</small>`};
+    const BS=betStore(),myB=BS.b[nx.basis]||{},myBL=(G.basis&&BS.b[G.basis])||{},BK=bankroll();
+    const btns=p=>{const v=myN[pickId(p)],L=p.yes?['Yes','No']:['Over','Under'],O=oddsOf(p);return `<span class="ou">${['o','u'].map((o,i)=>`<button class="chip" data-pick="${nx.basis}|${pickId(p)}|${o}" aria-pressed="${v===o}">${L[i]}<small class="odd">${oddsTxt(o==='o'?O.o:O.u)}</small></button>`).join('')}</span>`};
+    const mine=p=>{const v=myL[pickId(p)];if(!v)return '';const r=pickWon(v,p.res),bx=myBL[pickId(p)];return `<small class="mypk ${r?'w':'l'}">You: ${p.yes?(v==='o'?'Yes':'No'):(v==='o'?'Over':'Under')} ${r?'✅':'❌'}${bx?` ${r?'+'+payOf(bx.stake,bx.odds):'−'+bx.stake} 💰`:''}</small>`};
     const row=(p,gr)=>gr?`<li class="prop ${p.res}"><span class="pe">${em(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line(p)}${mine(p)}</span><span class="pr">${`${p.act==null?'':p.pct?f1(p.act)+'%':p.act} ${p.res==='hit'?'✅':'❌'}`}</span></li>`
-      :`<li class="prop pickrow"><span class="pe">${em(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line2(p)}</span>${btns(p)}</li>`;
+      :`<li class="prop pickrow"><span class="pe">${em(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line2(p)}${(()=>{const bx=myB[pickId(p)];return bx?`<small class="betl">💰 ${bx.stake} at ${oddsTxt(bx.odds)} to win ${payOf(bx.stake,bx.odds)}</small>`:''})()}</span>${btns(p)}</li>`;
     const nPicked=nx.filter(p=>myN[pickId(p)]).length,A=myPickStats();
     const pcT=r=>r.pc==null?'–':Math.round(r.pc*100)+'%',bar=r=>`<span class="abar"><i style="width:${r.pc==null?0:Math.round(r.pc*100)}%"></i></span>`;
     const arow=(lab,r)=>`<div class="arow"><span class="al">${lab}</span>${bar(r)}<b>${pcT(r)}</b><small class="muted">${r.w}–${r.l}</small></div>`;
@@ -2426,7 +2456,9 @@ function weeklyCard(){
         <div class="agrp"><small class="eyebrow">Overs vs unders</small>${A.side.sort((a,b)=>a.k<b.k?-1:1).map(r=>arow(r.k==='o'?'Over / Yes':'Under / No',r)).join('')}</div>
         <div class="agrp"><small class="eyebrow">By night</small>${A.nights.slice(-6).reverse().map(r=>arow(shortDay(r.k),r)).join('')}</div></details></div>`;
     const hit=G.filter(p=>p.res==='hit').length,miss=G.filter(p=>p.res==='miss').length;
-    body=`<div class="h2l"><b>Next session: make your picks</b><span class="muted small">${nPicked} of ${nx.length} picked</span></div><p class="muted small" style="margin:0 0 8px">New stats every session. Lines lean on recent form: half his last 5 games, 30% his last 10, 20% his last 20. Picks lock when the next session starts and get graded the morning after.</p><ul class="props">${nx.map(p=>row(p,false)).join('')}</ul>
+    const bank=`<div class="bank"><div class="bankt"><span class="eyebrow">Astro Bucks</span><b class="num">💰 ${BK.bal.toLocaleString()}</b><small class="muted">${BK.pend?`${BK.pend} riding on next session · `:''}${BK.w+BK.l?`${BK.w}–${BK.l} on bets · <span class="${BK.pl>=0?'up':'dn'}">${BK.pl>=0?'+':'−'}${Math.abs(BK.pl).toLocaleString()}</span> all-time`:'Fake money. Everybody starts with 1,000.'}</small></div>
+      <div class="bankr"><small class="muted">Bet size</small><div class="stakes">${STAKES.map(v=>`<button class="chip" data-stake="${v}" aria-pressed="${(S.stake||25)===v}">${v}</button>`).join('')}</div>${BK.bal<10&&!BK.pend?`<button class="chip" data-refill="1">Busted. Refill 1,000</button>`:''}</div></div>${S.broke?`<p class="small dn" style="margin:6px 0 0">Not enough Astro Bucks for that bet. Pick a smaller size.</p>`:''}`;S.broke=false;
+    body=`${bank}<div class="h2l"><b>Next session: make your picks</b><span class="muted small">${nPicked} of ${nx.length} picked</span></div><p class="muted small" style="margin:0 0 8px">New stats every session. Lines lean on recent form: half his last 5 games, 30% his last 10, 20% his last 20. Tap Over or Under to bet; the odds lock when you tap. Picks lock when the next session starts and get graded the morning after.</p><ul class="props">${nx.map(p=>row(p,false)).join('')}</ul>
     ${nPicked?`<button class="chip sharepicks" data-sharepicks="1">📤 Send my picks to the group chat</button>`:''}
     ${acc}
     ${ln?`<div class="h2l"><b>${fmtDay(ln.key,true)} graded</b><span class="pill ${hit>=miss?'i':'l'}">${hit} of ${hit+miss} hit</span></div><ul class="props">${G.filter(p=>p.res!=='void').map(p=>row(p,true)).join('')}</ul>${G.some(p=>p.res==='void')?`<p class="muted small" style="margin:6px 0 0">Void: ${G.filter(p=>p.res==='void').map(p=>first(p.k)).join(', ')} (sat out or switched roles).</p>`:''}`:''}
@@ -3882,9 +3914,11 @@ document.addEventListener('click',e=>{
   if(d.sharemedal){const txt=d.sharemedal+' '+location.href.split('#')[0];if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{try{navigator.clipboard.writeText(txt);t.textContent='✓'}catch(e){}}return}
   if(d.frg!=null){frSet(+d.frg);return}
   if(d.wk){S.wk=d.wk;render(true);return}
-  if(d.pick){const [b,id,v]=d.pick.split('|');setPick(b,id,v);render(true);return}
-  if(d.sharepicks){const nx=propSheet(null),my=pickStore()[nx.basis]||{};const lines=nx.filter(p=>my[pickId(p)]).map(p=>{const v=my[pickId(p)];return `${p.k==='team'?'Team':first(p.k)}: ${p.yes?`${p.txt} — ${v==='o'?'YES':'NO'}`:`${v==='o'?'OVER':'UNDER'} ${p.pct?p.line.toFixed(1)+'% save %':p.line+' '+p.txt}`}`});
-    const A=myPickStats(),txt=`🎲 My Astroneers picks for next session${A.all.n?` (I'm ${A.all.w}–${A.all.l}, ${Math.round(A.all.pc*100)}% on picks)`:''}\n${lines.join('\n')}\n${location.href.split('#')[0]}`;
+  if(d.pick){const [b,id,v]=d.pick.split('|');const p=propSheet(null).find(x=>pickId(x)===id);if(p&&b===propSheet(null).basis){const r=setBet(b,p,v);if(r==='broke')S.broke=true}setPick(b,id,v);render(true);return}
+  if(d.stake){S.stake=+d.stake;render(true);return}
+  if(d.refill){const st=betStore();st.refills++;betSave(st);render(true);return}
+  if(d.sharepicks){const nx=propSheet(null),my=pickStore()[nx.basis]||{};const lines=nx.filter(p=>my[pickId(p)]).map(p=>{const v=my[pickId(p)];return `${p.k==='team'?'Team':first(p.k)}: ${p.yes?`${p.txt} — ${v==='o'?'YES':'NO'}`:`${v==='o'?'OVER':'UNDER'} ${p.pct?p.line.toFixed(1)+'% save %':p.line+' '+p.txt}`}${(()=>{const bx=(betStore().b[nx.basis]||{})[pickId(p)];return bx?` 💰${bx.stake} at ${oddsTxt(bx.odds)}`:''})()}`});
+    const A=myPickStats(),txt=`🎲 My Astroneers picks for next session${A.all.n?` (I'm ${A.all.w}–${A.all.l}, ${Math.round(A.all.pc*100)}% on picks)`:''}${(()=>{const B=bankroll();return ` · 💰 ${B.bal.toLocaleString()} Astro Bucks`})()}\n${lines.join('\n')}\n${location.href.split('#')[0]}`;
     const done=()=>{t.textContent='Copied ✓ paste it in the chat';setTimeout(()=>{t.textContent='📤 Send my picks to the group chat'},2200)};
     if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{try{navigator.clipboard.writeText(txt).then(done,()=>{})}catch(e){}}return}
   if(d.wkstep){const L=new Set(nightsAsc().map(x=>weekOf(x.key))).size-1;S.wkI=Math.max(0,Math.min(L,(S.wkI==null?L:S.wkI)+Number(d.wkstep)));render(true);return}
