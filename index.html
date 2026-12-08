@@ -2376,7 +2376,7 @@ function myPickStats(){const st=pickStore(),L=[];nightsAsc().forEach(s=>{const G
   let streak=0,sw=null;for(let i=L.length-1;i>=0;i--){if(sw==null)sw=L[i].won;if(L[i].won!==sw)break;streak++}
   const nights=grp(x=>x.night).sort((a,b)=>a.k<b.k?-1:1);
   return {all:rec(L),base:rec(L.map(x=>({won:x.res==='hit'}))),side:grp(x=>x.v),who:grp(x=>x.k),kind:grp(x=>x.k==='team'?'team':x.role==='G'||x.id==='sv'?'sv':x.id==='pts'?'pts':'stat'),nights,streak,sw}}
-/* fake betting: Astro Bucks, saved on this device. Every device starts with 1,000; odds lock when the bet goes in */
+/* fake betting: Stardust, saved on this device. Every device starts with 1,000; odds lock when the bet goes in */
 const BETKEY='amc-bets',BANK0=1000,STAKES=[10,25,50,100];
 const betStore=()=>{try{const o=JSON.parse(localStorage.getItem(BETKEY)||'{}')||{};o.b=o.b||{};o.refills=o.refills||0;return o}catch(e){return {b:{},refills:0}}};
 const betSave=o=>{try{localStorage.setItem(BETKEY,JSON.stringify(o))}catch(e){}};
@@ -2445,9 +2445,9 @@ function weeklyCard(){
     const line2=p=>p.yes?p.txt:(p.pct?`Save % ${p.line.toFixed(1)}%`:`${p.line} ${p.txt}`);
     const BS=betStore(),myB=BS.b[nx.basis]||{},myBL=(G.basis&&BS.b[G.basis])||{},BK=bankroll();
     const btns=p=>{const v=myN[pickId(p)],L=p.yes?['Yes','No']:['Over','Under'],O=oddsOf(p);return `<span class="ou">${['o','u'].map((o,i)=>`<button class="chip" data-pick="${nx.basis}|${pickId(p)}|${o}" aria-pressed="${v===o}">${L[i]}<small class="odd">${oddsTxt(o==='o'?O.o:O.u)}</small></button>`).join('')}</span>`};
-    const mine=p=>{const v=myL[pickId(p)];if(!v)return '';const r=pickWon(v,p.res),bx=myBL[pickId(p)];return `<small class="mypk ${r?'w':'l'}">You: ${p.yes?(v==='o'?'Yes':'No'):(v==='o'?'Over':'Under')} ${r?'✅':'❌'}${bx?` ${r?'+'+payOf(bx.stake,bx.odds):'−'+bx.stake} 💰`:''}</small>`};
+    const mine=p=>{const v=myL[pickId(p)];if(!v)return '';const r=pickWon(v,p.res),bx=myBL[pickId(p)];return `<small class="mypk ${r?'w':'l'}">You: ${p.yes?(v==='o'?'Yes':'No'):(v==='o'?'Over':'Under')} ${r?'✅':'❌'}${bx?` ${r?'+'+payOf(bx.stake,bx.odds):'−'+bx.stake} ✨`:''}</small>`};
     const row=(p,gr)=>gr?`<li class="prop ${p.res}"><span class="pe">${em(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line(p)}${mine(p)}</span><span class="pr">${`${p.act==null?'':p.pct?f1(p.act)+'%':p.act} ${p.res==='hit'?'✅':'❌'}`}</span></li>`
-      :`<li class="prop pickrow"><span class="pe">${em(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line2(p)}${(()=>{const bx=myB[pickId(p)];return bx?`<small class="betl">💰 ${bx.stake} at ${oddsTxt(bx.odds)} to win ${payOf(bx.stake,bx.odds)}</small>`:''})()}</span>${btns(p)}</li>`;
+      :`<li class="prop pickrow"><span class="pe">${em(p.k)}</span><span class="pt">${p.k==='team'?'':first(p.k)+': '}${line2(p)}${(()=>{const bx=myB[pickId(p)];return bx?`<small class="betl">✨ ${bx.stake} at ${oddsTxt(bx.odds)} to win ${payOf(bx.stake,bx.odds)}</small>`:''})()}</span>${btns(p)}</li>`;
     const nPicked=nx.filter(p=>myN[pickId(p)]).length,A=myPickStats();
     const pcT=r=>r.pc==null?'–':Math.round(r.pc*100)+'%',bar=r=>`<span class="abar"><i style="width:${r.pc==null?0:Math.round(r.pc*100)}%"></i></span>`;
     const arow=(lab,r)=>`<div class="arow"><span class="al">${lab}</span>${bar(r)}<b>${pcT(r)}</b><small class="muted">${r.w}–${r.l}</small></div>`;
@@ -2461,8 +2461,8 @@ function weeklyCard(){
         <div class="agrp"><small class="eyebrow">Overs vs unders</small>${A.side.sort((a,b)=>a.k<b.k?-1:1).map(r=>arow(r.k==='o'?'Over / Yes':'Under / No',r)).join('')}</div>
         <div class="agrp"><small class="eyebrow">By night</small>${A.nights.slice(-6).reverse().map(r=>arow(shortDay(r.k),r)).join('')}</div></details></div>`;
     const hit=G.filter(p=>p.res==='hit').length,miss=G.filter(p=>p.res==='miss').length;
-    const bank=`<div class="bank"><div class="bankt"><span class="eyebrow">Astro Bucks</span><b class="num">💰 ${BK.bal.toLocaleString()}</b><small class="muted">${BK.pend?`${BK.pend} riding on next session · `:''}${BK.w+BK.l?`${BK.w}–${BK.l} on bets · <span class="${BK.pl>=0?'up':'dn'}">${BK.pl>=0?'+':'−'}${Math.abs(BK.pl).toLocaleString()}</span> all-time`:'Fake money. Everybody starts with 1,000.'}</small></div>
-      <div class="bankr"><small class="muted">Bet size</small><div class="stakes">${STAKES.map(v=>`<button class="chip" data-stake="${v}" aria-pressed="${(S.stake||25)===v}">${v}</button>`).join('')}</div>${BK.bal<10&&!BK.pend?`<button class="chip" data-refill="1">Busted. Refill 1,000</button>`:''}</div></div>${S.broke?`<p class="small dn" style="margin:6px 0 0">Not enough Astro Bucks for that bet. Pick a smaller size.</p>`:''}`;S.broke=false;
+    const bank=`<div class="bank"><div class="bankt"><span class="eyebrow">Stardust</span><b class="num">✨ ${BK.bal.toLocaleString()}</b><small class="muted">${BK.pend?`${BK.pend} riding on next session · `:''}${BK.w+BK.l?`${BK.w}–${BK.l} on bets · <span class="${BK.pl>=0?'up':'dn'}">${BK.pl>=0?'+':'−'}${Math.abs(BK.pl).toLocaleString()}</span> all-time`:'Fake currency. Everybody launches with 1,000.'}</small></div>
+      <div class="bankr"><small class="muted">Bet size</small><div class="stakes">${STAKES.map(v=>`<button class="chip" data-stake="${v}" aria-pressed="${(S.stake||25)===v}">${v}</button>`).join('')}</div>${BK.bal<10&&!BK.pend?`<button class="chip" data-refill="1">Out of fuel. Refuel 1,000</button>`:''}</div></div>${S.broke?`<p class="small dn" style="margin:6px 0 0">Not enough Stardust for that bet. Pick a smaller size.</p>`:''}`;S.broke=false;
     body=`${bank}<div class="h2l"><b>Next session: make your picks</b><span class="muted small">${nPicked} of ${nx.length} picked</span></div><p class="muted small" style="margin:0 0 8px">New stats every session. Lines lean on recent form: half his last 5 games, 30% his last 10, 20% his last 20. Tap Over or Under to bet; the odds lock when you tap. Picks lock when the next session starts and get graded the morning after.</p><ul class="props">${nx.map(p=>row(p,false)).join('')}</ul>
     ${nPicked?`<button class="chip sharepicks" data-sharepicks="1">📤 Send my picks to the group chat</button>`:''}
     ${acc}
@@ -3923,8 +3923,8 @@ document.addEventListener('click',e=>{
   if(d.pick){const [b,id,v]=d.pick.split('|');const p=propSheet(null).find(x=>pickId(x)===id);if(p&&b===propSheet(null).basis){const r=setBet(b,p,v);if(r==='broke')S.broke=true}setPick(b,id,v);render(true);return}
   if(d.stake){S.stake=+d.stake;render(true);return}
   if(d.refill){const st=betStore();st.refills++;betSave(st);render(true);return}
-  if(d.sharepicks){const nx=propSheet(null),my=pickStore()[nx.basis]||{};const lines=nx.filter(p=>my[pickId(p)]).map(p=>{const v=my[pickId(p)];return `${p.k==='team'?'Team':first(p.k)}: ${p.yes?`${p.txt} — ${v==='o'?'YES':'NO'}`:`${v==='o'?'OVER':'UNDER'} ${p.pct?p.line.toFixed(1)+'% save %':p.line+' '+p.txt}`}${(()=>{const bx=(betStore().b[nx.basis]||{})[pickId(p)];return bx?` 💰${bx.stake} at ${oddsTxt(bx.odds)}`:''})()}`});
-    const A=myPickStats(),txt=`🎲 My Astroneers picks for next session${A.all.n?` (I'm ${A.all.w}–${A.all.l}, ${Math.round(A.all.pc*100)}% on picks)`:''}${(()=>{const B=bankroll();return ` · 💰 ${B.bal.toLocaleString()} Astro Bucks`})()}\n${lines.join('\n')}\n${location.href.split('#')[0]}`;
+  if(d.sharepicks){const nx=propSheet(null),my=pickStore()[nx.basis]||{};const lines=nx.filter(p=>my[pickId(p)]).map(p=>{const v=my[pickId(p)];return `${p.k==='team'?'Team':first(p.k)}: ${p.yes?`${p.txt} — ${v==='o'?'YES':'NO'}`:`${v==='o'?'OVER':'UNDER'} ${p.pct?p.line.toFixed(1)+'% save %':p.line+' '+p.txt}`}${(()=>{const bx=(betStore().b[nx.basis]||{})[pickId(p)];return bx?` ✨${bx.stake} at ${oddsTxt(bx.odds)}`:''})()}`});
+    const A=myPickStats(),txt=`🎲 My Astroneers picks for next session${A.all.n?` (I'm ${A.all.w}–${A.all.l}, ${Math.round(A.all.pc*100)}% on picks)`:''}${(()=>{const B=bankroll();return ` · ✨ ${B.bal.toLocaleString()} Stardust`})()}\n${lines.join('\n')}\n${location.href.split('#')[0]}`;
     const done=()=>{t.textContent='Copied ✓ paste it in the chat';setTimeout(()=>{t.textContent='📤 Send my picks to the group chat'},2200)};
     if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{try{navigator.clipboard.writeText(txt).then(done,()=>{})}catch(e){}}return}
   if(d.wkstep){const L=new Set(nightsAsc().map(x=>weekOf(x.key))).size-1;S.wkI=Math.max(0,Math.min(L,(S.wkI==null?L:S.wkI)+Number(d.wkstep)));render(true);return}
