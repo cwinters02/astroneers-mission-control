@@ -9,6 +9,7 @@
 .ou .chip{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}.ou .odd{font-size:10.5px;font-weight:600;opacity:.75}.betl{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .bank{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--chip);border-radius:14px;padding:10px 14px;margin:0 0 12px}.bankt{display:flex;flex-direction:column;gap:2px}.bankt b{font-size:22px}.bankr{display:flex;flex-direction:column;gap:4px;align-items:flex-end}.stakes{display:flex;gap:5px}.stakes .chip{min-height:34px;padding:5px 11px}.bank .up,.small.dn,.bank .dn{font-weight:700}.bank .up{color:#7fd8a0}.bank .dn,.small.dn{color:#f0a0a0}
 @media (max-width:600px){.bankr{align-items:flex-start}}
+.graded summary{cursor:pointer;list-style:none}.graded summary::-webkit-details-marker{display:none}.graded summary b::after{content:' ▸';opacity:.6}.graded[open] summary b::after{content:' ▾'}
 .gfo{background:var(--chip);border-radius:10px;padding:6px 10px;margin:0 0 8px}.gfo .up{color:#7fd8a0}.gfo .dn{color:#f0a0a0}
 .props{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.prop{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:12px;padding:9px 12px;font-size:13.5px}
 .prop .pt{flex:1;min-width:0}.prop .pr{font-weight:700;white-space:nowrap}.prop.hit{box-shadow:inset 3px 0 0 #4fbf7a}.prop.miss{box-shadow:inset 3px 0 0 var(--badText)}.prop.void{opacity:.6}
@@ -1657,7 +1658,7 @@ function askTrend(p){const L=skLog(p.key);if(L.length<8)return `${p.nick} doesn'
 const WHERE=[
  [/medal|achievement|badge/,'Medals live on the Club page under Trophies. Milestone watch on Home shows who is closest to the next one.','Medals','trophies','Milestone medals'],
  [/record(s)? (book|for)|single.?game record|team record|most goals in a game|club record/,'Single-game and team records are on the Club page under Trophies.','Records','trophies','Single-game records'],
- [/road|div(ision)? 1|promotion|ladder/,'Road to Div 1 is on Home, under your last session.','Road to Div 1','home','cRoad'],
+ [/road|div(ision)? 1|promotion|ladder/,'Road to Div 1 is on Home, next to Player of the Week.','Road to Div 1','home','cRoad'],
  [/rating|overall|ovr/,'Every guy\'s Overall and night grades are on the Players page, Ratings view.','Ratings','ratings',''],
  [/sim|what.?if/,'The What-if simulator is on the Compare page.','What-if sim','sim',''],
  [/lineup|line chemistry|pairs/,'Lineups and line chemistry are on the Compare page, Lineups view.','Lineups','lineups',''],
@@ -2461,7 +2462,7 @@ function weeklyCard(){
     body=`${bank}<div class="h2l"><b>Next session: make your picks</b><span class="muted small">${nPicked} of ${nx.length} picked</span></div><p class="muted small" style="margin:0 0 8px">New stats every session. Lines lean on recent form: half his last 5 games, 30% his last 10, 20% his last 20. Tap Over or Under to bet; the odds lock when you tap. Picks lock when the next session starts and get graded the morning after.</p><ul class="props">${nx.map(p=>row(p,false)).join('')}</ul>
     ${nPicked?`<button class="chip sharepicks" data-sharepicks="1">📤 Send my picks to the group chat</button>`:''}
     ${acc}
-    ${ln?`<div class="h2l"><b>${fmtDay(ln.key,true)} graded</b><span class="pill ${hit>=miss?'i':'l'}">${hit} of ${hit+miss} hit</span></div><ul class="props">${G.filter(p=>p.res!=='void').map(p=>row(p,true)).join('')}</ul>${G.some(p=>p.res==='void')?`<p class="muted small" style="margin:6px 0 0">Void: ${G.filter(p=>p.res==='void').map(p=>first(p.k)).join(', ')} (sat out or switched roles).</p>`:''}`:''}
+    ${ln?`<details class="graded"><summary class="h2l"><b>${fmtDay(ln.key,true)} graded</b><span class="pill ${hit>=miss?'i':'l'}">${hit} of ${hit+miss} hit</span></summary><ul class="props">${G.filter(p=>p.res!=='void').map(p=>row(p,true)).join('')}</ul>${G.some(p=>p.res==='void')?`<p class="muted small" style="margin:6px 0 0">Void: ${G.filter(p=>p.res==='void').map(p=>first(p.k)).join(', ')} (sat out or switched roles).</p>`:''}</details>`:''}
     <p class="muted small">${MR.w+MR.l?`Your picks: <b>${MR.w}–${MR.l}</b> all-time. `:''}The overs are ${R.h}–${R.m} all-time, so picking all overs is a coin flip. Picks are saved on this phone. Each guy gets props for the role he has played most lately.</p>`}
   else{const B=bingoWeek(wk);
     const sq=B.ids.map((id,i)=>{const d=BINGO.find(b=>b[0]===id),w=B.hits[id],inLine=B.lines.some(l=>l.includes(i));
@@ -3842,7 +3843,8 @@ function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;
   /* jump bar: one tap to the things people kept asking where to find */
   {const nav=document.createElement('nav');nav.className='jumps';nav.setAttribute('aria-label','Jump to');nav.innerHTML=JUMPS.map(([e,l,r,h])=>`<button class="chip" data-go="${r}"${h?` data-to="${h}"`:''}><span aria-hidden="true">${e}</span> ${l}</button>`).join('');z.appendChild(nav)}
   if(dv)z.appendChild(dv);
-  zone('zA',strip);zone('zB',pw);zone('zC',mil,stk);zone('zD',pl);zone('zC',rd,gl);zone('zD',wkly,snap);
+  /* the stuff people come back for every day goes first: props/bets, then player of the week and the division race */
+  zone('zA',wkly);zone('zB',pw,rd,mil);zone('zA',strip);zone('zB',stk,gl);zone('zC',snap);zone('zD',pl);
   const moreEls=[keys,hot,odds,bd,earl].filter(Boolean);
   if(moreEls.length){const m=document.createElement('section');m.className='card hmore';m.id='cMore';
     m.innerHTML=`<details><summary><span><b>More</b><small>Key numbers · Coach's hot take · Next-game odds · Record by division · Every night we've played</small></span><span class="pill i">Open</span></summary><div class="moregrid"></div></details>`;
