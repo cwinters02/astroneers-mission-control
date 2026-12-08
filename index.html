@@ -3069,7 +3069,7 @@ function archetype(p){
     dangler:[['dekes a game',f('skdekes'),'DEKE'],['min of puck time a game',poss,'POSS','m']],carrier:[['min of puck time a game',poss,'POSS','m'],['dekes a game',f('skdekes'),'DEKE']],
     twoway:[['takeaways a game',f('sktakeaways'),'TK'],['giveaways a game',f('skgiveaways'),'GV']],finisher:[['goals a game',f('skgoals'),'G'],['giveaways a game',f('skgiveaways'),'GV']],
     defensive:[['blocks a game',f('skbs'),'BLK'],['interceptions a game',f('skinterceptions'),'INT']]};
-  const why=k=>(WHY[k]||[]).map(([l,v,i,u])=>u==='%'?`${Math.round(v)}% ${l}`:u==='m'?`${f1(v)} ${l}`:`${f1(v)} ${l}`);
+  const why=k=>(WHY[k]||[]).map(([l,v,i,u])=>u==='%'?`${Math.round(v)}% ${l}`:u==='m'?`${fmtV('sec',v*60)} ${l.replace(/^min of /,'')}`:`${f1(v)} ${l}`);
   const top=rk[0],sec=rk[1];
   if(top[1]<1.0)return {name:'Balanced',e:'🧩',t:'No single standout trait. A well-rounded player.',alt:null,why:[]};
   return {name:nm(top[0]),e:ARCH[top[0]].e,t:ARCH[top[0]].t,alt:sec[1]>=1.0?{name:nm(sec[0]),e:ARCH[sec[0]].e}:null,why:why(top[0])}}
