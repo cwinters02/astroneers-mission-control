@@ -1,6 +1,16 @@
 {
  "reports": [
   {
+   "night": "2026-12-12",
+   "games": 1,
+   "record": "1–0",
+   "goals": "2–1",
+   "provisional": true,
+   "auto": true,
+   "summary": "🚨 Astroneers go 1–0 on Saturday\n\nTHE FINKLESTEIN REPORT | DECEMBER 12\n\nPretty happy with the group. We went 1–0 on Saturday and I liked how we competed. Puck management has to be better: 18 giveaways to 13 takeaways. That's what we'll work on.\n\nTEAM PERFORMANCE\n1–0 · Goals 2–1 · Goal differential +1 · Shots 16–10\nDetails: Biggest win 2–1 over Handsome Men. We took 62% of the shots (16–10).\nThe context: Opponent quality: 1 of 1 opponents sat in a better division than ours (we were Div 5) and 0 in a worse one; the toughest was Handsome Men in Div 3. Grades give extra credit for beating the tougher clubs and less for the softer ones. Opposing goalies: 0 human, 1 AI.\nW 2–1 vs. Handsome Men (Div 3)\n\nPLAYER REPORT CARDS\n\n🫎 Moose McBroom II · Night Grade C · Astroneers Overall 80 (±0)\n• 📊 1 point (0 goals, 1 assist) · 5 shots · 4 takeaways · 12 giveaways · 1 game\n• 🏷 Defense: C (73, 1 GP)\n• Took care of it: 12 giveaways vs about 15.4 expected for the pace\n• 0 goals on 5 shots. That is volume from the outside, not quality. We need him working it into the slot and making the extra pass before he shoots\n• 1 point vs his 3.2 career average\nNext game: cut the outside shots and build high-quality looks: 0/5 (0%) on 5 shots, so make the extra pass to the slot\n\n🥩 Flappy Beef · Night Grade C · Astroneers Overall 72 (±0)\n• 📊 1 point (1 goal, 0 assists) · 4 shots · 6 takeaways · 0 giveaways · 1 game\n• 🏷 Left wing: C (75, 1 GP)\n• Took the puck away more than gave it: 6 takeaways to 0 giveaways\n• 4 shots and 25% went in. Good looks, and he finished them\n• 1 point vs his 2.6 career average\nNext game: bring that same 1-point game, and keep it to 1 giveaway\n\n🍁 Gordy Mappletoes Jr · Night Grade C · Astroneers Overall 71 (±0)\n• 📊 2 points (1 goal, 1 assist) · 5 shots · 3 takeaways · 6 giveaways · 1 game\n• 🏷 Center: C (73, 1 GP)\n• 2 points in the 2–1 win vs Handsome Men (1G, 1A)\n• 5 shots and 20% went in. Good looks, and he finished them\nNext game: bring that same 2-point game, and keep it to 6 giveaways\n\n🍲 Gumbo Slice Jr · Night Grade N/A · Astroneers Overall 68\nNo recorded appearance this night, so no grade. If you are out, tell the group before first puck drop so we can set the lineup.\n\n🌟 THREE STARS\n1. Flappy — Night Grade C, 1 point (1G, 0A).\n2. Gordy — Night Grade C, 2 points (1G, 1A).\n3. Moose — Night Grade C, 1 point (0G, 1A).\n\n🎯 THE NEXT GAME\nGive the puck carrier a short outlet and cut the giveaways, confirm the lineup before puck drop, answer a goal against with a shift that gets the puck deep.",
+   "gv": "v56"
+  },
+  {
    "night": "2026-12-11",
    "games": 13,
    "record": "5–8",
