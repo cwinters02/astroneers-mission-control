@@ -45,6 +45,16 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 .lockhint{min-height:30px;padding:4px 10px;font-size:12.5px}.whophone.flash{box-shadow:0 0 0 3px rgba(99,166,221,.7)}
 .temo{width:1.15em;height:1.15em;vertical-align:-.2em;border-radius:50%;object-fit:cover}.avt{overflow:hidden}.avt img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .voidb{font-size:11px;font-weight:800;letter-spacing:.05em;background:rgba(255,255,255,.1);color:var(--muted);border-radius:999px;padding:3px 8px}.prop.void{opacity:.7}.mypk.v{color:var(--muted)}
+.expick .exgrp{margin:8px 0 0}.expick .exgrp>small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.exsum{display:flex;gap:12px;margin:12px 0 4px;flex-wrap:wrap}.exsum>div{flex:1;min-width:140px;background:var(--chip);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.exsum small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.exsum b{font-size:28px}.exsum .up{color:#7fd8a0;font-weight:700;font-size:13px}.exsum .dn{color:#f0a0a0;font-weight:700;font-size:13px}
+.exf{margin:8px 0 0}.exon{background:var(--cream)!important;color:#0e1424!important}.exact{margin:8px 0 0}
+.excard .exbar{display:grid;grid-template-columns:minmax(84px,30%) 1fr auto;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;padding:7px 4px;border-radius:10px;cursor:pointer;text-align:left;min-height:40px}
+.excard .exbar:hover{background:rgba(255,255,255,.05)}.excard .exbar.on{background:rgba(99,166,221,.16);outline:1.5px solid rgba(99,166,221,.6)}.excard .exbar.dim{opacity:.45}
+.exl{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ext{height:10px;background:rgba(255,255,255,.06);border-radius:6px;overflow:hidden}.ext i{display:block;height:100%;background:linear-gradient(90deg,#63a6dd,#9ccbf0);border-radius:6px}.exbar.on .ext i{background:linear-gradient(90deg,#eae6ca,#fff)}
+.exv{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;min-width:58px}.exv small{display:block;font-weight:500;font-size:10.5px;color:var(--muted)}
+.exdot{cursor:pointer;stroke:#0e1424;stroke-width:1.5}.exdot.out{opacity:.25}.exdot.on{stroke:#fff;stroke-width:2.5}
+.exgame{background:var(--chip);border-radius:12px;padding:10px 12px;margin:8px 0 0;display:flex;flex-direction:column;gap:4px}.exgame .rp{align-self:flex-start}
+@media (max-width:700px){.expick .exgrp .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.expick .exgrp .chips::-webkit-scrollbar{display:none}.expick .exgrp .chip{flex:none;min-height:34px;padding:5px 12px;font-size:13.5px}}
 .gfo{background:var(--chip);border-radius:10px;padding:6px 10px;margin:0 0 8px}.gfo .up{color:#7fd8a0}.gfo .dn{color:#f0a0a0}
 .props{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.prop{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:12px;padding:9px 12px;font-size:13.5px}
 .prop .pt{flex:1;min-width:0}.prop .pr{font-weight:700;white-space:nowrap}.prop.hit{box-shadow:inset 3px 0 0 #4fbf7a}.prop.miss{box-shadow:inset 3px 0 0 var(--badText)}.prop.void{opacity:.6}
@@ -1058,6 +1068,8 @@ function zPick(g){const k=g.dataset.zone,card=g.closest('.card')||document;card.
   const z=w.querySelector(`.zg[data-zone="${k}"]`),rd=w.querySelector('.zread');if(!z||!rd)return;const sh=Math.max(+z.dataset.sh,+z.dataset.gl),gl=+z.dataset.gl,G=w.dataset.g;
   rd.innerHTML=`<b>${w.dataset.who?esc(w.dataset.who)+' · ':''}${ZNAME[k]}</b>: ${G?`${f0(sh)} shots faced, ${f0(sh-gl)} saves${sh?` (${f1((sh-gl)/sh*100)}% saved)`:''}`:`${f0(sh)} shots, ${f0(gl)} goals${sh?` (${f1(gl/sh*100)}% scored)`:''}`}`})}
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.zmap .zg');if(g)zPick(g)});
+/* Explore timeline: tap a game dot to see that game */
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-exg]');if(!c)return;const x=exState();x.sel=x.sel===c.dataset.exg?null:c.dataset.exg;render(true)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('zg')){e.preventDefault();zPick(e.target)}});
 function netMap(shots,goals){
   const sh=k=>n(shots[k]),gl=k=>n(goals[k]);
@@ -1927,6 +1939,90 @@ function vPlayers(){
 }
 
 /* ---------- GAMES ---------- */
+/* ===================== Explore: Tableau-style cross-filtering =====================
+   Every chart filters every other chart. Tap a bar to filter, tap again to clear.
+   State lives in S.ex and can be shared as a link (#explore-...). */
+let _EXF=null;
+function exFacts(){const cg=chronoGames();if(_EXF&&_EXF.n===cg.length)return _EXF.f;const f=[];
+  cg.forEach((g,i)=>{let gi=1;for(let j=i-1;j>=0&&cg[j].key===g.key;j--)gi++;const c=gameCtx(g),od=c.od;
+    const base={g,i,night:g.key,gn:gi>=5?'Game 5+':'Game '+gi,div:od==null?'Unknown':od<=3?'Div 1–3':od<=6?'Div 4–6':'Div 7–10',
+      gk:c.goalie==='human'?'Human goalie':c.goalie==='ai'?'AI goalie':'Unknown',res:g.res.w?'Win':'Loss'};
+    g.rows.forEach(r=>{if(!NICK[r.name])return;const G=r.position==='goalie';if(G?n(r.glshots)<=0:!isActive(r))return;f.push(Object.assign({k:r.name,role:G?'G':'S',r},base))})});
+  _EXF={n:cg.length,f};return f}
+const EXM=[
+  {id:'pts',l:'Points',sc:'S',t:'sum',v:r=>n(r.skgoals)+n(r.skassists)},
+  {id:'g',l:'Goals',sc:'S',t:'sum',v:r=>n(r.skgoals)},
+  {id:'a',l:'Assists',sc:'S',t:'sum',v:r=>n(r.skassists)},
+  {id:'sh',l:'Shots',sc:'S',t:'sum',v:r=>n(r.skshots)},
+  {id:'hits',l:'Hits',sc:'S',t:'sum',v:r=>n(r.skhits)},
+  {id:'tk',l:'Takeaways',sc:'S',t:'sum',v:r=>n(r.sktakeaways)},
+  {id:'gv',l:'Giveaways',sc:'S',t:'sum',v:r=>n(r.skgiveaways),low:1},
+  {id:'int',l:'Interceptions',sc:'S',t:'sum',v:r=>n(r.skinterceptions)},
+  {id:'pm',l:'Plus/minus',sc:'S',t:'sum',v:r=>n(r.skplusmin)},
+  {id:'puck',l:'Puck time',sc:'S',t:'avg',v:r=>n(r.skpossession),fmt:v=>fmtV('sec',v)},
+  {id:'fo',l:'Faceoff %',sc:'S',t:'ratio',num:r=>n(r.skfow),den:r=>n(r.skfow)+n(r.skfol),pct:1},
+  {id:'sv',l:'Save %',sc:'G',t:'ratio',num:r=>n(r.glsaves),den:r=>n(r.glshots),pct:1},
+  {id:'svs',l:'Saves',sc:'G',t:'sum',v:r=>n(r.glsaves)},
+  {id:'gaa',l:'Goals against (in net)',sc:'G',t:'sum',v:r=>n(r.glshots)-n(r.glsaves),low:1},
+  {id:'win',l:'Win %',sc:'T',t:'win',pct:1},
+  {id:'gf',l:'Team goals',sc:'T',t:'team',v:g=>g.us},
+  {id:'ga',l:'Goals against',sc:'T',t:'team',v:g=>g.th,low:1}];
+const EXD=[['k','Player',x=>x.k,v=>`${PEM[v]||''} ${first(v)}`],['night','Night',x=>x.night,v=>shortDay(v)],['div','Opponent',x=>x.div,v=>v],['gn','Game # in the night',x=>x.gn,v=>v],['gk','Their goalie',x=>x.gk,v=>v],['res','Result',x=>x.res,v=>v]];
+const EXORD={div:['Div 1–3','Div 4–6','Div 7–10','Unknown'],gn:['Game 1','Game 2','Game 3','Game 4','Game 5+'],gk:['Human goalie','AI goalie','Unknown'],res:['Win','Loss']};
+function exState(){const e=S.ex=S.ex||{};e.m=e.m||'pts';e.mode=e.mode||'pg';e.f=e.f||{};return e}
+/* a metric over a set of player-game facts: value, games behind it, and the text to show */
+function exAgg(M,fs,mode){const games=[...new Set(fs.map(x=>x.g))];
+  if(M.sc==='T'){if(!games.length)return null;let v;if(M.t==='win')v=games.filter(g=>g.res.w).length/games.length*100;else{const t=games.reduce((a,g)=>a+M.v(g),0);v=mode==='tot'?t:t/games.length}return {v,n:games.length}}
+  const rs=fs.filter(x=>x.role===M.sc);if(!rs.length)return null;
+  if(M.t==='ratio'){const d=rs.reduce((a,x)=>a+M.den(x.r),0);if(!d)return null;return {v:rs.reduce((a,x)=>a+M.num(x.r),0)/d*100,n:rs.length,d}}
+  const t=rs.reduce((a,x)=>a+M.v(x.r),0);return {v:M.t==='avg'||mode==='pg'?t/rs.length:t,n:rs.length}}
+const exTxt=(M,a,mode)=>a==null?'–':M.fmt?M.fmt(a.v):M.pct?f1(a.v)+'%':M.t!=='avg'&&mode==='tot'&&M.t!=='win'?f0(a.v):f1(a.v);
+function exFilter(fs,e,skip){return fs.filter(x=>{for(const [d,,get] of EXD){if(d===skip)continue;const sel=e.f[d];if(sel&&sel.length&&!sel.includes(String(get(x))))return false}
+  if(skip!=='range'&&e.from&&x.night<e.from)return false;if(skip!=='range'&&e.to&&x.night>e.to)return false;return true})}
+function vExplore(){const e=exState(),M=EXM.find(m=>m.id===e.m)||EXM[0],all=exFacts(),fs=exFilter(all,e),mode=M.t==='ratio'||M.t==='avg'||M.t==='win'?'pg':e.mode;
+  const A=exAgg(M,fs,mode),B=exAgg(M,all,mode),games=[...new Set(fs.map(x=>x.g))],t=tally(games);
+  const nf=Object.values(e.f).reduce((a,v)=>a+(v?v.length:0),0)+(e.from||e.to?1:0);
+  const chips=[];EXD.forEach(([d,lab,,fmt])=>(e.f[d]||[]).forEach(v=>chips.push(`<button class="chip exon" data-exf="${d}|${esc(v)}">${esc(fmt(v))} ✕</button>`)));
+  if(e.from||e.to)chips.push(`<button class="chip exon" data-exrange="all">${e.from?shortDay(e.from):'start'} to ${e.to?shortDay(e.to):'now'} ✕</button>`);
+  const groups=[['Skating',EXM.filter(m=>m.sc==='S')],['In net',EXM.filter(m=>m.sc==='G')],['Team',EXM.filter(m=>m.sc==='T')]];
+  const top=`<section class="card s4 expick"><div class="h"><h2>🔎 Explore</h2><span class="pill i">Tap any bar to filter everything</span></div>
+    ${groups.map(([g,ms])=>`<div class="exgrp"><small>${g}</small><div class="chips">${ms.map(m=>`<button class="chip" data-exm="${m.id}" aria-pressed="${m.id===M.id}">${m.l}</button>`).join('')}</div></div>`).join('')}
+    ${M.t==='sum'||M.t==='team'?`<div class="exgrp"><small>Show as</small>${chipsOf('exmode',[['pg','Per game'],['tot','Total']],e.mode)}</div>`:''}
+    <div class="exsum"><div><small>${esc(M.l)}${mode==='pg'&&M.t!=='ratio'&&M.t!=='win'?(M.sc==='T'?' a game':M.sc==='G'?' per goalie game':' per player, per game'):''}</small><b class="num">${exTxt(M,A,mode)}</b>${A&&B&&nf&&M.t!=='team'||A&&B&&nf?`<span class="${(A.v-B.v)*(M.low?-1:1)>=0?'up':'dn'}">${A.v>=B.v?'+':'−'}${M.pct?f1(Math.abs(A.v-B.v))+' pts':M.fmt?M.fmt(Math.abs(A.v-B.v)):f1(Math.abs(A.v-B.v))} vs all games</span>`:''}</div>
+      <div><small>Games</small><b class="num">${games.length}</b><span class="muted">${recText(t)}</span></div></div>
+    ${chips.length?`<div class="chips exf">${chips.join('')}<button class="linkbtn" data-exclr="1">Clear all</button></div>`:'<p class="small muted" style="margin:6px 0 0">No filters yet. Every chart below is a filter: tap Moose, a night, Div 1–3, Game 1, a loss… and the whole page follows.</p>'}
+    <div class="exact"><button class="chip" data-exshare="1">🔗 Copy link to this view</button></div></section>`;
+  /* timeline: one point per game, with a drag-to-pick range */
+  const fsT=exFilter(all,e,'range'),gT=[...new Set(fsT.map(x=>x.g))];
+  const pts=gT.map(g=>{const a=exAgg(M,fsT.filter(x=>x.g===g),'tot');return a?{g,v:M.t==='win'?(g.res.w?100:0):a.v}:null}).filter(Boolean);
+  let tl='';if(pts.length>=2){const W=innerWidth>900?1100:640,H=180,ml=40,mr=12,mt=14,mb=26,vs=pts.map(p=>p.v),lo=Math.min(0,...vs),hi=Math.max(...vs,1),X=i=>ml+i*(W-ml-mr)/(pts.length-1),Y=v=>mt+(H-mt-mb)*(1-(v-lo)/(hi-lo||1));
+    const inR=p=>(!e.from||p.g.key>=e.from)&&(!e.to||p.g.key<=e.to);let d='';pts.forEach((p,i)=>{d+=(i&&pts[i-1].g.key===p.g.key?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)});
+    const avg=vs.reduce((a,b)=>a+b,0)/vs.length,nights=[];pts.forEach((p,i)=>{if(!i||pts[i-1].g.key!==p.g.key)nights.push([i,p.g.key])});
+    const lbl=[];let nx=1e9;nights.slice().reverse().forEach(([i,k])=>{if(nx-X(i)>=70){lbl.push(`<text class="axt" x="${X(i).toFixed(1)}" y="${H-6}">${esc(shortDay(k))}</text>`);nx=X(i)}});
+    tl=`<section class="card s4"><div class="h"><h2>${esc(M.l)} game by game</h2><span class="pill">${pts.length} games</span></div>
+      <div class="chips" style="margin-bottom:6px">${[['10','Last 10 games'],['30','Last 30'],['all','All']].map(([k,l])=>`<button class="chip" data-exrange="${k}">${l}</button>`).join('')}<span class="small muted" style="align-self:center">or drag across the chart to pick a stretch. ${M.sc==='T'||M.pct||M.fmt?'':'Each dot = everyone in the filter added up for that game.'}</span></div>
+      <svg class="chart cw exbrush" viewBox="0 0 ${W} ${H}" data-keys="${esc(JSON.stringify(pts.map(p=>p.g.key)))}" data-ml="${ml}" data-mr="${mr}" style="touch-action:pan-y">
+        <line x1="${ml}" x2="${W-mr}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="rgba(234,230,202,.45)" stroke-width="1.5" stroke-dasharray="5 5"/><text class="axt" x="${ml-6}" y="${Y(avg)+4}" text-anchor="end">${M.pct?Math.round(avg)+'%':M.fmt?M.fmt(avg):f1(avg)}</text>
+        <path d="${d}" fill="none" stroke="var(--ice,#63a6dd)" stroke-width="2.5" stroke-linejoin="round"/>
+        ${pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${e.sel===p.g.id?7:4.5}" class="exdot${inR(p)?'':' out'}${e.sel===p.g.id?' on':''}" fill="${p.g.res.w?'#63a6dd':'#ec443d'}" data-exg="${esc(p.g.id)}"/>`).join('')}
+        ${lbl.join('')}<rect class="exsel" x="0" y="${mt}" width="0" height="${H-mt-mb}" fill="rgba(99,166,221,.18)" style="pointer-events:none"/></svg>
+      ${(()=>{const s=e.sel&&pts.find(p=>p.g.id===e.sel);if(!s)return '<p class="small muted" style="margin:4px 0 0">Blue dot = win, red = loss. Dashed line = average. Tap a dot for that game.</p>';const g=s.g,mine=fs.filter(x=>x.g===g);
+        return `<div class="exgame"><span class="rp ${g.res.cls}">${g.res.code}</span><b>${g.us}–${g.th}</b> vs ${esc(g.opp)} · ${fmtDay(g.key,true)}${g.res.dnf?' · '+esc(quitTxt(g)):''}<div class="small">${mine.filter(x=>M.sc==='T'||x.role===M.sc).map(x=>`${PEM[x.k]||''} ${first(x.k)} ${exTxt(M,exAgg(M,[x],'tot'),'tot')}`).join(' · ')||''}</div>${filmLink(g)}</div>`})()}</section>`}
+  /* one cross-filter card per dimension: it is filtered by everything except itself, so you can see the alternatives */
+  const cards=EXD.map(([d,lab,get,fmt])=>{const fsD=exFilter(all,e,d),by={};fsD.forEach(x=>{const k=String(get(x));(by[k]=by[k]||[]).push(x)});
+    let ks=Object.keys(by);if(d==='k')ks=WK_ORDER.filter(k=>by[k]);else if(d==='night'){ks.sort().reverse();if(!e.allN)ks=ks.slice(0,8)}else if(EXORD[d])ks=EXORD[d].filter(k=>by[k]);
+    const rows=ks.map(k=>({k,a:exAgg(M,by[k],mode)})).filter(r=>r.a);if(!rows.length)return '';const mx=Math.max(...rows.map(r=>Math.abs(r.a.v)),1e-9),sel=e.f[d]||[];
+    return `<section class="card s2 excard"><div class="h"><h2>${lab}</h2>${sel.length?`<button class="linkbtn" data-exclr="${d}">Clear</button>`:''}</div>
+      ${rows.map(r=>`<button class="exbar${sel.includes(r.k)?' on':sel.length?' dim':''}" data-exf="${d}|${esc(r.k)}"><span class="exl">${esc(fmt(r.k))}</span><span class="ext"><i style="width:${Math.max(2,Math.abs(r.a.v)/mx*100).toFixed(1)}%"></i></span><span class="exv">${exTxt(M,r.a,mode)}<small>${r.a.n} ${M.sc==='T'?'gm':'gp'}</small></span></button>`).join('')}
+      ${d==='night'&&Object.keys(by).length>8?`<button class="linkbtn" data-exalln="1">${e.allN?'Show last 8 nights':'Show all '+Object.keys(by).length+' nights'}</button>`:''}</section>`}).join('');
+  return top+tl+cards}
+/* drag across the timeline to pick a date range (mouse or finger) */
+(function(){let st=null;const geo=svg=>{const b=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,ml=+svg.dataset.ml,mr=+svg.dataset.mr,keys=JSON.parse(svg.dataset.keys);return {b,vb,ml,mr,keys,ix:cx=>{const x=(cx-b.left)/b.width*vb.width;return Math.max(0,Math.min(keys.length-1,Math.round((x-ml)/((vb.width-ml-mr)/(keys.length-1)))))},sx:cx=>(cx-b.left)/b.width*vb.width}};
+  document.addEventListener('pointerdown',ev=>{const svg=ev.target.closest&&ev.target.closest('svg.exbrush');if(!svg||ev.target.closest('[data-exg]'))return;st={svg,g:geo(svg),x0:ev.clientX,moved:false}},{passive:true});
+  document.addEventListener('pointermove',ev=>{if(!st)return;if(Math.abs(ev.clientX-st.x0)>8)st.moved=true;if(!st.moved)return;const a=st.g.sx(st.x0),b=st.g.sx(ev.clientX),r=st.svg.querySelector('.exsel');if(r){r.setAttribute('x',Math.min(a,b));r.setAttribute('width',Math.abs(b-a))}},{passive:true});
+  document.addEventListener('pointerup',ev=>{if(!st)return;const s=st;st=null;if(!s.moved)return;let i=s.g.ix(s.x0),j=s.g.ix(ev.clientX);if(i>j)[i,j]=[j,i];const e=exState();e.from=s.g.keys[i];e.to=s.g.keys[j];render(true)});
+  document.addEventListener('pointercancel',()=>{st=null})})();
+
 function vGames(){
   const all=MS,chronoAll=[...MS].reverse(),RN=S.grange==='all'?1e9:+S.grange,chrono=chronoAll.slice(-RN);
   const t=tally(all),pct=t.w/(t.n||1)*100;
@@ -1960,7 +2056,8 @@ function vGames(){
   const dotBox=`<section class="card s4 dotbox" id="dotBox"><div class="h"><h2>🔴 Follow the dot</h2></div><p class="small muted" style="margin:0">Tap any game on the charts above. The same game gets marked on goals, shots, puck care and goaltending, and its box score opens here.</p></section>`;
   const c5=sess.length>1?`<section class="card s4"><div class="h"><h2>Results by night</h2><span class="pill">${sess.length} sessions</span></div>${legend([{name:'Wins',color:'#63a6dd'},{name:'Losses',color:'#ec443d'},{name:'OT losses',color:'#eae6ca'}])}${stackedBars({labels:sess.map(s=>shortDay(s.key)),stacks:[{name:'Wins',vals:sess.map(s=>tally(s.games).w),color:'#63a6dd'},{name:'Losses',vals:sess.map(s=>tally(s.games).l),color:'#ec443d'},{name:'OT losses',vals:sess.map(s=>tally(s.games).o),color:'#eae6ca'}],tipTitle:i=>fmtDay(sess[i].key,true),extra:i=>{const x=tally(sess[i].games);return `Goals ${x.gf}–${x.ga}`},aria:'Wins and losses by night',w:1240,h:250})}</section>`:'';
   const list=fl.length?fl.map(({s,games},si)=>{const l=slabel(s),tt2=tally(games);return `<section class="card s4"><div class="h"><h2>${esc(l.title)}</h2><span class="small muted">${esc(l.sub)}</span><span class="pill num">${recText(tt2)} · ${tt2.gf}–${tt2.ga}</span></div><div class="games">${games.map((g,i)=>gameRow(g,`gm${si}-${i}`)).join('')}</div></section>`}).join(''):'<section class="card s4"><div class="empty">No games match that filter.</div></section>';
-  const gvw=S.gview||'list',vt=`<section class="card s4" style="padding:10px 16px">${chipsOf('gview',[['list','📋 Game list'],['charts','📈 Charts and splits']],gvw)}</section>`;
+  const gvw=S.gview||'list',vt=`<section class="card s4" style="padding:10px 16px">${chipsOf('gview',[['list','📋 Game list'],['charts','📈 Charts'],['explore','🔎 Explore']],gvw)}</section>`;
+  if(gvw==='explore')return `<div class="ph"><h2>Games</h2><p>Slice every tracked game any way you want.</p></div><div class="grid">${vt}${vExplore()}</div>`;
   return `<div class="ph"><h2>Games</h2><p>Every tracked 3v3 game. Tap a game for the player lines.</p></div><div class="grid">${sum}${vt}${gvw==='list'?`
    <section class="card s4"><div class="toolbar" style="margin:0">${chipsOf('gf',[['all','All'],['W','Wins'],['L','Losses'],['DNF','DNF']],S.gfilter)}<label class="search" style="flex:1;min-width:180px;max-width:320px"><span style="position:absolute;left:-9999px">Search opponents</span><input id="gq" type="search" placeholder="Search opponents" value="${esc(S.gq)}" autocomplete="off"></label></div></section>${list}`:`${rangeChips}${c1}${c2}${c3}${c4}${c6}${c7}${dotBox}${sessionStrip()}${c5}${roadToDiv1().replace('class="card s4" id="cRoad"','class="card s2" id="cRoad"')}${splitsCard().replace('class="card s4" id="cSplits"','class="card s2" id="cSplits"')}`}</div>`;
 }
@@ -3989,7 +4086,7 @@ VIEWS.home=withNotes(VIEWS.home,h=>{
   return homeLayout(h)});
 /* Home order (what a teammate needs first): next game + division, last session, Player of the Week + coach,
    milestones + streaks, report cards, team goals + where we stand, then everything else folded under "More". */
-const JUMPS=[['🛣️','Road to Div 1','home','cRoad'],['🏅','Medals','trophies','Milestone medals'],['📈','Ratings','ratings',''],['🔮','What-if sim','sim',''],['🏛️','Hall of Fame','hof',''],['📜','Record book','hof','📖 Record book'],['🎲','Weekly games','home','cWeekly'],['😈','Hall of Shame','shame',''],['⚔️','Rivals','rivals',''],['🥅','Goalie corner','players','cGCorner|astroneer_gumbo']];
+const JUMPS=[['🔎','Explore','explore',''],['🛣️','Road to Div 1','home','cRoad'],['🏅','Medals','trophies','Milestone medals'],['📈','Ratings','ratings',''],['🔮','What-if sim','sim',''],['🏛️','Hall of Fame','hof',''],['📜','Record book','hof','📖 Record book'],['🎲','Weekly games','home','cWeekly'],['😈','Hall of Shame','shame',''],['⚔️','Rivals','rivals',''],['🥅','Goalie corner','players','cGCorner|astroneer_gumbo']];
 /* go to a tab, then scroll to a card (by id) or a heading (by its text) */
 function goTo(route,to){let sel=null;to=to||'';const [tgt,psel]=to.split('|');if(psel){S.sel=psel;S.pmode='player'}
   if(route==='games'&&tgt)S.gview='charts';/* jump targets on Games are charts and splits */
@@ -4057,12 +4154,12 @@ S.pmode='player';
   const ph=(body.match(/^<div class="ph">[\s\S]*?<\/div>/)||[''])[0];
   return `${ph}<div style="margin:0 0 14px">${seg}</div>${stripHead(body)}`};
  delete VIEWS.ratings}
-const ALIAS={hof:['club','club','hof'],staff:['coach','coachmode','staff'],lineups:['compare','cmode','lineups'],ratings:['players','pmode','ratings'],trophies:['club','club','trophies'],stats:['club','club','stats'],awards:['club','club','awards'],rivals:['club','club','rivals'],shame:['club','club','shame'],sim:['compare','cmode','sim'],profile:['club','club','profile']};
+const ALIAS={explore:['games','gview','explore'],hof:['club','club','hof'],staff:['coach','coachmode','staff'],lineups:['compare','cmode','lineups'],ratings:['players','pmode','ratings'],trophies:['club','club','trophies'],stats:['club','club','stats'],awards:['club','club','awards'],rivals:['club','club','rivals'],shame:['club','club','shame'],sim:['compare','cmode','sim'],profile:['club','club','profile']};
 function navHtml(){
   $('#rail').innerHTML=TABS.map(([k,l,e])=>`<a class="rbtn" href="#${k}" data-tab="${k}"><span aria-hidden="true">${e}</span>${l}</a>`).join('');
   $('#mnav').innerHTML=TABS.map(([k,l,e])=>`<a href="#${k}" data-tab="${k}"><span aria-hidden="true">${e}</span>${l}</a>`).join('');
 }
-function curTab(){const h=(location.hash||'').slice(1);{const m=h.match(/^report-(\d{4}-\d{2}-\d{2})$/);if(m){const i=withAutoReports().findIndex(r=>r.night===m[1]);if(i>=0)repSel=i;S.coachmode='report';return 'coach'}}if(ALIAS[h]){const A=ALIAS[h];for(let i=1;i<A.length;i+=2)S[A[i]]=A[i+1];try{history.replaceState(null,'','#'+ALIAS[h][0])}catch(_){}return ALIAS[h][0]}return VIEWS[h]?h:'home'}
+function curTab(){const h=(location.hash||'').slice(1);{const m=h.match(/^explore-(.+)$/);if(m){try{S.ex=JSON.parse(unb64u(m[1]))}catch(_){}S.gview='explore';try{history.replaceState(null,'','#games')}catch(_){}return 'games'}}{const m=h.match(/^report-(\d{4}-\d{2}-\d{2})$/);if(m){const i=withAutoReports().findIndex(r=>r.night===m[1]);if(i>=0)repSel=i;S.coachmode='report';return 'coach'}}if(ALIAS[h]){const A=ALIAS[h];for(let i=1;i<A.length;i+=2)S[A[i]]=A[i+1];try{history.replaceState(null,'','#'+ALIAS[h][0])}catch(_){}return ALIAS[h][0]}return VIEWS[h]?h:'home'}
 /* "1 games" -> "1 game" in generated text (skips decimals and "of 1 games") */
 const SING={games:'game',giveaways:'giveaway',takeaways:'takeaway',hits:'hit',shots:'shot',saves:'save',assists:'assist',goals:'goal',points:'point',wins:'win',losses:'loss',blocks:'block',nights:'night',levels:'level',penalties:'penalty',interceptions:'interception',dangles:'dangle',pokechecks:'pokecheck'};
 const singular=h=>String(h).replace(/(^|[^\d.,\w])(?<!of )1 (games|giveaways|takeaways|hits|shots|saves|assists|goals|points|wins|losses|blocks|nights|levels|penalties|interceptions|dangles|pokechecks)\b/g,(m,a,w)=>a+'1 '+SING[w]);
@@ -4152,6 +4249,14 @@ document.addEventListener('click',e=>{
   if(d.tcard){t.disabled=true;shareTradingCard(d.tcard,d.tg==='1').finally(()=>{t.disabled=false});return}
   if(d.trend){S.trend=d.trend;const c=t.closest('.trends');if(c){c.querySelectorAll('[data-trend]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.trend===d.trend)));c.querySelectorAll('.trp').forEach(p=>p.hidden=p.dataset.trp!==d.trend)}return}
   if(d.hidx){const el=document.getElementById(d.hidx);if(el){const y=el.getBoundingClientRect().top+scrollY-58;scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}return}
+  if(d.exm){exState().m=d.exm;render(true);return}
+  if(d.exmode){exState().mode=d.exmode;render(true);return}
+  if(d.exf){const e=exState(),[dm,v]=[d.exf.slice(0,d.exf.indexOf('|')),d.exf.slice(d.exf.indexOf('|')+1)],a=e.f[dm]||[];e.f[dm]=a.includes(v)?a.filter(x=>x!==v):a.concat(v);render(true);return}
+  if(d.exclr){const e=exState();if(d.exclr==='1'){e.f={};e.from=e.to=null;e.sel=null}else e.f[d.exclr]=[];render(true);return}
+  if(d.exrange){const e=exState();if(d.exrange==='all'){e.from=e.to=null}else{const ks=exFacts().map(x=>x.night),gs=[...new Set(exFacts().map(x=>x.g))];const k=gs[Math.max(0,gs.length-(+d.exrange))];e.from=k?k.key:null;e.to=null}render(true);return}
+  if(d.exalln){const e=exState();e.allN=!e.allN;render(true);return}
+  if(d.exshare){const txt=location.href.split('#')[0]+'#explore-'+b64u(JSON.stringify(exState()));
+    if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{try{navigator.clipboard.writeText(txt).then(()=>{t.textContent='Copied ✓';setTimeout(()=>{t.textContent='🔗 Copy link to this view'},2000)},()=>{})}catch(e){}}return}
   if(d.gview){S.gview=d.gview;render(true);return}
   if(d.grange){S.grange=d.grange;render(true);return}
   if(d.split){S.split=d.split;render(true);return}
