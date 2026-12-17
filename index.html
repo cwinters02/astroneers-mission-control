@@ -57,7 +57,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 @media (max-width:700px){.expick .exgrp .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.expick .exgrp .chips::-webkit-scrollbar{display:none}.expick .exgrp .chip{flex:none;min-height:34px;padding:5px 12px;font-size:13.5px}}
 .exbars{display:flex;gap:6px;align-items:stretch;overflow-x:auto;scrollbar-width:none;padding:4px 2px 2px}.exbars::-webkit-scrollbar{display:none}
 .exbc{flex:1 1 0;min-width:30px;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 2px;border-radius:12px}
-.exbc:hover{background:rgba(255,255,255,.05)}div.exbc{cursor:default}.exbt.dv{position:relative;display:block}.exbt.dv::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(255,255,255,.35)}.exbt.dv i{position:absolute;left:0;right:0;border-radius:6px}div.exbc:hover{background:none}.exbt i.n{background:linear-gradient(#f3efd6,#d9d3a8)}.mlv{display:flex;align-items:baseline;gap:8px}.mlv b{font-size:30px;line-height:1.1}.mlv span{color:var(--muted);font-size:13px}#cNext .nxlad{margin-top:16px}#cNext .nxmil{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}#cNext .nxmil .link{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--goodText)}.hjumps{margin-top:2px}.zA.nx{display:flex;flex-direction:column;gap:var(--gap,14px)}.zA.nx>.card{height:auto;margin:0}.exbc.on{background:rgba(99,166,221,.16)}.exbc>b{font-size:clamp(11px,3.4vw,15px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.exbc:hover{background:rgba(255,255,255,.05)}div.exbc{cursor:default}.exbt.dv{position:relative;display:block}.exbt.dv::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(255,255,255,.35)}.exbt.dv i{position:absolute;left:0;right:0;border-radius:6px}div.exbc:hover{background:none}.exbt i.n{background:linear-gradient(#f3efd6,#d9d3a8)}.mlv{display:flex;align-items:baseline;gap:8px}.mlv b{font-size:30px;line-height:1.1}.mlv span{color:var(--muted);font-size:13px}#cNext .nxlad{margin-top:16px}#cNext .nxmil{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}#cNext .nxmil .link{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--goodText)}.hjumps{margin-top:2px}.archpos+.archpos{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.zA.nx{display:flex;flex-direction:column;gap:var(--gap,14px)}.zA.nx>.card{height:auto;margin:0}.exbc.on{background:rgba(99,166,221,.16)}.exbc>b{font-size:clamp(11px,3.4vw,15px);white-space:nowrap;font-variant-numeric:tabular-nums}
 .exbt{height:120px;width:70%;max-width:46px;display:flex;align-items:flex-end;background:rgba(255,255,255,.05);border-radius:8px;overflow:hidden}.exbt i{display:block;width:100%;border-radius:8px 8px 0 0}.exbt i.w{background:linear-gradient(#9ccbf0,#63a6dd)}.exbt i.l{background:linear-gradient(#f0a0a0,#ec443d)}
 .exbc.best>b{color:#7fd8a0}.exbc.best>b::after{content:'▲';font-size:9px;margin-left:1px}.exbc.worst>b{color:#f0a0a0}.exbc.worst>b::after{content:'▼';font-size:9px;margin-left:1px}
 .exbd{font-size:12px;font-weight:600;white-space:nowrap}.exbc>small{font-size:11px;color:var(--muted)}
@@ -1902,7 +1902,11 @@ function vPlayers(){
    <div class="stats">${(p.isG
      ?[MET('Save %',q=>q.svp,'p',{g:1}),MET('Saves','glsaves','n',{g:1}),MET('Goals against avg','glgaa','r',{lower:true,g:1}),MET('Shutouts','glso','n',{g:1}),MET('Wins','glwins','n',{g:1}),MET('Games in net','glgp','n',{g:1})]
      :[MET('Points','skpoints','n'),MET('Goals','skgoals','n'),MET('Assists','skassists','n'),MET('Points / GP',q=>q.ppg,'r'),MET('Shooting %','skshotpct','p'),MET('Puck time / GP (min:sec)',q=>q.poss,'sec'),MET('Share of team puck time',q=>pshare(q),'p')]).map(m=>mtile(m,p,peers)).join('')}</div></section>`;
-  const ar=archetype(p),archCard=ar?`<section class="card s4 arch"><div class="h" style="margin-bottom:6px"><h2>Playing style</h2><span class="pill i">${p.isG?'Goalie':'Skater'} archetype</span></div><div class="archn"><span class="arche" aria-hidden="true">${ar.e}</span><div><b>${esc(ar.name)}${ar.alt?` <span class="muted" style="font-weight:600">/ ${ar.alt.e} ${esc(ar.alt.name)}</span>`:''}</b><div class="small muted">${esc(ar.t)}</div></div></div>${ar.why.length?`<ul class="blt sub0" style="margin-top:8px">${ar.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}<p class="small muted" style="margin:8px 0 0">Based on career per-game numbers against an average 3v3 ${p.isG?'goalie':p.bench==='defender'?'defenseman':p.bench}.</p></section>`:'';
+  /* playing style: one per position he plays (from our tracked games there), career style for goalies */
+  const archBlock=(ar,lab)=>`<div class="archpos">${lab?`<div class="eyebrow" style="margin:0 0 6px">${esc(lab)}</div>`:''}<div class="archn"><span class="arche" aria-hidden="true">${ar.e}</span><div><b>${esc(ar.name)}${ar.alt?` <span class="muted" style="font-weight:600">/ ${ar.alt.e} ${esc(ar.alt.name)}</span>`:''}</b><div class="small muted">${esc(ar.t)}</div></div></div>${ar.why.length?`<ul class="blt sub0" style="margin-top:8px">${ar.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</div>`;
+  const pa=p.isG?[]:posArchetypes(p),ar=archetype(p);
+  const archCard=pa.length?`<section class="card s4 arch"><div class="h" style="margin-bottom:6px"><h2>Playing style</h2><span class="pill i">By position</span></div>${pa.map(x=>archBlock(x.ar,`${x.lab} · ${x.n} games`)).join('')}<p class="small muted" style="margin:8px 0 0">Each position is judged against an average 3v3 player there, from our tracked games at that spot.${posSel(p)?'':' Pick a position above to see just one.'}</p></section>`
+    :ar?`<section class="card s4 arch"><div class="h" style="margin-bottom:6px"><h2>Playing style</h2><span class="pill i">${p.isG?'Goalie':'Skater'} archetype</span></div>${archBlock(ar)}<p class="small muted" style="margin:8px 0 0">${!p.isG&&posSel(p)?`Fewer than 5 tracked games at ${esc(POSNAME[posSel(p)]||'this spot')} so far, so this is his career style. `:''}Based on career per-game numbers against an average 3v3 ${p.isG?'goalie':p.bench==='defender'?'defenseman':p.bench}.</p></section>`:'';
   /* radar */
   let radarCard='';
   if(!p.isG){
@@ -3164,6 +3168,13 @@ const ARCH={
   finisher:{e:'🔥',f:'Finisher',d:'Finisher',t:'Scores a lot on little puck time and takes care of it when he has it.'},
   defensive:{e:'🛡️',f:'Defensive Forward',d:'Stay-at-Home D',t:'Protects the slot: blocks, interceptions and takeaways lead his game.'}
 };
+/* style at each position: tracked games there with full EA detail, compared with that position's league average */
+const POSBENCH={center:'center',leftWing:'wing',rightWing:'wing',defenseMen:'defender'};
+function posArchetypes(p){const L=(LOG[p.key]||{}).sk||[],sel=posSel(p),out=[];
+  ['center','leftWing','rightWing','defenseMen'].filter(k=>!sel||k===sel).forEach(k=>{const rs=L.filter(x=>isActive(x.r)&&x.r.position===k&&x.r.skpasses!=null);if(rs.length<5)return;
+    const raw={name:p.key};NUMF.forEach(f=>{raw[f]=rs.reduce((a,x)=>a+n(x.r[f]),0)});raw.skgp=rs.length;raw.skshotpct=raw.skshots?raw.skgoals/raw.skshots*100:0;raw.skpasspct=raw.skpassattempts?raw.skpasses/raw.skpassattempts*100:0;
+    const ar=archetype({...p,isG:false,raw,bench:POSBENCH[k],minGP:5});if(ar)out.push({k,lab:POSNAME[k],n:rs.length,ar})});
+  return out.sort((a,b)=>b.n-a.n)}
 function archetype(p){
   if(!p||!p.raw)return null;
   const r=p.raw,fn=k=>n(r[k]);
@@ -3177,7 +3188,7 @@ function archetype(p){
     else if(sh>=14){k=['Workhorse','🐎','Faces a lot of rubber and stands tall.'];why=[`${f1(sh)} shots a game`]}
     else{k=['Positional Goalie','📐','Stays square and plays the angles.'];why=[`${f1(svp*100)}% saves on ${f1(sh)} shots a game`]}
     return {name:k[0],e:k[1],t:k[2],alt:null,why,goalie:true}}
-  const gp=n(r.skgp);if(gp<10)return null;
+  const gp=n(r.skgp);if(gp<(p.minGP||10))return null;
   const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles||{})[p.bench]||{},f=k=>fn(k)/gp,cl=v=>Math.max(.3,Math.min(2.2,Number.isFinite(v)?v:1));
   const poss=f('skpossession')/60,D=p.bench==='defender';
   const I={G:cl(f('skgoals')/(B.goals||1.5)),A:cl(f('skassists')/(B.assists||1.7)),SH:cl(f('skshots')/4.5),SP:cl(fn('skshotpct')/28),HIT:cl(f('skhits')/1.8),BLK:cl(f('skbs')/(B.blocks||.7)),TK:cl(f('sktakeaways')/(B.takeaways||2.9)),GV:cl((B.giveaways||6.5)/Math.max(.5,f('skgiveaways'))),INT:cl(f('skinterceptions')/.5),POSS:cl(poss/6),DEKE:cl(f('skdekes')/2.5),PASS:cl(fn('skpasspct')/74),PD:cl(f('skpenaltiesdrawn')/.3),PIM:cl(f('skpim')/.5)};
@@ -3189,7 +3200,7 @@ function archetype(p){
     dangler:[['dekes a game',f('skdekes'),'DEKE'],['min of puck time a game',poss,'POSS','m']],carrier:[['min of puck time a game',poss,'POSS','m'],['dekes a game',f('skdekes'),'DEKE']],
     twoway:[['takeaways a game',f('sktakeaways'),'TK'],['giveaways a game',f('skgiveaways'),'GV']],finisher:[['goals a game',f('skgoals'),'G'],['giveaways a game',f('skgiveaways'),'GV']],
     defensive:[['blocks a game',f('skbs'),'BLK'],['interceptions a game',f('skinterceptions'),'INT']]};
-  const why=k=>(WHY[k]||[]).map(([l,v,i,u])=>u==='%'?`${Math.round(v)}% ${l}`:u==='m'?`${fmtV('sec',v*60)} ${l.replace(/^min of /,'')}`:`${f1(v)} ${l}`);
+  const why=k=>(WHY[k]||[]).filter(x=>x[1]>0).map(([l,v,i,u])=>u==='%'?`${Math.round(v)}% ${l}`:u==='m'?`${fmtV('sec',v*60)} ${l.replace(/^min of /,'')}`:`${f1(v)} ${l}`);
   const top=rk[0],sec=rk[1];
   if(top[1]<1.0)return {name:'Balanced',e:'🧩',t:'No single standout trait. A well-rounded player.',alt:null,why:[]};
   return {name:nm(top[0]),e:ARCH[top[0]].e,t:ARCH[top[0]].t,alt:sec[1]>=1.0?{name:nm(sec[0]),e:ARCH[sec[0]].e}:null,why:why(top[0])}}
