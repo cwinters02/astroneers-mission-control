@@ -57,7 +57,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 @media (max-width:700px){.expick .exgrp .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.expick .exgrp .chips::-webkit-scrollbar{display:none}.expick .exgrp .chip{flex:none;min-height:34px;padding:5px 12px;font-size:13.5px}}
 .exbars{display:flex;gap:6px;align-items:stretch;overflow-x:auto;scrollbar-width:none;padding:4px 2px 2px}.exbars::-webkit-scrollbar{display:none}
 .exbc{flex:1 1 0;min-width:30px;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 2px;border-radius:12px}
-.exbc:hover{background:rgba(255,255,255,.05)}div.exbc{cursor:default}.exbt.dv{position:relative;display:block}.exbt.dv::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(255,255,255,.35)}.exbt.dv i{position:absolute;left:0;right:0;border-radius:6px}div.exbc:hover{background:none}.exbt i.n{background:linear-gradient(#f3efd6,#d9d3a8)}.mlv{display:flex;align-items:baseline;gap:8px}.mlv b{font-size:30px;line-height:1.1}.mlv span{color:var(--muted);font-size:13px}#cNext .nxlad{margin-top:16px}#cNext .nxmil{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}#cNext .nxmil .link{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--goodText)}.hjumps{margin-top:2px}.sigcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sigc{font-size:12.5px;padding:4px 9px;border-radius:999px;background:rgba(99,166,221,.16);border:1px solid rgba(99,166,221,.35)}.sigc b{font-weight:800;margin-left:3px}.sigc.dn{background:rgba(236,68,61,.14);border-color:rgba(236,68,61,.4)}.archpos+.archpos{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.zA.nx{display:flex;flex-direction:column;gap:var(--gap,14px)}.zA.nx>.card{height:auto;margin:0}.exbc.on{background:rgba(99,166,221,.16)}.exbc>b{font-size:clamp(11px,3.4vw,15px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.exbc:hover{background:rgba(255,255,255,.05)}div.exbc{cursor:default}.exbt.dv{position:relative;display:block}.exbt.dv::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(255,255,255,.35)}.exbt.dv i{position:absolute;left:0;right:0;border-radius:6px}div.exbc:hover{background:none}.exbt i.n{background:linear-gradient(#f3efd6,#d9d3a8)}.mlv{display:flex;align-items:baseline;gap:8px}.mlv b{font-size:30px;line-height:1.1}.mlv span{color:var(--muted);font-size:13px}#cNext .nxlad{margin-top:16px}#cNext .nxmil{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}#cNext .nxmil .link{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--goodText)}.hjumps{margin-top:2px}.tcposc{margin:0 0 10px}.sigcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sigc{font-size:12.5px;padding:4px 9px;border-radius:999px;background:rgba(99,166,221,.16);border:1px solid rgba(99,166,221,.35)}.sigc b{font-weight:800;margin-left:3px}.sigc.dn{background:rgba(236,68,61,.14);border-color:rgba(236,68,61,.4)}.archpos+.archpos{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.zA.nx{display:flex;flex-direction:column;gap:var(--gap,14px)}.zA.nx>.card{height:auto;margin:0}.exbc.on{background:rgba(99,166,221,.16)}.exbc>b{font-size:clamp(11px,3.4vw,15px);white-space:nowrap;font-variant-numeric:tabular-nums}
 .exbt{height:120px;width:70%;max-width:46px;display:flex;align-items:flex-end;background:rgba(255,255,255,.05);border-radius:8px;overflow:hidden}.exbt i{display:block;width:100%;border-radius:8px 8px 0 0}.exbt i.w{background:linear-gradient(#9ccbf0,#63a6dd)}.exbt i.l{background:linear-gradient(#f0a0a0,#ec443d)}
 .exbc.best>b{color:#7fd8a0}.exbc.best>b::after{content:'▲';font-size:9px;margin-left:1px}.exbc.worst>b{color:#f0a0a0}.exbc.worst>b::after{content:'▼';font-size:9px;margin-left:1px}
 .exbd{font-size:12px;font-weight:600;white-space:nowrap}.exbc>small{font-size:11px;color:var(--muted)}
@@ -2403,16 +2403,34 @@ function simView(){const cg=chronoGames();if(cg.length<10)return '<div class="ca
    <p class="small" style="margin:6px 0 0">${hist.n?`This exact lineup is <b>${hist.w}–${hist.l}</b> for real.`:'We have never played this exact lineup.'}${pick.untested.length?` Untested: ${pick.untested.map(p=>SIMPN[p]).join(', ')}.`:''}</p>
    <p class="small muted" style="margin:8px 0 0">How it works: our goals for and against are fitted to how far up or down the opponent sits. Each player then nudges them based on how we've scored and allowed goals when he played that spot (the goalie counts for half the defense), pulled toward average when he hasn't played there much. Then each game is played out ${N.toLocaleString()} times. It's for fun, but it's using our real numbers.</p></section></div>`}
 /* trading card */
-function cardData(p){const ov=(()=>{const G=computeGrades();return G.length?overallAt(p,G[G.length-1].night):null})(),ar=sigMain(p)||archetype(p),b=ladderBadges(p),base_=P.find(x=>x.key===p.key)||p,alt_=PALT[p.key],lv=ladderBadges(base_).concat(alt_?ladderBadges(alt_):[]).reduce((a,x)=>a+Math.max(0,x.level),0)/* same total as the Trophies page: both roles */,top=[...b].sort((a,c)=>c.tier-a.tier||c.pct-a.pct)[0];
-  const stats=p.isG?[['SV%',f1(p.svp)],['GAA',f2(p.gaa)],['W',f0(p.glw)],['SO',f0(p.so)]]:[['GP',f0(p.gp)],['PTS',f0(p.pts)],['P/GP',f2(p.ppg)],['SH%',f1(p.shp)]];
-  return {ov,ar,lv,top,stats,role:p.isG?'Goalie':p.role}}
-function tradingCard(p){if(!p)return '';const c=cardData(p);const tier=c.ov>=90?'gold':c.ov>=80?'silver':'bronze';
-  return `<section class="card s2" id="cCard"><div class="h"><h2>Trading card</h2><button class="chip" data-tcard="${esc(p.key)}" data-tg="${p.isG?1:0}">📤 Share card</button></div>
+/* trading cards: one per position, from our own tracked Astroneers games at that spot */
+function tcRoles(key){const L=LOG[key]||{sk:[],gl:[]},out=[];
+  ['center','leftWing','rightWing','defenseMen'].forEach(pos=>{const rs=L.sk.filter(x=>isActive(x.r)&&x.r.position===pos);if(rs.length>=3)out.push({pos,rs})});
+  const gl=L.gl.filter(x=>n(x.r.glshots)>0);if(gl.length>=3)out.push({pos:'goalie',rs:gl});
+  return out.sort((a,b)=>b.rs.length-a.rs.length)}
+function tcPv(key,pos){const base=P.find(x=>x.key===key);if(!base)return null;const wantG=pos==='goalie';return base.isG===wantG?base:(PALT[key]&&PALT[key].isG===wantG?PALT[key]:base)}
+function posOvr(pv,pos){const G=computeGrades(),sc=[];G.forEach(g=>{const r=(pv.alt?g.alt:g.rows)[pv.key];const b=r&&r.byPos&&r.byPos[pos];if(b&&b.score!=null)sc.push(b.score)});
+  if(!sc.length)return null;const l=sc.slice(-5);return Math.round(l.reduce((a,b)=>a+b,0)/l.length)}
+function tcPos(key,isG){const R=tcRoles(key);if(!R.length)return null;S.tcpos=S.tcpos||{};const cur=S.tcpos[key];if(cur&&R.some(r=>r.pos===cur))return cur;
+  const pref=R.find(r=>isG?r.pos==='goalie':r.pos!=='goalie');return (pref||R[0]).pos}
+function cardData(key,pos){const R=tcRoles(key),ro=R.find(r=>r.pos===pos);if(!ro)return null;const pv=tcPv(key,pos),rs=ro.rs,gp=rs.length,t=tally(rs.map(x=>x.g)),G=pos==='goalie';
+  const sum=k=>rs.reduce((a,x)=>a+n(x.r[k]),0);
+  let stats,ar;
+  if(G){const sh=sum('glshots'),sv=sum('glsaves');stats=[['GP',f0(gp)],['SV%',sh?f1(sv/sh*100):'–'],['GAA',f2((sh-sv)/gp)],['SO',f0(rs.filter(x=>n(x.r.glga)===0).length)]];ar=archetype(pv)}
+  else{const g=sum('skgoals'),a=sum('skassists'),shots=sum('skshots');stats=[['GP',f0(gp)],['PTS',f0(g+a)],['P/GP',f2((g+a)/gp)],['G',f0(g)]];
+    const sx=(sigAll()[key]||[]).find(x=>x.pos===pos);ar=sx?{name:sx.sig.name,e:sx.sig.e,t:sigText(sx).t}:archetype(pv);
+    if(shots)stats.push(['SH%',f1(g/shots*100)])}
+  const b=ladderBadges(pv),base_=P.find(x=>x.key===key),alt_=PALT[key],lv=ladderBadges(base_).concat(alt_?ladderBadges(alt_):[]).reduce((a,x)=>a+Math.max(0,x.level),0),top=[...b].sort((a,c)=>c.tier-a.tier||c.pct-a.pct)[0];
+  return {ov:posOvr(pv,pos),ar,lv,top,stats:stats.slice(0,4),role:POSNAME[pos],rec:`${t.w}–${t.l}${t.o?'–'+t.o:''}`,gp,pv}}
+function tradingCard(p){if(!p)return '';const key=p.key,R=tcRoles(key),pos=tcPos(key,p.isG);if(!pos)return '';const c=cardData(key,pos);if(!c)return '';const tier=c.ov>=90?'gold':c.ov>=80?'silver':'bronze';
+  return `<section class="card s2" id="cCard"><div class="h"><h2>Trading card</h2><button class="chip" data-tcard="${esc(key)}" data-tpos="${pos}">📤 Share card</button></div>
+   ${R.length>1?`<div class="chips tcposc" role="group" aria-label="Card position">${R.map(r=>`<button class="chip" data-tcpos="${esc(key)}|${r.pos}" aria-pressed="${r.pos===pos}">${POSNAME[r.pos]} · ${r.rs.length}</button>`).join('')}</div>`:''}
    <div class="tcard ${tier}"><div class="tc-top"><div class="tc-ov"><b class="num">${c.ov??'–'}</b><small>OVR</small></div><div class="tc-role">${esc(c.role)}</div></div>
-   <div class="tc-em" aria-hidden="true">${PEM[p.key]||'🏒'}</div><div class="tc-name">${esc(p.nick)}</div>${c.ar?`<div class="tc-arch">${c.ar.e} ${esc(c.ar.name)}</div>`:''}
+   <div class="tc-em" aria-hidden="true">${PEM[key]||'🏒'}</div><div class="tc-name">${esc(P.find(x=>x.key===key).nick)}</div>${c.ar?`<div class="tc-arch">${c.ar.e} ${esc(c.ar.name)}</div>`:''}
    <div class="tc-stats">${c.stats.map(([k,v])=>`<div><b class="num">${esc(v)}</b><small>${k}</small></div>`).join('')}</div>
-   <div class="tc-foot">${c.top?`${c.top.emoji} ${esc(c.top.name)}: ${esc(c.top.label.split(' · ')[0])}`:''} · ${c.lv} medal levels</div>${c.ar?`<div class="tc-flav">"${esc(c.ar.t)}"</div>`:''}</div></section>`}
-async function shareTradingCard(key,isG){const base=P.find(x=>x.key===key);const p=base&&(base.isG===!!isG?base:PALT[key]||base);if(!p)return;const c=cardData(p);
+   <div class="tc-foot">Astroneers games ${c.role==="Goalie"?"in net":"at "+esc(c.role.toLowerCase())} · ${c.rec} · ${c.lv} medal levels</div>${c.ar?`<div class="tc-flav">"${esc(c.ar.t)}"</div>`:''}</div>
+   <p class="small muted" style="margin:8px 0 0">Stats are from our tracked Astroneers games at that spot. OVR is his average grade there over his last 5 nights playing it.</p></section>`}
+async function shareTradingCard(key,pos){const c=cardData(key,pos);if(!c)return;const p={...c.pv,nick:P.find(x=>x.key===key).nick};
   const cv=document.createElement('canvas');cv.width=750;cv.height=1050;const x=cv.getContext('2d');const col=c.ov>=90?['#f2c14e','#7a5a10']:c.ov>=80?['#d9e2ec','#5c6b7d']:['#d9a07a','#6b3d22'];
   const gr=x.createLinearGradient(0,0,750,1050);gr.addColorStop(0,col[0]);gr.addColorStop(1,col[1]);x.fillStyle=gr;x.beginPath();x.roundRect(0,0,750,1050,40);x.fill();
   x.fillStyle='#14213a';x.beginPath();x.roundRect(24,24,702,1002,28);x.fill();
@@ -2421,9 +2439,8 @@ async function shareTradingCard(key,isG){const base=P.find(x=>x.key===key);const
   try{const im=new Image();im.src='logo.png';await im.decode();x.drawImage(im,520,130,150,150)}catch(e){}
   T(PEM[p.key]||'🏒',375,470,200,'#fff',400,'center');T(p.nick,375,590,54,'#ffffff',800,'center');if(c.ar)T(`${c.ar.e} ${c.ar.name}`,375,645,36,col[0],700,'center');
   c.stats.forEach(([k,v],i)=>{const X=120+i*170;T(v,X,770,54,'#fff',800,'center');T(k,X,810,28,'#9fb3cc',700,'center')});
-  if(c.top)T(`${c.top.emoji} ${c.top.name}: ${c.top.label.split(' · ')[0]}`,375,890,30,'#eae6ca',600,'center');
-  T(`${c.lv} medal levels · Astroneers`,375,940,28,'#9fb3cc',500,'center');if(c.ar){const fl=`"${c.ar.t}"`;T(fl.length>48?fl.slice(0,47)+'…"':fl,375,990,26,'#c9d3e2',400,'center')}
-  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],`astroneers-card-${first(p.key).toLowerCase()}.png`,{type:'image/png'});
+    T(`${c.role} · ${c.rec} in Astroneers games · ${c.lv} medals`,375,915,26,'#9fb3cc',500,'center');if(c.ar){const w=`"${c.ar.t}"`.split(' '),L=[''];w.forEach(x=>{if((L[L.length-1]+' '+x).trim().length>46&&L.length<2)L.push(x);else L[L.length-1]=(L[L.length-1]+' '+x).trim()});L.forEach((l,i)=>T(l.length>50?l.slice(0,49)+'…':l,375,962+i*34,25,'#c9d3e2',400,'center'))}
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],`astroneers-card-${first(p.key).toLowerCase()}-${pos.toLowerCase()}.png`,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 
@@ -4406,7 +4423,8 @@ document.addEventListener('click',e=>{
   if(d.simg){S.simG=d.simg;S.simPick=0;render(true);return}
   if(d.simout){S.simOut=d.simout;S.simPick=0;render(true);return}
   if(d.simpick){S.simPick=+d.simpick;render(true);const el=document.getElementById('simDet');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(d.tcard){t.disabled=true;shareTradingCard(d.tcard,d.tg==='1').finally(()=>{t.disabled=false});return}
+  if(d.tcpos){const [k,ps]=d.tcpos.split('|');S.tcpos=S.tcpos||{};S.tcpos[k]=ps;render(true);return}
+  if(d.tcard){t.disabled=true;shareTradingCard(d.tcard,d.tpos).finally(()=>{t.disabled=false});return}
   if(d.trend){S.trend=d.trend;const c=t.closest('.trends');if(c){c.querySelectorAll('[data-trend]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.trend===d.trend)));c.querySelectorAll('.trp').forEach(p=>p.hidden=p.dataset.trp!==d.trend)}return}
   if(d.hidx){const el=document.getElementById(d.hidx);if(el){const y=el.getBoundingClientRect().top+scrollY-58;scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}return}
   if(d.exm){exState().m=d.exm;render(true);return}
