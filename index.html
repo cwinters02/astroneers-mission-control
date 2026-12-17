@@ -858,7 +858,7 @@ function derive(r,asG){
   o.tk=g('sktakeaways');o.gv=g('skgiveaways');o.tkpg=o.tk/sk;o.gvpg=o.gv/sk;o.tkgv=o.gv?o.tk/o.gv:0;
   o.pass=g('skpasspct');o.fo=g('skfop');
   o.dekesPG=g('skdekes')/sk;o.dekePct=g('skdekes')?g('skdekesmade')/g('skdekes')*100:0;
-  o.poss=g('skpossession')/sk;o.nb5=g('skpossession')>0?(g('sktakeaways')-g('skgiveaways'))/(g('skpossession')/300):0;o.gv5=g('skpossession')>0?g('skgiveaways')/(g('skpossession')/300):0;o.gvsec=g('skpossession')>0?(g('skgiveaways')?g('skpossession')/g('skgiveaways'):null):null;
+  o.poss=g('skpossession')/sk;o.nb5=g('skpossession')>0?(g('sktakeaways')-g('skgiveaways'))/(g('skpossession')/300):0;o.gv5=g('skpossession')>0?g('skgiveaways')/(g('skpossession')/300):0;o.gvpm=g('skpossession')>0?g('skgiveaways')/(g('skpossession')/60):null;
   o.pim=g('skpim');o.pimpg=o.pim/sk;o.pd=g('skpenaltiesdrawn');o.pm=g('skplusmin');o.gwg=g('skgwg');o.hat=g('skhattricks');
   o.dnf=g('playerDNF');o.quits=g('playerQuitDisc');
   o.sv=g('glsaves');o.sa=g('glshots');o.svp=o.sa?o.sv/o.sa*100:0;o.gaa=g('glgaa');o.ga=g('glga');o.so=g('glso');
@@ -928,7 +928,7 @@ const SKG=[
  ['Shooting',[MET('Shots on goal','skshots','n'),MET('Shot attempts','skshotattempts','n'),MET('Shooting %','skshotpct','p'),MET('On-net %','skshotonnetpct','p'),MET('Shots per game',p=>p.spg,'r'),MET('Deflections','skdeflections','n'),MET('Screen chances','skscrnchances','n'),MET('Breakaways','skbreakaways','n'),MET('Breakaway goals','skbrkgoals','n'),MET('Breakaway %','skbreakawaypct','p'),MET('Penalty shot %','skpenaltyshotpct','p')]],
  ['Playmaking and possession',[MET('Puck time per game',p=>p.poss,'sec'),MET('Share of team puck time',p=>pshare(p),'p'),MET('Completed passes','skpasses','n'),MET('Pass attempts','skpassattempts','n'),MET('Pass %','skpasspct','p'),MET('Saucer passes','sksaucerpasses','n'),MET('Dekes made','skdekesmade','n'),MET('Deke success %',p=>p.dekePct,'p'),MET('Dekes per game',p=>p.dekesPG,'r')]],
  ['Faceoffs',[MET('Faceoffs taken','skfo','n'),MET('Faceoffs won','skfow','n'),MET('Faceoffs lost','skfol','n',{lower:true}),MET('Faceoff %','skfop','p')]],
- ['Defense and puck care',[MET('Hits','skhits','n'),MET('Hits per game',p=>p.hpg,'r'),MET('Blocked shots','skbs','n'),MET('Blocks per game',p=>p.bpg,'r'),MET('Takeaways','sktakeaways','n'),MET('Takeaways per game',p=>p.tkpg,'r'),MET('Giveaways','skgiveaways','n',{lower:true}),MET('Puck time per giveaway',p=>p.gvsec,'sec'),MET('Giveaways per game',p=>p.gvpg,'r',{lower:true}),MET('Net puck battles per 5 min (takeaways minus giveaways)',p=>p.nb5,'r'),MET('Takeaway : giveaway',p=>p.tkgv,'r'),MET('Interceptions','skinterceptions','n')]],
+ ['Defense and puck care',[MET('Hits','skhits','n'),MET('Hits per game',p=>p.hpg,'r'),MET('Blocked shots','skbs','n'),MET('Blocks per game',p=>p.bpg,'r'),MET('Takeaways','sktakeaways','n'),MET('Takeaways per game',p=>p.tkpg,'r'),MET('Giveaways','skgiveaways','n',{lower:true}),MET('Giveaways per minute with the puck',p=>p.gvpm,'r',{lower:true}),MET('Giveaways per game',p=>p.gvpg,'r',{lower:true}),MET('Net puck battles per 5 min (takeaways minus giveaways)',p=>p.nb5,'r'),MET('Takeaway : giveaway',p=>p.tkgv,'r'),MET('Interceptions','skinterceptions','n')]],
  ['Discipline',[MET('Penalty minutes','skpim','n',{lower:true}),MET('PIM per game',p=>p.pimpg,'r',{lower:true}),MET('Penalties drawn','skpenaltiesdrawn','n'),MET('Offsides','skoffsides','n',{lower:true}),MET('Fights won','skfightswon','n')]],
  ['Reliability',[MET('Games completed','gamesCompleted','n'),MET('DNF %','playerDNF','p',{lower:true}),MET('Quits and disconnects','playerQuitDisc','n',{lower:true})]]
 ];
@@ -1172,7 +1172,7 @@ function coachNotes(){
   const gvMin=p=>{const m=n(p.raw&&p.raw.skpossession)/60;return m>0?p.gv/m:null};
   if(gv){const worst=[...SKA].filter(p=>p.gp>=20&&gvMin(p)!=null).sort((a,b)=>gvMin(b)-gvMin(a))[0];
     const po=SKA.reduce((a,p)=>a+n(p.raw&&p.raw.skpossession),0),best=[...SKA].filter(p=>p.gp>=20&&gvMin(p)!=null).sort((a,b)=>gvMin(a)-gvMin(b))[0];
-    out.push({tone:tk/gv<.5?'bad':'note',score:tk/gv<.5?3:1,title:'Puck care is the soft spot',metric:'Puck time per giveaway (EA lifetime)',value:po>0?fmtV('sec',po/gv):f2(tk/gv),body:`${po>0?`As a team we give it away once every ${fmtV('sec',po/gv)} with the puck. `:''}${f0(gv)} career giveaways against ${f0(tk)} takeaways, all skaters. ${worst?`${worst.nick} gives it away most for his puck time (1 every ${fmtV('sec',60/gvMin(worst))})${best&&best!==worst?`, ${best.nick} the least (1 every ${fmtV('sec',60/gvMin(best))})`:''}. `:''}Chip it deep instead of forcing the middle.`})}
+    out.push({tone:tk/gv<.5?'bad':'note',score:tk/gv<.5?3:1,title:'Puck care is the soft spot',metric:'Giveaways per minute with the puck (EA lifetime)',value:po>0?pmT(gv/(po/60)):f2(tk/gv),body:`${po>0?`As a team we give it away ${pmT(gv/(po/60))} times per minute with the puck. `:''}${f0(gv)} career giveaways against ${f0(tk)} takeaways, all skaters. ${worst?`${worst.nick} gives it away most for his puck time (${pmT(gvMin(worst))} a minute)${best&&best!==worst?`, ${best.nick} the least (${pmT(gvMin(best))} a minute)`:''}. `:''}Chip it deep instead of forcing the middle.`})}
   const sh={},gl={};
   for(let k=1;k<=16;k++){sh[k]=T(P,p=>n(p.raw['skShotsLocationOnIce'+k]));gl[k]=T(P,p=>n(p.raw['skGoalsLocationOnIce'+k]))}
   const tot=Object.values(sh).reduce((a,b)=>a+b,0),slotK=[7,4,6,8],ss=slotK.reduce((t,k)=>t+sh[k],0),sg=slotK.reduce((t,k)=>t+gl[k],0),ag=Object.values(gl).reduce((a,b)=>a+b,0);
@@ -1197,8 +1197,8 @@ function priorities(p){
   if(p.next){p.next.replace(/\.$/,'').split(/,\s+and\s+|,\s+|;\s+/).forEach(add)}
   if(items.length<3){const w=[];p.players.forEach(pl=>{if(pl.next)w.push(pl.next.split(/(?<=\.)\s+/)[0])});w.forEach(add)}
   if(items.length<3){
-    const gvp=[...SK].filter(p=>p.gvsec).sort((a,b)=>a.gvsec-b.gvsec)[0]||[...SK].sort((a,b)=>b.gvpg-a.gvpg)[0];
-    if(gvp)add(gvp.gvsec?`Protect the puck. ${gvp.nick} gives it away once every ${fmtV('sec',gvp.gvsec)} with it`:`Cut the giveaways. ${gvp.nick} is at ${f1(gvp.gvpg)} a game`);
+    const gvp=[...SK].filter(p=>p.gvpm!=null).sort((a,b)=>b.gvpm-a.gvpm)[0]||[...SK].sort((a,b)=>b.gvpg-a.gvpg)[0];
+    if(gvp)add(gvp.gvpm!=null?`Protect the puck. ${gvp.nick} gives it away ${pmT(gvp.gvpm)} times per minute with it`:`Cut the giveaways. ${gvp.nick} is at ${f1(gvp.gvpg)} a game`);
     add('Confirm the lineup before puck drop');
   }
   return items.slice(0,3);
@@ -1248,7 +1248,7 @@ function playerLines(g){
       badge=o?`<span class="gsc"><span class="grade ${gcls(o.grade)}">${o.grade}</span></span>`:'';
     let cells,sec='';
     if(goalie){const t=glTone(p);cells=stT('Saves',`${nz(p.glsaves)}/${nz(p.glshots)}`,t)+stT('Save %',n(p.glshots)?f1(n(p.glsaves)/n(p.glshots)*100)+'%':'–',t)+stT('Goals against',nz(p.glga),t)}
-    else{const t=skTones(p);cells=stT('Goals',nz(p.skgoals),t.g)+stT('Assists',nz(p.skassists),t.a)+stT('Shots',nz(p.skshots),t.sh)+stT('Shooting %',n(p.skshots)?Math.round(n(p.skgoals)/n(p.skshots)*100)+'%':'–',t.shp)+stT('Hits',nz(p.skhits),t.hit)+stT('Takeaways',nz(p.sktakeaways),t.tk)+stT('Giveaways',nz(p.skgiveaways),t.gv)+(n(p.skpossession)>0?stT('Puck time per giveaway',n(p.skgiveaways)?fmtV('sec',n(p.skpossession)/n(p.skgiveaways)):'None',t.gv):'');
+    else{const t=skTones(p);cells=stT('Goals',nz(p.skgoals),t.g)+stT('Assists',nz(p.skassists),t.a)+stT('Shots',nz(p.skshots),t.sh)+stT('Shooting %',n(p.skshots)?Math.round(n(p.skgoals)/n(p.skshots)*100)+'%':'–',t.shp)+stT('Hits',nz(p.skhits),t.hit)+stT('Takeaways',nz(p.sktakeaways),t.tk)+stT('Giveaways',nz(p.skgiveaways),t.gv)+(n(p.skpossession)>0?stT('Giveaways per min with puck',pmT(gvPM(n(p.skgiveaways),n(p.skpossession))),t.gv):'');
       const sc=(l,v)=>`<span class="sc"><i>${l}</i><b>${v}</b></span>`,po=n(p.skpossession),tp=g.rows.reduce((a,x)=>a+(x.position==='goalie'||!isActive(x)?0:n(x.skpossession)),0),pt=po>0?Math.floor(Math.round(po)/60)+':'+String(Math.round(po)%60).padStart(2,'0'):'–';
       sec=`<div class="sec">${sc('Faceoffs',foTxt(n(p.skfow),n(p.skfol)))}${sc('Blocks',nz(p.skbs))}${sc('PIM',nz(p.skpim))}${sc('Interceptions',nz(p.skinterceptions))}${sc('Penalties drawn',nz(p.skpenaltiesdrawn))}</div>`}
     const pkb=!goalie&&n(p.skpossession)>0?(()=>{const po=n(p.skpossession),tp=g.rows.reduce((a,x)=>a+(x.position==='goalie'||!isActive(x)?0:n(x.skpossession)),0),sh=tp?Math.round(po/tp*100):0,secs=Math.round(po);return `<div class="pk" title="How long he had the puck, and his share of our skaters' puck time"><span class="pkl">Puck time</span><b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b><i class="pkbar"><u style="width:${Math.min(100,sh)}%"></u></i><span class="pks">${sh}% of team</span></div>`})():'';
@@ -1326,8 +1326,8 @@ function cardStatTiles(rows,isG,base){
   const cps=n(b.skpassattempts)?n(b.skpasses)/n(b.skpassattempts)*100:0,cfo=n(b.skfow)+n(b.skfol)?n(b.skfow)/(n(b.skfow)+n(b.skfol))*100:0;
   return [T('Games',rows.length,{s:'chem'}),T('Goals',g,{pg:1,key:'skgoals',s:'off'}),T('Assists',a,{pg:1,key:'skassists',s:'off'}),T('Points',g==null?null:n(g)+n(a),{pg:1,cr:cg?(n(b.skgoals)+n(b.skassists))/cg:null,s:'off'}),T('Shots',sum('skshots'),{pg:1,key:'skshots',s:'off'}),T('Hits',sum('skhits'),{pg:1,key:'skhits'}),T('Takeaways',sum('sktakeaways'),{pg:1,key:'sktakeaways'}),(()=>{const gv=sum('skgiveaways'),po=sum('skpossession'),cr=n(b.skgiveaways)&&n(b.skpossession)?n(b.skpossession)/n(b.skgiveaways):null;
     if(gv==null||!(po>0))return T('Giveaways',gv,{pg:1,key:'skgiveaways',low:true,dn:'We have to take care of the puck better.'});
-    const sc=gv?po/gv:Infinity,bul=[`${gv} in ${fmtV('sec',po)} with the puck: ${gv?`1 every ${fmtV('sec',sc)}`:'none at all'}`];
-    if(cr){bul.push(`Career: 1 every ${fmtV('sec',cr)} with the puck`);bul.push(sc>=cr*1.15?'He had it a lot and still took care of it.':sc<=cr*.85?'Too loose with it for how much he had it. We will clean that up.':'About his normal for how much he had it.')}
+    const sc=gv?po/gv:Infinity,bul=[`${gv} in ${fmtV('sec',po)} with the puck: ${pmT(gvPM(gv,po))} per minute with it`];
+    if(cr){bul.push(`Career: ${pmT(60/cr)} per minute with the puck`);bul.push(sc>=cr*1.15?'He had it a lot and still took care of it.':sc<=cr*.85?'Too loose with it for how much he had it. We will clean that up.':'About his normal for how much he had it.')}
     return sTile('Giveaways',f1(gv/gp)+'<small class="pgu"> /G</small>','def',bul)})(),T('Blocks',sum('skbs'),{pg:1,key:'skbs'}),T('Pass %',pa?f1(ps/pa*100)+'%':null,{pct:cps,s:'pos'}),T('Faceoff %',fw!=null&&fl!=null&&fw+fl>0?f1(fw/(fw+fl)*100)+'%':null,{pct:cfo,s:'pos'}),T('PIM',sum('skpim'),{pg:1,key:'skpim',low:true,dn:'Discipline. We cannot keep giving them power plays.'})].join('')}
 function cardBack(base,night){
   const sn=SESS.find(x=>x.key===night);
@@ -1631,7 +1631,7 @@ function askNight(p,q){
     const shNow=pct(rows,'skgoals','skshots'),shCar=pct(prior,'skgoals','skshots');
     if(shNow!=null)cmp(`Finishing, ${S0(rows,'skgoals')} goals on ${S0(rows,'skshots')} shots`,shNow,shCar,true,pc,5);
     cmp(gp>1?'Assists a game':'Assists',S0(rows,'skassists')/gp,avg(prior,'skassists'),true,pg,1);
-    {const rp=rs=>{const h=rs.filter(r=>n(r.skpossession)>0),g=S0(h,'skgiveaways');return h.length&&g?S0(h,'skpossession')/g:null};const now=rp(rows),car=rp(prior);if(now!=null&&car!=null)cmp(`Puck time per giveaway (${S0(rows,'skgiveaways')} giveaways)`,now,car,true,v=>fmtV('sec',v),5);else cmp(gp>1?'Giveaways a game':'Giveaways',S0(rows,'skgiveaways')/gp,avg(prior,'skgiveaways'),false,pg,1)}
+    {const rp=rs=>{const h=rs.filter(r=>n(r.skpossession)>0),g=S0(h,'skgiveaways');return h.length&&g?S0(h,'skpossession')/g:null};const now=rp(rows),car=rp(prior);if(now!=null&&car!=null)cmp(`Giveaways per minute with the puck (${S0(rows,'skgiveaways')} giveaways)`,60/now,60/car,false,pmT,.08);else cmp(gp>1?'Giveaways a game':'Giveaways',S0(rows,'skgiveaways')/gp,avg(prior,'skgiveaways'),false,pg,1)}
     cmp(gp>1?'Takeaways a game':'Takeaways',S0(rows,'sktakeaways')/gp,avg(prior,'sktakeaways'),true,pg,1);
     cmp(gp>1?'Hits a game':'Hits',S0(rows,'skhits')/gp,avg(prior,'skhits'),true,pg,1.5);
     const paN=pct(rows,'skpasses','skpassattempts');if(paN!=null)cmp(`Passing ${S0(rows,'skpasses')}/${S0(rows,'skpassattempts')}`,paN,pct(prior,'skpasses','skpassattempts'),true,pc,5);
@@ -1909,7 +1909,7 @@ function vPlayers(){
   /* playing style: one per position he plays (from our tracked games there), career style for goalies */
   const archBlock=(ar,lab)=>`<div class="archpos">${lab?`<div class="eyebrow" style="margin:0 0 6px">${esc(lab)}</div>`:''}<div class="archn"><span class="arche" aria-hidden="true">${ar.e}</span><div><b>${esc(ar.name)}${ar.alt?` <span class="muted" style="font-weight:600">/ ${ar.alt.e} ${esc(ar.alt.name)}</span>`:''}</b><div class="small muted">${esc(ar.t)}</div></div></div>${ar.why.length?`<ul class="blt sub0" style="margin-top:8px">${ar.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</div>`;
   const pa=posArchetypes(p),ar=archetype(p);
-  const sigBlock=({lab,x})=>{const tx=sigText(x),I=x.I,chips=x.sig.keys.map(k=>`<span class="sigc up">${TR[k].e} ${esc(sigFmt(k,x))} <b>${k==='GV'?f1(I[k])+'× the crew':['SV','WIN','BRK','PEN'].includes(k)?'above avg':k==='GAA'?f1(I[k])+'× stingier than avg':TR[k].low?f1(I[k])+'× cleaner than avg':f1(I[k])+'× avg'}</b></span>`).join('')+(tx.weakK?`<span class="sigc dn">${esc(sigFmt(tx.weakK,x))}</span>`:'');
+  const sigBlock=({lab,x})=>{const tx=sigText(x),I=x.I,chips=x.sig.keys.map(k=>`<span class="sigc up">${TR[k].e} ${esc(sigFmt(k,x))} <b>${k==='GV'?(I[k]>=1?`${Math.round((I[k]-1)*100)}% cleaner than the crew`:`${Math.round((1-I[k])*100)}% looser than the crew`):['SV','WIN','BRK','PEN'].includes(k)?'above avg':k==='GAA'?f1(I[k])+'× stingier than avg':TR[k].low?f1(I[k])+'× cleaner than avg':f1(I[k])+'× avg'}</b></span>`).join('')+(tx.weakK?`<span class="sigc dn">${esc(sigFmt(tx.weakK,x))}</span>`:'');
     return `<div class="archpos"><div class="eyebrow" style="margin:0 0 6px">${esc(lab)} · last ${x.win} of ${x.n} games</div><div class="archn"><span class="arche" aria-hidden="true">${x.sig.e}</span><div><b>${esc(x.sig.name)}</b><div class="small muted">${esc(tx.t)}</div></div></div><div class="sigcs">${chips}</div>${x.was?`<div class="small" style="margin-top:6px">↻ Was <b>${esc(x.was)}</b> over the 20 games before. His game has changed.</div>`:''}</div>`};
   const archCard=pa.length?`<section class="card s4 arch"><div class="h" style="margin-bottom:6px"><h2>Playing style</h2><span class="pill i">His own signature</span></div>${pa.map(sigBlock).join('')}<p class="small muted" style="margin:8px 0 0">${p.isG?'Built from his whole mix of goalie numbers over his last 20 tracked games in net, compared with an average 3v3 goalie (save %) and the crew (everything else).':'Built from his whole mix of numbers at each position compared with an average 3v3 player there, over his last 20 tracked games at that spot.'} No two guys share a style, and it updates after every game.${p.isG||posSel(p)?'':' Pick a position above to see just one.'}</p></section>`
     :ar?`<section class="card s4 arch"><div class="h" style="margin-bottom:6px"><h2>Playing style</h2><span class="pill i">${p.isG?'Goalie':'Skater'} archetype</span></div>${archBlock(ar)}<p class="small muted" style="margin:8px 0 0">${!p.isG&&posSel(p)?`Fewer than 5 tracked games at ${esc(POSNAME[posSel(p)]||'this spot')} so far, so this is his career style. `:''}Based on career per-game numbers against an average 3v3 ${p.isG?'goalie':p.bench==='defender'?'defenseman':p.bench}.</p></section>`:'';
@@ -1963,7 +1963,7 @@ const EXM=[
   {id:'hits',l:'Hits',sc:'S',t:'sum',v:r=>n(r.skhits)},
   {id:'tk',l:'Takeaways',sc:'S',t:'sum',v:r=>n(r.sktakeaways)},
   {id:'gv',l:'Giveaways',sc:'S',t:'sum',v:r=>n(r.skgiveaways),low:1},
-  {id:'gvr',l:'Puck time per giveaway',sc:'S',t:'ratio',num:r=>n(r.skpossession)>0?n(r.skpossession):0,den:r=>n(r.skpossession)>0?n(r.skgiveaways):0,mul:1,fmt:v=>fmtV('sec',v)},
+  {id:'gvr',l:'Giveaways per min with puck',sc:'S',t:'ratio',num:r=>n(r.skpossession)>0?n(r.skgiveaways):0,den:r=>n(r.skpossession)>0?n(r.skpossession):0,mul:60,fmt:v=>pmT(v),low:1},
   {id:'int',l:'Interceptions',sc:'S',t:'sum',v:r=>n(r.skinterceptions)},
   {id:'pm',l:'Plus/minus',sc:'S',t:'sum',v:r=>n(r.skplusmin)},
   {id:'puck',l:'Puck time',sc:'S',t:'avg',v:r=>n(r.skpossession),fmt:v=>fmtV('sec',v)},
@@ -2232,7 +2232,7 @@ function hotTakes(){const cg=chronoGames();if(!cg.length)return [];const lastN=c
   const gpW=key=>wk.filter(g=>g.rows.some(r=>r.name===key&&r.position!=='goalie'&&isActive(r))).length;
   const sk=SK.concat(GK.filter(p=>PALT[p.key])).map(p=>p.key);
   sk.forEach(a=>sk.forEach(b=>{if(a===b)return;const as=sum(a,'skassists'),sh=sum(b,'skshots');if(as>=5&&as>sh&&sh>0)add('feed',as/sh,`${first(a)} has ${as} assists in the last week. ${first(b)} has ${sh} shots. Somebody shoot the puck.`)}));
-  sk.forEach(k=>{const gv=sum(k,'skgiveaways'),tk=sum(k,'sktakeaways'),po=sum(k,'skpossession');if(gv>=12&&gv>=2*tk&&gvTone(gv,po)!=='good'&&gvTone(gv,po)!=='ok')add('gift',gv/Math.max(1,tk),`${first(k)} has ${gv} giveaways and ${tk} takeaways over the last week${po>0?`, one every ${fmtV('sec',po/gv)} with the puck`:''}. The other team should be paying him.`)});
+  sk.forEach(k=>{const gv=sum(k,'skgiveaways'),tk=sum(k,'sktakeaways'),po=sum(k,'skpossession');if(gv>=12&&gv>=2*tk&&gvTone(gv,po)!=='good'&&gvTone(gv,po)!=='ok')add('gift',gv/Math.max(1,tk),`${first(k)} has ${gv} giveaways and ${tk} takeaways over the last week${po>0?`, ${pmT(gvPM(gv,po))} per minute with the puck`:''}. The other team should be paying him.`)});
   sk.forEach(k=>{const o={human:[0,0],ai:[0,0]};MS.forEach(g=>{const t=gameCtx(g).goalie;if(!o[t])return;g.rows.forEach(r=>{if(r.name===k&&r.position!=='goalie'&&r.skshots!=null){o[t][0]+=n(r.skgoals);o[t][1]+=n(r.skshots)}})});
     const d=o.ai[1]&&o.human[1]?o.human[0]/o.human[1]-o.ai[0]/o.ai[1]:0;
     if(o.ai[1]>=15&&o.human[1]>=30&&d>=.1)add('ai',d,`${first(k)} scores on ${Math.round(o.human[0]/o.human[1]*100)}% of shots against real goalies and ${Math.round(o.ai[0]/o.ai[1]*100)}% against the AI. The computer has his number.`)});
@@ -2262,8 +2262,8 @@ function weeklyGoals(){const cg=chronoGames();if(!cg.length)return null;const al
   const gvGoal=Math.floor(gvT/Math.max(1,gN)*.9),firsts=nightsAsc().filter(s=>weekOf(s.key)===useWk).map(s=>(inOrder(s)||[...s.games].reverse())[0]),f1w=firsts.filter(g=>g.res.w).length;
   return {wk:useWk,n:t.n,goals:[
     {t:'Win 60% of our games',v:t.n?`${recText(t)} (${pctTxt(t.w,t.n)})`:'No games yet',pct:t.n?t.w/t.n*100:0,tick:60,ok:t.n?t.w/t.n>=.6:null},
-    (()=>{const B=gvBench(),W=teamGv(gs),goal=B?Math.round(B*1.1):null;if(!goal)return {t:`Team giveaways under ${gvGoal} a game`,sub:`all skaters · our average is ${f1(gvT/Math.max(1,gN))}`,v:wn?`${f1(wv/wn)} a game`:'No games yet',pct:wn?Math.min(100,wv/wn/(2*gvGoal)*100):0,tick:50,lower:true,ok:wn?wv/wn<gvGoal:null};
-      const ws=W.sec==null?null:W.sec===Infinity?goal*2:W.sec;return {t:`Team: 1 giveaway per ${fmtV('sec',goal)}+ with the puck`,sub:`all skaters · our normal is 1 every ${fmtV('sec',B)}`,v:ws!=null?`1 every ${fmtV('sec',ws)}`:'No games yet',pct:ws!=null?Math.min(100,ws/(2*goal)*100):0,tick:50,ok:ws!=null?ws>=goal:null}})(),
+    (()=>{const B=gvBenchPM(),W=teamGv(gs),goal=B?Math.round(B*.9*100)/100:null;if(!goal)return {t:`Team giveaways under ${gvGoal} a game`,sub:`all skaters · our average is ${f1(gvT/Math.max(1,gN))}`,v:wn?`${f1(wv/wn)} a game`:'No games yet',pct:wn?Math.min(100,wv/wn/(2*gvGoal)*100):0,tick:50,lower:true,ok:wn?wv/wn<gvGoal:null};
+      const ws=W.pm;return {t:`Team giveaways under ${pmT(goal)} per minute with the puck`,sub:`all skaters · our normal is ${pmT(B)}`,v:ws!=null?`${pmT(ws)} a minute`:'No games yet',pct:ws!=null?Math.min(100,ws/(2*goal)*100):0,tick:50,lower:true,ok:ws!=null?ws<goal:null}})(),
     {t:'Win the first game every night',v:firsts.length?`${f1w} of ${firsts.length}`:'No games yet',pct:firsts.length?f1w/firsts.length*100:0,tick:100,ok:firsts.length?f1w===firsts.length:null},
     {t:'Win the shot battle (52%+)',v:t.sf+t.sa?`${pctTxt(t.sf,t.sf+t.sa)} (${t.sf}–${t.sa})`:'No games yet',pct:t.sf+t.sa?t.sf/(t.sf+t.sa)*100:0,tick:52,ok:t.sf+t.sa?t.sf/(t.sf+t.sa)>=.52:null}]}}
 function goalsCard(){const G=weeklyGoals();if(!G)return '';
@@ -2334,7 +2334,7 @@ function shameView(){const rows=[];chronoGames().forEach(g=>g.rows.forEach(r=>{i
   const lossG=chronoGames().filter(g=>!g.res.w).sort((a,b)=>(b.th-b.us)-(a.th-a.us))[0];
   const drought=SK.concat(GK.filter(p=>PALT[p.key])).map(p=>{const L=skLog(p.key);let best=0,cur=0;L.forEach(({r})=>{if(!n(r.skgoals)){cur++;best=Math.max(best,cur)}else cur=0});return {p,best}}).sort((a,b)=>b.best-a.best)[0];
   return `<div class="grid">${blameCard()}<section class="card s4"><div class="h"><h2>🤡 Hall of Shame</h2><span class="pill">All in good fun</span></div><p class="small muted" style="margin:0 0 6px">The worst single-game lines in our tracked games. Everyone ends up here eventually.</p><div class="shgrid">
-   ${item('🎁','Sloppiest game with the puck',gv,`${n(gv&&gv.r.skgiveaways)} giveaways${gv&&n(gv.r.skpossession)>0?`, 1 every ${fmtV('sec',n(gv.r.skpossession)/Math.max(1,n(gv.r.skgiveaways)))} with the puck`:''}`,'Generous to a fault. The other team sent a thank-you card.')}
+   ${item('🎁','Sloppiest game with the puck',gv,`${n(gv&&gv.r.skgiveaways)} giveaways${gv&&n(gv.r.skpossession)>0?`, ${pmT(gvPM(n(gv.r.skgiveaways),n(gv.r.skpossession)))} per minute with the puck`:''}`,'Generous to a fault. The other team sent a thank-you card.')}
    ${item('🧱','Most shots without scoring',dry,`0 for ${n(dry&&dry.r.skshots)}`,'Peppered the goalie, made him look like an all-star.')}
    ${item('🚫','Most penalty minutes',pim,`${n(pim&&pim.r.skpim)} PIM`,'Spent more time in the box than on the ice.')}
    ${item('🙈','Most passes that missed',pass,`${n(pass&&pass.r.skpassattempts)-n(pass&&pass.r.skpasses)} incomplete of ${n(pass&&pass.r.skpassattempts)}`,'Passing to ghosts.')}
@@ -2498,7 +2498,7 @@ function propSheet(night){if(night&&night<PROP_V2)return propSheetV1(night);
     gs.forEach(g=>g.rows.forEach(r=>{if(r.name!==k)return;if(r.position==='goalie'){if(n(r.glshots)>0){gl.push(r);apps.push('G')}}else if(isActive(r)){sk.push(r);apps.push('S')}}));
     const s20=last(sk),g20=last(gl),rec=last(apps),role=rec.filter(x=>x==='G').length*2>rec.length?'G':'S';
     if(role==='S'&&s20.length>=5)FORM[k]=formAvg(s20.map(SKPOOL[0][2]));
-    if(role==='S'&&s20.length>=5)[0,1].forEach(j=>{const [id,lab,f]=SKPOOL[(si*2+pi*2+j)%SKPOOL.length];out.push({k,id,f,txt:lab+' a game',line:xl(formAvg(s20.map(f))),role:'S',hist:s20.map(f),ctx:id==='gv'?(()=>{const l=s20.slice(-10),po=l.reduce((a,r)=>a+n(r.skpossession),0),gv=l.reduce((a,r)=>a+n(r.skgiveaways),0);return po>0?`Context: ${gvEvery(gv,po)} over his last ${l.length} (crew ${fmtV('sec',gvBench())})`:''})():''})});
+    if(role==='S'&&s20.length>=5)[0,1].forEach(j=>{const [id,lab,f]=SKPOOL[(si*2+pi*2+j)%SKPOOL.length];out.push({k,id,f,txt:lab+' a game',line:xl(formAvg(s20.map(f))),role:'S',hist:s20.map(f),ctx:id==='gv'?(()=>{const l=s20.slice(-10),po=l.reduce((a,r)=>a+n(r.skpossession),0),gv=l.reduce((a,r)=>a+n(r.skgiveaways),0);return po>0?`Context: ${gvEvery(gv,po)} over his last ${l.length} (crew ${pmT(gvBenchPM())})`:''})():''})});
     if(role==='G'&&g20.length>=5){const sh=formAvg(g20.map(r=>n(r.glshots))),sv=formAvg(g20.map(r=>n(r.glsaves)));
       const GP=[{id:'sv',txt:'save %',line:Math.round(sv/sh*1000)/10,pct:true,gf:rs=>{const a=rs.reduce((t,r)=>t+n(r.glshots),0),b=rs.reduce((t,r)=>t+n(r.glsaves),0);return Math.round(b/a*1000)/10}},
         {id:'svg',txt:'saves a game',line:xl(sv),gf:rs=>r1(rs.reduce((t,r)=>t+n(r.glsaves),0)/rs.length)},
@@ -2811,7 +2811,7 @@ function gameNote(g){const us=g.rows.filter(r=>NICK[r.name]),sk=us.filter(r=>r.p
   if(sh!=null&&sh>=.62)return `We had the puck all game, ${g.sf}–${g.sa} in shots.${g.res.w?' That\'s the recipe.':' Their goalie stole one.'}`;
   if(sh!=null&&sh<=.4&&g.res.w)return `Got outshot ${g.sf}–${g.sa} and still won. Nice to steal one, but we can't live like that.`;
   if(sh!=null&&sh<=.4)return `Outshot ${g.sf}–${g.sa}. We spent too long in our own end.`;
-  {const po=sk.reduce((a,r)=>a+n(r.skpossession),0),tn=gvTone(gv,po);if(gv>=15&&gv>2*tk&&tn!=='good'&&tn!=='ok')return `${gv} giveaways${po>0?`, one every ${fmtV('sec',po/gv)} with the puck`:''}. That's the game right there. Simple plays.`}
+  {const po=sk.reduce((a,r)=>a+n(r.skpossession),0),tn=gvTone(gv,po);if(gv>=15&&gv>2*tk&&tn!=='good'&&tn!=='ok')return `${gv} giveaways${po>0?`, ${pmT(gvPM(gv,po))} a minute with the puck`:''}. That's the game right there. Simple plays.`}
   if(Math.abs(m)===1)return g.res.w?`One-goal win. That's character.`:`One shot from a different result. Bear down.`;
   if(m>=4)return `Took care of business from start to finish.`;
   if(m<=-4)return `Flush it. Short memory.`;
@@ -2826,13 +2826,13 @@ function filmPanel(s,i){const gs=frGames(s);i=Math.max(0,Math.min(gs.length-1,i)
   const line=r=>r.position==='goalie'?`${n(r.glsaves)} saves on ${n(r.glshots)}`:`${n(r.skgoals)}G ${n(r.skassists)}A · ${n(r.skshots)} shots`;
   const box=g.rows.filter(r=>NICK[r.name]||r.name).map(r=>{const gk=r.position==='goalie';const nm=NICK[r.name]?`${PEM[r.name]||''} ${esc(first(r.name))}`:'Guest';
     return gk?`<tr><td>${nm} <small class="muted">G</small></td><td colspan="6" class="num">${n(r.glsaves)} saves on ${n(r.glshots)}${n(r.glshots)?` (${f1(n(r.glsaves)/n(r.glshots)*100)}%)`:''}</td></tr>`
-      :`<tr><td>${nm}</td><td class="num">${n(r.skgoals)}</td><td class="num">${n(r.skassists)}</td><td class="num">${n(r.skshots)}</td><td class="num">${n(r.skhits)}</td><td class="num">${n(r.sktakeaways)}–${n(r.skgiveaways)}${n(r.skpossession)>0&&n(r.skgiveaways)?`<small class="gvr ${gvTone(n(r.skgiveaways),n(r.skpossession),r.position)||''}">1/${fmtV('sec',n(r.skpossession)/n(r.skgiveaways))}</small>`:''}</td><td class="num">${n(r.skfow)+n(r.skfol)?Math.round(n(r.skfow)/(n(r.skfow)+n(r.skfol))*100)+'%':'–'}</td></tr>`}).join('');
+      :`<tr><td>${nm}</td><td class="num">${n(r.skgoals)}</td><td class="num">${n(r.skassists)}</td><td class="num">${n(r.skshots)}</td><td class="num">${n(r.skhits)}</td><td class="num">${n(r.sktakeaways)}–${n(r.skgiveaways)}${n(r.skpossession)>0&&n(r.skgiveaways)?`<small class="gvr ${gvTone(n(r.skgiveaways),n(r.skpossession),r.position)||''}">${pmT(gvPM(n(r.skgiveaways),n(r.skpossession)))}/min</small>`:''}</td><td class="num">${n(r.skfow)+n(r.skfol)?Math.round(n(r.skfow)/(n(r.skfow)+n(r.skfol))*100)+'%':'–'}</td></tr>`}).join('');
   return `<div class="frscore"><span class="rp ${g.res.cls}">${g.res.code}</span><b class="num">${g.us}–${g.th}</b><span class="frop"><span>vs ${esc(g.opp)}${c.od!=null?` <span class="odiv">Div ${c.od}</span>`:''}</span><small>Game ${i+1} of ${gs.length} · ${g.shOk===false?'Shots unavailable':`Shots ${g.sf}–${g.sa}`}${g.res.dnf?' · '+quitTxt(g):''}${c.goalie==='ai'?' · AI goalie':c.goalie==='human'?' · human goalie':''}</small></span></div>
    ${(()=>{const prev=chronoGames().filter(x=>oppKey(x)===oppKey(g));const k=prev.indexOf(g),before=prev.slice(0,k);return prev.length>1?`<div class="frmatch">⚔️ Rematch${before.length?`: we were ${recText(tally(before))} against them before this one`:`: first of ${prev.length} meetings`}. <button class="linkbtn" data-go="rivals" data-to="Tale of the tape">Tale of the tape →</button></div>`:''})()}
    ${sw&&sw.i===i?`<div class="frswing">🔀 This is the game that swung the night (${sw.why}).</div>`:''}
    <div class="frnote"><span aria-hidden="true">🎙️</span> “${esc(gameNote(g))}”</div>
    ${st.length?`<div class="frstars">${st.map((x,j)=>`<span class="frs${j===0?' one':''}"><i>${'⭐'.repeat(j+1)}</i><span class="pemo">${PEM[x.r.name]||'🏒'}</span><b>${esc(first(x.r.name))}</b><small>${line(x.r)}</small></span>`).join('')}</div>`:''}
-   <details class="frbox"><summary>Box score</summary><div class="tscroll"><table><thead><tr><th>Player</th><th>G</th><th>A</th><th>Sh</th><th>Hits</th><th title="Takeaways–giveaways, with puck time per giveaway underneath">TK–GV</th><th>FO%</th></tr></thead><tbody>${box}</tbody></table></div><p class="small muted" style="margin:6px 0 0">Under TK–GV: puck time per giveaway (1/0:48 = one giveaway every 48 seconds with the puck). Crew average ${fmtV('sec',gvBench())}.</p></details>
+   <details class="frbox"><summary>Box score</summary><div class="tscroll"><table><thead><tr><th>Player</th><th>G</th><th>A</th><th>Sh</th><th>Hits</th><th title="Takeaways–giveaways, with giveaways per minute with the puck underneath">TK–GV</th><th>FO%</th></tr></thead><tbody>${box}</tbody></table></div><p class="small muted" style="margin:6px 0 0">Under TK–GV: giveaways per minute with the puck (1.07/min = 15 giveaways in 13:58 with it). Crew average ${pmT(gvBenchPM())}/min.</p></details>
    <div class="frrun"><div class="eyebrow">Through game ${i+1}</div><div class="frrec"><b class="num">${recText(T)}</b><span class="num ${gd>0?'up':gd<0?'dn':''}">${gd>0?'+':''}${gd} goal diff</span></div><div class="frts">${run}</div></div>`}
 function filmRoom(){const all=nightsAsc(),ns=all.slice(-6);if(!ns.length)return '';if(S.frN&&!ns.some(x=>x.key===S.frN)){const o=all.find(x=>x.key===S.frN);if(o)ns.unshift(o)}
   const key=S.frN&&ns.some(x=>x.key===S.frN)?S.frN:ns[ns.length-1].key,s=ns.find(x=>x.key===key),gs=frGames(s),i=S.frI==null||S.frI>=gs.length?gs.length-1:S.frI,sw=swingGame(gs),t=tally(s.games);
@@ -2970,7 +2970,7 @@ function vCompare(){
     const mx=ax.map(([,f])=>Math.max(...P.map(f),1e-9));
     const tally2={};sel.forEach(p=>tally2[p.key]=0);let total=0;
     SKG.forEach(([,ms])=>ms.forEach(m=>{const vals=sel.map(p=>m.get(p));const best=m.lower?Math.min(...vals):Math.max(...vals);if(vals.filter(v=>v===best).length===1){tally2[sel[vals.indexOf(best)].key]++}total++}));
-    const key=[[PG?'Points per game':'Points',p=>PG?SPf(p).ppg:SPf(p).pts,PG?'r':'n'],[PG?'Goals per game':'Goals',p=>PG?SPf(p).gpg:SPf(p).g,PG?'r':'n'],[PG?'Assists per game':'Assists',p=>PG?SPf(p).apg:SPf(p).a,PG?'r':'n'],['Shooting %',p=>SPf(p).shp,'p'],['Takeaway : giveaway',p=>SPf(p).tkgv,'r'],['Puck time per game',p=>SPf(p).poss,'sec'],['Share of team puck time',p=>{const t=SK.reduce((a,q)=>a+SPf(q).poss,0);return t?SPf(p).poss/t*100:0},'p'],['Puck time per giveaway',p=>SPf(p).gvsec,'sec'],['Net puck battles per 5 min',p=>SPf(p).nb5,'r'],['Overall rating',p=>{const rg=roleGrade(skv(p));return rg&&rg.ov!=null?rg.ov:0},'n']];
+    const key=[[PG?'Points per game':'Points',p=>PG?SPf(p).ppg:SPf(p).pts,PG?'r':'n'],[PG?'Goals per game':'Goals',p=>PG?SPf(p).gpg:SPf(p).g,PG?'r':'n'],[PG?'Assists per game':'Assists',p=>PG?SPf(p).apg:SPf(p).a,PG?'r':'n'],['Shooting %',p=>SPf(p).shp,'p'],['Takeaway : giveaway',p=>SPf(p).tkgv,'r'],['Puck time per game',p=>SPf(p).poss,'sec'],['Share of team puck time',p=>{const t=SK.reduce((a,q)=>a+SPf(q).poss,0);return t?SPf(p).poss/t*100:0},'p'],['Giveaways per minute with the puck',p=>SPf(p).gvpm,'r',{lower:true}],['Net puck battles per 5 min',p=>SPf(p).nb5,'r'],['Overall rating',p=>{const rg=roleGrade(skv(p));return rg&&rg.ov!=null?rg.ov:0},'n']];
     const skv=p=>p.isG&&PALT[p.key]?PALT[p.key]:p,styles=sel.map(p=>({p,a:sigMain(skv(p))||archetype(skv(p))})).filter(x=>x.a);
     body=`<div class="grid">
      <section class="card s2"><div class="h"><h2>Skill shape</h2>${RL}</div>${radar(ax.map(a=>a[0]),sel.map(p=>({vals:ax.map(([,f],i)=>f(p)/mx[i]),color:p.color})))}${legend(sel.map(p=>({name:p.nick,color:p.color})))}<p class="small muted" style="margin:0">The outer ring is the best on the club in each skill.</p></section>
@@ -3132,8 +3132,8 @@ const rkey=pos=>pos==='center'?'center':pos==='defenseMen'?'defender':'wing';
 const GV_ALL=true;
 const gvRow=r=>r.position!=='goalie'&&r.skgiveaways!=null&&isActive(r)&&(GV_ALL||!(P.find(p=>p.key===r.name)||{}).isG);
 /* ---------- giveaways in context: how long he had the puck for each one ----------
-   Guys who carry the puck more give it away more. So the measure that matters is puck time per giveaway
-   ("1 every 0:48 with the puck"), compared with the crew at that position (or overall), never the raw count alone. */
+   Guys who carry the puck more give it away more. So the measure that matters is giveaways per minute with the puck
+   ("1.07 per minute with the puck"), compared with the crew at that position (or overall), never the raw count alone. */
 let _GVB=null;
 function gvBase(){const cg=chronoGames();if(_GVB&&_GVB.n===cg.length)return _GVB;const B={all:{p:0,g:0},center:{p:0,g:0},wing:{p:0,g:0},defender:{p:0,g:0}};
   cg.forEach(g=>g.rows.forEach(r=>{if(!gvRow(r))return;const p=n(r.skpossession);if(!(p>0))return;const b=POSBENCH[r.position];[B.all,B[b]].forEach(o=>{if(o){o.p+=p;o.g+=n(r.skgiveaways)}})}));
@@ -3141,18 +3141,21 @@ function gvBase(){const cg=chronoGames();if(_GVB&&_GVB.n===cg.length)return _GVB
 const gvBench=pos=>{const B=gvBase();return (pos&&B[POSBENCH[pos]||pos])||B.all};
 /* seconds of puck time per giveaway; Infinity = none given away; null = no puck time recorded */
 const gvSec=(gv,poss)=>!(poss>0)?null:gv>0?poss/gv:Infinity;
-const gvEvery=(gv,poss)=>{const s=gvSec(gv,poss);return s==null?'':s===Infinity?`none in ${fmtV('sec',poss)} with the puck`:`1 every ${fmtV('sec',s)} with the puck`};
+/* shown as giveaways per minute with the puck: 15 giveaways in 13:58 = 1.07 a minute */
+const gvPM=(gv,poss)=>poss>0?gv/(poss/60):null;
+const pmT=v=>v==null?'–':f2(v);
+const gvBenchPM=pos=>{const b=gvBench(pos);return b?60/b:null};
+const gvEvery=(gv,poss)=>{const v=gvPM(gv,poss);return v==null?'':`${pmT(v)} per minute with the puck`};
 /* 'good' / 'ok' / 'bad' against the crew at that spot; needs a minute of puck time to judge */
 function gvTone(gv,poss,pos){const s=gvSec(gv,poss),b=gvBench(pos);if(s==null||!b||poss<60)return null;return s>=b*1.15?'good':s<=b*.85?'bad':'ok'}
-const gvTxt=(gv,poss,pos,o)=>{o=o||{};const b=gvBench(pos),e=gvEvery(gv,poss);return `${f0(gv)} giveaway${gv===1?'':'s'}${e?` · ${o.noPoss?'':fmtV('sec',poss)+' with the puck · '}${e.replace(' with the puck','')}${b&&!o.noCrew?` (crew ${fmtV('sec',b)})`:''}`:''}`};
+const gvTxt=(gv,poss,pos,o)=>{o=o||{};const b=gvBenchPM(pos),e=gvEvery(gv,poss);return `${f0(gv)} giveaway${gv===1?'':'s'}${e?` · ${o.noPoss?'':fmtV('sec',poss)+' with the puck · '}${e.replace(' with the puck','')}${b&&!o.noCrew?` (crew ${pmT(b)})`:''}`:''}`};
 /* coach-voice clause for a giveaway count */
-function gvSay(gv,poss,pos,who){const t=gvTone(gv,poss,pos),b=gvBench(pos),s=gvSec(gv,poss);if(t==null)return `${gv} giveaways`;
-  const ev=s===Infinity?'none':`one every ${fmtV('sec',s)}`;
-  if(t==='good')return `${gv} giveaways, but ${who||'he'} had the puck for ${fmtV('sec',poss)}. That's ${ev}, better than our ${fmtV('sec',b)}. That's the price of driving play`;
-  if(t==='bad')return `${gv} giveaways in ${fmtV('sec',poss)} with the puck. That's ${ev}, worse than our ${fmtV('sec',b)}. That has to get cleaned up`;
-  return `${gv} giveaways in ${fmtV('sec',poss)} with the puck, ${ev}, right around our ${fmtV('sec',b)}`}
+function gvSay(gv,poss,pos,who){const t=gvTone(gv,poss,pos),b=gvBenchPM(pos),v=gvPM(gv,poss);if(t==null)return `${gv} giveaways`;
+  if(t==='good')return `${gv} giveaways, but ${who||'he'} had the puck for ${fmtV('sec',poss)}. That's ${pmT(v)} a minute with it, better than our ${pmT(b)}. That's the price of driving play`;
+  if(t==='bad')return `${gv} giveaways in ${fmtV('sec',poss)} with the puck. That's ${pmT(v)} a minute, worse than our ${pmT(b)}. That has to get cleaned up`;
+  return `${gv} giveaways in ${fmtV('sec',poss)} with the puck, ${pmT(v)} a minute, right around our ${pmT(b)}`}
 /* team giveaways and puck time over a set of games (only rows with puck time count toward the rate) */
-function teamGv(games){let gv=0,poss=0;games.forEach(g=>g.rows.forEach(r=>{if(!gvRow(r))return;const p=n(r.skpossession);if(p>0){poss+=p;gv+=n(r.skgiveaways)}}));return {gv,poss,tone:gvTone(gv,poss),sec:gvSec(gv,poss)}}
+function teamGv(games){let gv=0,poss=0;games.forEach(g=>g.rows.forEach(r=>{if(!gvRow(r))return;const p=n(r.skpossession);if(p>0){poss+=p;gv+=n(r.skgiveaways)}}));return {gv,poss,tone:gvTone(gv,poss),sec:gvSec(gv,poss),pm:gvPM(gv,poss)}}
 function puckCare(games){let gv=0,tk=0,c=0;games.forEach(g=>{let ok=false;g.rows.forEach(r=>{if(gvRow(r)){gv+=n(r.skgiveaways);tk+=n(r.sktakeaways);ok=true}});if(ok)c++});return {gv,tk,games:c,gvPg:gv/Math.max(1,c),tkPg:tk/Math.max(1,c),ratio:gv?tk/gv:0}}
 const isActive=r=>{const t=r.toiseconds;if(t!=null&&t!==''&&n(t)>0&&n(t)<300)return false;return ['skgoals','skassists','skshots','sktakeaways','skgiveaways','skbs','skhits'].some(k=>n(r[k])>0)||n(t)>=300};
 const letter=s=>s>=90?'A':s>=80?'B':s>=70?'C':s>=60?'D':'F';
@@ -3231,7 +3234,7 @@ const TR={
  TK:{adj:'Thieving',noun:'Puck Thief',e:'🦝',lab:'takeaways a game',v:x=>x.tk,weak:'Not winning pucks back'},
  INT:{adj:'Lane-Reading',noun:'Interceptor',e:'🕸️',lab:'interceptions a game',v:x=>x.int,weak:'Not reading passing lanes'},
  BLK:{adj:'Shot-Eating',noun:'Shot Blocker',e:'🧱',lab:'blocks a game',v:x=>x.blk,weak:'Not getting in lanes'},
- GV:{adj:'Mistake-Free',noun:'Puck Protector',e:'🔒',lab:'with the puck per giveaway',v:x=>x.gvs,u:'t',weak:'Coughs it up a lot for how much he has it'},
+ GV:{adj:'Mistake-Free',noun:'Puck Protector',e:'🔒',lab:'giveaways per minute with the puck',v:x=>x.gvs?60/x.gvs:0,u:'pm',weak:'Coughs it up a lot for how much he has it'},
  PD:{adj:'Slippery',noun:'Penalty Drawer',e:'🐍',lab:'penalties drawn a game',v:x=>x.pd,weak:''},
  PIM:{adj:'Hot-Headed',noun:'Agitator',e:'😤',lab:'penalty minutes a game',v:x=>x.pim,weak:''},
  /* goalies */
@@ -3302,7 +3305,7 @@ function sigAll(){const cg=chronoGames();if(_SIG&&_SIG.n===cg.length)return _SIG
   ents.forEach(e=>{if(e.prevC){const c=e.prevC.find(c=>!owner[c.name]||owner[c.name]===e.k)||e.prevC[0];if(c.name!==e.sig.name)e.was=c.name}});
   const m={};ents.forEach(e=>{(m[e.k]=m[e.k]||[]).push(e)});_SIG={n:cg.length,m};return m}
 window.SIGDBG=(()=>{const all=[];for(const k in LOG)(LOG[k].sk||[]).forEach(x=>all.push(x.r));const z={};['skdekes','skpenaltiesdrawn','skpim','skinterceptions','skpossession','skbs','skpasses'].forEach(f=>z[f]=all.filter(r=>n(r[f])>0).length+'/'+all.length);const m=sigAll(),o=[JSON.stringify(z)];for(const k in m)m[k].forEach(x=>o.push(k.slice(10)+' '+x.pos+' '+x.sig.name+' | '+Object.entries(x.I).map(([a,v])=>a+':'+v.toFixed(2)).join(' ')));return o.join('\n')});
-function sigFmt(k,x){const T=TR[k],v=T.v(x.raw);return T.u==='%'?`${Math.round(v)}% ${T.lab}`:T.u==='t'?`${fmtV('sec',v)} ${T.lab}`:`${f1(v)} ${T.lab}`}
+function sigFmt(k,x){const T=TR[k],v=T.v(x.raw);return T.u==='pm'?`${pmT(v)} ${T.lab}`:T.u==='%'?`${Math.round(v)}% ${T.lab}`:T.u==='t'?`${fmtV('sec',v)} ${T.lab}`:`${f1(v)} ${T.lab}`}
 function sigText(x){const ks=x.sig.keys,I=x.I,lead=ks.map(k=>TR[k].noun.toLowerCase());
   const weakK=Object.keys(I).filter(k=>TR[k].weak&&I[k]<=.75).sort((a,b)=>I[a]-I[b])[0];
   return {t:`Leads with ${ks.slice(0,-1).map(k=>sigWord(k)).join(', ')}${ks.length>1?' and ':''}${sigWord(ks[ks.length-1])}.${weakK?` Weak spot: ${TR[weakK].weak.toLowerCase()}.`:''}`,weakK}}
@@ -3516,7 +3519,7 @@ const SCOPE_LBL={l5:'Last 5 games',l10:'Last 10 games',career:'Career'};
 let SCACHE={};
 const NUMF=['skpossession','skgoals','skassists','skshots','skshotattempts','skplusmin','skppg','skshg','skgwg','skpasses','skpassattempts','sksaucerpasses','skhits','skbs','sktakeaways','skgiveaways','skinterceptions','skdeflections','skpim','skpenaltiesdrawn','skpossession','skfow','skfol','glsaves','glshots','glga','glbrksaves','glbrkshots','gldsaves','glpensaves','glpenshots','glpokechecks'];
 const SYNDEP={skpoints:['skgoals','skassists'],skshotpct:['skgoals','skshots'],skshotonnetpct:['skshots','skshotattempts'],skpasspct:['skpasses','skpassattempts'],skfop:['skfow','skfol'],skfo:['skfow','skfol'],skhattricks:['skgoals'],glso:['glga','glshots'],glgaa:['glga'],glwinpct:[],glwins:[],gllosses:[],glotl:[],glgp:[],skgp:[]};
-const DEPF={'Points per game':['skgoals','skassists'],'Goals per game':['skgoals'],'Assists per game':['skassists'],'Shots per game':['skshots'],'Hits per game':['skhits'],'Blocks per game':['skbs'],'Takeaways per game':['sktakeaways'],'Giveaways per game':['skgiveaways'],'Takeaway : giveaway':['sktakeaways','skgiveaways'],'Puck time per game':['skpossession'],'Share of team puck time':['skpossession'],'Puck time per giveaway':['skpossession','skgiveaways'],'Net puck battles per 5 min (takeaways minus giveaways)':['skpossession','sktakeaways','skgiveaways'],'Save %':['glsaves','glshots'],'Breakaway save %':['glbrksaves','glbrkshots'],'PIM per game':['skpim']};
+const DEPF={'Points per game':['skgoals','skassists'],'Goals per game':['skgoals'],'Assists per game':['skassists'],'Shots per game':['skshots'],'Hits per game':['skhits'],'Blocks per game':['skbs'],'Takeaways per game':['sktakeaways'],'Giveaways per game':['skgiveaways'],'Takeaway : giveaway':['sktakeaways','skgiveaways'],'Puck time per game':['skpossession'],'Share of team puck time':['skpossession'],'Giveaways per minute with the puck':['skpossession','skgiveaways'],'Net puck battles per 5 min (takeaways minus giveaways)':['skpossession','sktakeaways','skgiveaways'],'Save %':['glsaves','glshots'],'Breakaway save %':['glbrksaves','glbrkshots'],'PIM per game':['skpim']};
 /* position view (Players tab only): stats rebuilt from tracked games played at one position */
 function posSel(p){return S.tab==='players'&&p&&!p.isG&&S.pos&&S.pos[p.key]||null}
 function scopedP(p,full){
@@ -3656,7 +3659,7 @@ function staffUpdates(){
   /* defense */
   const PCs=puckCare(s.games),PCt=puckCare(chronoGames()),gv=PCs.gv,tk=PCs.tk;
   if(gv||tk){const TG=teamGv(s.games),B=gvBench();
-    add('def',`Puck care: ${TG.sec!=null?gvEvery(TG.gv,TG.poss).replace(/^1/,'1 giveaway'):`${tk} takeaways to ${gv} giveaways`}`,`${TG.tone==='good'?`${gv} giveaways sounds like a lot, but we had the puck for ${fmtV('sec',TG.poss)}. One every ${fmtV('sec',TG.sec)} is better than our normal ${fmtV('sec',B)}, so that's just the cost of having it.`:TG.tone==='bad'?`One giveaway every ${fmtV('sec',TG.sec)} with the puck, and our normal is ${fmtV('sec',B)}. That comes down to puck management.`:TG.sec!=null?`One giveaway every ${fmtV('sec',TG.sec)} with the puck, right around our normal ${fmtV('sec',B)}.`:''} ${tk} takeaways to ${gv} giveaways on the night.`)}
+    add('def',`Puck care: ${TG.pm!=null?`${pmT(TG.pm)} giveaways per minute with the puck`:`${tk} takeaways to ${gv} giveaways`}`,`${TG.tone==='good'?`${gv} giveaways sounds like a lot, but we had the puck for ${fmtV('sec',TG.poss)}. ${pmT(TG.pm)} a minute with it is better than our normal ${pmT(60/B)}, so that's just the cost of having it.`:TG.tone==='bad'?`${pmT(TG.pm)} giveaways per minute with the puck, and our normal is ${pmT(60/B)}. That comes down to puck management.`:TG.sec!=null?`${pmT(TG.pm)} giveaways per minute with the puck, right around our normal ${pmT(60/B)}.`:''} ${tk} takeaways to ${gv} giveaways on the night.`)}
   /* goalie */
   const gk=GK[0];if(gk){const gr=NR[gk.key].filter(r=>r.position==='goalie'&&n(r.glshots)>0);
     if(gr.length){const sh=gr.reduce((a,r)=>a+n(r.glshots),0),sv=gr.reduce((a,r)=>a+n(r.glsaves),0),sp=sv/sh*100;
@@ -3715,7 +3718,7 @@ function playerStaff(p){
   const cmp=(v,b)=>b?` (3v3 ${p.bench} average ${f1(b)})`:'';
   out.push({k:'off',title:`${g} G, ${a} A in his last ${c} games`,body:`That is ${f1(g/c)} goals and ${f1(a/c)} assists a game${cmp(0,0)}. League 3v3 ${p.bench} pace is ${bg?f1(bg):'n/a'} goals and ${ba?f1(ba):'n/a'} assists. ${sh?f1(g/sh*100)+'% shooting on '+sh+' shots.':''}`});
   {const po=sum('skpossession'),bp=gvBench(p.bench==='defender'?'defenseMen':p.bench==='wing'?'leftWing':'center'),tn=gvTone(gv,po,p.bench==='defender'?'defenseMen':p.bench==='wing'?'leftWing':'center');
-   out.push({k:'def',title:po>0?`${gvEvery(gv,po).replace(/^1/,'1 giveaway')}`:`${tk} takeaways to ${gv} giveaways`,body:`${po>0?`${gv} giveaways in ${fmtV('sec',po)} with the puck over his last ${c} games, against a crew normal of 1 every ${fmtV('sec',bp)} at his spot. ${tn==='bad'?'That is what we have to clean up.':tn==='good'?'He carries it a lot and still takes care of it.':'About where he should be for how much he has it.'} `:''}${tk} takeaways, ${f1(tk/c)} a game against a 3v3 ${p.bench} average of ${btk?f1(btk):'n/a'}.`})}
+   out.push({k:'def',title:po>0?`${pmT(gvPM(gv,po))} giveaways per minute with the puck`:`${tk} takeaways to ${gv} giveaways`,body:`${po>0?`${gv} giveaways in ${fmtV('sec',po)} with the puck over his last ${c} games, ${pmT(gvPM(gv,po))} a minute against a crew normal of ${pmT(60/bp)} at his spot. ${tn==='bad'?'That is what we have to clean up.':tn==='good'?'He carries it a lot and still takes care of it.':'About where he should be for how much he has it.'} `:''}${tk} takeaways, ${f1(tk/c)} a game against a 3v3 ${p.bench} average of ${btk?f1(btk):'n/a'}.`})}
   return out;
 }
 function playerStaffCard(p){
@@ -3784,7 +3787,7 @@ function overallCalc(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position))})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
-const GRADING_VERSION='v59';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v60';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 /* three stars per night, as the coach's report picks them (one per player, nudged by who decided the games): Home uses the same list */
 const _RST={};
@@ -3828,7 +3831,7 @@ function buildReport(night){
   /* the whole night for a two-way player: his net and his skating, biggest part first */
   const both=(o,gk,sk,gFirst)=>{const a=[gk,sk].filter(Boolean);if(!gFirst)a.reverse();return a.join(', and ')};
   const creditTxt=credit?(()=>{const o=credit.o,two=o.gW&&o.sW;return both(o,o.gW?`${dv(o.wsv,o.gW)} saves on ${dv(o.wsh,o.gW)} shots a win in net`:'',o.sW?`${dv(o.wp,o.sW)} points a win${two?' skating':''}`:'',o.gcr>o.wp)})():'';
-  const blameTxt=blame?(()=>{const o=blame.o,two=o.gL&&o.sL;return both(o,o.gL?`${dv(o.lga,o.gL)} goals against on ${dv(o.lsh,o.gL)} shots a loss in net`:'',o.sL?`${dv(o.lgv,o.sL)} giveaways a loss${two?' skating':''}${o.lpo>0?` (1 every ${fmtV('sec',o.lpo/Math.max(1,o.lgv))} with the puck)`:''}`:'',o.gbl>o.lgv*.25)})():'';
+  const blameTxt=blame?(()=>{const o=blame.o,two=o.gL&&o.sL;return both(o,o.gL?`${dv(o.lga,o.gL)} goals against on ${dv(o.lsh,o.gL)} shots a loss in net`:'',o.sL?`${dv(o.lgv,o.sL)} giveaways a loss${two?' skating':''}${o.lpo>0?` (${pmT(gvPM(o.lgv,o.lpo))} per minute with the puck)`:''}`:'',o.gbl>o.lgv*.25)})():'';
   const short=p=>p.nick.split(' ')[0];
   const PCn=puckCare(s.games),tkAll=PCn.tk,gvAll=PCn.gv;
   const win=T.w>T.l+T.o,split=T.w===T.l+T.o;
@@ -3843,7 +3846,7 @@ function buildReport(night){
   const l1=win?pick([`Pretty happy with the group. We went ${rec} on ${dow} and I liked how we competed.`,`Good night for us. ${rec} on ${dow}, and the guys stuck with the plan.`,`We went ${rec} on ${dow}. Credit to the guys, they played the right way.`],h):split?pick([`We split ${word} on ${dow}. There was some good and some things to clean up, and we'll look at the video.`,`${rec} on ${dow}. A mixed night, so we'll take the good and work on the rest.`],h):pick([`Not the result we wanted on ${dow}, ${rec}. We have to be better, and that starts with me.`,`Tough night, ${rec} on ${dow}. We didn't play to our identity and that's on all of us.`],h);
   const l1b=credit?pick([` ${short(credit.p)} was the reason we won: ${creditTxt}.`,` ${short(credit.p)} drove the ${nWin>1?'wins':'win'} with ${creditTxt}.`],h+1):'';
   const tp='';
-  const TGn=teamGv(s.games);const prob=TGn.tone==='good'&&gvAll>tkAll?` We gave it away ${f1(gvAll/N)} times a game, but we had the puck a lot: one every ${fmtV('sec',TGn.sec)}, better than our normal. I'll take that.`:TGn.tone!=='bad'&&TGn.tone!=null&&gvAll>tkAll?` ${f1(gvAll/N)} giveaways to ${f1(tkAll/N)} takeaways a game, one giveaway every ${fmtV('sec',TGn.sec)} with the puck. That's about normal for us, but we can win more pucks back.`:(gvAll>tkAll||TGn.tone==='bad')?pick([` Puck management has to be better: ${f1(gvAll/N)} giveaways to ${f1(tkAll/N)} takeaways a game. That's what we'll work on.`,` We gave it away ${f1(gvAll/N)} times a game and took it ${f1(tkAll/N)}. Simple plays, we have to take care of the puck.`],h+3):` I liked our puck management, ${f1(tkAll/N)} takeaways to ${f1(gvAll/N)} giveaways a game. We kept it simple and made good decisions.`;
+  const TGn=teamGv(s.games);const prob=TGn.tone==='good'&&gvAll>tkAll?` We gave it away ${f1(gvAll/N)} times a game, but we had the puck a lot: ${pmT(TGn.pm)} a minute with it, better than our normal. I'll take that.`:TGn.tone!=='bad'&&TGn.tone!=null&&gvAll>tkAll?` ${f1(gvAll/N)} giveaways to ${f1(tkAll/N)} takeaways a game, ${pmT(TGn.pm)} giveaways per minute with the puck. That's about normal for us, but we can win more pucks back.`:(gvAll>tkAll||TGn.tone==='bad')?pick([` Puck management has to be better: ${f1(gvAll/N)} giveaways to ${f1(tkAll/N)} takeaways a game. That's what we'll work on.`,` We gave it away ${f1(gvAll/N)} times a game and took it ${f1(tkAll/N)}. Simple plays, we have to take care of the puck.`],h+3):` I liked our puck management, ${f1(tkAll/N)} takeaways to ${f1(gvAll/N)} giveaways a game. We kept it simple and made good decisions.`;
   /* straight talk: harsher when the night was bad, and he names the worst performer */
   const avg=gl.length?gl.reduce((t,x)=>t+x.sc,0)/gl.length:78,lossN=T.l+T.o,blow=s.games.filter(g=>!g.res.w&&g.th-g.us>=4).length;
   const tier=win&&avg>=80?'great':win?'good':split?'mixed':(avg<72||blow>=2||lossN-T.w>=3)?'bad':'poor';
@@ -3937,8 +3940,8 @@ function buildReport(night){
     if(ints>=gp*3)C.push({k:'int',t:1,w:1.6+ints/10,s:`${f1(ints/gp)} interceptions a game. He read the passing lanes well`});
     const poT=T('skpossession'),xb=extraBench(role);
     if(poT>0&&xb.pos>0&&gp>=2){const pg=poT/gp,mm=v=>Math.floor(Math.round(v)/60)+':'+String(Math.round(v)%60).padStart(2,'0'),g5=gv/(poT/300);
-      if(pg>=xb.pos*1.2&&exp&&gv<=exp)C.push({k:'puck',t:1,w:2.3,s:`Carried the puck ${mm(pg)} a game (${Math.round(pg/xb.pos*100)}% of a typical ${role==='defenseMen'?'defenseman':'forward'}) and ${g5>0?`gave it away only once every ${fmtV('sec',300/g5)} with it`:'never gave it away'}. That's a lot of puck for few mistakes`});
-      else if(pg>=xb.pos*1.2&&exp&&gv>exp*1.2)C.push({k:'puck',t:-1,w:2.5,s:`Had the puck ${mm(pg)} a game but gave it away once every ${fmtV('sec',300/Math.max(.01,g5))} with it. When it's on his stick that much, we need smarter decisions: simple plays under pressure`});
+      if(pg>=xb.pos*1.2&&exp&&gv<=exp)C.push({k:'puck',t:1,w:2.3,s:`Carried the puck ${mm(pg)} a game (${Math.round(pg/xb.pos*100)}% of a typical ${role==='defenseMen'?'defenseman':'forward'}) and ${g5>0?`gave it away only ${pmT(g5/5)} times per minute with it`:'never gave it away'}. That's a lot of puck for few mistakes`});
+      else if(pg>=xb.pos*1.2&&exp&&gv>exp*1.2)C.push({k:'puck',t:-1,w:2.5,s:`Had the puck ${mm(pg)} a game but gave it away ${pmT(g5/5)} times per minute with it. When it's on his stick that much, we need smarter decisions: simple plays under pressure`});
       else if(pg<=xb.pos*.7&&gp>=3)C.push({k:'puck',t:-1,w:1.6,s:`Only ${mm(pg)} of puck time a game. We want him calling for it and getting involved with the puck`})}
     if(pd>=2)C.push({k:'draw',t:1,w:1.5+pd/2,s:`Drew ${pd} penalties. Kept his feet moving and forced them to take it`});
     if(ppg>=1)C.push({k:'ppg',t:1,w:2.4,s:`${ppg} power-play goal${ppg===1?'':'s'}. He made them pay`});
@@ -3947,11 +3950,11 @@ function buildReport(night){
     let nx;
     if(volumeBad&&!(exp&&gv>exp*1.2))nx=`cut the outside shots and build high-quality looks: ${G_}/${sh} (${Math.round(spc*100)}%) on ${f1(sh/gp)} shots a game, so make the extra pass to the slot`;
     else if(finBad&&!(exp&&gv>exp*1.2))nx=`get to the dirty areas and finish: ${G_}/${sh} on the shots (${Math.round(spc*100)}%), look for the second rebound`;
-    else if(exp&&gv>exp*1.2)nx=poT>0&&gv&&gvBench(role)?`1 giveaway per ${fmtV('sec',gvBench(role))}+ with the puck, our normal at his spot (had 1 every ${fmtV('sec',poT/gv)})`:`keep giveaways near ${f1(exp/gp)} a game, which is par for this pace (had ${f1(perG)})`;
+    else if(exp&&gv>exp*1.2)nx=poT>0&&gv&&gvBench(role)?`under ${pmT(gvBenchPM(role))} giveaways per minute with the puck, our normal at his spot (had ${pmT(gvPM(gv,poT))})`:`keep giveaways near ${f1(exp/gp)} a game, which is par for this pace (had ${f1(perG)})`;
     else if(G_===0&&pts(top)===0)nx=`get a puck to the slot: ${Math.max(3,Math.round(sh/gp)+2)}+ shots a game`;
     else if(sh<=gp&&!defn)nx=`3+ shots a game, you had ${f1(sh/gp)}`;
     else if(tk<=gp&&tk<gv)nx=`2+ takeaways a game, stick on the passing lane (had ${f1(tk/gp)})`;
-    else nx=`bring that same ${pts(top)}-point game, and ${poT>0&&gvBench(role)?`keep it to 1 giveaway per ${fmtV('sec',gvBench(role))}+ with the puck`:`keep it to ${Math.max(1,Math.ceil(perG))} giveaways a game`}`;
+    else nx=`bring that same ${pts(top)}-point game, and ${poT>0&&gvBench(role)?`keep it under ${pmT(gvBenchPM(role))} giveaways per minute with the puck`:`keep it to ${Math.max(1,Math.ceil(perG))} giveaways a game`}`;
     const stat=`Per game: ${f1((G_+A_)/gp)} points (${f1(G_/gp)} goals, ${f1(A_/gp)} assists) · ${f1(sh/gp)} shots · ${f1(tk/gp)} takeaways · ${f1(gv/gp)} giveaways · ${gp} game${gp===1?'':'s'}`;
     return {stat,bul,next:nx,pts:G_+A_,gs:G_,as:A_,gp};
   }
