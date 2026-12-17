@@ -3207,21 +3207,21 @@ const TR={
  PD:{adj:'Slippery',noun:'Penalty Drawer',e:'🐍',lab:'penalties drawn a game',v:x=>x.pd,weak:''},
  PIM:{adj:'Hot-Headed',noun:'Agitator',e:'😤',lab:'penalty minutes a game',v:x=>x.pim,weak:''},
  /* goalies */
- SV:{adj:'Stonewalling',noun:'Brick Wall',e:'🧱',lab:'saves',v:x=>x.sv,u:'%',weak:'Sieve alert: save % below the average 3v3 goalie'},
- VOL:{adj:'Peppered',noun:'Pepper Magnet',e:'🌶️',lab:'shots faced a game',v:x=>x.vol,weak:''},
- DES:{adj:'Leather-Flashing',noun:'Robber',e:'🧤',lab:'desperation saves a game',v:x=>x.des,weak:'Rarely flashes the leather'},
- BRK:{adj:'Ice-Veined',noun:'Breakaway Thief',e:'🥶',lab:'breakaway saves',v:x=>x.brk,u:'%',weak:'Gets deked out on breakaways'},
- PEN:{adj:'Shootout-Proof',noun:'Penalty-Shot Robber',e:'🎯',lab:'penalty shots stopped',v:x=>x.pen,u:'%',weak:'Beaten on penalty shots'},
- POKE:{adj:'Stick-Happy',noun:'Poke-Check Bandit',e:'🦝',lab:'poke checks a game',v:x=>x.poke,weak:''},
- SOP:{adj:'Door-Slamming',noun:'Door Slammer',e:'🚪',lab:'scoreless periods a game',v:x=>x.sop,weak:'Rarely slams the door on a period'},
- WIN:{adj:'Win-Stealing',noun:'Clutch Tender',e:'🏆',lab:'win rate',v:x=>x.win,u:'%',weak:'Losing more than winning in net'},
- GAA:{adj:'Muffin-Proof',noun:'Net Miser',e:'🧁',lab:'goals against a game',v:x=>x.gaa,weak:'Letting the muffins in',low:1}};
+ SV:{adj:'Rock-Solid',noun:'Brick Wall',e:'🧱',lab:'saves',v:x=>x.sv,u:'%',weak:'Sieve alert: save % below the average 3v3 goalie'},
+ VOL:{adj:'Peppered',noun:'Shot Sponge',e:'🌶️',lab:'shots faced a game',v:x=>x.vol,weak:''},
+ DES:{adj:'Acrobatic',noun:'Robber',e:'🧤',lab:'desperation saves a game',v:x=>x.des,weak:'Rarely flashes the leather'},
+ BRK:{adj:'Ice-Cold',noun:'Breakaway Thief',e:'🥶',lab:'breakaway saves',v:x=>x.brk,u:'%',weak:'Gets deked out on breakaways'},
+ PEN:{adj:'Unflappable',noun:'Shootout Specialist',e:'🎯',lab:'penalty shots stopped',v:x=>x.pen,u:'%',weak:'Beaten on penalty shots'},
+ POKE:{adj:'Pesky',noun:'Poke-Check Bandit',e:'🦝',lab:'poke checks a game',v:x=>x.poke,weak:''},
+ SOP:{adj:'Shutdown',noun:'Door Slammer',e:'🚪',lab:'scoreless periods a game',v:x=>x.sop,weak:'Rarely slams the door on a period'},
+ WIN:{adj:'Clutch',noun:'Game Stealer',e:'🏆',lab:'win rate',v:x=>x.win,u:'%',weak:'Losing more than winning in net'},
+ GAA:{adj:'Stingy',noun:'Net Miser',e:'🧁',lab:'goals against a game',v:x=>x.gaa,weak:'Letting the muffins in',low:1}};
 /* pairs that mean something together get their own name */
 const COMBO={'G+HIT':['Power Forward','💪'],'G+DEKE':['Highlight Reel','🎬'],'G+A':['Dual Threat','⚔️'],'G+POSS':['One-Man Show','🎭'],'G+SP':['Pure Finisher','🎯'],'G+TK':['Turnover Punisher','🦈'],'G+SH':['Shoot-First Gunner','🔫'],
  'A+POSS':['Quarterback','🏈'],'A+PASS':['Setup Man','🎁'],'A+DEKE':['Magician','🎩'],'A+INT':['Transition Engine','🚂'],'PASS+GV':['Metronome','⏱️'],'PASS+INT':['Outlet King','📤'],
  'TK+INT':['Ball Hawk','🦅'],'TK+HIT':['Forechecker','🐺'],'HIT+BLK':['Brick Wall','🧱'],'BLK+INT':["Goalie's Best Friend",'🛡️'],'HIT+PIM':['Enforcer','🥊'],'DEKE+POSS':['Dangler','🪄'],
  'HIT+DEKE':['Wrecking Ball','🏗️'],
- 'SV+VOL':['Shooting Gallery Survivor','🎪'],'DES+VOL':['Highlight Factory','🎬'],'BRK+DES':['Grand Larcenist','🦹'],'SV+WIN':['Franchise Tender','👑'],'SOP+GAA':['Shutout Hunter','🔒'],'POKE+BRK':['Breakaway Bandit','🥷'],'VOL+WIN':['Battle-Tested Tender','🎖️'],'SV+GAA':['Bank Vault','🏦'],'DES+SV':['Leather Factory','🧤'],'BRK+PEN':['One-on-One Robber','🎯'],'WIN+GAA':['Puck Pickpocket','👛'],'DES+WIN':['Scramble King','🌪️'],'POSS+GV':['Puck Vault','🏦'],'HIT+SH':['Crash-and-Bang Shooter','🚧'],'SH+POSS':['Shot Generator','⚙️'],'TK+GV':['Clean-Up Man','🧹'],'PD+DEKE':['Escape Artist','🪢']};
+ 'SV+VOL':['Shooting Gallery Survivor','🎪'],'DES+VOL':['Highlight Factory','🎬'],'BRK+DES':['Grand Larcenist','🦹'],'SV+WIN':['Franchise Tender','👑'],'SOP+GAA':['Shutout Hunter','🔒'],'POKE+BRK':['Breakaway Bandit','🥷'],'VOL+WIN':['Battle-Tested Tender','🎖️'],'SV+GAA':['Bank Vault','🏦'],'DES+SV':['Leather Factory','🧤'],'BRK+PEN':['One-on-One Robber','🎯'],'WIN+GAA':['Puck Pickpocket','👛'],'SOP+WIN':['The Closer','🔐'],'SV+SOP':['Shutout Hunter','🔒'],'VOL+SOP':['Peppered and Unbothered','😎'],'DES+WIN':['Scramble King','🌪️'],'POSS+GV':['Puck Vault','🏦'],'HIT+SH':['Crash-and-Bang Shooter','🚧'],'SH+POSS':['Shot Generator','⚙️'],'TK+GV':['Clean-Up Man','🧹'],'PD+DEKE':['Escape Artist','🪢']};
 const DNAME={Scorer:'Rover',Playmaker:'Puck-Moving D','Shot Blocker':'Stay-at-Home D',Hitter:'Physical D','Puck Carrier':'Rushing D',Distributor:'Breakout D'};
 function sigIdx(rs,bench,CB){CB=CB||{};const gp=rs.length,sum=k=>rs.reduce((a,x)=>a+n(x.r[k]),0),pg=k=>sum(k)/gp,B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles||{})[bench]||{};
   const sh=sum('skshots'),pa=sum('skpassattempts');
@@ -3240,7 +3240,7 @@ function sigIdxG(rs,CB){CB=CB||{};const gp=rs.length,sum=k=>rs.reduce((a,x)=>a+n
   (CB.off||[]).forEach(k=>delete I[k]);return {I,raw}}
 const SIGW={SV:1.3,GAA:1.1,WIN:1,VOL:.9,DES:1,BRK:.9,PEN:.5,POKE:.7,SOP:.9,G:1.25,A:1.2,SP:.9,SH:.9,HIT:1,TK:1,INT:.9,BLK:.9,GV:.9,POSS:.9,PASS:.8,DEKE:.8,PD:.5,PIM:.5};
 /* every name this mix could carry, best fit first */
-function sigCands(I,D){const sc=k=>(I[k]-1)*SIGW[k],rk=Object.keys(I).filter(k=>!['PIM','PD'].includes(k)).sort((a,b)=>sc(b)-sc(a)),top=rk.slice(0,4),out=[];
+function sigCands(I,D){if('SV' in I)return sigCandsG(I);const sc=k=>(I[k]-1)*SIGW[k],rk=Object.keys(I).filter(k=>!['PIM','PD'].includes(k)).sort((a,b)=>sc(b)-sc(a)),top=rk.slice(0,4),out=[];
   const spice=['PIM','PD'].filter(k=>I[k]>=1.6).sort((a,b)=>I[b]-I[a])[0];
   const nn=k=>D&&DNAME[TR[k].noun]?DNAME[TR[k].noun]:TR[k].noun,cmb=(a,b)=>COMBO[a+'+'+b]||COMBO[b+'+'+a];
   for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){const c=cmb(top[i],top[j]);if(c&&I[top[j]]>=1.05){const third=top.find(k=>k!==top[i]&&k!==top[j]&&I[k]>=1.1);
@@ -3249,6 +3249,11 @@ function sigCands(I,D){const sc=k=>(I[k]-1)*SIGW[k],rk=Object.keys(I).filter(k=>
   if(I.HIT>=1.5&&I.PIM>=1.5)out.unshift({name:`${TR[top[0]==='HIT'?top[1]:top[0]].adj} Enforcer${D?' D':''}`,e:'🥊',keys:['HIT','PIM',top[0]==='HIT'?top[1]:top[0]]});
   for(let i=0;i<top.length;i++)for(let j=0;j<top.length;j++)if(i!==j)out.push({name:`${TR[top[j]].adj} ${nn(top[i])}`,e:TR[top[i]].e,keys:[top[i],top[j]]});
   if(I[rk[0]]<1.08)out.unshift({name:'SV' in I?'Steady Tender':D?'Steady Two-Way D':'Swiss Army Knife',e:'🧩',keys:rk.slice(0,2)});
+  return out}
+function sigCandsG(I){const sc=k=>(I[k]-1)*SIGW[k],rk=Object.keys(I).sort((a,b)=>sc(b)-sc(a)),top=rk.slice(0,4),out=[],cmb=(a,b)=>COMBO[a+'+'+b]||COMBO[b+'+'+a];
+  if(I[rk[0]]<1.08)out.push({name:'Steady Tender',e:'🧩',keys:rk.slice(0,2)});
+  for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){const c=cmb(top[i],top[j]);if(c&&I[top[j]]>=1.05)out.push({name:c[0],e:c[1],keys:[top[i],top[j]]})}
+  for(let i=0;i<top.length;i++)for(let j=0;j<top.length;j++)if(i!==j)out.push({name:`${TR[top[j]].adj} ${TR[top[i]].noun}`,e:TR[top[i]].e,keys:[top[i],top[j]]});
   return out}
 let _SIG=null;
 function sigAll(){const cg=chronoGames();if(_SIG&&_SIG.n===cg.length)return _SIG.m;
