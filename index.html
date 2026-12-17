@@ -315,7 +315,7 @@ a{color:inherit}
 .dstrip{display:flex;gap:6px}.dstrip span{flex:1;min-width:0;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px;position:relative}.dstrip .w{background:rgba(63,160,90,.35);color:#9be39b}.dstrip .l{background:rgba(236,68,61,.3);color:#ff9a94}.dstrip .o{background:rgba(232,190,70,.3);color:#f0d27a}.dstrip .e{background:rgba(255,255,255,.1);height:8px;align-self:center}.dstrip .k{outline:2px solid var(--cream)}.dstrip .k small{position:absolute;top:-9px;right:-3px;font-size:11px}
 .bx .grade,.star .grade{width:30px;height:30px;min-width:30px;font-size:14px;border-radius:9px}.gse{margin:6px 0 6px}.gsts{margin:0 0 12px;display:flex;flex-direction:column;gap:8px;width:100%}.gsts .gst{width:100%;box-sizing:border-box;margin:0}.gst .sh{display:flex;align-items:center;gap:9px;margin-bottom:7px}.gst{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(14,20,36,.32);border:1px solid rgba(234,230,202,.14)}.gst .sw{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.gst .small{margin:0;flex:1}.gst.s1{border-color:rgba(242,193,78,.7);background:linear-gradient(90deg,rgba(242,193,78,.22),rgba(14,20,36,.32) 70%)}.gst.s2{border-color:rgba(207,214,228,.5)}.gst.s3{border-color:rgba(205,138,82,.55)}
 .gsn{width:26px;height:26px;min-width:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#1a2338;flex:none}.gsn.s1,.gst.s1 .gsn{background:#f2c14e}.gsn.s2,.gst.s2 .gsn{background:#cfd6e4}.gsn.s3,.gst.s3 .gsn{background:#cd8a52}
-.bx{padding:8px 0;border-top:1px solid var(--line)}.bxh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.bxh .small{flex:1}.gsc{display:inline-flex;align-items:center;gap:6px}.hcs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.hcs.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.hcs.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.hc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;border-radius:10px;background:rgba(14,20,36,.22);min-width:0}.hc b{font-size:18px;line-height:1.15;font-weight:700;color:var(--cream)}.hc span{font-size:8px;letter-spacing:.01em;text-transform:uppercase;color:rgba(234,230,202,.6);white-space:nowrap}
+.bx{padding:8px 0;border-top:1px solid var(--line)}.bxh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.bxh .small{flex:1}.gsc{display:inline-flex;align-items:center;gap:6px}.hcs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.hcs.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.hcs.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.hc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;border-radius:10px;background:rgba(14,20,36,.22);min-width:0}.hc b{font-size:18px;line-height:1.15;font-weight:700;color:var(--cream)}.hc span{font-size:8px;letter-spacing:.01em;text-transform:uppercase;color:rgba(234,230,202,.6);white-space:normal;text-align:center;line-height:1.15;overflow-wrap:anywhere;max-width:100%}
 .hc.g1 b{color:#86e6a0}.hc.g2{background:rgba(52,200,96,.26)}.hc.g2 b{color:#8ff5ac}.hc.r1 b{color:#ff9d96}.hc.r2{background:rgba(236,68,61,.30)}.hc.r2 b{color:#ffb3ad}
 .stylerow{display:grid;gap:6px}.stylec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;background:rgba(14,20,36,.25)}.stylec b{min-width:56px}
 .smgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px}.zcol{min-width:0}.zhd{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
@@ -1249,7 +1249,7 @@ function playerLines(g){
       badge=o?`<span class="gsc"><span class="grade ${gcls(o.grade)}">${o.grade}</span></span>`:'';
     let cells,sec='';
     if(goalie){const t=glTone(p);cells=stT('Saves',`${nz(p.glsaves)}/${nz(p.glshots)}`,t)+stT('Save %',n(p.glshots)?f1(n(p.glsaves)/n(p.glshots)*100)+'%':'–',t)+stT('Goals against',nz(p.glga),t)}
-    else{const t=skTones(p);cells=stT('Goals',nz(p.skgoals),t.g)+stT('Assists',nz(p.skassists),t.a)+stT('Shots',nz(p.skshots),t.sh)+stT('Shooting %',n(p.skshots)?Math.round(n(p.skgoals)/n(p.skshots)*100)+'%':'–',t.shp)+stT('Hits',nz(p.skhits),t.hit)+stT('Takeaways',nz(p.sktakeaways),t.tk)+stT('Giveaways',nz(p.skgiveaways),t.gv)+(n(p.skpossession)>0?stT('Giveaways per min with puck',pmT(gvPM(n(p.skgiveaways),n(p.skpossession))),t.gv):'');
+    else{const t=skTones(p);cells=stT('Goals',nz(p.skgoals),t.g)+stT('Assists',nz(p.skassists),t.a)+stT('Shots',nz(p.skshots),t.sh)+stT('Shooting %',n(p.skshots)?Math.round(n(p.skgoals)/n(p.skshots)*100)+'%':'–',t.shp)+stT('Hits',nz(p.skhits),t.hit)+stT('Takeaways',nz(p.sktakeaways),t.tk)+stT('Giveaways',nz(p.skgiveaways),t.gv)+(n(p.skpossession)>0?stT('GV per min w/ puck',pmT(gvPM(n(p.skgiveaways),n(p.skpossession))),t.gv):'');
       const sc=(l,v)=>`<span class="sc"><i>${l}</i><b>${v}</b></span>`,po=n(p.skpossession),tp=g.rows.reduce((a,x)=>a+(x.position==='goalie'||!isActive(x)?0:n(x.skpossession)),0),pt=po>0?Math.floor(Math.round(po)/60)+':'+String(Math.round(po)%60).padStart(2,'0'):'–';
       sec=`<div class="sec">${sc('Faceoffs',foTxt(n(p.skfow),n(p.skfol)))}${sc('Blocks',nz(p.skbs))}${sc('PIM',nz(p.skpim))}${sc('Interceptions',nz(p.skinterceptions))}${sc('Penalties drawn',nz(p.skpenaltiesdrawn))}</div>`}
     const pkb=!goalie&&n(p.skpossession)>0?(()=>{const po=n(p.skpossession),tp=g.rows.reduce((a,x)=>a+(x.position==='goalie'||!isActive(x)?0:n(x.skpossession)),0),sh=tp?Math.round(po/tp*100):0,secs=Math.round(po);return `<div class="pk" title="How long he had the puck, and his share of our skaters' puck time"><span class="pkl">Puck time</span><b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b><i class="pkbar"><u style="width:${Math.min(100,sh)}%"></u></i><span class="pks">${sh}% of team</span></div>`})():'';
@@ -1925,10 +1925,11 @@ function vPlayers(){
   /* bench bars */
   const B=BENCH()[p.bench]||{};
   let benchCard='';
-  if(!p.isG&&Object.keys(B).length){
+  const pb=!p.isG&&posSel(p)?(POSBENCH[posSel(p)]||p.bench):p.bench,BB=BENCH()[pb]||B;
+  if(!p.isG&&Object.keys(BB).length){const B=BB;
     const items=[['Goals per game',p.gpg,'goals'],['Assists per game',p.apg,'assists'],['Takeaways per game',p.tkpg,'takeaways'],['Blocks per game',p.bpg,'blocks'],['Giveaways per game',p.gvpg,'giveaways']].filter(i=>B[i[2]]!=null);
     const mx=Math.max(...items.map(i=>Math.max(i[1],B[i[2]])))*1.1;
-    benchCard=`<section class="card s2"><div class="h"><h2>Versus an average ${p.bench==='defender'?'defenseman':p.bench}</h2><span class="pill">3v3 league</span></div>${bars(items.map(([l,v,k])=>({label:l,value:v,mark:B[k],text:f2(v)})),{max:mx})}<p class="small muted" style="margin:10px 0 0">The cream tick is the average 3v3 ${p.bench==='defender'?'defenseman':p.bench}. Fewer giveaways is better.</p></section>`;
+    benchCard=`<section class="card s2"><div class="h"><h2>Versus an average ${pb==='defender'?'defenseman':pb}</h2><span class="pill">3v3 league</span></div>${bars(items.map(([l,v,k])=>({label:l,value:v,mark:B[k],text:f2(v)})),{max:mx})}<p class="small muted" style="margin:10px 0 0">The cream tick is the average 3v3 ${pb==='defender'?'defenseman':pb}. Fewer giveaways is better.</p></section>`;
   }else if(p.isG&&B.savePct!=null){
     benchCard=`<section class="card s2"><div class="h"><h2>Versus an average goalie</h2><span class="pill">3v3 league</span></div>${bars([{label:'Save %',value:p.svp,mark:B.savePct*100,text:f1(p.svp)+'%'}],{max:100})}<p class="small muted" style="margin:10px 0 0">The cream tick is the average human 3v3 goalie (${f1(B.savePct*100)}%).</p></section>`;
   }
@@ -2432,17 +2433,17 @@ function cardData(key,pos){const R=tcRoles(key),ro=R.find(r=>r.pos===pos);if(!ro
 function tradingCard(p){if(!p)return '';const key=p.key,R=tcRoles(key),pos=tcPos(key,p.isG);if(!pos)return '';const c=cardData(key,pos);if(!c)return '';const tier=c.ov>=90?'gold':c.ov>=80?'silver':'bronze';
   return `<section class="card s2" id="cCard"><div class="h"><h2>Trading card</h2><button class="chip" data-tcard="${esc(key)}" data-tpos="${pos}">📤 Share card</button></div>
    ${R.length>1?`<div class="chips tcposc" role="group" aria-label="Card position">${R.map(r=>`<button class="chip" data-tcpos="${esc(key)}|${r.pos}" aria-pressed="${r.pos===pos}">${POSNAME[r.pos]} · ${r.rs.length}</button>`).join('')}</div>`:''}
-   <div class="tcard ${tier}"><div class="tc-top"><div class="tc-ov"><b class="num">${c.ov??'–'}</b><small>OVR</small></div><div class="tc-role">${esc(c.role)}</div></div>
+   <div class="tcard ${tier}"><div class="tc-top"><div class="tc-ov"><b class="num">${c.ov??'–'}</b><small>${POSAB[pos]||''} OVR</small></div><div class="tc-role">${esc(c.role)}</div></div>
    <div class="tc-em" aria-hidden="true">${PEM[key]||'🏒'}</div><div class="tc-name">${esc(P.find(x=>x.key===key).nick)}</div>${c.ar?`<div class="tc-arch">${c.ar.e} ${esc(c.ar.name)}</div>`:''}
    <div class="tc-stats">${c.stats.map(([k,v])=>`<div><b class="num">${esc(v)}</b><small>${k}</small></div>`).join('')}</div>
    <div class="tc-foot">Astroneers games ${c.role==="Goalie"?"in net":"at "+esc(c.role.toLowerCase())} · ${c.rec} · ${c.lv} medal levels</div>${c.ar?`<div class="tc-flav">"${esc(c.ar.t)}"</div>`:''}</div>
-   <p class="small muted" style="margin:8px 0 0">Stats are from our tracked Astroneers games at that spot. OVR is his average grade there over his last 5 nights playing it.</p></section>`}
+   <p class="small muted" style="margin:8px 0 0">Stats are from our tracked Astroneers games at that spot. The card's OVR is his grade at that position over his last 5 nights playing it. The Overall at the top of the page is all positions combined over a longer stretch, so the two can differ.</p></section>`}
 async function shareTradingCard(key,pos){const c=cardData(key,pos);if(!c)return;const p={...c.pv,nick:P.find(x=>x.key===key).nick};
   const cv=document.createElement('canvas');cv.width=750;cv.height=1050;const x=cv.getContext('2d');const col=c.ov>=90?['#f2c14e','#7a5a10']:c.ov>=80?['#d9e2ec','#5c6b7d']:['#d9a07a','#6b3d22'];
   const gr=x.createLinearGradient(0,0,750,1050);gr.addColorStop(0,col[0]);gr.addColorStop(1,col[1]);x.fillStyle=gr;x.beginPath();x.roundRect(0,0,750,1050,40);x.fill();
   x.fillStyle='#14213a';x.beginPath();x.roundRect(24,24,702,1002,28);x.fill();
   const T=(t,X,Y,sz,cl,w,al)=>{x.font=`${w||700} ${sz}px -apple-system,Segoe UI,Arial,sans-serif`;x.fillStyle=cl||'#fff';x.textAlign=al||'left';x.fillText(t,X,Y)};
-  T(String(c.ov??'–'),70,150,120,col[0],800);T('OVR',78,195,30,'#c9d3e2',600);T(c.role.toUpperCase(),680,110,34,'#c9d3e2',700,'right');
+  T(String(c.ov??'–'),70,150,120,col[0],800);T(`${POSAB[pos]||''} OVR`,78,195,26,'#c9d3e2',600);T(c.role.toUpperCase(),680,110,34,'#c9d3e2',700,'right');
   try{const im=new Image();im.src='logo.png';await im.decode();x.drawImage(im,520,130,150,150)}catch(e){}
   T(PEM[p.key]||'🏒',375,470,200,'#fff',400,'center');T(p.nick,375,590,54,'#ffffff',800,'center');if(c.ar)T(`${c.ar.e} ${c.ar.name}`,375,645,36,col[0],700,'center');
   c.stats.forEach(([k,v],i)=>{const X=120+i*170;T(v,X,770,54,'#fff',800,'center');T(k,X,810,28,'#9fb3cc',700,'center')});
@@ -3388,6 +3389,7 @@ const winOf=g=>g.res?(g.res.w?1:g.res.ot?0:-1):null;
 /* penalty shots work like free throws: every penalty we draw becomes a penalty shot. EA's box scores don't say which goals
    were penalty shots, so each game estimates them: penalties drawn x his career make rate (capped at his goals).
    Those count as 0.75 of a goal in scoring; the league bar drops by the same share so an average night is still average. */
+const POSAB={center:'C',leftWing:'LW',rightWing:'RW',defenseMen:'D',goalie:'G'};
 const PS_VAL=.75,PS_SHARE=.11;
 function psRate(key){const p=P.find(x=>x.key===key),r=p&&p.raw;const a=n(r&&r.skpenaltyattempts),g=n(r&&r.skpenaltyshotgoals);return a>=10?g/a:.43}
 const psEst=r=>Math.min(n(r.skgoals),n(r.skpenaltiesdrawn)*psRate(r.name));
@@ -3594,14 +3596,14 @@ function scopeNote(peers){
 window.AST.avail=()=>{const out={};['l5','l10'].forEach(sc=>{S.scope=sc;SCACHE={};P.forEach(p=>{const cats=p.isG?GLG:SKG;let t=0,a=0;const miss=[];cats.forEach(([,ms])=>ms.forEach(m=>{t++;if(Number.isFinite(m.get(p)))a++;else miss.push(m.label)}));out[sc+' '+p.nick]={n:scopedP(p)?scopedP(p).scopeN:0,avail:a+'/'+t,miss:miss.join(', ')}})});S.scope='l5';SCACHE={};return out};
 
 /* ---------- GAME CONTEXT (3v3 mode, human vs AI goalie, opponent tier) ---------- */
-const CTX={perDivision:.08,cap:.40,anchor:5,aiPrior:300}; /* assumptions, kept in one place so they are easy to tune */
+const CTX={perDivision:.065,cap:.40,anchor:5,aiPrior:150};/* re-checked Dec 17 on 63 finished games: vs Div 1 we score 24% under our average and allow 27% more; vs AI goalies we shoot 19% against 31% on humans, in every opponent tier */ /* assumptions, kept in one place so they are easy to tune */
 /* AI goalie effect is measured, not assumed: our shooting % vs AI goalies over our shooting % vs human goalies,
    pulled toward 1.0 until we have a lot of AI-goalie shots (aiPrior shots = half weight). Below 1 means AI goalies are harder. */
 let _aiF=null;
 function aiFactor(){if(_aiF!=null)return _aiF;const o={human:[0,0],ai:[0,0]};
   (MS||[]).forEach(g=>{const k=g.m.oppContext&&g.m.oppContext.goalie;if(o[k]&&g.shOk!==false){o[k][0]+=g.us;o[k][1]+=g.sf}});
   const h=o.human[1]?o.human[0]/o.human[1]:0,a=o.ai[1]?o.ai[0]/o.ai[1]:0;
-  if(!h||!o.ai[1]){_aiF=1;return 1}const w=o.ai[1]/(o.ai[1]+CTX.aiPrior);_aiF=clamp(1+(a/h-1)*w,.8,1.2);return _aiF}
+  if(!h||!o.ai[1]){_aiF=1;return 1}const w=o.ai[1]/(o.ai[1]+CTX.aiPrior);_aiF=clamp(1+(a/h-1)*w,.6,1.2);return _aiF}
 function gameCtx(g){
   /* The ChelHead feed numbers divisions with 10 as the top division. The site shows Div 1 as the best,
      so feed values are flipped (11 - x). Stored us/opp.division on older games already use the site scale. */
@@ -3612,7 +3614,7 @@ function gameCtx(g){
     /* the first EA pulls (Nov 15-16) stored the feed scale (10 = top) with us at 1 while we were really Div 10: flip those */
     if(ud===1){ud=FLIP(ud);od=FLIP(od)}}}
   const gap=ud!=null?od-ud:null; /* positive: they sit in a lower division than we do */
-  /* level of competition is absolute: the opponent's own division against the Div 5 baseline (Div 1 = +32%, Div 10 = -40%), so a Div 1 game against another Div 1 club still counts as the hardest games */
+  /* level of competition is absolute: the opponent's own division against the Div 5 baseline (Div 1 = +26%, Div 10 = -33%), so a Div 1 game against another Div 1 club still counts as the hardest games */
   const q=od==null?0:clamp(CTX.perDivision*(CTX.anchor-od),-CTX.cap,CTX.cap);
   const goalie=c?c.goalie:'unknown';
   /* tougher opponent (q>0) = fewer points and takeaways expected, more giveaways expected; softer opponent the reverse */
@@ -3815,7 +3817,7 @@ function overallCalc(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position)),gm:g})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
-const GRADING_VERSION='v64';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v65';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 /* three stars per night, as the coach's report picks them (one per player, nudged by who decided the games): Home uses the same list */
 const _RST={};
@@ -4395,7 +4397,7 @@ S.pmode='player';
   if(S.pmode==='h2h')return `<div class="ph"><h2>Players</h2><p>Put players side by side.</p></div><div style="margin:0 0 14px">${seg}</div>${stripHead(vCompare())}`;
   if(S.pmode==='lineups')return `<div class="ph"><h2>Players</h2><p>How each trio does together.</p></div><div style="margin:0 0 14px">${seg}</div>${stripHead(vLineups())}<section class="card" style="margin-top:14px"><details class="fold"><summary><span>🔮 What-if sim</span><span class="pill">Try a lineup against any division</span></summary><div style="margin-top:12px">${simView()}</div></details></section>`;
   let body=_VP();const pv=viewP(S.sel),sp=specialsCard(pv),gc=goalieCorner(pv);
-  body+=`<div class="grid" style="margin-top:14px">${tradingCard(pv)}${medalLine(pv)}</div>`;
+  body+=`<div class="grid" style="margin-top:14px">${skDivCard(pv)}${tradingCard(pv)}${medalLine(pv)}</div>`;
   /* less per screen: the deep cuts fold under "More on <name>" */
   body=foldPlayer(body,(sp||'')+(gc?gc.replace('class="card s4"','class="card s4 gcorner"'):''),pv);
   body+=`<section class="card" style="margin-top:14px"><details class="fold"><summary><span>📈 Ratings for everyone, night by night</span><span class="pill">Grades + Astroneers Overall</span></summary><div style="margin-top:12px">${stripHead(_VR())}</div></details></section>`;
@@ -4408,6 +4410,13 @@ function foldSecs(h,titles){const t=document.createElement('template');t.innerHT
     const d=document.createElement('details');d.className='fold';const sm=document.createElement('summary');sm.innerHTML=`<span>${h2.innerHTML}</span>`;const pill=hd.querySelector('.pill');if(pill)sm.appendChild(pill);d.appendChild(sm);
     const inner=document.createElement('div');inner.style.marginTop='12px';[...sec.childNodes].filter(n=>n!==hd).forEach(n=>inner.appendChild(n));hd.remove();d.appendChild(inner);sec.appendChild(d)});
   return t.innerHTML}
+/* skaters: how he does against each tier of opponent (same split the goalie corner has) */
+function skDivCard(pv){if(!pv||pv.isG)return '';const sel=posSel(pv),L=((LOG[pv.key]||{}).sk||[]).filter(x=>isActive(x.r)&&(!sel||x.r.position===sel));if(L.length<3)return '';
+  const row=(lab,rs)=>{if(!rs.length)return '';const g=rs.reduce((a,x)=>a+n(x.r.skgoals),0),a=rs.reduce((t,x)=>t+n(x.r.skassists),0),gv=rs.reduce((t,x)=>t+n(x.r.skgiveaways),0),po=rs.filter(x=>n(x.r.skpossession)>0),pv_=po.reduce((t,x)=>t+n(x.r.skpossession),0),gvp=po.reduce((t,x)=>t+n(x.r.skgiveaways),0),tk=rs.reduce((t,x)=>t+n(x.r.sktakeaways),0);
+    return `<tr><td>${lab}</td><td class="num">${rs.length}</td><td>${recText(tally(rs.map(x=>x.g)))}</td><td class="num">${f2((g+a)/rs.length)}</td><td class="num">${f2(g/rs.length)}</td><td class="num">${f1(tk/rs.length)}</td><td class="num">${pmT(gvPM(gvp,pv_))}</td></tr>`};
+  const tiers=[['Div 1–3',1,3],['Div 4–6',4,6],['Div 7–10',7,10]].map(([lab,a,b])=>row(lab,L.filter(x=>{const od=gameCtx(x.g).od;return od!=null&&od>=a&&od<=b}))).join('');
+  if(!tiers)return '';
+  return `<section class="card s4"><div class="h"><h2>By opponent division</h2><span class="pill">${sel?POSNAME[sel]+' · ':''}${L.length} games</span></div><div class="tscroll"><table><thead><tr><th>Opponent</th><th>GP</th><th>Record</th><th>Pts/G</th><th>G/G</th><th>TK/G</th><th>GV/min</th></tr></thead><tbody>${tiers}${row('All',L)}</tbody></table></div><p class="small muted" style="margin:8px 0 0">Div 1 is the best. GV/min is giveaways per minute with the puck (lower is better). Follows the position picked above.</p></section>`}
 function medalLine(p){if(!p)return '';const b=ladderBadges(p),got=b.reduce((a,x)=>a+Math.max(0,x.level),0),nx=[...b].filter(x=>x.togo!=null).sort((a,c)=>a.togo-c.togo)[0];
   return `<section class="card s2 mline"><div class="h"><h2>🏅 Medals</h2><a class="link" href="#trophies">Trophy case →</a></div><div class="mlv"><b class="num">${got}</b><span>medal levels earned${p.isG?' in net':''}</span></div>${nx?`<p class="small" style="margin:8px 0 0">Next up: <b>${esc(nx.nextName)} ${esc(nx.name)}</b>, ${f0(Math.max(0,nx.next-nx.v))} to go (about ${nx.togo} game${nx.togo===1?'':'s'} at this pace).</p>`:''}</section>`}
 const FOLDH=['Skill shape','Versus an average','Where they play','Shot map','Shots against map','Every stat'];
