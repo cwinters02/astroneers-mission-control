@@ -3648,6 +3648,23 @@ const rowsOf=p=>((LOG[p.key]||{}).sk||[]).filter(x=>isActive(x.r));
 function perApp(p,field){const rs=rowsOf(p);return rs.length>=3?{v:rs.reduce((a,x)=>a+n(x.r[field]),0)/rs.length,n:rs.length}:null}
 const benchOf=(p,k)=>{const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{};return B[p.bench]?B[p.bench][k]:null};
 const pick=(a,i)=>a[Math.abs(i)%a.length];
+const TIPS=[
+  [/giveaway/,['{z} has to stop forcing it through the middle','For {z} it is about making the safe play on the wall','{z} needs to protect the puck better and pick his spots']],
+  [/dek/,['{z} can take the defender on more one on one','{z} needs to use his hands more when he has space','We want {z} to make a move instead of dumping it']],
+  [/puck time|possession|puck battles/,['{z} needs to want the puck more','{z} has to get open and demand it','We need {z} touching it more in the offensive zone']],
+  [/pass|playmak/,['{z} has to find the open man a beat earlier','{z} needs to keep his head up and move it quicker','Cleaner tape-to-tape passes from {z} will help']],
+  [/assist/,['{z} needs to look for the backdoor more','{z} can set guys up more instead of forcing shots','More quick touches to the slot from {z}']],
+  [/faceoff/,['{z} has to win more of those draws','Getting the first possession off the draw is on {z}','{z} needs to bear down on the dot']],
+  [/takeaway|intercept/,['{z} needs his stick in the lanes more','{z} has to close quicker and lift sticks','Reading the play earlier will help {z} there']],
+  [/hit/,['{z} has to finish his checks','{z} can play heavier along the boards','We need {z} getting a body on guys']],
+  [/block/,['{z} has to get in the lanes','{z} needs to pay the price in front','Sacrificing the body is on {z}']],
+  [/penalty shot/,['{z} needs a go-to move on the shot','Picking his spot early will help {z}','{z} has to beat the goalie, not just shoot at him']],
+  [/penalties drawn/,['{z} has to drive the net and make them hook him','{z} can attack with more speed to draw calls','Taking it wide hard will get {z} more calls']],
+  [/penalty minutes|pim|offside/,['{z} has to stay disciplined','{z} can be smarter with his stick','That is a focus area for {z}']],
+  [/shot|shooting|on-net|deflect|screen|breakaway/,['{z} needs to get pucks on net','{z} has to shoot more instead of looking for the extra pass','Getting to the inside will help {z} there']],
+  [/goal|hat trick|point/,['{z} has to get to the dirty areas','{z} needs to bury the chances he gets','We need {z} around the net more']],
+  [/save|goals against|shutout|win|poke|stop/,['{z} needs to stay square and track pucks','{z} can be more patient on his feet','Rebound control is the focus for {z}']]
+];
 function metricTake(sk,m,peers,idx){
   const ent=peers.map(p=>({p,v:m.get(p)})).filter(x=>Number.isFinite(x.v));
   if(!ent.length)return null;
@@ -3658,11 +3675,14 @@ function metricTake(sk,m,peers,idx){
   if(ent.length===1){t=`${A.p.nick} sits at ${fv(A.v)}.`}
   else if(A.v===Z.v){t=`Everybody is right at ${fv(A.v)}. Nobody is separating from the group.`}
   else{
-    const s={off:[`${A.p.nick} leads us at ${fv(A.v)}. ${Z.p.nick} is at ${fv(Z.v)} and we need a little more from there.`,`${A.p.nick} (${fv(A.v)}) has been the driver. ${Z.p.nick} (${fv(Z.v)}) can give us more.`],
-      def:[`${A.p.nick} has been our best at ${fv(A.v)}. ${Z.p.nick} at ${fv(Z.v)} is where we have to be better.`,`${A.p.nick} does it the right way (${fv(A.v)}). ${Z.p.nick} is at ${fv(Z.v)} and we'll work on that.`],
-      pos:[`${A.p.nick} is controlling the puck best at ${fv(A.v)}. ${Z.p.nick} is at ${fv(Z.v)}, and simple plays will help there.`,`${A.p.nick} is first at ${fv(A.v)}, ${Z.p.nick} last at ${fv(Z.v)}. We'll get that evened out.`],
-      gol:[`${A.p.nick}: ${fv(A.v)}. We'll keep building on that.`],dat:[`${A.p.nick} at ${fv(A.v)}, ${Z.p.nick} at ${fv(Z.v)}. Keep the sample size in mind.`]}[sk]||[`${A.p.nick} ${fv(A.v)}.`];
-    t=pick(s,idx);
+    /* lead-in varies by stat, and the fix is specific to the stat, so the comments don't all read the same */
+    const L=m.label.toLowerCase(),h=[...m.label].reduce((a,c)=>a*31+c.charCodeAt(0)|0,idx),zn=Z.p.nick;
+    const fix=(TIPS.find(([re])=>re.test(L))||[0,[`${zn} can close that gap`]])[1];
+    const lead={off:[`${A.p.nick} leads us at ${fv(A.v)}.`,`${A.p.nick} has been the driver at ${fv(A.v)}.`,`Top of the group is ${A.p.nick}, ${fv(A.v)}.`],
+      def:[`${A.p.nick} has been our best at ${fv(A.v)}.`,`${A.p.nick} does it the right way, ${fv(A.v)}.`,`Nobody is better than ${A.p.nick} here at ${fv(A.v)}.`],
+      pos:[`${A.p.nick} is setting the standard at ${fv(A.v)}.`,`${A.p.nick} is first at ${fv(A.v)}.`,`${A.p.nick} at ${fv(A.v)} is where we want everybody.`],
+      gol:[`${A.p.nick}: ${fv(A.v)}.`,`${A.p.nick} leads the room at ${fv(A.v)}.`],dat:[`${A.p.nick} at ${fv(A.v)}.`]}[sk]||[`${A.p.nick} ${fv(A.v)}.`];
+    t=`${pick(lead,h)} ${zn} is at ${fv(Z.v)}. ${pick(fix,h>>3).replace(/\{z\}/g,zn.split(' ')[0])}.`;
   }
   /* 3v3 context: compare the leader's tracked-3v3 pace to the 3v3 league average for his role */
   const f=ROWF[m.label],bk=BKEY[m.label];
