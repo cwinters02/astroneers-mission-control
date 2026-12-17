@@ -10,4 +10,4 @@ Standalone Apps Script projects in cwinterslax15@gmail.com's Drive, deployed as 
 To change a script: edit it in Apps Script, then Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy, so the URL stays the same.
 
 ## Usage (what gets used)
-`usage.gs` goes with the "Astroneers Usage" sheet (id 1DWyFNpvB84isDiJm-NC2MvY025qIxE6HQlM4ASQyGqk). Deploy it the same way as the others, then put its /exec URL in `SYNC.usage` in index.html. Until then, counts stay on each phone. The hidden page `#usage` shows the counts.
+`usage.gs` goes with the "Astroneers Usage" sheet (id 1DWyFNpvB84isDiJm-NC2MvY025qIxE6HQlM4ASQyGqk). Deployed Dec 17 as the "Astroneers Usage sync" project; its /exec URL is SYNC.usage in index.html. The hidden page `#usage` shows the counts.
