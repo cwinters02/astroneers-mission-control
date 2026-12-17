@@ -3593,11 +3593,12 @@ const scopeN=()=>S.scope==='career'?1e9:SCOPE_N[S.scope];
 function useLog(m){return careerOnly(m)&&logOK(m)&&(fltOn()||S.scope!=='career')}
 function logSpan(key,N,gl){const fk=fltOn()?FLT.gk+'|'+FLT.dv:'',k=key+'|'+N+'|'+(gl?1:0)+'|'+fk;if(LSPAN[k]!==undefined)return LSPAN[k];
   const sn=(CLOG&&CLOG.snaps)||[],nm=String(key).replace('astroneer_',''),gk=gl?'glgp':'skgp',t=x=>Date.parse(x)/1000;let res=null;
-  const games=fk?(MS||[]).filter(g=>g.m&&g.m.ts).map(g=>({ts:g.m.ts,ok:fltOK(g)})):null;
+  const games=(MS||[]).filter(g=>g.m&&g.m.ts).map(g=>({ts:g.m.ts,ok:fk?fltOK(g):true,me:g.rows.some(r=>r.name===key&&(gl?r.position==='goalie':r.position!=='goalie'))}));
   if(sn.length>1&&sn[sn.length-1].m[nm]){const r={name:key};let gp=0,sp=0,from=null;
     for(let i=sn.length-1;i>0;i--){const a=sn[i-1].m[nm],b=sn[i].m[nm];if(!a||!b)break;
-      if(games){const t0=t(sn[i-1].at),t1=t(sn[i].at),inn=games.filter(x=>x.ts>t0&&x.ts<=t1);if(!inn.length||!inn.every(x=>x.ok))continue}
-      const d=(b[gk]||0)-(a[gk]||0);if(d<=0)continue;Object.keys(b).forEach(f=>{const v=(b[f]||0)-(a[f]||0);if(v>0)r[f]=(r[f]||0)+v});gp+=d;sp++;from=sn[i-1].at;if(gp>=N)break}
+      const t0=t(sn[i-1].at),t1=t(sn[i].at),inn=games.filter(x=>x.ts>t0&&x.ts<=t1);if(fk&&(!inn.length||!inn.every(x=>x.ok)))continue;
+      const d=(b[gk]||0)-(a[gk]||0);if(d<=0)continue;
+      /* every game EA counted in this stretch has to be one we tracked, or we can't say which opponents it came from */if(d!==inn.filter(x=>x.me).length)continue;Object.keys(b).forEach(f=>{const v=(b[f]||0)-(a[f]||0);if(v>0)r[f]=(r[f]||0)+v});gp+=d;sp++;from=sn[i-1].at;if(gp>=N)break}
     if(gp>0&&(gp>=N||N>=1e9||fk)){r.skgp=r.skgp||0;r.glgp=r.glgp||0;const pc=(a,b)=>r[b]?r[a]/r[b]*100:0;r.skbreakawaypct=pc('skbrkgoals','skbreakaways');r.skpenaltyshotpct=pc('skpenaltyshotgoals','skpenaltyattempts');r.skshotpct=pc('skgoals','skshots');r.skpasspct=pc('skpasses','skpassattempts');r.skshotonnetpct=pc('skshots','skshotattempts');r.skfop=(r.skfow||0)+(r.skfol||0)?r.skfow/(r.skfow+r.skfol)*100:0;r.glbrksavepct=pc('glbrksaves','glbrkshots');r.glpensavepct=pc('glpensaves','glpenshots');r.skpoints=(r.skgoals||0)+(r.skassists||0);res={raw:r,gp,from,spans:sp}}}
   return LSPAN[k]=res}
 /* best first: higher wins, or lower when lower is better; blanks and not-judged players go last */
