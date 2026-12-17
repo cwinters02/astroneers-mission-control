@@ -2,7 +2,7 @@
    Run from the site folder:  NODE_PATH=$(npm root -g) node smoke.cjs   (needs playwright) */
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=process.argv[2]||'.';const mime={'.html':'text/html','.json':'application/json','.png':'image/png'};
-const tabs=['home','coach','players','games','compare','lineups','ratings','club','trophies','profile','stats'];
+const tabs=['home','games','explore','coach','players','compare','lineups','ratings','club','trophies','hof','shame','rivals','stats','usage'];
 const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';fs.readFile(path.join(ROOT,p),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':mime[path.extname(p)]||'x'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});const pg=await b.newPage({viewport:{width:390,height:844}});const bad=[];
  pg.on('pageerror',e=>bad.push('pageerror '+e.message));await pg.route(/script\.google\.com/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"players":{},"votes":{}}'}));/* crew-sync sheets are stubbed: the test machine may be offline */
