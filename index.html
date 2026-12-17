@@ -3240,26 +3240,20 @@ function sigIdxG(rs,CB){CB=CB||{};const gp=rs.length,sum=k=>rs.reduce((a,x)=>a+n
   (CB.off||[]).forEach(k=>delete I[k]);return {I,raw}}
 const SIGW={SV:1.3,GAA:1.1,WIN:1,VOL:.9,DES:1,BRK:.9,PEN:.5,POKE:.7,SOP:.9,G:1.25,A:1.2,SP:.9,SH:.9,HIT:1,TK:1,INT:.9,BLK:.9,GV:.9,POSS:.9,PASS:.8,DEKE:.8,PD:.5,PIM:.5};
 /* every name this mix could carry, best fit first */
-/* 2K-style names: [2-Way / Clutch] + [skill that backs it up] + [main role]. e.g. "2-Way Playmaking Power Forward" */
-const SK_MOD={G:'Goal-Scoring',SP:'Sharpshooting',SH:'Shot-Creating',A:'Playmaking',PASS:'Puck-Moving',POSS:'Puck-Carrying',DEKE:'Dangling',HIT:'Hard-Hitting',TK:'Puck-Hawking',INT:'Lane-Jumping',BLK:'Shot-Blocking',GV:'Puck-Protecting',PD:'Penalty-Drawing',PIM:'Enforcing'};
-const SK_F={G:'Finisher',SP:'Sniper',SH:'Volume Shooter',A:'Playmaker',PASS:'Facilitator',POSS:'Puck Carrier',DEKE:'Dangler',HIT:'Power Forward',TK:'Forechecker',INT:'Two-Way Forward',BLK:'Grinder',GV:'Possession Forward'};
-const SK_D={G:'Rover',SP:'Point Sniper',SH:'Point Shooter',A:'Puck-Moving D',PASS:'Breakout D',POSS:'Rushing D',DEKE:'Dangling D',HIT:'Physical D',TK:'Ball Hawk',INT:'Shutdown D',BLK:'Stay-at-Home D',GV:'Steady D'};
-const G_MOD={SV:'Shot-Stopping',VOL:'Peppered',DES:'Acrobatic',BRK:'Breakaway-Robbing',PEN:'Shootout-Proof',POKE:'Poke-Checking',SOP:'Shutdown',WIN:'Clutch',GAA:'Stingy'};
-const G_N={SV:'Brick Wall',VOL:'Workhorse',DES:'Highlight Reel',BRK:'Breakaway Thief',PEN:'Shootout Specialist',POKE:'Puck-Playing Tender',SOP:'Shutdown Tender',WIN:'Game Stealer',GAA:'Net Miser'};
-/* modifiers that would just repeat the role */
-const SAME={'SP|G':1,'G|SP':1,'SH|G':0,'A|PASS':1,'PASS|A':1,'POSS|DEKE':1,'DEKE|POSS':1,'INT|TK':0,'SOP|GAA':1,'GAA|SOP':1,'SOP|SV':0};
-function sigCands(I,D){if('SV' in I)return sigCandsG(I);
-  const sc=k=>(I[k]-1)*SIGW[k],rk=Object.keys(I).filter(k=>SK_F[k]).sort((a,b)=>sc(b)-sc(a)),out=[],N=D?SK_D:SK_F;
-  const pen=k=>['PIM','PD'].includes(k),mods=Object.keys(I).filter(k=>SK_MOD[k]&&(SK_F[k]||I[k]>=1.5)).sort((a,b)=>(pen(a)-pen(b))||sc(b)-sc(a));
-  const off=['G','A','SP','SH'],def=['TK','INT','BLK'],two=k=>{const t=rk.slice(0,3);return t.some(x=>off.includes(x)&&I[x]>=1.08)&&t.some(x=>def.includes(x)&&I[x]>=1.08)&&!['INT'].includes(k)};
-  if(I[rk[0]]<1.08){out.push({name:D?'Two-Way Steady D':'Two-Way Glue Guy',e:'🧩',keys:rk.slice(0,2)})}
-  rk.slice(0,3).forEach(r=>mods.filter(m=>m!==r&&!SAME[r+'|'+m]).slice(0,3).forEach(m=>{const nm=`${two(r)&&!/Two-Way/.test(N[r])?'2-Way ':''}${SK_MOD[m]} ${N[r]}`;out.push({name:nm,e:TR[r].e,keys:[r,m]})}));
-  rk.slice(0,3).forEach(r=>out.push({name:N[r],e:TR[r].e,keys:[r]}));
+function sigCands(I,D){if('SV' in I)return sigCandsG(I);const sc=k=>(I[k]-1)*SIGW[k],rk=Object.keys(I).filter(k=>!['PIM','PD'].includes(k)).sort((a,b)=>sc(b)-sc(a)),top=rk.slice(0,4),out=[];
+  const spice=['PIM','PD'].filter(k=>I[k]>=1.6).sort((a,b)=>I[b]-I[a])[0];
+  const nn=k=>D&&DNAME[TR[k].noun]?DNAME[TR[k].noun]:TR[k].noun,cmb=(a,b)=>COMBO[a+'+'+b]||COMBO[b+'+'+a];
+  for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){const c=cmb(top[i],top[j]);if(c&&I[top[j]]>=1.05){const third=top.find(k=>k!==top[i]&&k!==top[j]&&I[k]>=1.1);
+    if(third)out.push({name:`${TR[third].adj} ${c[0]}${D&&!/D$/.test(c[0])?' D':''}`,e:c[1],keys:[top[i],top[j],third]});out.push({name:`${c[0]}${D&&!/D$/.test(c[0])?' D':''}`,e:c[1],keys:[top[i],top[j]]})}}
+  if(spice){const c=cmb(top[0],top[1]);out.unshift(c&&I[top[1]]>=1.05?{name:`${TR[spice].adj} ${c[0]}${D&&!/D$/.test(c[0])?' D':''}`,e:c[1],keys:[top[0],top[1],spice]}:{name:`${TR[spice].adj} ${nn(top[0])}`,e:TR[top[0]].e,keys:[top[0],spice]})}
+  if(I.HIT>=1.5&&I.PIM>=1.5)out.unshift({name:`${TR[top[0]==='HIT'?top[1]:top[0]].adj} Enforcer${D?' D':''}`,e:'🥊',keys:['HIT','PIM',top[0]==='HIT'?top[1]:top[0]]});
+  for(let i=0;i<top.length;i++)for(let j=0;j<top.length;j++)if(i!==j)out.push({name:`${TR[top[j]].adj} ${nn(top[i])}`,e:TR[top[i]].e,keys:[top[i],top[j]]});
+  if(I[rk[0]]<1.08)out.unshift({name:'SV' in I?'Steady Tender':D?'Steady Two-Way D':'Swiss Army Knife',e:'🧩',keys:rk.slice(0,2)});
   return out}
-function sigCandsG(I){const sc=k=>(I[k]-1)*SIGW[k],rk=Object.keys(I).sort((a,b)=>sc(b)-sc(a)),out=[];
-  if(I[rk[0]]<1.08)out.push({name:'Steady Positional Tender',e:'🧩',keys:rk.slice(0,2)});
-  rk.slice(0,3).forEach(r=>rk.filter(m=>m!==r&&m!=='PEN'&&!SAME[r+'|'+m]).slice(0,3).forEach(m=>{const clutch=r!=='WIN'&&m!=='WIN'&&I.WIN>=1.15;out.push({name:`${clutch?'Clutch ':''}${G_MOD[m]} ${G_N[r]}`,e:TR[r].e,keys:clutch?[r,m,'WIN']:[r,m]})}));
-  rk.slice(0,3).forEach(r=>out.push({name:G_N[r],e:TR[r].e,keys:[r]}));
+function sigCandsG(I){const sc=k=>(I[k]-1)*SIGW[k],rk=Object.keys(I).sort((a,b)=>sc(b)-sc(a)),top=rk.slice(0,4),out=[],cmb=(a,b)=>COMBO[a+'+'+b]||COMBO[b+'+'+a];
+  if(I[rk[0]]<1.08)out.push({name:'Steady Tender',e:'🧩',keys:rk.slice(0,2)});
+  for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){const c=cmb(top[i],top[j]);if(c&&I[top[j]]>=1.05)out.push({name:c[0],e:c[1],keys:[top[i],top[j]]})}
+  for(let i=0;i<top.length;i++)for(let j=0;j<top.length;j++)if(i!==j)out.push({name:`${TR[top[j]].adj} ${TR[top[i]].noun}`,e:TR[top[i]].e,keys:[top[i],top[j]]});
   return out}
 let _SIG=null;
 function sigAll(){const cg=chronoGames();if(_SIG&&_SIG.n===cg.length)return _SIG.m;
