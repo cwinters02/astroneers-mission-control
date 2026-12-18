@@ -150,6 +150,8 @@ svg.chart .dotsel{stroke:#ec443d;stroke-width:2.4;stroke-dasharray:4 3;pointer-e
 .plq-in{font-size:12.5px;color:#8fd8a0;line-height:1.4}.hofout{margin-top:14px;display:flex;flex-direction:column;gap:6px}.hofo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--chip);border-radius:10px;padding:8px 12px;font-size:13px}.hofo small{color:var(--muted)}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:22px}.hgrid .cm{break-inside:avoid}
 .edges{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.edge{background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px}.edge-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}.edge-h .muted{margin-left:auto}.edge ul{list-style:none;margin:0;padding:0}.edge li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}.edge li:first-child{border-top:0}
+.honors.hsm{grid-template-columns:repeat(4,1fr);gap:8px}.honors.hsm .honor{padding:10px 4px}.honors.hsm .honor span{font-size:20px}.honors.hsm .honor b{font-size:22px}.honors.hsm .honor small{font-size:11px;line-height:1.2}
+.recs.hig{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}@media(min-width:900px){.recs.hig{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))!important}}.recs.hig .rec{padding:10px}.recs.hig .rec b{font-size:22px}.recs.hig .rec small{font-size:11px;line-height:1.25}.recs.hig .eyebrow{font-size:10px;letter-spacing:.03em;overflow-wrap:anywhere}
 </style>
 <style>
 /* Same team palette as the live site: steel blue, ice blue, crimson, red, cream on deep navy. Layout: rail on desktop, bottom tabs on phone; each tab opens with the answer, detail sits below it. */
@@ -2203,7 +2205,7 @@ function moodOf(s){const o=inOrder(s)||[...s.games].reverse(),t=tally(s.games),N
    He needs real volume (at least 3 games and 40% of our games that week), and the week score is pulled toward an average grade (75)
    by 4 phantom games, so a great 2-game cameo can't beat a strong 9-game week. */
 const POTW_K=4,POTW_BASE=75;
-function potwTable(){const G=computeGrades();if(!G.length)return null;const wk=weekOf(G[G.length-1].night),nights=G.filter(x=>weekOf(x.night)===wk),ws=new Set(nights.map(x=>x.night));
+function potwTable(wkIn){const G=computeGrades();if(!G.length)return null;const wk=wkIn||weekOf(G[G.length-1].night),nights=G.filter(x=>weekOf(x.night)===wk),ws=new Set(nights.map(x=>x.night));
   const teamGames=MS.filter(g=>ws.has(g.key)).length,minGP=Math.max(3,Math.ceil(teamGames*.4));
   const acc={};nights.forEach(x=>['rows','alt'].forEach(k=>Object.entries(x[k]||{}).forEach(([pk,r])=>{const a=acc[pk]=acc[pk]||{pk,s:0,n:0,gN:0,sN:0};a.s+=r.score*r.n;a.n+=r.n;if(r.role==='G'||(k==='rows'&&P.find(p=>p.key===pk).isG&&r.role!=='S'))a.gN+=r.n;else a.sN+=r.n})));
   const L=Object.values(acc).filter(a=>a.n).map(a=>({...a,avg:a.s/a.n,wkScore:(a.s+POTW_BASE*POTW_K)/(a.n+POTW_K),ok:a.n>=minGP})).sort((a,b)=>(b.ok-a.ok)||(b.wkScore-a.wkScore)||(b.n-a.n));
@@ -2292,6 +2294,37 @@ function awardsFor(st){const ids=new Set(st.games.map(g=>g.id)),acc={};
    50/50 split = no edge; 90/10 = +8 vs −8, so a small-sample save % can't beat the guy carrying the load */
 function vezina(E){const gs=E.filter(([,a])=>a.ggp>0),tg=gs.reduce((t,[,a])=>t+a.ggp,0),tsv=gs.reduce((t,[,a])=>t+a.sv,0),tsh=gs.reduce((t,[,a])=>t+a.sh,0);if(!tsh)return [];const base=tsv/tsh;
   return gs.filter(([,a])=>a.sh>=30).map(([k,a])=>{const adj=(a.sv+100*base)/(a.sh+100),share=a.ggp/tg,sc=adj*100+20*(share-.5);return {k,sc,v:`${f1(a.sv/a.sh*100)}% saves · ${a.ggp} of ${tg} games`}}).sort((x,y)=>y.sc-x.sc).slice(0,3).map(x=>({k:x.k,v:x.v}))}
+/* ---------- PLAYER HONORS: awards won and single-game career highs (tracked Astroneers games) ---------- */
+let _HON=null;
+function honorsAll(){const G=computeGrades();if(_HON&&_HON.n===G.length&&_HON.m===MS.length)return _HON;
+  const H={n:G.length,m:MS.length,season:{},seasonLead:{},potw:{},potwLead:null,stars:{},nights:0};
+  const ss=stints();ss.forEach((st,i)=>{const done=i<ss.length-1;awardsFor(st).forEach(a=>{if(!a.L.length)return;const k=a.L[0].k,o=done?H.season:H.seasonLead;(o[k]=o[k]||[]).push({a,div:st.div,v:a.L[0].v})})});
+  const weeks=[...new Set(G.map(x=>weekOf(x.night)))],cur=weeks[weeks.length-1];
+  weeks.forEach(wk=>{const T=potwTable(wk);if(!T||!T.L.length||!T.L[0].ok)return;const k=T.L[0].pk;if(wk===cur){H.potwLead={k,wk};return}(H.potw[k]=H.potw[k]||[]).push(wk)});
+  G.forEach(x=>{let st;try{st=nightStars(x.night)}catch(e){st=[]}if(!st.length)return;H.nights++;st.forEach((o,i)=>{const a=H.stars[o.k]=H.stars[o.k]||[0,0,0];if(i<3)a[i]++})});
+  return _HON=H}
+function careerHighs(key){const out=[],cg=chronoGames();
+  const hi=(label,goalie,f,fmt,min)=>{let top=-Infinity,L=[];cg.forEach(g=>g.rows.forEach(r=>{if(r.name!==key||(r.position==='goalie')!==goalie)return;if(!goalie&&!isActive(r))return;if(min&&!min(r))return;const v=f(r);if(v==null||!Number.isFinite(v))return;if(v>top){top=v;L=[g]}else if(v===top)L.push(g)}));
+    if(L.length&&top>0)out.push({label,goalie,v:top,txt:fmt?fmt(top):String(top),g:L[L.length-1],times:L.length})};
+  hi('Goals',false,r=>n(r.skgoals));hi('Assists',false,r=>n(r.skassists));hi('Points',false,r=>n(r.skgoals)+n(r.skassists));hi('Shots',false,r=>n(r.skshots));
+  hi('Hits',false,r=>n(r.skhits));hi('Takeaways',false,r=>n(r.sktakeaways));hi('Interceptions',false,r=>r.skinterceptions==null?null:n(r.skinterceptions));hi('Blocked shots',false,r=>r.skbs==null?null:n(r.skbs));
+  hi('Faceoff wins',false,r=>r.skfow==null?null:n(r.skfow));hi('Penalties drawn',false,r=>r.skpenaltiesdrawn==null?null:n(r.skpenaltiesdrawn));hi('Puck time',false,r=>n(r.skpossession),v=>fmtV('sec',v));
+  hi('Saves',true,r=>n(r.glsaves));hi('Save % (10+ shots)',true,r=>n(r.glsaves)/n(r.glshots)*100,v=>f1(v)+'%',r=>n(r.glshots)>=10);hi('Shots faced',true,r=>n(r.glshots));
+  return out}
+function honorsCard(pv){if(!pv)return '';const key=pv.key,H=honorsAll(),hs=careerHighs(key),fn=esc(first(key));
+  const sea=H.season[key]||[],lead=H.seasonLead[key]||[],pw=H.potw[key]||[],st=H.stars[key]||[0,0,0],wks=Object.values(H.potw).reduce((t,a)=>t+a.length,0);
+  const tiles=[['🏆',sea.length,'Season awards'],['📅',pw.length,'Player of the Week'],['⭐',st[0],'1st star'],['🌟',st[0]+st[1]+st[2],'Three-star nights']];
+  const byA={};sea.forEach(x=>{(byA[x.a.id]=byA[x.a.id]||{a:x.a,d:[]}).d.push(x.div)});const cab=sea.length?`<div class="aw-chips" style="margin-top:8px">${Object.values(byA).sort((p,q)=>q.d.length-p.d.length).map(x=>`<span class="stk" title="Div ${x.d.join(', Div ')}">${x.a.ic} ${esc(x.a.name)} ×${x.d.length}</span>`).join('')}</div>`:'';
+  const now=[...lead.map(x=>`${x.a.ic} ${x.a.name}`),H.potwLead&&H.potwLead.k===key?'📅 Player of the Week':null].filter(Boolean);
+  const hiRow=x=>`<div class="rec"><span class="eyebrow">${esc(x.label)}</span><b class="num">${esc(x.txt)}</b><small>${x.g.res?x.g.res.code+' ':''}vs ${esc(x.g.opp)} · ${esc(gdate(x.g))}${x.times>1?` · ${x.times}× (latest)`:''}</small></div>`;
+  const sk=hs.filter(x=>!x.goalie),gl=hs.filter(x=>x.goalie);
+  return `<section class="card s4"><div class="h"><h2>${fn}'s trophy shelf</h2><span class="pill">Astroneers games</span></div>
+   <div class="honors hsm">${tiles.map(([e,v,l])=>`<div class="honor"><span aria-hidden="true">${e}</span><b class="num">${v}</b><small>${l}</small></div>`).join('')}</div>${cab}
+   ${now.length?`<p class="small" style="margin:10px 0 0">Leading right now: ${now.map(esc).join(' · ')}</p>`:''}
+   <p class="small muted" style="margin:8px 0 0">Season awards are won when a division stint ends (${Object.values(H.season).reduce((t,a)=>t+a.length,0)} handed out so far). Player of the Week counts finished weeks (${wks} so far). Stars are from ${H.nights} game nights.</p>
+   ${sk.length?`<div class="eyebrow" style="margin:18px 0 6px">Career highs · skating</div><div class="recs hig">${sk.map(hiRow).join('')}</div>`:''}
+   ${gl.length?`<div class="eyebrow" style="margin:18px 0 6px">Career highs · in net</div><div class="recs hig">${gl.map(hiRow).join('')}</div>`:''}
+   <p class="small muted" style="margin:8px 0 0">Best single game in our tracked games since ${esc(fmtDay((chronoGames()[0]||{}).key||''))}.</p></section>`}
 function awardsView(){const ss=stints();if(!ss.length)return '<section class="card s4"><div class="empty">No games yet.</div></section>';const cur=ss[ss.length-1],past=ss.slice(0,-1).reverse();
   const race=awardsFor(cur).map(a=>`<div class="award"><div class="aw-h"><span class="aw-ic" aria-hidden="true">${a.ic}</span><div><b>${a.name}</b><small>${esc(a.d)}</small></div></div>${a.L.length?`<ol class="aw-l">${a.L.map((x,i)=>`<li class="${i===0?'lead':''}"><span>${PEM[x.k]||''} ${esc(first(x.k))}</span><b class="num">${esc(x.v)}</b></li>`).join('')}</ol>`:'<div class="small muted">No one qualifies yet</div>'}</div>`).join('');
   const hist=past.map(st=>{const A=awardsFor(st);return `<div class="aw-past"><b>Div ${st.div} · ${recText(tally(st.games))}</b><div class="aw-chips">${A.filter(a=>a.L.length).map(a=>`<span class="stk">${a.ic} ${a.name}: ${esc(first(a.L[0].k))}</span>`).join('')}</div></div>`}).join('');
@@ -4478,7 +4511,7 @@ S.pmode='player';
   if(S.pmode==='h2h')return `<div class="ph"><h2>Players</h2><p>Put players side by side.</p></div><div style="margin:0 0 14px">${seg}</div>${stripHead(vCompare())}`;
   if(S.pmode==='lineups')return `<div class="ph"><h2>Players</h2><p>How each trio does together.</p></div><div style="margin:0 0 14px">${seg}</div>${stripHead(vLineups())}<section class="card" style="margin-top:14px"><details class="fold"><summary><span>🔮 What-if sim</span><span class="pill">Try a lineup against any division</span></summary><div style="margin-top:12px">${simView()}</div></details></section>`;
   let body=_VP();const pv=viewP(S.sel),sp=specialsCard(pv),gc=goalieCorner(pv);
-  body+=`<div class="grid" style="margin-top:14px">${skDivCard(pv)}${tradingCard(pv)}${medalLine(pv)}</div>`;
+  body+=`<div class="grid" style="margin-top:14px">${honorsCard(pv)}${skDivCard(pv)}${tradingCard(pv)}${medalLine(pv)}</div>`;
   /* less per screen: the deep cuts fold under "More on <name>" */
   body=foldPlayer(body,(sp||'')+(gc?gc.replace('class="card s4"','class="card s4 gcorner"'):''),pv);
   body+=`<section class="card" style="margin-top:14px"><details class="fold"><summary><span>📈 Ratings for everyone, night by night</span><span class="pill">Grades + Astroneers Overall</span></summary><div style="margin-top:12px">${stripHead(_VR())}</div></details></section>`;
