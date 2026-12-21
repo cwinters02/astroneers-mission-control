@@ -217,6 +217,7 @@ svg.chart .dotsel{stroke:#ec443d;stroke-width:2.4;stroke-dasharray:4 3;pointer-e
 .vdone{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.vdone p{margin:4px 0!important;font-size:14.5px}.vdone small{white-space:nowrap}.vdone .chip{min-height:44px;flex:none}
 .wchg{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.24)}.wchg ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}.wchg li{display:flex;gap:10px;font-size:14.5px;line-height:1.4;align-items:flex-start}.wchg li>span{font-size:18px;line-height:1.3}.wchg small{display:block;font-size:12px;color:var(--muted)}.wchg .up{color:#7fd8a0;font-weight:700}.wchg .dn{color:var(--badText);font-weight:700}
 .qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qb{border:0;border-radius:16px;padding:12px 8px;color:var(--ink);background:var(--chip);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;font:inherit;cursor:pointer}.qb>span{font-size:24px}.qb b{font-size:28px;line-height:1.1}.qb strong{font-size:14px}.qb small{font-size:12px;line-height:1.3;color:var(--muted)}.qb.them{background:rgba(99,166,221,.2)}.qb.us{background:rgba(236,68,61,.2)}
+#cRecipe .rct{table-layout:fixed}#cRecipe .rct th:first-child{width:150px}.rcmore{margin-top:8px}.rcmore summary{min-height:44px}
 </style>
 <style>
 /* Same team palette as the live site: steel blue, ice blue, crimson, red, cream on deep navy. Layout: rail on desktop, bottom tabs on phone; each tab opens with the answer, detail sits below it. */
@@ -2438,14 +2439,14 @@ function rivalsView(){const by={};chronoGames().forEach(g=>{const k=String(g.m.o
    Both go to the same sheet: a "carried" vote is saved under the night with 3 in front of the year (3026-12-18), so the sheet's script needs no change.
    Counts stay hidden until you've voted, or until two days after the night. */
 const carryKey=n0=>'3'+String(n0).slice(1);
-function nightVotes(key){const mine=blameStore(),me=meKey(),by={};Object.values(crewStore()).forEach(c=>{if(c.v&&c.v[key]&&c.m!==me)by[c.m]=c.v[key]});Object.entries((REM.votes||{})[key]||{}).forEach(([w,k])=>{if(w!==me)by[w]=k});if(mine[key])by[me||'you']=mine[key];return Object.entries(by).map(([who,k])=>({who,k}))}
+function nightVotes(key){const mine=blameStore(),me=meKey(),by={};Object.values(crewStore()).forEach(c=>{if(c.v&&c.v[key]&&c.m!==me)by[c.m]=c.v[key]});Object.entries((REM.votes||{})[key]||{}).forEach(([w,k])=>{if(w!==me)by[w]=k});if(mine[key])by[me||'you']=mine[key];return Object.entries(by).filter(([who,k])=>!selfCarry(key,who,k)).map(([who,k])=>({who,k}))}
 const voteCount=v=>{const o={};v.forEach(x=>o[x.k]=(o[x.k]||0)+1);return Object.entries(o).sort((a,b)=>b[1]-a[1])};
 const voteOpen=(night,key)=>!!(meKey()&&blameStore()[key])||new Date().toLocaleDateString('en-CA',{timeZone:TZ})>=addDays(night,2);
 const voteTop=v=>{const c=voteCount(v);return c.length?c.filter(x=>x[1]===c[0][1]).map(([k])=>`${PEM[k]||''} ${esc(first(k))}`).join(' & ')+` (${c[0][1]})`:'no votes'};
 function voteQs(s){const t=tally(s.games);return [t.w?{id:'carry',key:carryKey(s.key),ic:'💪',q:'Who carried us?',done:'Carried us'}:null,t.l+t.o?{id:'cost',key:s.key,ic:'🔗',q:'Who cost us?',done:'Cost us'}:null].filter(Boolean)}
 function voteInner(s){const me=meKey(),mine=blameStore(),Q=voteQs(s),ks=WK_ORDER.filter(k=>NICK[k]),all=me&&Q.every(x=>mine[x.key]);
   const row=x=>{const v=nightVotes(x.key),open=voteOpen(s.key,x.key),c=Object.fromEntries(voteCount(v));
-    return `<div class="vq ${x.id}"><div class="vqh"><b>${x.ic} ${x.q}</b><small>${v.length} of ${ks.length} voted${open||!v.length?'':' · vote to see'}</small></div><div class="chips vrow${me?'':' bwait'}"${me?'':' aria-disabled="true"'}>${ks.map(k=>`<button class="chip" ${me?`data-blame="${x.key}|${k}"`:'disabled'} aria-pressed="${mine[x.key]===k}"><span aria-hidden="true">${PEM[k]||''}</span>${first(k)}${open&&c[k]?`<i class="num">${c[k]}</i>`:''}</button>`).join('')}</div></div>`};
+    return `<div class="vq ${x.id}"><div class="vqh"><b>${x.ic} ${x.q}</b><small>${v.length} of ${ks.length} voted${open||!v.length?'':' · vote to see'}</small></div><div class="chips vrow${me?'':' bwait'}"${me?'':' aria-disabled="true"'}${me&&x.id==='carry'?' style="grid-template-columns:repeat(3,1fr)"':''}>${ks.filter(k=>x.id!=='carry'||k!==me).map(k=>`<button class="chip" ${me?`data-blame="${x.key}|${k}"`:'disabled'} aria-pressed="${mine[x.key]===k}"><span aria-hidden="true">${PEM[k]||''}</span>${first(k)}${open&&c[k]?`<i class="num">${c[k]}</i>`:''}</button>`).join('')}</div></div>`};
   const who=!me?`<div class="bwho"><b>First, whose phone is this?</b><small>Pick your name so your votes count as yours.</small><div class="chips">${ks.map(k=>`<button class="chip" data-me="${k}">${PEM[k]||''} ${first(k)}</button>`).join('')}</div></div>`:'';
   if(all&&!S.voteEdit)return `<div class="vdone"><div>${Q.map(x=>{const v=nightVotes(x.key);return `<p>${x.ic} ${x.done}: <b>${voteTop(v)}</b> <small class="muted">${v.length}/${ks.length} in</small></p>`}).join('')}</div><button class="chip" data-vedit="1">Change</button></div>`;
   return `${who}${Q.map(row).join('')}${me?'':'<p class="small muted" style="margin:8px 0 0">Pick whose phone this is first so your votes count for everyone.</p>'}`}
@@ -2754,7 +2755,9 @@ function mySlip(key){const G=gradeProps(key),st=pickStore(),my=(G.basis&&st[G.ba
   return {G,w,l,d,n:w+l,bets:Object.keys(bb).length,worst}}
 /* who's holding this phone, so shared slips carry a name */
 const meKey=()=>{try{return localStorage.getItem('amc-me')||''}catch(e){return ''}};
-const blameStore=()=>{try{return JSON.parse(localStorage.getItem('amc-blame')||'{}')||{}}catch(e){return {}}};
+/* nobody can carry himself: a "carried" vote (year starts with 3) for the voter is dropped wherever votes are read */
+const selfCarry=(key,who,k)=>String(key)[0]==='3'&&who===k;
+const blameStore=()=>{try{const b=JSON.parse(localStorage.getItem('amc-blame')||'{}')||{},me=meKey();Object.keys(b).forEach(x=>{if(selfCarry(x,me,b[x]))delete b[x]});return b}catch(e){return {}}};
 const crewStore=()=>{try{return JSON.parse(localStorage.getItem('amc-crew')||'{}')||{}}catch(e){return {}}};
 const b64u=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64u=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
@@ -4652,6 +4655,16 @@ const RECIPE=[
  {id:'all',ic:'🚨',t:'All three score',d:'Every skater gets a goal',f:g=>{const s=recSk(g);return s?s.every(r=>n(r.skgoals)>0):null}},
  {id:'ga',ic:'🧱',t:'Give up 3 or fewer',d:'Goals against',f:g=>g.th<=3},
  {id:'pass',ic:'🔁',t:'30+ passes',d:'Completed, whole team',f:g=>{const s=recSk(g);return s&&s.every(r=>r.skpasses!=null&&r.skpasses!=='')?s.reduce((a,r)=>a+n(r.skpasses),0)>=30:null}}];
+/* more things that go with winning, behind a tap. They re-sort themselves by how much they swing our record; the main three stay put so the 2-of-3 record means the same thing every week.
+   To add one: ic, t, and f(game) returning true, false, or null when the stat wasn't recorded. */
+const recHas=(s,...k)=>s&&k.every(x=>s.every(r=>r[x]!=null&&r[x]!=='')),recSum=(s,k)=>s.reduce((a,r)=>a+n(r[k]),0);
+const RECIPE_MORE=[
+ {ic:'🥅',t:'16 shots against, max',f:g=>g.shOk===false?null:g.sa<=16},
+ {ic:'🤝',t:'3+ assists',f:g=>{const s=recSk(g);return recHas(s,'skassists')?recSum(s,'skassists')>=3:null}},
+ {ic:'🧊',t:'Under 8 hits',f:g=>{const s=recSk(g);return recHas(s,'skhits')?recSum(s,'skhits')<8:null}},
+ {ic:'🎯',t:'Score on 30% of shots',f:g=>g.shOk===false||!g.sf?null:g.us/g.sf>=.3},
+ {ic:'🔒',t:'Clean with the puck',d:'1 giveaway or less per minute with it',f:g=>{const s=recSk(g);if(!recHas(s,'skgiveaways','skpossession'))return null;const m=recSum(s,'skpossession')/60;return m?recSum(s,'skgiveaways')/m<=1:null}},
+ {ic:'🔄',t:'Win 55% of draws',f:g=>{const s=recSk(g);if(!recHas(s,'skfow','skfol'))return null;const w=recSum(s,'skfow'),l=recSum(s,'skfol');return w+l?w/(w+l)>=.55:null}}];
 /* our three skaters, or null when a line is missing (then the check can't be made) */
 function recSk(g){const s=g.rows.filter(r=>r.position!=='goalie'&&r.skgoals!=null);return s.length===3?s:null}
 function recipeOf(g){if(g.res.dnf)return null;const v=RECIPE.map(x=>x.f(g));return {v,hit:v.filter(x=>x===true).length,ok:v.every(x=>x!=null)}}
@@ -4659,12 +4672,15 @@ const recMark=v=>v==null?'<i class="rcx na" title="Not recorded">–</i>':v?'<i 
 function recipeCard(){const all=chronoGames().filter(g=>!g.res.dnf),s=nightsAsc().slice(-1)[0];if(!s||all.length<10)return '';
   const gs=(inOrder(s)||[...s.games].reverse()),fin=gs.filter(g=>!g.res.dnf),quit=gs.length-fin.length;
   const rec=(f,want)=>recText(tally(all.filter(g=>f(g)===want)));
+  const rows=L=>L.map(x=>`<tr><th scope="row"><b>${x.ic} ${x.t}</b><small>${x.d&&RECIPE_MORE.includes(x)?x.d+'<br>':''}${rec(x.f,true)} with it · ${rec(x.f,false)} without</small></th>${fin.map(g=>`<td>${recMark(x.f(g))}</td>`).join('')}</tr>`).join('');
+  const swing=x=>{const p=v=>{const t=tally(all.filter(g=>x.f(g)===v));return t.n?t.w/t.n:0};return p(true)-p(false)},more=[...RECIPE_MORE].sort((a,b)=>swing(b)-swing(a));
   const full=all.map(g=>({g,r:recipeOf(g)})).filter(x=>x.r.ok),by=k=>tally(full.filter(x=>k(x.r.hit)).map(x=>x.g));
   const two=by(h=>h>=2),low=by(h=>h<=1);
   return `<section class="card s4" id="cRecipe"><div class="h"><h2>🧪 Win recipe</h2><span class="pill">${esc(shortDay(s.key))}</span></div>
    <div class="rcsum"><div class="y"><b class="num">${recText(two)}</b><span>when we hit 2 or 3</span></div><div class="no"><b class="num">${recText(low)}</b><span>when we hit 0 or 1</span></div></div>
-   ${fin.length?`<div class="tscroll"><table class="rct"><thead><tr><th><span class="sr">Ingredient</span></th>${fin.map(g=>`<th title="${esc(g.opp)}"><span class="rp ${g.res.cls}">${g.res.w?'W':g.res.ot?'OT':'L'}</span><small class="num">${g.us}–${g.th}</small></th>`).join('')}</tr></thead><tbody>
-    ${RECIPE.map(x=>`<tr><th scope="row"><b>${x.ic} ${x.t}</b><small>${rec(x.f,true)} with it · ${rec(x.f,false)} without</small></th>${fin.map(g=>`<td>${recMark(x.f(g))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+   ${fin.length?`<div class="tscroll"><table class="rct" style="min-width:${150+fin.length*34}px"><thead><tr><th><span class="sr">Ingredient</span></th>${fin.map(g=>`<th title="${esc(g.opp)}"><span class="rp ${g.res.cls}">${g.res.w?'W':g.res.ot?'OT':'L'}</span><small class="num">${g.us}–${g.th}</small></th>`).join('')}</tr></thead><tbody>
+    ${rows(RECIPE)}</tbody></table></div>
+   <details class="fold rcmore"><summary><span>${more.length} more that go with winning</span></summary><div class="tscroll"><table class="rct" style="min-width:${150+fin.length*34}px"><tbody>${rows(more)}</tbody></table></div><p class="small muted" style="margin:8px 0 0">Biggest swing in our record first. These go with winning, but they don't prove why: we may just hit more when we're behind, for example.</p></details>`
     :`<p class="small muted">Every game that night ended with someone quitting, so there was nothing to check.</p>`}
    <p class="small muted" style="margin:8px 0 0">${quit&&fin.length?`${quit} game${quit===1?'':'s'} that ended early ${quit===1?'is':'are'} left out. `:''}Records are from finished games we have the stats for.</p></section>`}
 function recipeLine(g){const r=recipeOf(g);if(!r)return '';return `<div class="rcline"><b>🧪 Win recipe ${r.hit} of 3</b>${RECIPE.map((x,i)=>`<span>${recMark(r.v[i])} ${x.t}</span>`).join('')}</div>`}
@@ -4856,6 +4872,8 @@ function render(keepScroll){
   const act=document.querySelector('#mnav a[aria-current=page]');if(act&&act.scrollIntoView)try{act.scrollIntoView({inline:'center',block:'nearest'})}catch(_){}
 }
 window.addEventListener('hashchange',()=>render(false));
+/* tapping the tab you're already on takes you back to the top */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-tab]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||a.dataset.tab!==S.tab||(location.hash||'#home')!==a.getAttribute('href'))return;e.preventDefault();window.scrollTo({top:0,behavior:FX.rm?'auto':'smooth'})});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,a');if(!t)return;
   const d=t.dataset||{};
@@ -4894,7 +4912,7 @@ document.addEventListener('click',e=>{
     const st=betStore();(st.par[nx.basis]=st.par[nx.basis]||[]).push({legs,stake,odds:parOdds(legs)});betSave(st);S.parsel=[];
     syncPush({who:first(meKey()),session:'after '+shortDay(nx.basis),prop:'Parlay, '+legs.length+' legs',pick:'All hit',bet:stake,odds:oddsTxt(parOdds(legs)),bal:bankroll().bal});render(true);return}
   if(d.pardel!=null&&t.matches('[data-pardel]')){const nx=propSheet(null),st=betStore();(st.par[nx.basis]||[]).splice(+d.pardel,1);betSave(st);syncPush({who:first(meKey()),session:'after '+shortDay(nx.basis),prop:'Parlay',pick:'(removed)',bet:'',odds:'',bal:bankroll().bal});render(true);return}
-  if(d.blame){const [nk,k]=d.blame.split('|'),b=blameStore();if(b[nk]===k)delete b[nk];else b[nk]=k;try{localStorage.setItem('amc-blame',JSON.stringify(b))}catch(e){}votePush(nk,b[nk]);S.voteEdit=false;render(true);return}
+  if(d.blame){const [nk,k]=d.blame.split('|'),b=blameStore();if(selfCarry(nk,meKey(),k))return;if(b[nk]===k)delete b[nk];else b[nk]=k;try{localStorage.setItem('amc-blame',JSON.stringify(b))}catch(e){}votePush(nk,b[nk]);S.voteEdit=false;render(true);return}
   if(d.fanshare){const F=fantasy(),W=F.weeks.find(x=>x.wk===d.fanshare);if(!W)return;const lines=W.games.filter(m=>!m.nc).map(m=>{const lead=m.open?m.lead:m.win;return `${first(m.a)} ${m.sa.toFixed(1)} vs ${first(m.b)} ${m.sb.toFixed(1)}${lead?` · ${first(lead)} ${m.open?'leads':'wins'}`:' · tied'}`});
     const txt=`🏒 Astroneers fantasy, week of ${shortDay(W.wk)}${W.open?' (live, closes Sunday night)':' (final)'}\n${lines.join('\n')}\n${location.href.split('#')[0]}`;
     if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{try{navigator.clipboard.writeText(txt).then(()=>{t.textContent='Copied ✓';setTimeout(()=>{t.textContent='📤 Share the matchups'},2000)},()=>{})}catch(e){}}return}

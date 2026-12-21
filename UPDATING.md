@@ -46,5 +46,6 @@ EA only exposes shot locations as career totals. `shotcharts.json` snapshots tho
 - Quit games show the final score, or our goalie's own line for 3-0 forfeits. Never guess a score from plus-minus.
 - ChelHead insight and trend cards are off the site because the snapshot went stale (Nov 17).
 - **Quit buckets** (`quitInfo`): they quit (we were up 3+, or up 2 with double the shots), we quit (down 3+), everything else is a lost connection. It's a read of the score and shots; EA gives no reason.
-- **Votes:** "Who carried us?" saves to the same blame sheet with 3 in front of the year (3026-12-18 = carried vote for 2026-12-18). Counts hide until you vote, or two days after the night.
+- **Votes:** "Who carried us?" saves to the same blame sheet with 3 in front of the year (3026-12-18 = carried vote for 2026-12-18). Counts hide until you vote, or two days after the night. Nobody can vote for himself on this one (`selfCarry`).
 - **What changed** (`nightNews`) on Home: Overall moves, up to two new personal bests (10+ earlier games), rematches.
+- **More win ingredients** (`RECIPE_MORE`): shown behind a tap, sorted by how much each one swings our record. The main three (`RECIPE`) stay fixed so the 2-of-3 record stays comparable.
