@@ -4783,7 +4783,7 @@ function wrapCard(){if(!wrapGames().length||new Date().toLocaleDateString('en-CA
 /* put the new cards on Home and a Wrapped button on each player's page */
 {const _H=VIEWS.home;VIEWS.home=()=>{let h=_H();const ask=askMe(),t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.zgrid');if(!z)return h;
   if(ask){t.content.querySelectorAll('.bwho,.whophone').forEach(e=>e.remove());z.insertAdjacentHTML('afterbegin',meCard())}
-  else if(!meKey())z.insertAdjacentHTML('afterbegin',`<div class="mebar"><span>👀 Just looking</span><button class="chip" data-meask="1">Whose phone is this?</button></div>`);
+  else z.insertAdjacentHTML('afterbegin',meKey()?`<div class="mebar"><span>${PEM[meKey()]||''} ${esc(first(meKey()))}’s phone</span><button class="chip" data-me="">Switch</button></div>`:`<div class="mebar"><span>👀 Just looking</span><button class="chip" data-meask="1">Whose phone is this?</button></div>`);
   const wk=t.content.querySelector('#cWeekly');if(wk){wk.parentNode.classList.add('hstack');wk.insertAdjacentHTML('beforebegin',recipeCard()+wrapCard())}else z.insertAdjacentHTML('beforeend',recipeCard()+wrapCard());
   return t.innerHTML}
  const _P=VIEWS.players;VIEWS.players=()=>{const h=_P();if(S.pmode!=='player'||!wrapPlayer(S.sel))return h;
@@ -4846,7 +4846,7 @@ document.addEventListener('click',e=>{
     render(true);return}
   if(d.stake){S.stake=+d.stake;render(true);return}
   if(d.refill){const st=betStore();st.refills++;betSave(st);render(true);return}
-  if(d.me!=null&&t.matches('[data-me]')){try{d.me?localStorage.setItem('amc-me',d.me):localStorage.removeItem('amc-me')}catch(e){}
+  if(d.me!=null&&t.matches('[data-me]')){try{d.me?localStorage.setItem('amc-me',d.me):localStorage.removeItem('amc-me');localStorage.removeItem('amc-me-skip')}catch(e){}
     if(d.me){syncPush(null);const b=blameStore();Object.keys(b).forEach(nk=>votePush(nk,b[nk]))}render(true);return}
   if(d.crewadd){const ta=document.getElementById('crewin');const k=addCrew(ta?ta.value:'');t.textContent=k?`Added ${k} ✓`:'No slip code found';setTimeout(()=>render(true),900);return}
   if(d.parleg){const a=S.parsel||[];S.parsel=a.includes(d.parleg)?a.filter(x=>x!==d.parleg):a.concat(d.parleg).slice(-3);render(true);return}
@@ -5036,6 +5036,13 @@ function fxAfterRender(full){const v=$('#view');fxReact(v);if(full&&S.tab==='hom
   addEventListener('touchend',()=>{if(y0==null)return;const go=dy>140;y0=null;if(go){pk.classList.add('spin');pk.style.transform='translate(-50%,60px)';const b=$('#refreshBtn');b.click();const w=setInterval(()=>{if(!b.classList.contains('spin')){clearInterval(w);pk.classList.remove('spin');pk.style.transform='';pk.style.opacity=0}},200)}else{pk.style.transform='';pk.style.opacity=0}},{passive:true})})();
 
 navHtml();officeInit();
+/* the Home Screen app keeps an old copy of the page open for days. If GitHub has a newer one, fetch it and reload once.
+   Checked on open, when the app comes back to the front, and with the refresh button. */
+let _updBusy=false;
+async function checkUpdate(){if(_updBusy||document.getElementById('wrapOv')||S.officeOpen)return;_updBusy=true;
+  try{const u=location.pathname,r=await fetch(u,{method:'HEAD',cache:'no-store'}),lm=r.ok&&r.headers.get('last-modified'),mine=Date.parse(document.lastModified),now=lm&&Date.parse(lm);
+    if(now&&mine&&now-mine>1500&&sessionStorage.getItem('amc-upd')!==lm){sessionStorage.setItem('amc-upd',lm);await fetch(u,{cache:'reload'}).then(x=>x.text());if(!document.getElementById('wrapOv')&&!S.officeOpen)location.reload()}}catch(e){}finally{_updBusy=false}}
+setTimeout(checkUpdate,1200);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});$('#refreshBtn').addEventListener('click',checkUpdate);
 const btn=$('#refreshBtn');
 btn.addEventListener('click',()=>{btn.classList.add('spin');load().catch(()=>{}).finally(()=>setTimeout(()=>btn.classList.remove('spin'),500))});
 setTimeout(()=>syncPull(),1500);setInterval(()=>{if(document.visibilityState==='visible')syncPull()},120000);
