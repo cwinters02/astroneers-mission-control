@@ -3604,8 +3604,8 @@ function skaterSignal(items,out){
   const dg=defense&&T.eg>0&&T.gl>T.eg?clamp((T.gl-T.eg)/T.eg/.8,0,1):null;
   /* centers: faceoffs matter (needs 8+ draws); 50% is even, 62% is full marks */
   const fo=center&&T.fw+T.fl>=8?clamp((T.fw/(T.fw+T.fl)-.5)/.12,-1,1):null;
-  /* puck care is ONE component: giveaways and net puck battles per minute of puck time, averaged, and a bad number can only cost half the scale */
-  const pcp=[gvS,netS].filter(v=>v!=null),pc=pcp.length?Math.max(-.5,pcp.reduce((a,b)=>a+b,0)/pcp.length):null;
+  /* puck care is ONE component: giveaways and net puck battles per minute of puck time, averaged. No cap on a bad number (removed Dec 21, 2026); producers already get their break through soft above */
+  const pcp=[gvS,netS].filter(v=>v!=null),pc=pcp.length?Math.max(-1,pcp.reduce((a,b)=>a+b,0)/pcp.length):null;
   const W=defense?[[sc,.22,'Scoring'],[inv,.04,'Goal involvement'],[chn,.09,'Shot quality'],[ta,.17,'Takeaways'],[icp,.05,'Interceptions'],[ht,.04,'Hits'],[bl,.03,'Blocks'],[pc,.12,'Puck care'],[imp,.05,'Puck impact'],[win,.05,'Win bonus'],[pas,.07,'Passing %'],[shp,.04,'Shooting %'],[pen,.05,'Penalties']]:[[sc,.31,'Scoring'],[inv,.07,'Goal involvement'],[chn,.12,'Shot quality'],[ta,.10,'Takeaways'],[icp,.03,'Interceptions'],[ht,.04,'Hits'],[pc,.12,'Puck care'],[imp,.05,'Puck impact'],[win,.05,'Win bonus'],[pas,.04,'Passing %'],[shp,.07,'Shooting %'],[pen,.05,'Penalties']];
   /* tight, low-scoring games and wins (AI-goalie grinds): being in on our goals matters more than the raw point total.
      Blowout losses (down 3+) keep the weight on scoring. */
@@ -3615,9 +3615,9 @@ function skaterSignal(items,out){
   if(dg!=null)W.push([dg,.05,'Goals from the back']);
   if(fo!=null)W.push([fo,.06,'Faceoffs']);
   /* defend your way: a guy who wins pucks with his stick instead of hitting isn't docked for low hits.
-     The weaker of hits and takeaways hands most of its weight to the stronger one. */
+     The weaker of hits and takeaways hands 40% of its weight to the stronger one (75% made hits worth about four times their normal weight). */
   {const iH=W.findIndex(x=>x[2]==='Hits'),iT=W.findIndex(x=>x[2]==='Takeaways');
-   if(iH>=0&&iT>=0&&W[iH][0]!=null&&W[iT][0]!=null){const lo=W[iH][0]<W[iT][0]?iH:iT,hi=lo===iH?iT:iH;if(W[hi][0]>0){const mv=W[lo][1]*.75;W[lo]=[W[lo][0],W[lo][1]-mv,W[lo][2]];W[hi]=[W[hi][0],W[hi][1]+mv,W[hi][2]]}}}
+   if(iH>=0&&iT>=0&&W[iH][0]!=null&&W[iT][0]!=null){const lo=W[iH][0]<W[iT][0]?iH:iT,hi=lo===iH?iT:iH;if(W[hi][0]>0){const mv=W[lo][1]*.4;W[lo]=[W[lo][0],W[lo][1]-mv,W[lo][2]];W[hi]=[W[hi][0],W[hi][1]+mv,W[hi][2]]}}}
   let w=0,s=0;W.forEach(([v,x])=>{if(v!=null){w+=x;s+=v*x}});
   if(w<.5)return null;
   if(out)W.forEach(([v,x,l])=>{if(v!=null)out.push({l,v,w:x/w})});
@@ -4088,7 +4088,7 @@ function overallCalc(p,night){
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&(!p.pos||r.position===p.pos)&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position)),gm:g})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
-const GRADING_VERSION='v68';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v69';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 /* three stars per night, as the coach's report picks them (one per player, nudged by who decided the games): Home uses the same list */
 const _RST={};
