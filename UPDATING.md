@@ -36,5 +36,5 @@ EA only exposes shot locations as career totals. `shotcharts.json` snapshots tho
 
 ## Win recipe, Wrapped and "Whose phone is this?"
 - **Win recipe** (`RECIPE` in `index.html`): all three skaters score, 3 or fewer goals against, 30+ completed passes. Finished games only; records recount themselves after every update.
-- **Wrapped** (`WRAP` in `index.html`): builds itself from tracked games up to `WRAP.end` (Dec 31, 2026). The Home card hides on `WRAP.homeUntil`; the button on each player page stays. Direct links: `#wrapped-moose`, `#wrapped-flappy`, `#wrapped-gordy`, `#wrapped-gumbo`, `#wrapped-club`.
-- **Whose phone is this?** shows at the top of Home until someone picks a name. "Just looking" hides it for a week.
+- **Wrapped** (`WRAP` in `index.html`): builds itself from tracked games up to `WRAP.end` (Dec 31, 2026). The Home card hides on `WRAP.homeUntil`; the button on each player page stays. Tap-through stories (cover, first game, season bars, guess, card pack, puck status, better half, receipt, crew ranks, Coach) plus a crew quiz; all the copy is in the `WSTATUS`, `WPRAISE` and `WKNOCK` lists. Direct links: `#wrapped-quiz`, `#wrapped-moose`, `#wrapped-flappy`, `#wrapped-gordy`, `#wrapped-gumbo`, `#wrapped-club`.
+- **Whose phone is this?** shows at the top of Home until someone picks a name. "Just looking" shrinks it to one line for a week, with a button to bring the question back.
