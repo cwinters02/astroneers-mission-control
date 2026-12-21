@@ -1439,7 +1439,7 @@ function whyGrade(row,key,night){if(!row||!row.parts||!row.parts.length)return '
   const pos=row.byPos?Object.entries(row.byPos).map(([k,v])=>`${POSNAME[k]||k} ${v.grade} (${v.score}, ${v.n} GP)`).join(' · '):'';
   return `<details class="whyg"><summary>Why this grade?</summary><ul>
    <li>👍 Biggest plus: ${fmt(best)}</li>${worst&&worst.pts<0?`<li>👎 Biggest minus: ${fmt(worst)}</li>`:`<li>👎 Nothing pulled it down. Weakest part: ${fmt(worst)}</li>`}
-   <li>📏 Benchmark: ${row.role==='G'?'EA league averages for goalies, adjusted for where shots come from':`EA league averages for each position he played${pos?`: ${esc(pos)}`:''}`}. Points are measured from the league-average mark of 78 (a high C), with extra credit against tougher clubs.</li></ul></details>`}
+   <li>📏 Benchmark: ${row.role==='G'?'an average goalie on the same shots: breakaways and penalty shots get a lower bar, and so do shots from top-division teams':`EA league averages for each position he played${pos?`: ${esc(pos)}`:''}`}. Points are measured from the league-average mark of 78 (a high C), with extra credit against tougher clubs.</li></ul></details>`}
 /* Home: one line per player (emoji, night grade, his best line), tap to open the full card */
 function homeCards(p,night){const G=computeGrades(),g=G.find(x=>x.night===night)||{rows:{},alt:{}};
   const groups={};p.players.forEach(pl=>{const f=String(pl.name||'').split(' ')[0];(groups[f]=groups[f]||[]).push(pl)});
@@ -1755,7 +1755,7 @@ function askStar(){
 function askNext(){
   const reps=(R&&R.reports)||[];const rep=reps[0];if(!rep)return 'No report yet.';
   const pr=parseReport(rep.summary);return pr.next?`Next game focus: ${pr.next}`:'Keep the puck moving and cut the giveaways.'}
-function askHow(){return ['How grades work','• Each night vs the average player in your role','• Skaters: scoring, goal involvement, faceoffs (centers), goals from the back (D), shot quality (each shot valued by where he shoots from; point shots count little), shooting %, hits, takeaways, giveaways, blocks (D), win bonus, passing %, shooting %, penalties','• Goalies: save %, saves above average, goals against, special saves, pokechecks, win bonus, shutouts','• Penalty-shot goals (estimated) count 75%; drawing penalties counts more','• Close, low-scoring games and wins: being in on our goals counts more than raw points','• Hits vs takeaways: whichever way he defends counts more','• Low-scoring games and tougher opponents are adjusted for','• Moose and Gumbo get a separate grade in each role','• A 90+ · B 80s · C 70s · D 60s · F under 60'].join('\n')}
+function askHow(){return ['How grades work','• Each night vs the average player in your role','• Skaters: scoring, goal involvement, faceoffs (centers), goals from the back (D), shot quality (each shot valued by where he shoots from; point shots count little), shooting %, hits, takeaways, giveaways, blocks (D), win bonus, passing %, shooting %, penalties','• Goalies: save %, saves above average, goals against, special saves, pokechecks, win bonus, shutouts','• Goalie shots: breakaways, penalty shots and tougher divisions lower the bar. The Overall also counts where his shots come from','• Penalty-shot goals (estimated) count 75%; drawing penalties counts more','• Close, low-scoring games and wins: being in on our goals counts more than raw points','• Hits vs takeaways: whichever way he defends counts more','• Low-scoring games and tougher opponents are adjusted for','• Moose and Gumbo get a separate grade in each role','• A 90+ · B 80s · C 70s · D 60s · F under 60'].join('\n')}
 function askOpp(){
   const G=computeGrades();const g=G[G.length-1];const s=g&&SESS.find(x=>x.key===g.night);if(!s)return 'No games yet.';
   const c=s.games.map(x=>({x,c:gameCtx(x)})).filter(y=>y.c.od!=null).sort((a,b)=>a.c.od-b.c.od)[0];
@@ -3647,20 +3647,33 @@ function goalieBench(){
       if(tAll&&tG){const expAll=1-eAll/tAll,expG=1-eG/tG;zadj=clamp(expG-expAll,-.04,.04);
         const slot=[6,3,5,7];const sh=slot.reduce((t,k)=>t+gs[k],0),go=slot.reduce((t,k)=>t+gg[k],0),all=gs.reduce((a,b)=>a+b,0),ag=gg.reduce((a,b)=>a+b,0);
         zInfo={slotShare:all?sh/all:0,slotSv:sh?1-go/sh:null,outSv:all-sh?1-(ag-go)/(all-sh):null,adj:zadj}}}}catch(e){}
-  _gb={sv,zone:zInfo,ga:tn?tg/tn:3,pk:(pk+1.5*5)/(gN+5),sp:(sp+.5*5)/(gN+5),shots:oSh+gSh,games:gN};
+  /* shot difficulty. By game: breakaways and penalty shots each get their own bar (EA box score); every other shot gets the bar that keeps an average mix at sv.
+     By career: loc[key] is how much easier (+) or harder (-) his shots are by location than the average shot. EA only keeps locations as career totals, so it counts in the Overall and never in a night grade */
+  const cr=f=>P.reduce((t,p)=>t+n(p.raw&&p.raw[f]),0),brk=(cr('glbrksaves')+8)/(cr('glbrkshots')+20),pen=(cr('glpensaves')+11)/(cr('glpenshots')+20);
+  let dS=0,dB=0,dP=0;SESS.forEach(s=>s.games.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'&&n(r.glshots)>0&&r.glbrkshots!=null){dS+=n(r.glshots);dB+=n(r.glbrkshots);dP+=n(r.glpenshots)}})));
+  const reg=dS?clamp((sv*dS-brk*dB-pen*dP)/Math.max(1,dS-dB-dP),sv,.9):sv,loc={};
+  try{const Z=[...Array(16)].map((_,i)=>i+1),v=(p,f,k)=>n(p.raw&&p.raw[f+k]),sum=(f,k)=>P.reduce((t,p)=>t+v(p,f,k),0),A=Z.map(k=>sum('skShotsLocationOnIce',k)+sum('glShotsLocationOnIce',k)),R_=Z.map((k,i)=>A[i]>=15?(sum('skGoalsLocationOnIce',k)+sum('glGoalsLocationOnIce',k))/A[i]:null);
+    const ex=w=>{let a=0,b=0;w.forEach((x,i)=>{if(R_[i]!=null){a+=x*R_[i];b+=x}});return b?1-a/b:null},all=ex(A);
+    P.forEach(p=>{const w=Z.map(k=>v(p,'glShotsLocationOnIce',k)),t=w.reduce((a,b)=>a+b,0);if(t>=50&&all!=null)loc[p.key]=clamp((ex(w)-all)*t/(t+300),-.04,.04)})}catch(e){}
+  _gb={sv,brk,pen,reg,loc,zone:zInfo,ga:tn?tg/tn:3,pk:(pk+1.5*5)/(gN+5),sp:(sp+.5*5)/(gN+5),shots:oSh+gSh,games:gN};
   return _gb}
 /* goalie signal: items [{r,g}] -> [-1,1]. save %, saves above average (volume at a good %), goals against, special saves, pokechecks, win, shutout */
-function goalieSignal(items,B,out){
-  const GB=goalieBench(),base=GB.sv;
-  let sh=0,sv=0,ga=0,sp=0,pk=0,w=0,nw=0,so=0;const c=items.length;
-  items.forEach(({r,g})=>{sh+=n(r.glshots);sv+=n(r.glsaves);ga+=n(r.glga);sp+=n(r.glbrksaves)+n(r.glpensaves)+n(r.gldsaves);pk+=n(r.glpokechecks);const x=g?winOf(g):null;if(x!=null){w+=x;nw++}so+=n(r.glso)>0?1:0});
+const GK_OPP=.5,GK_WIN=.15;/* GK_WIN: share of a goalie's grade that comes from the record */
+/* save % an average goalie would post on the shots he saw in one game */
+const gkBar=(r,GB)=>{const sh=n(r.glshots);if(r.glbrkshots==null||!sh)return GB.sv;const b=Math.min(sh,n(r.glbrkshots)),p=Math.min(sh-b,n(r.glpenshots));return (b*GB.brk+p*GB.pen+(sh-b-p)*GB.reg)/sh};
+function goalieSignal(items,B,out,loc){
+  const GB=goalieBench();
+  let sh=0,sv=0,ga=0,sp=0,pk=0,w=0,nw=0,so=0,esv=0,ega=0;const c=items.length;
+  /* opponent: a Div 1 team is expected to score more, so the bar drops (and rises against a weak club). Same Div 5 baseline as skaters.
+     Goals against moves the full skater amount per division; save % half of it, which is what our own games show (Dec 21: 66.5% vs Div 1-3, 71.3% vs Div 7-10) */
+  items.forEach(({r,g})=>{const q=g?gameCtx(g).lvGv-1:0;esv+=n(r.glshots)*(1-(1-gkBar(r,GB)-(loc||0))*(1+q*GK_OPP));ega+=GB.ga*(1+q);sh+=n(r.glshots);sv+=n(r.glsaves);ga+=n(r.glga);sp+=n(r.glbrksaves)+n(r.glpensaves)+n(r.gldsaves);pk+=n(r.glpokechecks);const x=g?winOf(g):null;if(x!=null){w+=x;nw++}so+=n(r.glso)>0?1:0});
   if(!sh||!c)return null;
-  const svp=clamp((sv/sh-base)/.12,-1,1);
-  const gsaa=clamp((sv-base*sh)/c/2.5,-1,1);
-  const gag=clamp((GB.ga-ga/c)/GB.ga,-1,1);
+  const svp=clamp((sv-esv)/sh/.12,-1,1);
+  const gsaa=clamp((sv-esv)/c/2.5,-1,1);
+  const gag=clamp((ega-ga)/ega,-1,1);
   const spc=clamp((sp/c-GB.sp)/1.5,-1,1);
   const pkc=clamp((pk/c-GB.pk)/3,-1,1);
-  const W=[[svp,.45,'Save %'],[gsaa,.15,'Saves above average'],[gag,.10,'Goals against'],[spc,.05,'Special saves'],[pkc,.05,'Pokechecks'],[nw?clamp(w/nw,-1,1):null,.15,'Win bonus'],[so?1:null,.05,'Shutout']];
+  const W=[[svp,.45,'Save %'],[gsaa,.15,'Saves above average'],[gag,.10,'Goals against'],[spc,.05,'Special saves'],[pkc,.05,'Pokechecks'],[nw?clamp(w/nw,-1,1):null,GK_WIN,'Win bonus'],[so?1:null,.05,'Shutout']];
   let tw=0,ts=0;W.forEach(([v,x])=>{if(v!=null){tw+=x;ts+=v*x}});
   if(out)W.forEach(([v,x,l])=>{if(v!=null)out.push({l,v,w:x/tw})});return ts/tw}
 function computeGrades(){
@@ -4068,12 +4081,12 @@ const OVR_K=40,ovrMap=s=>{const r=70+OVR_K*s;return r>90?90+9*(1-Math.exp(-(r-90
 function overallRaw(p,night){return overallCalc(p,night).raw}
 function overallCalc(p,night){
   if(p.isG){const it=[];SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===p.key&&r.position==='goalie'&&n(r.glshots)>0)it.push({r,g})}))});
-    if(it.length<3)return {raw:null};const GB_=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},sg=goalieSignal(it,GB_);if(sg==null)return {raw:null};it.sort((a,b)=>(b.g.m.ts||0)-(a.g.m.ts||0));const rc=it.length>=OVR_MIN_RECENT?goalieSignal(it.slice(0,OVR_RECENT),GB_):null;const f5=it.length>=OVR_STEP?goalieSignal(it.slice(0,5),GB_):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),it.length))),25,99),n:it.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)}}
+    if(it.length<3)return {raw:null};const GB_=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},lc=goalieBench().loc[p.key],sg=goalieSignal(it,GB_,null,lc);if(sg==null)return {raw:null};it.sort((a,b)=>(b.g.m.ts||0)-(a.g.m.ts||0));const rc=it.length>=OVR_MIN_RECENT?goalieSignal(it.slice(0,OVR_RECENT),GB_,null,lc):null;const f5=it.length>=OVR_STEP?goalieSignal(it.slice(0,5),GB_,null,lc):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),it.length))),25,99),n:it.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)}}
   const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{};const items=[];
   SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&(!p.pos||r.position===p.pos)&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position)),gm:g})})})});
   if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
-const GRADING_VERSION='v65';/* bump whenever grading rules change so the auto reports rebuild */
+const GRADING_VERSION='v66';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 /* three stars per night, as the coach's report picks them (one per player, nudged by who decided the games): Home uses the same list */
 const _RST={};
@@ -4478,7 +4491,7 @@ function vRatings(){
   const bt=`<div class="tscroll"><table><thead><tr><th>Role</th><th>Goals</th><th>Assists</th><th>Takeaways</th><th>Giveaways</th><th>Blocks</th></tr></thead><tbody>${['center','wing','defender'].filter(k=>B[k]).map(k=>`<tr><td>${k==='defender'?'Defense':cap(k)}</td><td class="num">${f2(B[k].goals)}</td><td class="num">${f2(B[k].assists)}</td><td class="num">${f2(B[k].takeaways)}</td><td class="num">${f2(B[k].giveaways)}</td><td class="num">${f2(B[k].blocks)}</td></tr>`).join('')}</tbody></table></div>`;
   const method=`<section class="card s4"><details class="fold"><summary><span>How grades work</span><span class="pill o">Experimental</span></summary><div class="col2" style="margin-top:12px"><div>
     <div class="eyebrow" style="margin-bottom:8px">Night grade</div>
-    <p class="small" style="margin:0 0 10px;color:var(--body);line-height:1.55">One letter for one night, worked out from the box scores. 80% is how the night compares with an average 3v3 player in the same role, 20% is how it compares with that player's own earlier nights (or the team's, until they have 3 games). Matching both gives a 78, a C. Forwards are scored on goals and assists, takeaways and giveaways (per minute with the puck). Centers also get faceoff %. Defense adds blocks, counts assists a bit more, and gets a bonus for goals above what a defenseman usually scores. Penalty shots are treated like free throws: EA doesn't mark which goals were penalty shots, so each game estimates them from penalties drawn and his career make rate, counts those at 75% of a goal, and gives more credit for drawing the penalty. In tight games, low-scoring games (3 or fewer of our goals) and wins, being in on our goals counts more than the raw point total; in a blowout loss the points count as usual. Defend your way: if a guy wins pucks with his stick instead of hitting, his takeaways count more and the missing hits barely cost him (and the other way around). Skaters also get credit for shot quality (every shot is valued by where he usually shoots from, so point shots count for little), hits, involvement in our goals, wins, passing %, shooting % and penalties. Goalies are scored on save %, saves above average, goals against, special saves, pokechecks, wins and shutouts, against a benchmark pooled from opposing goalies and ours that updates as we play. Under 5 games makes it provisional.</p>
+    <p class="small" style="margin:0 0 10px;color:var(--body);line-height:1.55">One letter for one night, worked out from the box scores. 80% is how the night compares with an average 3v3 player in the same role, 20% is how it compares with that player's own earlier nights (or the team's, until they have 3 games). Matching both gives a 78, a C. Forwards are scored on goals and assists, takeaways and giveaways (per minute with the puck). Centers also get faceoff %. Defense adds blocks, counts assists a bit more, and gets a bonus for goals above what a defenseman usually scores. Penalty shots are treated like free throws: EA doesn't mark which goals were penalty shots, so each game estimates them from penalties drawn and his career make rate, counts those at 75% of a goal, and gives more credit for drawing the penalty. In tight games, low-scoring games (3 or fewer of our goals) and wins, being in on our goals counts more than the raw point total; in a blowout loss the points count as usual. Defend your way: if a guy wins pucks with his stick instead of hitting, his takeaways count more and the missing hits barely cost him (and the other way around). Skaters also get credit for shot quality (every shot is valued by where he usually shoots from, so point shots count for little), hits, involvement in our goals, wins, passing %, shooting % and penalties. Goalies are scored on save %, saves above average, goals against, special saves, pokechecks, wins and shutouts, against a benchmark pooled from opposing goalies and ours that updates as we play. The bar moves with the job: breakaways, penalty shots and tougher divisions lower it, and weak opponents raise it. A goalie's Overall also counts where his shots come from (EA only keeps that as a career total, so night grades leave it out). Under 5 games makes it provisional.</p>
     <div class="legend"><span><i style="background:#9fcdf0"></i>A 90+</span><span><i style="background:#63a6dd"></i>B 80 to 89</span><span><i style="background:#eae6ca"></i>C 70 to 79</span><span><i style="background:#ca5a63"></i>D 60 to 69</span><span><i style="background:#ec443d"></i>F under 60</span></div>
     </div>
    <div><div class="eyebrow" style="margin-bottom:8px">League averages used (per game)</div>${bt}<p class="small muted" style="margin:10px 0 0">ChelHead's visible averages for tracked 3v3 players, not exact population figures.</p></div></div></details></section>`;
