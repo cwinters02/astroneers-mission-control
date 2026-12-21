@@ -212,6 +212,11 @@ svg.chart .dotsel{stroke:#ec443d;stroke-width:2.4;stroke-dasharray:4 3;pointer-e
 .hstack{display:flex;flex-direction:column;gap:var(--gap,14px)}.hstack>.card{height:auto!important;margin:0}
 .rct .rp{display:inline-block;width:26px;padding:4px 0}#cRecipe .tscroll{background:none}
 #cGameList{scroll-margin-top:12px}
+.vq{margin-top:12px}.vqh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.vqh b{font-size:15.5px}.vqh small{font-size:12.5px;color:var(--ink);opacity:.85;text-align:right}.vrow{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px}.vrow .chip{position:relative;flex-direction:column;gap:1px;padding:7px 2px;min-height:56px;border-radius:14px;justify-content:center;align-items:center;display:flex;font-size:13.5px!important}.vrow .chip span{font-size:20px;line-height:1.15}.vrow .chip i{position:absolute;top:4px;right:6px;font-style:normal;font-weight:800;font-size:12px;background:#eae6ca;color:#1b2a44;border-radius:99px;min-width:18px;line-height:18px}
+.resblame.votes{background:linear-gradient(135deg,rgba(99,166,221,.2),rgba(236,68,61,.2));border-color:rgba(234,230,202,.4)}.resblame.votes.in{animation:none}
+.vdone{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.vdone p{margin:4px 0!important;font-size:14.5px}.vdone small{white-space:nowrap}.vdone .chip{min-height:44px;flex:none}
+.wchg{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.24)}.wchg ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}.wchg li{display:flex;gap:10px;font-size:14.5px;line-height:1.4;align-items:flex-start}.wchg li>span{font-size:18px;line-height:1.3}.wchg small{display:block;font-size:12px;color:var(--muted)}.wchg .up{color:#7fd8a0;font-weight:700}.wchg .dn{color:var(--badText);font-weight:700}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qb{border:0;border-radius:16px;padding:12px 8px;color:var(--ink);background:var(--chip);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;font:inherit;cursor:pointer}.qb>span{font-size:24px}.qb b{font-size:28px;line-height:1.1}.qb strong{font-size:14px}.qb small{font-size:12px;line-height:1.3;color:var(--muted)}.qb.them{background:rgba(99,166,221,.2)}.qb.us{background:rgba(236,68,61,.2)}
 </style>
 <style>
 /* Same team palette as the live site: steel blue, ice blue, crimson, red, cream on deep navy. Layout: rail on desktop, bottom tabs on phone; each tab opens with the answer, detail sits below it. */
@@ -966,9 +971,18 @@ function atQuit(g){if(!g||!g.res.dnf)return null;const sk=g.rows.filter(r=>r.pos
   const min=Math.max(0,...g.rows.map(r=>n(r.toiseconds)))/60;if(min<2||!sk.length)return null;const gf=sk.reduce((t,r)=>t+n(r.skgoals),0);
   let ga;if(gk.length)ga=gk.reduce((t,r)=>t+(r.glga!=null&&r.glga!==''?n(r.glga):n(r.glshots)-n(r.glsaves)),0);else{const pm=sk.map(r=>n(r.skplusmin)).sort((a,b)=>a-b);ga=gf-pm[Math.floor(pm.length/2)]}
   if(ga<0)return null;return {gf,ga,left:Math.max(0,Math.round(60-min)),lead:gf>ga?'up':gf<ga?'down':'tied'}}
-/* the score is shown only when it's known: the final, or our goalie's own line when EA wrote the game down as a 3-0 forfeit */
-const quitTxt=g=>{const q=atQuit(g);if(!q)return dnfWho(g);const ff=(g.us===3&&g.th===0)||(g.us===0&&g.th===3),gk=g.rows.some(r=>r.position==='goalie'&&n(r.glshots)>0),bits=[];
-  if(!ff)bits.push(`${g.us>g.th?'up':g.us<g.th?'down':'tied'} ${g.us}–${g.th}`);else if(gk)bits.push(`${q.lead} ${q.gf}–${q.ga}`);if(q.left>=1)bits.push(`${q.left} min left`);return dnfWho(g)+(bits.length?` (${bits.join(', ')})`:'')};
+/* Every early finish goes in one of three buckets: they quit (we were up big), we quit (we were down big), or somebody lost connection.
+   EA never says why a game ended, so this is read from who left, the score and the shots. */
+const QB={them:{ic:'🏳️',t:'They quit',d:'We were up big and they left'},us:{ic:'🚪',t:'We quit',d:'We were down big and left'},conn:{ic:'📶',t:'Lost connection',d:'Close, or barely started'}};
+function quitInfo(g){if(!g||!g.res.dnf)return null;if(g._qi)return g._qi;const who=dnfWho(g)==='Opponent quit'?'them':'us',ff=(g.us===3&&g.th===0)||(g.us===0&&g.th===3);
+  const sk=g.rows.filter(r=>r.position!=='goalie'&&r.skgoals!=null),gk=g.rows.filter(r=>r.position==='goalie'&&n(r.glshots)>0),min=Math.max(0,...g.rows.map(r=>n(r.toiseconds)))/60,q=atQuit(g);
+  /* a 3-0 can be EA's forfeit score, so then the goals come from our own lines; with no human in net they can't have more goals than shots */
+  let gf=null,ga=null,known=!ff;if(!ff){gf=g.us;ga=g.th}else if(min>=3&&sk.length&&q){gf=q.gf;ga=gk.length||g.shOk===false?q.ga:Math.min(q.ga,g.sa);known=gk.length>0}
+  const m=gf==null?null:gf-ga,b=m==null?'conn':who==='them'&&(m>=3||(m===2&&g.shOk!==false&&g.sf>=2*g.sa))?'them':who==='us'&&m<=-3?'us':'conn';
+  return g._qi={b,who,m,gf,ga,known,left:min>=2?Math.max(0,Math.round(60-min)):0}}
+const quitTxt=g=>{const q=quitInfo(g);if(!q)return '';const bits=[];if(q.b==='conn')bits.push(q.who==='them'?'they dropped':'we dropped');
+  if(q.known&&q.m!=null)bits.push(`${q.m>0?'up':q.m<0?'down':'tied'} ${q.gf}–${q.ga}`);if(q.left>=1)bits.push(`${q.left} min left`);return `${QB[q.b].ic} ${QB[q.b].t}${bits.length?` (${bits.join(', ')})`:''}`};
+const quitCount=gs=>{const o={them:[],us:[],conn:[]};gs.forEach(g=>{const q=quitInfo(g);if(q)o[q.b].push(g)});return o};
 const recText=t=>`${t.w}–${t.l}${t.o?'–'+t.o:''}`;
 /* "last night" only when it really was; otherwise the night's name */
 function latestLbl(){const s=SESS.filter(x=>/^\d{4}/.test(x.key)).sort((a,b)=>a.key<b.key?1:-1)[0];return s?slabel(s).title:'Last night'}
@@ -1338,7 +1352,7 @@ function gameMark(g){const dm=divSeason().rows.find(r=>r.id&&String(r.id)===Stri
   const mk=(SEA&&SEA.marks||[]).find(x=>String(x.id)===String(g.m&&g.m.id||g.id));return mk?`<span class="gmark ${mk.kind==='title'?'t':'p'}">${mk.kind==='title'?'🏆 Title game':'⬆️ Promotion game'}</span>`:''}
 function gameRow(g,id){
   const r=g.res;
-  return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}${(()=>{const c=gameCtx(g);return c.od!=null?` <span class="odiv ${c.ud!=null&&c.od<c.ud?'up':c.ud!=null&&c.od>c.ud?'dn':''}" title="Their division (Div 1 is the best)${c.ud!=null?', ours that night: Div '+c.ud:''}">Div ${c.od}</span>`:''})()}</b><small>${gdate(g)?gdate(g)+' · ':''}${g.shOk===false?'<span class="muted">Shots unavailable</span>':`Shots ${g.sf}–${g.sa}`}${g.m&&g.m.dtw!=null&&!r.dnf?`<span class="dtw ${n(g.m.dtw)>=55?'hi':n(g.m.dtw)<45?'lo':''}" title="From ChelHead: how well we played, ignoring goals and saves. 50% is even.">Deserved to win ${f0(n(g.m.dtw))}%</span>`:''}${r.dnf?` · <span class="dnfl" title="Did not finish. EA gives the loss to the team that leaves. In brackets: the real score when it ended.">${quitTxt(g)}</span>`:''}</small>${gameMark(g)}</span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden>${playerLines(g)}</div></div>`}
+  return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}${(()=>{const c=gameCtx(g);return c.od!=null?` <span class="odiv ${c.ud!=null&&c.od<c.ud?'up':c.ud!=null&&c.od>c.ud?'dn':''}" title="Their division (Div 1 is the best)${c.ud!=null?', ours that night: Div '+c.ud:''}">Div ${c.od}</span>`:''})()}</b><small>${gdate(g)?gdate(g)+' · ':''}${g.shOk===false?'<span class="muted">Shots unavailable</span>':`Shots ${g.sf}–${g.sa}`}${g.m&&g.m.dtw!=null&&!r.dnf?`<span class="dtw ${n(g.m.dtw)>=55?'hi':n(g.m.dtw)<45?'lo':''}" title="From ChelHead: how well we played, ignoring goals and saves. 50% is even.">Deserved to win ${f0(n(g.m.dtw))}%</span>`:''}${r.dnf?` · <span class="dnfl" title="Ended early. EA gives the loss to the team that leaves.">${quitTxt(g)}</span>`:''}</small>${gameMark(g)}</span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden>${playerLines(g)}</div></div>`}
 function sessionBox(games){
   const agg={};let withStats=0,partial=false;
   games.forEach(g=>{if(g.rows.length)withStats++;g.rows.forEach(p=>{
@@ -1494,7 +1508,7 @@ function vHome(){
   const last10=MS.slice(0,10),t10=tally(last10),c=last10.length||1,pct=t10.w/c*100,ordered=[...last10].reverse();
   const cs=D.clubStats||{};
   const hero=`<section class="card accent" id="cRes" aria-label="Last night"><div class="h"><span class="eyebrow">${esc(L.title)}</span><span class="small">${esc(L.sub)}</span></div>
-   <div class="hero-score"><div class="bigrec num">${recText(t)}<small>W–L${t.o?'–OTL':''}</small></div><div class="hero-meta">${t.n} ${t.n===1?'game':'games'}<br>Goals ${t.gf}–${t.ga}${(()=>{const q=s0.games.filter(g=>g.res.dnf),p=s0.games.filter(g=>!g.res.dnf);return q.length?`<br><span class="small">${p.length?`${recText(tally(p))} in full games · `:''}${recText(tally(q))} in quits</span>`:''})()}${(()=>{const d=s0.games.filter(g=>!g.res.dnf).map(g=>g.m&&g.m.dtw).filter(v=>v!=null).map(Number);return d.length?`<br><span class="dtw big ${(d.reduce((a,b)=>a+b,0)/d.length)>=55?'hi':(d.reduce((a,b)=>a+b,0)/d.length)<45?'lo':''}" title="From ChelHead: how well we played, ignoring goals and saves. 50% is even.">Deserved to win ${f0(d.reduce((a,b)=>a+b,0)/d.length)}%${d.length<s0.games.length?` · ${d.length} of ${s0.games.length} games`:''}</span>`:''})()}</div></div>
+   <div class="hero-score"><div class="bigrec num">${recText(t)}<small>W–L${t.o?'–OTL':''}</small></div><div class="hero-meta">${t.n} ${t.n===1?'game':'games'}<br>Goals ${t.gf}–${t.ga}${(()=>{const q=quitCount(s0.games),p=s0.games.filter(g=>!g.res.dnf),L=['them','us','conn'].filter(k=>q[k].length);return L.length?`<br><span class="small">${p.length?`${recText(tally(p))} in full games · `:''}${L.map(k=>`${QB[k].ic} ${QB[k].t} ${q[k].length}`).join(' · ')}</span>`:''})()}${(()=>{const d=s0.games.filter(g=>!g.res.dnf).map(g=>g.m&&g.m.dtw).filter(v=>v!=null).map(Number);return d.length?`<br><span class="dtw big ${(d.reduce((a,b)=>a+b,0)/d.length)>=55?'hi':(d.reduce((a,b)=>a+b,0)/d.length)<45?'lo':''}" title="From ChelHead: how well we played, ignoring goals and saves. 50% is even.">Deserved to win ${f0(d.reduce((a,b)=>a+b,0)/d.length)}%${d.length<s0.games.length?` · ${d.length} of ${s0.games.length} games`:''}</span>`:''})()}</div></div>
    ${(()=>{const st=nightStars(s0.key);if(!st.length)return '';const lab=['First star','Second star','Third star'];
      return `<div class="hstars" data-night="${esc(s0.key)}"><div class="eyebrow" style="margin-bottom:8px">Three stars <small style="text-transform:none;letter-spacing:0;font-weight:500">night grade + who swung the games</small> <button class="linkbtn" data-starsreplay="1" aria-label="Replay the three stars">↻</button></div><ol>${[0,1,2].filter(i=>st[i]).map(i=>{const x=st[i];return `<li class="hs${i+1}"><span class="hsn">${'⭐'.repeat(i+1)}<small>${lab[i]}</small></span><span class="hsp hsav">${avatar(x.k,i===0?40:34)}<span class="hst"><b>${esc(first(x.k))}${x.role==='G'&&!P.find(p=>p.key===x.k).isG?' <small class="muted">(G)</small>':''}</b><small>${esc(x.line)}</small></span></span><span class="grade g${esc(x.grade[0])}">${esc(x.grade)}</span></li>`}).join('')}</ol></div>`})()}
    ${(()=>{const rp=rep&&rep.night===s0.key?rep:null,q=coachQuote(rp);return q?`<blockquote class="hquote">“${esc(q)}”<cite>Coach Finklestein</cite></blockquote>`:''})()}
@@ -1795,7 +1809,7 @@ function askHot(){const out=[];SK.concat(GK.filter(p=>PALT[p.key])).forEach(p=>{
   out.sort((a,b)=>(b.v-b.car)-(a.v-a.car));return ['Last 5 games vs career points a game:',...out.map(x=>`• ${first(x.p.key)}: ${f1(x.v)} vs ${f1(x.car)}${x.v>x.car*1.15?' 🔥':x.v<x.car*.85?' 🥶':''}`)].join('\n')}
 function askLate(){const b={1:[],2:[],3:[],4:[],5:[]};let used=0;nightsAsc().forEach(s=>{const o=inOrder(s);if(!o)return;used++;o.forEach((g,i)=>b[Math.min(5,i+1)].push(g))});
   return [`By game number in the night (${used} nights with start times):`,...[1,2,3,4,5].map(k=>{const t=tally(b[k]);return t.n?`• Game ${k===5?'5+':k}: ${recText(t)}`:''}).filter(Boolean),(()=>{const e=tally([...b[1],...b[2]]),l=tally([...b[3],...b[4],...b[5]]);const wp=t=>t.n?t.w/t.n:0;return e.n&&l.n&&wp(e)-wp(l)>=.1?`Yes, we fade. We're ${recText(e)} in the first two games of a night and ${recText(l)} after that. After game two, we take a real break.`:`No real drop-off late: ${recText(e)} in games one and two, ${recText(l)} after that.`})()].join('\n')}
-function askDNF(){const w=MS.filter(g=>g.res.w),dw=w.filter(g=>g.res.dnf).length,l=MS.filter(g=>!g.res.w),dl=l.filter(g=>g.res.dnf).length;return `${dw} of our ${w.length} wins came from the other team quitting, and ${dl} of ${l.length} losses ended early.`}
+function askDNF(){const w=MS.filter(g=>g.res.w),dw=w.filter(g=>g.res.dnf).length,l=MS.filter(g=>!g.res.w),dl=l.filter(g=>g.res.dnf).length;return `${dw} of our ${w.length} wins came from the other team quitting, and ${dl} of ${l.length} losses ended early. ${(q=>`Of ${q.them.length+q.us.length+q.conn.length} early finishes: they quit on us getting beat ${q.them.length} times, we quit getting beat ${q.us.length}, and ${q.conn.length} look like a lost connection.`)(quitCount(MS))}`}
 function askLineup(){let r;try{r=lineups().rows}catch(e){r=[]}if(!r.length)return 'Not enough full lineups yet.';const nm=x=>`${POSNAME[x.position]||x.position} ${first(x.name)}`;
   return ['Best full lineups (tracked):',...r.slice(0,3).map(x=>`• ${x.players.map(nm).join(', ')}: ${recText(x.t)}, goals ${x.t.gf}-${x.t.ga}`),'The What-if sim on Compare plays out every other combination.'].join('\n')}
 function askTrend(p){const L=skLog(p.key);if(L.length<8)return `${p.nick} doesn't have enough tracked games for a trend yet.`;const h=Math.floor(L.length/2),A=L.slice(0,h),B=L.slice(h),pg=a=>a.reduce((t,x)=>t+n(x.r.skgoals)+n(x.r.skassists),0)/a.length,gv=a=>a.reduce((t,x)=>t+n(x.r.skgiveaways),0)/a.length;
@@ -2110,7 +2124,7 @@ function vGames(){
   const dnfs=all.filter(g=>g.res.dnf).length;
   const sess=SESS.filter(s=>/^\d{4}/.test(s.key)).slice().reverse();
   const q=S.gq.trim().toLowerCase();
-  const fl=SESS.map(s=>({s,games:s.games.filter(g=>(S.gfilter==='all'||(S.gfilter==='W'&&g.res.w)||(S.gfilter==='L'&&!g.res.w)||(S.gfilter==='DNF'&&g.res.dnf))&&(!q||g.opp.toLowerCase().includes(q)))})).filter(x=>x.games.length);
+  const fl=SESS.map(s=>({s,games:s.games.filter(g=>(S.gfilter==='all'||(S.gfilter==='W'&&g.res.w)||(S.gfilter==='L'&&!g.res.w)||(S.gfilter==='DNF'&&g.res.dnf)||(QB[S.gfilter]&&g.res.dnf&&quitInfo(g).b===S.gfilter))&&(!q||g.opp.toLowerCase().includes(q)))})).filter(x=>x.games.length);
   const shotShare=t.sf+t.sa?t.sf/(t.sf+t.sa)*100:0;
   const sum=`<section class="card s4"><div class="h"><h2>Tracked games</h2><span class="pill">${t.n} games</span></div><div class="snaprow" style="margin:0">${ring(pct,'var(--ice)','Win rate '+Math.round(pct)+'%')}<div class="stats" style="flex:1">
     ${sTile('Tracked 3v3 record',`${recText(t)}`,(teamTake('Record',t)||{}).k,(teamTake('Record',t)||{}).b)}
@@ -2136,7 +2150,7 @@ function vGames(){
   if(gvw==='report')return `<div class="ph"><h2>Games</h2><p>Coach Finklestein's report on each night, with grades and the hot take.</p></div><div class="grid">${vt}</div>${reportView()}`;
   const H=homeParts();
   return `<div class="ph"><h2>Games</h2><p>Every tracked 3v3 game. Tap a game for the player lines.</p></div><div class="grid">${vt.replace('</section>','<button class="chip" data-gjump="1">↓ All games</button></section>')}${sum}${H.strip||''}${trendsCard(H)}${gvw==='list'?`
-   <section class="card s4" id="cGameList"><div class="toolbar" style="margin:0">${chipsOf('gf',[['all','All'],['W','Wins'],['L','Losses'],['DNF','DNF']],S.gfilter)}<label class="search" style="flex:1;min-width:180px;max-width:320px"><span style="position:absolute;left:-9999px">Search opponents</span><input id="gq" type="search" placeholder="Search opponents" value="${esc(S.gq)}" autocomplete="off"></label></div></section>${list}`:`${rangeChips}${c1}${c2}${c3}${c4}${c6}${c7}${dotBox}${sessionStrip()}${c5}${roadToDiv1().replace('class="card s4" id="cRoad"','class="card s2" id="cRoad"')}${splitsCard().replace('class="card s4" id="cSplits"','class="card s2" id="cSplits"')}`}</div>`;
+   ${quitCard()}<section class="card s4" id="cGameList"><div class="toolbar" style="margin:0">${chipsOf('gf',[['all','All'],['W','Wins'],['L','Losses'],...Object.entries(QB).map(([k,x])=>[k,`${x.ic} ${x.t}`])],S.gfilter)}<label class="search" style="flex:1;min-width:180px;max-width:320px"><span style="position:absolute;left:-9999px">Search opponents</span><input id="gq" type="search" placeholder="Search opponents" value="${esc(S.gq)}" autocomplete="off"></label></div></section>${list}`:`${rangeChips}${c1}${c2}${c3}${c4}${c6}${c7}${dotBox}${sessionStrip()}${c5}${roadToDiv1().replace('class="card s4" id="cRoad"','class="card s2" id="cRoad"')}${splitsCard().replace('class="card s4" id="cSplits"','class="card s2" id="cSplits"')}`}</div>`;
 }
 
 /* ---------- SPLITS, SESSIONS, ROAD TO DIV 1, SHARE CARD ---------- */
@@ -2231,7 +2245,7 @@ async function shareCard(){
   T('ASTRONEERS',260,135,64,'#eae6ca',800);T(fmtDay(s.key,true),260,195,38,'#c9d3e2',500);
   T(recText(t),60,390,170,'#ffffff',800);T(`Goals ${t.gf}–${t.ga}`,620,330,46,'#eae6ca',700);T(`${t.n} game${t.n===1?'':'s'}`,620,390,40,'#c9d3e2',500);
   let y=500;T('RESULTS',60,y,30,'#9fb3cc',700);y+=20;
-  games.slice(0,6).forEach(g=>{y+=66;x.fillStyle=g.res.w?'#63a6dd':g.res.ot?'#eae6ca':'#ec443d';x.beginPath();x.roundRect(60,y-46,90,58,14);x.fill();T(g.res.code,105,y-6,30,'#0b1520',800,'center');T(`${g.us}–${g.th}`,180,y-4,44,'#ffffff',800);T(`vs ${g.opp}`.slice(0,30)+(g.res.dnf?' · '+dnfWho(g):''),330,y-6,34,'#dfe6f0',500)});
+  games.slice(0,6).forEach(g=>{y+=66;x.fillStyle=g.res.w?'#63a6dd':g.res.ot?'#eae6ca':'#ec443d';x.beginPath();x.roundRect(60,y-46,90,58,14);x.fill();T(g.res.code,105,y-6,30,'#0b1520',800,'center');T(`${g.us}–${g.th}`,180,y-4,44,'#ffffff',800);T(`vs ${g.opp}`.slice(0,30)+(g.res.dnf?' · '+QB[quitInfo(g).b].t:''),330,y-6,34,'#dfe6f0',500)});
   y+=100;T('THREE STARS',60,y,30,'#9fb3cc',700);
   nightStars(s.key).forEach((u,i)=>{y+=74;T('⭐'.repeat(i+1),60,y,36,'#eae6ca',400);T(`${NICK[u.k]||first(u.k)}`,250,y-6,40,'#ffffff',700);T(u.line,250,y+30,26,'#c9d3e2',500);T(u.grade,1020,y,52,'#eae6ca',800,'right');y+=22});
   const rp=withAutoReports().find(r=>r.night===s.key),q=coachQuote(rp);
@@ -2420,21 +2434,44 @@ function rivalsView(){const by={};chronoGames().forEach(g=>{const k=String(g.m.o
    <section class="card s2"><div class="h"><h2>😎 Favorite victims</h2><span class="pill w">Biggest wins, no DNFs</span></div>${list(victims,'vic')}</section>
    ${giants.length?`<section class="card s4"><div class="h"><h2>🪨 Giant killers</h2><span class="pill i">Wins vs higher divisions</span></div>${list(giants,'gk')}</section>`:''}</div>`}
 /* hall of shame */
-/* weekly blame vote: after a night with losses, each guy taps who cost us. Votes travel in slip codes, so the tally is yours plus the slips you've pasted */
-function blameCard(){const ns=nightsAsc().filter(x=>tally(x.games).l+tally(x.games).o>0);const last=ns[ns.length-1];if(!last)return '';
-  const mine=blameStore(),crew=Object.values(crewStore()),me=meKey(),ks=WK_ORDER.filter(k=>NICK[k]);
-  /* one vote per voter per night: yours, then the crew sheet, then pasted slips */
-  const votes=night=>{const by={};crew.forEach(c=>{if(c.v&&c.v[night]&&c.m!==me)by[c.m]=c.v[night]});Object.entries((REM.votes||{})[night]||{}).forEach(([w,k])=>{if(w!==me)by[w]=k});if(mine[night])by[me||'you']=mine[night];return Object.entries(by).map(([who,k])=>({who,k}))};
-  const T=last.key,tv=votes(T),cnt=v=>{const o={};v.forEach(x=>o[x.k]=(o[x.k]||0)+1);return Object.entries(o).sort((a,b)=>b[1]-a[1])};
-  const wk=weekOf(T),wv=ns.filter(x=>weekOf(x.key)===wk).flatMap(x=>votes(x.key)),goat=cnt(wv)[0];
-  const allv=ns.flatMap(x=>votes(x.key)),tab=cnt(allv);const t=tally(last.games);
-  return `<section class="card s4 blame" id="cBlame" data-bnight="${T}"><div class="h"><h2>🔗 Who cost us?</h2><span class="pill l">${fmtDay(T,true)} · ${recText(t)}</span></div>
-    <p class="small muted" style="margin:0 0 8px">One vote per night. ${mine[T]?`You blamed <b>${esc(first(mine[T]))}</b>. Tap another to change it.`:'Tap who you think cost us (yourself counts).'}</p>
-    ${!me?`<div class="bwho"><b>First, whose phone is this?</b><small>Pick your name so your vote counts as yours.</small><div class="chips">${ks.map(k=>`<button class="chip" data-me="${k}">${PEM[k]||''} ${first(k)}</button>`).join('')}</div></div>`:''}
-    <div class="chips${me?'':' bwait'}"${me?'':' aria-disabled="true"'}>${ks.map(k=>`<button class="chip" ${me?`data-blame="${T}|${k}"`:'disabled'} aria-pressed="${mine[T]===k}">${PEM[k]||''} ${first(k)}${(()=>{const c=tv.filter(x=>x.k===k).length;return c?` · ${c}`:''})()}</button>`).join('')}</div>
-    ${goat?`<p style="margin:10px 0 4px"><b>Weak link of the week:</b> ${PEM[goat[0]]||''} ${esc(first(goat[0]))} (${goat[1]} vote${goat[1]===1?'':'s'})</p>`:''}
-    ${tab.length?`<div class="small muted">Most blamed all-time: ${tab.map(([k,c])=>`${esc(first(k))} ${c}`).join(' · ')}</div>`:''}
-    <p class="small muted" style="margin:6px 0 0">${syncOn()&&me?'Votes sync to the crew sheet automatically.':syncOn()?"Pick whose phone this is first so your vote counts for everyone.":"Counts your vote plus any slips you've pasted on the Props card. Your vote rides along when you share your picks."}</p></section>`}
+/* nightly votes: who carried us (nights with a win) and who cost us (nights with a loss). One of each per guy per night.
+   Both go to the same sheet: a "carried" vote is saved under the night with 3 in front of the year (3026-12-18), so the sheet's script needs no change.
+   Counts stay hidden until you've voted, or until two days after the night. */
+const carryKey=n0=>'3'+String(n0).slice(1);
+function nightVotes(key){const mine=blameStore(),me=meKey(),by={};Object.values(crewStore()).forEach(c=>{if(c.v&&c.v[key]&&c.m!==me)by[c.m]=c.v[key]});Object.entries((REM.votes||{})[key]||{}).forEach(([w,k])=>{if(w!==me)by[w]=k});if(mine[key])by[me||'you']=mine[key];return Object.entries(by).map(([who,k])=>({who,k}))}
+const voteCount=v=>{const o={};v.forEach(x=>o[x.k]=(o[x.k]||0)+1);return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+const voteOpen=(night,key)=>!!(meKey()&&blameStore()[key])||new Date().toLocaleDateString('en-CA',{timeZone:TZ})>=addDays(night,2);
+const voteTop=v=>{const c=voteCount(v);return c.length?c.filter(x=>x[1]===c[0][1]).map(([k])=>`${PEM[k]||''} ${esc(first(k))}`).join(' & ')+` (${c[0][1]})`:'no votes'};
+function voteQs(s){const t=tally(s.games);return [t.w?{id:'carry',key:carryKey(s.key),ic:'💪',q:'Who carried us?',done:'Carried us'}:null,t.l+t.o?{id:'cost',key:s.key,ic:'🔗',q:'Who cost us?',done:'Cost us'}:null].filter(Boolean)}
+function voteInner(s){const me=meKey(),mine=blameStore(),Q=voteQs(s),ks=WK_ORDER.filter(k=>NICK[k]),all=me&&Q.every(x=>mine[x.key]);
+  const row=x=>{const v=nightVotes(x.key),open=voteOpen(s.key,x.key),c=Object.fromEntries(voteCount(v));
+    return `<div class="vq ${x.id}"><div class="vqh"><b>${x.ic} ${x.q}</b><small>${v.length} of ${ks.length} voted${open||!v.length?'':' · vote to see'}</small></div><div class="chips vrow${me?'':' bwait'}"${me?'':' aria-disabled="true"'}>${ks.map(k=>`<button class="chip" ${me?`data-blame="${x.key}|${k}"`:'disabled'} aria-pressed="${mine[x.key]===k}"><span aria-hidden="true">${PEM[k]||''}</span>${first(k)}${open&&c[k]?`<i class="num">${c[k]}</i>`:''}</button>`).join('')}</div></div>`};
+  const who=!me?`<div class="bwho"><b>First, whose phone is this?</b><small>Pick your name so your votes count as yours.</small><div class="chips">${ks.map(k=>`<button class="chip" data-me="${k}">${PEM[k]||''} ${first(k)}</button>`).join('')}</div></div>`:'';
+  if(all&&!S.voteEdit)return `<div class="vdone"><div>${Q.map(x=>{const v=nightVotes(x.key);return `<p>${x.ic} ${x.done}: <b>${voteTop(v)}</b> <small class="muted">${v.length}/${ks.length} in</small></p>`}).join('')}</div><button class="chip" data-vedit="1">Change</button></div>`;
+  return `${who}${Q.map(row).join('')}${me?'':'<p class="small muted" style="margin:8px 0 0">Pick whose phone this is first so your votes count for everyone.</p>'}`}
+function voteBox(s){const me=meKey(),mine=blameStore(),left=voteQs(s).filter(x=>!mine[x.key]).length,ttl=esc(latestLbl());
+  return `<div class="resblame votes ${!me||left?'todo':'in'}" id="cBlame"><div class="rbt"><div><b>${ttl==='Last night'?"Last night's vote":ttl+"'s vote"}</b></div>${me&&!left?'<span class="rbdone">Voted ✓</span>':'<span class="rbnew">Vote</span>'}</div>${voteInner(s)}</div>`}
+/* Hall of Shame version: the same vote plus the running tallies */
+function blameCard(){const ns=nightsAsc(),s=ns[ns.length-1];if(!s)return '';const Q=voteQs(s),sum=(f,list)=>voteCount(list.filter(x=>voteOpen(x.key,f(x.key))).flatMap(x=>nightVotes(f(x.key))));
+  const wk=ns.filter(x=>weekOf(x.key)===weekOf(s.key)),goat=sum(k=>k,wk)[0],hero=sum(carryKey,wk)[0],tb=sum(k=>k,ns),tc=sum(carryKey,ns),ln=c=>c.map(([k,v])=>`${esc(first(k))} ${v}`).join(' · ');
+  return `<section class="card s4 blame" id="cBlame" data-bnight="${s.key}"><div class="h"><h2>🗳️ The vote</h2><span class="pill">${fmtDay(s.key,true)} · ${recText(tally(s.games))}</span></div>${voteInner(s)}
+    ${goat||hero?`<p style="margin:12px 0 4px">${[hero?`<b>Carried us this week:</b> ${PEM[hero[0]]||''} ${esc(first(hero[0]))} (${hero[1]})`:'',goat?`<b>Weak link of the week:</b> ${PEM[goat[0]]||''} ${esc(first(goat[0]))} (${goat[1]})`:''].filter(Boolean).join('<br>')}</p>`:''}
+    ${tc.length?`<div class="small muted">Most credited all-time: ${ln(tc)}</div>`:''}${tb.length?`<div class="small muted">Most blamed all-time: ${ln(tb)}</div>`:''}</section>`}
+/* how games that ended early ended */
+function quitCard(){const q=quitCount(MS),N=q.them.length+q.us.length+q.conn.length;if(!N)return '';
+  return `<section class="card s4" id="cQuits"><div class="h"><h2>How quit games ended</h2><span class="pill">${N} of ${MS.length} games</span></div><div class="qgrid">${Object.entries(QB).map(([k,x])=>`<button class="qb ${k}" data-gf="${k}" data-gfgo="1"><span aria-hidden="true">${x.ic}</span><b class="num">${q[k].length}</b><strong>${x.t}</strong><small>${x.d}</small></button>`).join('')}</div><p class="small muted" style="margin:10px 0 0">EA doesn't say why a game ended, so we read it from who left, the score and the shots. Up or down 3 or more counts as big. Tap one to see the games.</p></section>`}
+/* ---------- WHAT CHANGED: rating moves, new personal bests and rematches from the latest night. Shows nothing when nothing did ---------- */
+function nightNews(s){const ns=nightsAsc(),i=ns.findIndex(x=>x.key===s.key),pv=ns[i-1],out=[];if(!pv)return '';
+  const old=new Set(ns.slice(0,i).map(x=>x.key));
+  const mv=[];P.forEach(p0=>[p0,PALT[p0.key]].filter(Boolean).forEach(p=>{const played=s.games.some(g=>g.rows.some(r=>r.name===p.key&&(p.isG?r.position==='goalie'&&n(r.glshots)>0:r.position!=='goalie'&&r.skgoals!=null&&isActive(r))));if(!played)return;
+    const a=n(overallAt(p,pv.key)),b=n(overallAt(p,s.key));if(a&&b&&a!==b)mv.push({p,a,b,alt:!!PALT[p.key]})}));
+  if(mv.length)out.push(['📈','Overall',mv.sort((x,y)=>Math.abs(y.b-y.a)-Math.abs(x.b-x.a)).map(({p,a,b,alt})=>`${esc(first(p.key))}${alt&&p.isG?' in net':''} ${a} → <b>${b}</b> <span class="${b>a?'up':'dn'}">${b>a?'▲':'▼'}${Math.abs(b-a)}</span>`).join(' · ')]);
+  const B=[];WK_ORDER.forEach(k=>[['points',r=>n(r.skgoals)+n(r.skassists)],['goals',r=>n(r.skgoals)],['assists',r=>n(r.skassists)],['takeaways',r=>n(r.sktakeaways)],['hits',r=>n(r.skhits)],['saves',r=>n(r.glsaves),1]].forEach(([l,f,G],w)=>{let was=0,c=0,now=0,at=null;
+    chronoGames().forEach(g=>g.rows.forEach(r=>{if(r.name!==k||(r.position==='goalie')!==!!G||(G?!n(r.glshots):!isActive(r)||r.skgoals==null))return;const v=f(r);if(old.has(g.key)){c++;was=Math.max(was,v)}else if(g.key===s.key&&v>now){now=v;at=g}}));
+    if(c>=10&&now>was)B.push({k,l,now,was,at,w})}));
+  B.sort((a,b)=>a.w-b.w).filter((x,j,L)=>L.findIndex(y=>y.k===x.k)===j).slice(0,2).forEach(x=>out.push(['🔥','New best',`${esc(first(x.k))}: <b>${x.now} ${x.l}</b> vs ${esc(x.at.opp)} (was ${x.was})`]));
+  const seen={};s.games.forEach(g=>{const k=oppKey(g);if(seen[k])return;const all=chronoGames().filter(x=>oppKey(x)===k&&x.key<=s.key);if(all.some(x=>old.has(x.key))){seen[k]=1;const t=tally(all);out.push(['⚔️','Rematch',`${esc(g.opp)}, now <b>${recText(t)}</b> against them`])}});
+  return out.length?`<div class="wchg"><div class="eyebrow">What changed</div><ul>${out.slice(0,4).map(([e,l,h])=>`<li><span aria-hidden="true">${e}</span><div><small>${l}</small>${h}</div></li>`).join('')}</ul></div>`:''}
 function shameView(){const rows=[];chronoGames().forEach(g=>g.rows.forEach(r=>{if(NICK[r.name])rows.push({g,r})}));const sk=rows.filter(x=>x.r.position!=='goalie'&&x.r.skgoals!=null),gl=rows.filter(x=>x.r.position==='goalie'&&n(x.r.glshots)>0);
   const worst=(arr,f,ok)=>arr.filter(x=>!ok||ok(x)).sort((a,b)=>f(b)-f(a))[0];
   const item=(ic,title,x,val,quip)=>x?`<div class="shame"><div class="sh-ic" aria-hidden="true">${ic}</div><div style="flex:1;min-width:0"><b>${esc(title)}</b><div class="sh-v"><span class="num">${esc(val)}</span> · ${esc(first(x.r.name))} vs ${esc(x.g.opp)}${gdate(x.g)?' · '+esc(gdate(x.g)):''}</div><small class="muted">${esc(quip)}</small></div></div>`:'';
@@ -2723,7 +2760,7 @@ const b64u=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/
 const unb64u=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
 /* a slip code: your picks for next session, your Space Credits, pick record and blame votes, pasted by teammates */
 function slipCode(){const me=meKey();if(!me)return '';const nx=propSheet(null),my=pickStore()[nx.basis]||{},B=bankroll(),A=myPickStats(),bl=blameStore();
-  const v={};Object.keys(bl).sort().slice(-12).forEach(k=>v[k]=bl[k]);
+  const v={};{const ks=Object.keys(bl).sort();[ks.filter(k=>k<'3'),ks.filter(k=>k>='3')].forEach(L=>L.slice(-8).forEach(k=>v[k]=bl[k]))}
   return 'AMC1:'+b64u(JSON.stringify({m:me,b:nx.basis,p:my,c:B.bal,r:[A.all.w,A.all.l],v,t:Date.now()}))}
 function addCrew(text){const st=crewStore(),me=meKey();let n=0;(String(text).match(/AMC1:[A-Za-z0-9_-]+/g)||[]).forEach(c=>{try{const o=JSON.parse(unb64u(c.slice(5)));if(!o||!o.m||!NICK[o.m]||o.m===me)return;if(!st[o.m]||st[o.m].t<=o.t){st[o.m]=o;n++}}catch(e){}});
   try{localStorage.setItem('amc-crew',JSON.stringify(st))}catch(e){}return n}
@@ -2913,7 +2950,8 @@ function swingGame(gs){const run=[];let d=0;gs.forEach(g=>{d+=g.res.w?1:-1;run.p
 function gameNote(g){const us=g.rows.filter(r=>NICK[r.name]),sk=us.filter(r=>r.position!=='goalie'),gl=us.filter(r=>r.position==='goalie'&&n(r.glshots)>0);
   const who=dnfWho(g),gv=sk.reduce((a,r)=>a+n(r.skgiveaways),0),tk=sk.reduce((a,r)=>a+n(r.sktakeaways),0),m=g.us-g.th,top=[...sk].sort((a,b)=>n(b.skgoals)-n(a.skgoals))[0];
   const sh=g.shOk!==false&&g.sf+g.sa>0?g.sf/(g.sf+g.sa):null,gk=gl[0],sv=gk?n(gk.glsaves)/n(gk.glshots):null;
-  if(g.res.dnf){const q=atQuit(g);if(who==='Opponent quit')return q&&q.lead!=='up'?(q.lead==='down'?`They quit with us down ${q.gf}–${q.ga}${q.left>=1?` and ${q.left} minutes left`:''}. We deserved to lose that one. We'll take the gift, but that's not how we play.`:`They quit with it tied ${q.gf}–${q.ga}. We didn't win that one, they just left.`):`They didn't want any more of it. We'll take the two points and move on.`;return `We don't leave games early. Doesn't matter the score. Finish it.`}
+  if(g.res.dnf){const q=quitInfo(g);if(q.b==='them')return `They didn't want any more of it. We'll take the two points and move on.`;if(q.b==='us')return `We don't leave games early. Doesn't matter the score. Finish it.`;
+    if(q.who==='them'&&q.m!=null&&q.m<0&&q.known)return `They dropped with us down ${q.gf}–${q.ga}. We deserved to lose that one. We'll take the gift, but that's not how we play.`;return `Somebody lost connection. Nothing to coach there. Next game.`}
   if(top&&n(top.skgoals)>=3)return `${first(top.name)} with ${n(top.skgoals)}. When a guy's that hot, you get him the puck.`;
   if(gk&&n(gk.glshots)>=10&&sv>=.85)return `${first(gk.name)} was the difference: ${n(gk.glsaves)} saves on ${n(gk.glshots)}. Our goalie won us that one.`;
   if(gk&&n(gk.glshots)>=8&&sv<.6&&!g.res.w)return `${n(gk.glshots)-n(gk.glsaves)} goals on ${n(gk.glshots)} shots. We have to clear the front of our net.`;
@@ -4510,7 +4548,7 @@ VIEWS.home=withNotes(VIEWS.home,h=>{
   /* milestones go to the top of the right column on wide screens so both columns end together */
   {const mm=h.match(/<section class="card" id="cMiles">[\s\S]*?<\/section>/),od=oddsCard();if(mm&&h.includes('id="cPlayers"')){h=h.replace(mm[0],'');h=h.replace(/(<section class="card"[^>]*id="cPlayers")/,m=>mm[0]+od+m)}}
   {const rd=roadToDiv1().replace('class="card s4" id="cRoad"','class="card divcard half" id="cRoad"');h=h.replace(/(<section[^>]*id="cByDiv")/,m=>rd+m)}
-  h=putIn(h,'id="cRes"',U('off','gol'));
+  /* the two staff rows here made way for What changed */
   h=putIn(h,'id="cPlayers"',U('def'));
   h=putIn(h,'id="cSnap"',U('pos','dat'));
   return homeLayout(h)});
@@ -4542,14 +4580,8 @@ function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;
   z.innerHTML='';const zone=(cls,...els)=>{const d=document.createElement('div');d.className=cls;els.filter(Boolean).forEach(e=>d.appendChild(e));if(d.children.length)z.appendChild(d)};
   /* Home is a "today" page: last night, the props, what's next. Everything else lives on its own tab. */
   if(up)z.appendChild(up);
-  /* blame vote rides inside the Last night box when last night had a loss; otherwise it lives in the Hall of Shame only */
-  if(blame){const ln=nightsAsc().slice(-1)[0],bn=blame.dataset.bnight;
-    if(res&&ln&&bn===ln.key){const box=document.createElement('div');box.className='resblame';box.id='cBlame';blame.removeAttribute('id');
-      const h=blame.querySelector('.h');if(h){const pill=h.querySelector('.pill');if(pill)pill.remove();const voted=!!blameStore()[bn]&&!!meKey();
-        const t=h.querySelector('h2');if(t)t.outerHTML=`<div class="rbt"><span class="rbi" aria-hidden="true">🔗</span><div><b>Who cost us last night?</b><small>${voted?'Your vote is in. Tap another name to change it.':'Vote for the weak link. Yourself counts.'}</small></div>${voted?'<span class="rbdone">Voted ✓</span>':'<span class="rbnew">Vote</span>'}</div>`;box.classList.toggle('todo',!voted)}
-      box.innerHTML=blame.innerHTML;const p0=box.querySelector('.small.muted');if(p0&&/One vote per night/.test(p0.textContent))p0.remove();
-      const anc=res.querySelector('.hstars');if(anc)anc.after(box);else{const ha=res.querySelector('.hacts');if(ha)ha.parentNode.insertBefore(box,ha);else res.appendChild(box)}}
-    blame=null}
+  /* what changed and the vote ride inside the Last night box, right under the stars */
+  {const ln=nightsAsc().slice(-1)[0];if(res&&ln){const w=document.createElement('template');w.innerHTML=nightNews(ln)+voteBox(ln);const anc=res.querySelector('.hstars'),ha=res.querySelector('.hacts');if(anc)anc.after(w.content);else if(ha)ha.before(w.content);else res.appendChild(w.content)}blame=null}
   /* the report link in the recap opens the night's report on the Games tab */
   /* What's next: the division race, the ladder and the closest milestone in one card */
   if(dv){dv.id='cNext';dv.setAttribute('aria-label',"What's next");const h2=dv.querySelector('h2');if(h2)h2.textContent="What's next";
@@ -4712,7 +4744,7 @@ function wrapPlayer(k){const p=wrapData()[k];if(!p)return null;const {sk,gl,mine
   const q=wrapCoach(k);if(q)sl.push(['red','ring',wQuote(q)]);
   return {k,title:NICK[k],em:PEM[k],sl,quote:q,rc,rTot,sum:[[recText(t),'record'],...(goalie?[[f0(p.sv),'saves'],[f0(p.G+p.A),'points']]:[[f0(p.G+p.A),'points'],[String(p.G),'goals']]),[String(stars.all),'three-star nights']],tag:st?`${st.e} ${st.t}`:''}}
 function wrapClub(){const gs=wrapGames();if(!gs.length)return null;const t=tally(gs),fin=gs.filter(g=>!g.res.dnf),nights=new Set(gs.map(g=>g.key)).size,ss=stints().filter(s=>s.games[0].key<=WRAP.end),D_=wrapData(),sl=[];
-  const d=fin.filter(g=>g.m.dtw!=null),rob=d.filter(g=>!g.res.w).sort((a,b)=>n(b.m.dtw)-n(a.m.dtw))[0],stl=d.filter(g=>g.res.w).sort((a,b)=>n(a.m.dtw)-n(b.m.dtw))[0],q=gs.filter(g=>g.res.dnf&&g.res.w).length,dB=Math.min(...ss.map(s=>s.div)),sum=f=>Object.values(D_).reduce((a,x)=>a+x[f],0);
+  const d=fin.filter(g=>g.m.dtw!=null),rob=d.filter(g=>!g.res.w).sort((a,b)=>n(b.m.dtw)-n(a.m.dtw))[0],stl=d.filter(g=>g.res.w).sort((a,b)=>n(a.m.dtw)-n(b.m.dtw))[0],q=quitCount(gs).them.length,dB=Math.min(...ss.map(s=>s.div)),sum=f=>Object.values(D_).reduce((a,x)=>a+x[f],0);
   sl.push(['red','ring',`<img class="wlogo" src="logo.png" alt=""><h1>The boys</h1><p class="wlead1">${WRAP.y}, wrapped.</p><p class="whint">Tap or swipe</p>`,'cover']);
   sl.push(['cream','lines',`<h2>${nights} nights. One headset each.</h2>${wBig(gs.length,'games')}<p>It started with a ${gs[0].us}–${gs[0].th} ${gs[0].res.w?'win over':'loss to'} ${esc(gs[0].opp)}. We’re <b>${recText(t)}</b> since we started counting.</p>`]);
   if(ss.length>2)sl.push(['navy','lines',`<h2>The climb to Div ${dB}</h2><div class="wclimb" role="img" aria-label="Divisions in order: ${ss.map(s=>s.div).join(', ')}">${ss.map((s,i)=>`<span style="--i:${i};--h:${(11-s.div)*10}%"><b class="num">${s.div}</b><i></i></span>`).join('')}</div><p>${ss.some((s,i)=>i&&s.div>ss[i-1].div)?'We got sent back down once. We came back.':'Straight up. No stops.'}</p>`]);
@@ -4758,12 +4790,13 @@ function openWrap(k){const W=wrapFor(k);if(!W)return;const back=_wrapBack||docum
   paint();tr.focus({preventScroll:true})}
 document.addEventListener('keydown',e=>{const o=document.getElementById('wrapOv');if(!o)return;if(e.key==='Escape')closeWrap();else if(e.key==='ArrowRight'){e.preventDefault();o._step(1)}else if(e.key==='ArrowLeft'){e.preventDefault();o._step(-1)}
   else if(e.key==='Tab'){const f=[...o.querySelectorAll('button:not(:disabled)')].filter(b=>!b.closest('[inert]')),i=f.indexOf(document.activeElement);e.preventDefault();if(f.length)f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus({preventScroll:true})}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-wrap],[data-wclose],[data-wstep],[data-wshare],[data-meskip],[data-meask],[data-wans],[data-wpack]');if(!t)return;const d=t.dataset,o=document.getElementById('wrapOv');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-wrap],[data-wclose],[data-wstep],[data-wshare],[data-meskip],[data-meask],[data-vedit],[data-wans],[data-wpack]');if(!t)return;const d=t.dataset,o=document.getElementById('wrapOv');
   if(d.wans!=null){const q=t.closest('.wquiz');if(q.dataset.done)return;q.dataset.done='1';const ok=d.wans===q.dataset.right;if(ok&&o)o._right++;q.querySelectorAll('button').forEach((b,i)=>{const r=String(i)===q.dataset.right;b.classList.add(r?'yes':'no');if(b===t){b.classList.add('pick');b.setAttribute('aria-label',b.textContent+(ok?', correct':', wrong'))}b.setAttribute('aria-disabled','true')});
     const a=q.nextElementSibling;setTimeout(()=>{a.insertAdjacentHTML('afterbegin',`<p class="wverd">${ok?'Got it.':'Nope.'}</p>`);a.hidden=false;a.querySelectorAll('.wcu').forEach(wRoll)},FX.rm?0:350)}
   else if(d.wpack!=null){const i=+d.wpack,N=+d.n;if(i>N)return;t.classList.add('open');t.querySelectorAll('.wtc').forEach((c,j)=>{c.hidden=j!==Math.min(i,N-1)});const f=t.querySelector('.wfoil');if(f)f.hidden=true;d.wpack=Math.min(i+1,N);if(i>=N&&o)o._step(1)}
   else if(d.wrap)openWrap(d.wrap);else if(d.wclose)closeWrap();else if(d.wstep)o._step(+d.wstep);
   else if(d.wshare){t.disabled=true;shareWrap(d.wshare).finally(()=>{t.disabled=false})}
+  else if(d.vedit){S.voteEdit=true;render(true)}
   else if(d.meask){try{localStorage.removeItem('amc-me-skip')}catch(_){}render(true);window.scrollTo(0,0);const c=document.querySelector('#cMe [data-me]');if(c)c.focus({preventScroll:true})}
   else if(d.meskip){try{localStorage.setItem('amc-me-skip',String(Date.now()))}catch(_){}render(true)}});
 const wrapSlug=k=>NICK[k]?first(k).toLowerCase():k;
@@ -4861,7 +4894,7 @@ document.addEventListener('click',e=>{
     const st=betStore();(st.par[nx.basis]=st.par[nx.basis]||[]).push({legs,stake,odds:parOdds(legs)});betSave(st);S.parsel=[];
     syncPush({who:first(meKey()),session:'after '+shortDay(nx.basis),prop:'Parlay, '+legs.length+' legs',pick:'All hit',bet:stake,odds:oddsTxt(parOdds(legs)),bal:bankroll().bal});render(true);return}
   if(d.pardel!=null&&t.matches('[data-pardel]')){const nx=propSheet(null),st=betStore();(st.par[nx.basis]||[]).splice(+d.pardel,1);betSave(st);syncPush({who:first(meKey()),session:'after '+shortDay(nx.basis),prop:'Parlay',pick:'(removed)',bet:'',odds:'',bal:bankroll().bal});render(true);return}
-  if(d.blame){const [nk,k]=d.blame.split('|'),b=blameStore();if(b[nk]===k)delete b[nk];else b[nk]=k;try{localStorage.setItem('amc-blame',JSON.stringify(b))}catch(e){}votePush(nk,b[nk]);render(true);return}
+  if(d.blame){const [nk,k]=d.blame.split('|'),b=blameStore();if(b[nk]===k)delete b[nk];else b[nk]=k;try{localStorage.setItem('amc-blame',JSON.stringify(b))}catch(e){}votePush(nk,b[nk]);S.voteEdit=false;render(true);return}
   if(d.fanshare){const F=fantasy(),W=F.weeks.find(x=>x.wk===d.fanshare);if(!W)return;const lines=W.games.filter(m=>!m.nc).map(m=>{const lead=m.open?m.lead:m.win;return `${first(m.a)} ${m.sa.toFixed(1)} vs ${first(m.b)} ${m.sb.toFixed(1)}${lead?` · ${first(lead)} ${m.open?'leads':'wins'}`:' · tied'}`});
     const txt=`🏒 Astroneers fantasy, week of ${shortDay(W.wk)}${W.open?' (live, closes Sunday night)':' (final)'}\n${lines.join('\n')}\n${location.href.split('#')[0]}`;
     if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{try{navigator.clipboard.writeText(txt).then(()=>{t.textContent='Copied ✓';setTimeout(()=>{t.textContent='📤 Share the matchups'},2000)},()=>{})}catch(e){}}return}
@@ -4924,7 +4957,7 @@ document.addEventListener('click',e=>{
   if(d.cp){const i=S.cmp.indexOf(d.cp);if(i>=0)S.cmp.splice(i,1);else S.cmp.push(d.cp);render(true);return}
   if(d.cg){S.cgrp=d.cg;render(true);return}
   if(d.pgm){S.pgmode=d.pgm;render(true);return}
-  if(d.gf){S.gfilter=d.gf;render(true);return}
+  if(d.gf){S.gfilter=d.gf;render(true);if(d.gfgo){const x=document.getElementById('cGameList');if(x)x.scrollIntoView({behavior:FX.rm?'auto':'smooth',block:'start'})}return}
   if(d.sg){S.sgrp=d.sg;render(true);return}
   if(d.rep!=null){repSel=+d.rep;render(true);return}
   if(d.office!=null){S.officeOpen=d.office==='1';officeDraw(S.officeOpen);return}
