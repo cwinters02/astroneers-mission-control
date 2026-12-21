@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: stats-update
@@ -35,3 +36,10 @@ jobs:
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -m "Career snapshot"
           git pull --rebase origin main && git push origin main
+      - name: Start the full update if it has not run for 40 minutes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          AGE=$(node -p 'Math.round((Date.now()-new Date(JSON.parse(require("fs").readFileSync("matches.json")).updatedAt))/60000)')
+          echo "last full update was $AGE minutes ago"
+          if [ "$AGE" -ge 40 ]; then gh workflow run update.yml -R "$GITHUB_REPOSITORY" --ref main; fi

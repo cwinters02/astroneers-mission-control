@@ -22,8 +22,17 @@ Smoke test (needs Playwright): `NODE_PATH=$(npm root -g) node tests/smoke.cjs .`
 ## Nightly auto-update
 A scheduled task runs the pull, merge, report and smoke test, then pushes to `main`. It needs the owner's Mac awake with Chrome and the Claude extension signed in. ChelHead's overall ratings, insights and archetypes are not refreshed by this routine.
 
-## Automatic updates without the Mac (GitHub Actions)
-`.github/workflows/update.yml` runs on GitHub's servers every hour from about 9 PM to 2 AM Eastern, plus one catch-up run at about 10 AM. It runs `tools/pull_feed_node.cjs` (the same pull as `pull_feed.js`, but without a browser), `update.cjs`, `gen_report.cjs` and the smoke test, then pushes to `main`. Run it by hand from the repo's Actions tab with "Run workflow". If ChelHead refuses requests from GitHub's servers, the run fails at the first step and the Mac routine above is the fallback.
+## Automatic updates (GitHub Actions)
+`.github/workflows/update.yml` runs `tools/watch.sh`: one full update (`tools/update_once.sh`), then another every 10 minutes while the newest game is under 75 minutes old. The feed only shows the **5 newest games of each type** and we can play 6 in an hour, so hourly checks are not enough.
+- **Starts:** twice an hour from about 7 PM to 3 AM Eastern, plus late morning and midday. GitHub skips many scheduled runs, so `career-snap.yml` starts it too when the last update is 40+ minutes old, and a Claude scheduled task does the same. Start it by hand from the Actions tab, or push any change to `.github/nudge`.
+- **Missed games:** `update.cjs` compares EA's own count of regular club games (`clubStats.totalGames`) with ours and stores the result in `matches.json` > `health`. `base: 1` is the gap that already existed on Dec 21, 2026. Home shows a note for 3 days (`healthNote`).
+- **Quiet updater:** Home shows a note after 20 hours without an update, or 3 hours late at night.
+- **Raw feeds** are kept 30 days as a run artifact, so a bad merge can be redone.
+- **Ratings that don't match** never block an update (`RATINGS_WARN`); they show as a note on Home. Run without that variable, the smoke test still fails on them.
+- EA's server answers GitHub with HTTP 403, so ChelHead is the working source. The ea.com page is the last resort (basic stats).
+
+## Wrapped, saved for good
+`tools/save_wrapped.cjs` runs with every update. From 10 AM Eastern on Jan 1 it saves every deck to `wrapped.json` as it looked, once per year, and never overwrites a saved year. Club > Wrapped (`#wraps`) lists all years. For a new year, change `WRAP` in `index.html` (and give `wrapGames` a start date) in December.
 
 ## Data source order (EA direct, ChelHead backup)
 The workflow tries `tools/pull_feed_ea.cjs` first (EA's own club endpoints), and only if that fails runs `tools/pull_feed_node.cjs` (ChelHead). The run summary says which one was used. EA's endpoints are unofficial, so they can break or block GitHub's servers without notice; the backup keeps the site updating when that happens. The EA puller keeps only games where each side has 4 or fewer players, so 6v6 games are not mixed in.

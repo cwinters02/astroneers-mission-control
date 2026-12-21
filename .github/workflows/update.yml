@@ -1,13 +1,19 @@
 name: Update stats
 
-# Pulls the newest games from EA directly (ChelHead is the backup), merges them, writes the morning report draft, and pushes to main.
-# Times are UTC: 01:13-07:13 covers 9:13 PM to 2:13 AM Eastern in winter (and 8:13 PM to 3:13 AM in summer).
-# The 15:13 run catches anything missed overnight, because ChelHead only keeps the newest ~10 games.
+# Pulls the newest games, merges them, writes the report draft and pushes to main. If a game was just played it keeps checking every
+# 10 minutes until the night is over (tools/watch.sh), because the feed only shows the 5 newest regular games.
+# Times are UTC: 00:13-07:43 covers about 7 PM to 3 AM Eastern in winter. GitHub skips many scheduled runs, so there are extra slots;
+# career-snap.yml and a Claude scheduled task also start this workflow when it has not run for a while.
+# If EA and ChelHead both fail, the ea.com match history page is the last resort.
 on:
   schedule:
-    - cron: '13 1-7 * * *'
+    - cron: '13,43 0-7 * * *'
     - cron: '13 15 * * *'
+    - cron: '43 17 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/nudge']
 
 permissions:
   contents: write
@@ -20,53 +26,25 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Pull the feed (EA directly first, ChelHead as the backup)
-        run: |
-          if node tools/pull_feed_ea.cjs "$RUNNER_TEMP/feed.json"; then
-            echo "Source: EA direct" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "EA direct failed, falling back to ChelHead"
-            if node tools/pull_feed_node.cjs "$RUNNER_TEMP/feed.json"; then
-              echo "Source: ChelHead (EA direct failed)" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "ChelHead failed too, last resort: the ea.com match history page"
-              npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-              NODE_PATH="$PWD/node_modules" node tools/pull_feed_eapage.cjs "$RUNNER_TEMP/feed.json" .
-              echo "Source: ea.com match history page (EA API and ChelHead both failed; basic stats only)" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          fi
-      - name: Merge into the site data
-        run: node tools/update.cjs "$RUNNER_TEMP/feed.json" .
       - name: Install a headless browser for the report and smoke test
         run: |
           npm install --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
-      - name: Pull Deserve to Win from the ChelHead club page
-        continue-on-error: true
-        run: NODE_PATH="$PWD/node_modules" node tools/pull_dtw.cjs .
-      - name: Write the morning report draft
-        run: NODE_PATH="$PWD/node_modules" node tools/gen_report.cjs .
-      - name: Smoke test
-        run: NODE_PATH="$PWD/node_modules" node tests/smoke.cjs .
-      - name: Commit and push
-        id: push
-        run: |
-          if [ -z "$(git status --porcelain)" ]; then echo "nothing changed"; exit 0; fi
-          git config user.name "Astroneers update bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add data.json matches.json reports.json shotcharts.json careerlog.json
-          git commit -m "Nightly update (GitHub Actions)"
-          git pull --rebase origin main
-          git push origin HEAD:main
-          echo "pushed=1" >> "$GITHUB_OUTPUT"
-      - name: Rebuild the Pages site
-        if: steps.push.outputs.pushed == '1'
-        continue-on-error: true
+      - name: Update, and keep going while games are being played
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+        run: bash tools/watch.sh
+      - name: Keep the raw feeds for 30 days, in case a merge has to be redone
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feeds
+          path: ${{ runner.temp }}/feeds
+          retention-days: 30
+          if-no-files-found: ignore

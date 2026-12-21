@@ -9,6 +9,7 @@ const M = JSON.parse(fs.readFileSync(mp)), D = JSON.parse(fs.readFileSync(dp));
 const etDate = ms => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(ms));
 const nightOf = ts => etDate(ts * 1000 - 5 * 3600e3); // games before 5 AM ET belong to the evening before
 let added = 0, upgraded = 0, skipped = [];
+const seen = {}, fresh = {}; // per match type: games in this feed, and how many of them were new
 F.games.slice().sort((a, b) => a.ts - b.ts).forEach(g => {
   if (g.rows.length > 4 || g.oppPlayers > 4) { skipped.push(g.opp + ' (not 3v3)'); return; }
   const rows = g.rows.map(r => ({...Object.fromEntries(F.keys.map((k, i) => [k, r[i]])), verifiedStats: true, partialStats: false}));
@@ -19,9 +20,11 @@ F.games.slice().sort((a, b) => a.ts - b.ts).forEach(g => {
           /* same second and same score is the same game, even if it was saved earlier under another club name */
           M.matches.find(x => x.ts === g.ts && Number(x.us.score) === g.us && Number(x.opp.score) === g.th) ||
           M.matches.find(x => x.opp && x.opp.name === (g.opp || 'Unnamed club') && Number(x.us.score) === g.us && Number(x.opp.score) === g.th && (x.ts == null || Math.abs(x.ts - g.ts) < 7200));
+  seen[g.type] = (seen[g.type] || 0) + 1;
   if (m) {
     upgraded++;
   } else {
+    fresh[g.type] = (fresh[g.type] || 0) + 1;
     m = {id: g.id, ts: g.ts, observedDate: etDate(g.ts * 1000), observedAt: new Date(g.ts * 1000).toISOString(),
       source: 'ChelHead club-matches feed', clubId: 69789, clubName: 'Astroneers', gameType: 206, confirmed3v3: true, uiVerified: false,
       verifiedAt: F.pulledAt, modeLabel: '3v3 lobby', type: g.type, sessionNight: nightOf(g.ts), dateNote: 'Timestamp from the ChelHead feed.',
@@ -39,6 +42,17 @@ F.games.slice().sort((a, b) => a.ts - b.ts).forEach(g => {
 // newest first, games without a timestamp keep their relative order after timestamped ones
 M.matches.sort((a, b) => (b.ts || 0) - (a.ts || 0) || 0);
 M.updatedAt = F.pulledAt;
+// Did we miss games? The feed only holds the 5 newest games of each type. Best check: EA's own count of regular club games
+// against ours. `base` is the gap that was already there on Dec 21, 2026 (1 game). Without a club report, a feed where all
+// 5 games of a type were new means older ones may have dropped off before we looked.
+{
+  const H = M.health = M.health || {base: 1}, ea = F.club && F.club.clubStats && Number(F.club.clubStats.totalGames);
+  const ours = M.matches.filter(m => m.type === 'public').length;
+  if (ea) { const was = H.missing || 0; H.ea = ea; H.ours = ours; H.missing = Math.max(0, ea - ours - H.base); delete H.maybe;
+    if (H.missing > was) H.missAt = F.pulledAt; /* Home shows the note for 3 days after a new miss */ }
+  else if (Object.keys(fresh).some(t => fresh[t] >= 5 && fresh[t] === seen[t])) H.maybe = F.pulledAt;
+  console.log('missed-game check: EA ' + (ea || 'n/a') + ', ours ' + ours + ', missing ' + (H.missing || 0) + (H.maybe ? ', possible gap' : ''));
+}
 M.contextNote = 'oppContext: opponent goalie is "ai" when the opposing club had no goalie row (3 human skaters), otherwise "human". Divisions in oppContext are the raw per-game clubDivision from the feed (10 is the top division); us/opp.division are stored on the site scale (11 minus the feed value, Div 1 is the best). Games without oppContext are older than the feed window and are treated as unknown.';
 fs.writeFileSync(mp, JSON.stringify(M));
 if (F.club && F.club.members && F.club.members.length === 4) {

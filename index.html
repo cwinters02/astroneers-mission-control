@@ -447,6 +447,7 @@ details[open]>summary::before{content:"–"}
 .fc.flipped .fcb{display:block}.fc.flipped .fcf{display:none}
 .fc.fl .fcin{transform:rotateY(90deg);opacity:.2}
 .pbtn0{display:flex;align-items:center;gap:10px;padding:12px 14px 4px}.pbtn0 .pname{flex:1;font-weight:700;font-size:16px}
+.hnote{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#eae6ca;color:#1b2a44;font-size:14px;line-height:1.4}.hnote p{margin:0}.hnote p+p{margin-top:6px}
 .pmore{padding:0 14px 14px}.rhead{display:flex;justify-content:flex-start;gap:10px;align-items:center;margin:2px 0 8px}.rovr{font-size:13px;color:var(--muted)}.rovr b{color:var(--cream);font-size:26px;margin-left:4px}.rdel{font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px;background:var(--card);color:var(--muted)}.rdel.up{color:var(--goodText);background:rgba(99,166,221,.18)}.rdel.dn{color:var(--badText);background:rgba(236,68,61,.18)}
 .pg{gap:8px!important}.pgp{font-weight:700;color:var(--cream);font-size:12.5px}.pgg{display:inline-flex;align-items:center;gap:4px;padding-left:8px;border-left:1px solid rgba(234,230,202,.3)}.pgg em{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.pgu{font-size:11px;font-weight:600;color:var(--muted)}.rchips{margin:0 0 8px}.posg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pg{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:4px 10px 4px 12px;font-size:12.5px}.pg b{font-weight:700}.pg small{color:var(--muted)}.pg .grade{min-width:24px;height:22px;font-size:12px;font-style:normal;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}.nxt{margin-top:6px}
 .fch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
@@ -906,7 +907,7 @@ const shortDay=k=>/^\d{4}-/.test(k)?new Date(k+'T12:00:00Z').toLocaleDateString(
 const COL=['#63a6dd','#ec443d','#eae6ca','#d8737c'];
 
 /* ---------- data + derived ---------- */
-let D=null,M=null,R=null,SEA=null,LEGACY=null,P=[],PALT={},SK=[],GK=[],MS=[],LOG={},SESS=[],S={};
+let WSAVED={},D=null,M=null,R=null,SEA=null,LEGACY=null,P=[],PALT={},SK=[],GK=[],MS=[],LOG={},SESS=[],S={};
 const BENCH=()=>(M&&M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{};
 
 /* EA's per-match result code misses some overtime games; EA's recent-results list (matched in prep) fills them in via m._ot */
@@ -4327,6 +4328,15 @@ window.AST.buildReport=night=>buildReport(night);
 window.AST.potw=()=>potwTable();
 Object.assign(window.AST,{fantasy:()=>fantasy(),bingoWeek:w=>bingoWeek(w),gradeProps:k=>gradeProps(k),propSheet:k=>propSheet(k),propRecord:()=>propRecord(),fpOf:(r,g)=>fpOf(r,g),rcpts:()=>{const o=[];P.forEach(p=>[p,PALT[p.key]].filter(Boolean).forEach(pp=>LADD.filter(L=>pp.isG?L.g:!L.g).forEach(L=>medalReceipts(pp,L).forEach(r=>o.push([pp.key,L.id,n(L.f(pp)),r.step,r.g.key,r.g.opp])))));return o},games:()=>chronoGames(),hotTakes:()=>hotTakes(),vzRaw:()=>{const st=stints().slice(-1)[0],acc={};st.games.forEach(g=>g.rows.forEach(r=>{if(NICK[r.name]&&r.position==="goalie"&&n(r.glshots)>0){const a=acc[r.name]=acc[r.name]||{sv:0,sh:0,ggp:0};a.sv+=n(r.glsaves);a.sh+=n(r.glshots);a.ggp++}}));return acc}});
 
+/* last time the updater ran: games and career totals are saved separately, so take the newer one */
+const lastCheck=()=>new Date(Math.max(...[D&&D.fetchedAt,M&&M.updatedAt].map(x=>+new Date(x||0)||0)));
+/* a note on Home when the updater has gone quiet, may have missed games, or two ratings disagree. Shows nothing when all is well */
+function healthNote(){const H=(M&&M.health)||{},t=lastCheck(),hrs=(Date.now()-t)/36e5,et=+new Date().toLocaleString('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}),out=[];
+  if(hrs>20||(hrs>3&&(et>=23||et<3)))out.push(`Stats haven't updated since ${t.toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. New games may not be here yet.`);
+  if(H.missing>0&&Date.now()-new Date(H.missAt||0)<3*864e5)out.push(`We're missing ${H.missing} game${H.missing===1?'':'s'}. EA's club record has more games than we saved.`);
+  else if(H.maybe&&Date.now()-new Date(H.maybe)<3*864e5)out.push('We may have missed a game or two on the last night. Check the game list.');
+  if(H.ratings&&H.ratings.length)out.push('Two ratings on the site don\'t match: '+H.ratings.map(x=>esc(x.replace('Rating differs for ',''))).join(', ')+'.');
+  return out.length?`<div class="hnote" id="cHealth" role="status"><span aria-hidden="true">⚠️</span><div>${out.map(x=>`<p>${x}</p>`).join('')}</div></div>`:''}
 function withAutoReports(){
   const reps=((R&&R.reports)||[]).slice();
   const s=latestNight();
@@ -4503,9 +4513,9 @@ function vCompareHub(){
 }
 function vClubHub(){
   if(['awards','profile'].includes(S.club))S.club=S.club==='awards'?'trophies':'stats';
-  const seg=`<div class="chips" role="group" aria-label="Club view">${[['trophies','🏅 Trophy case'],['hof','🏛️ Hall of Fame'],['shame','😈 Hall of Shame'],['rivals','⚔️ Rivals'],['stats','📊 Club stats']].map(([k,l])=>`<button class="chip" data-cl="${k}" aria-pressed="${S.club===k}">${l}</button>`).join('')}</div>`;
+  const seg=`<div class="chips" role="group" aria-label="Club view">${[['trophies','🏅 Trophy case'],['hof','🏛️ Hall of Fame'],['shame','😈 Hall of Shame'],['rivals','⚔️ Rivals'],['wraps','🎁 Wrapped'],['stats','📊 Club stats']].map(([k,l])=>`<button class="chip" data-cl="${k}" aria-pressed="${S.club===k}">${l}</button>`).join('')}</div>`;
   let body;
-  if(S.club==='hof')body=hofView();else if(S.club==='shame')body=shameView();else if(S.club==='rivals')body=rivalsView();
+  if(S.club==='hof')body=hofView();else if(S.club==='shame')body=shameView();else if(S.club==='rivals')body=rivalsView();else if(S.club==='wraps')body=wrapVault();
   else if(S.club==='stats')body=vProfile()+stripHead(vStats());
   else{/* Trophy case: milestones coming up, honors and records, medals, then awards */const H=homeParts();
     body=`<div class="grid">${(H.mil||'').replace('class="card"','class="card s4"')}</div>`+foldSecs(stripHead(vTrophies()),['Team records','Single-game records','Club leaders'])+`<div class="eyebrow" style="margin:18px 0 8px" id="cAwards">Awards</div>`+awardsView()}
@@ -4674,7 +4684,7 @@ function foldPlayer(h,extra,p){const t=document.createElement('template');t.inne
   const g=box.querySelector('.grid');moved.forEach(e=>g.appendChild(e));
   if(moved.length||extra)host.appendChild(box);return t.innerHTML}
 
-const ALIAS={coach:['games','gview','report'],report:['games','gview','report'],staff:['games','gview','report'],explore:['games','gview','explore'],compare:['players','pmode','h2h'],lineups:['players','pmode','lineups'],sim:['players','pmode','lineups'],ratings:['players','pmode','player'],hof:['club','club','hof'],trophies:['club','club','trophies'],awards:['club','club','trophies'],medals:['club','club','trophies'],stats:['club','club','stats'],profile:['club','club','stats'],rivals:['club','club','rivals'],shame:['club','club','shame']};
+const ALIAS={coach:['games','gview','report'],report:['games','gview','report'],staff:['games','gview','report'],explore:['games','gview','explore'],compare:['players','pmode','h2h'],lineups:['players','pmode','lineups'],sim:['players','pmode','lineups'],ratings:['players','pmode','player'],hof:['club','club','hof'],trophies:['club','club','trophies'],awards:['club','club','trophies'],medals:['club','club','trophies'],stats:['club','club','stats'],profile:['club','club','stats'],rivals:['club','club','rivals'],wraps:['club','club','wraps'],shame:['club','club','shame']};
 function navHtml(){
   $('#rail').innerHTML=TABS.map(([k,l,e])=>`<a class="rbtn" href="#${k}" data-tab="${k}"><span aria-hidden="true">${e}</span>${l}</a>`).join('');
   $('#mnav').innerHTML=TABS.map(([k,l,e])=>`<a href="#${k}" data-tab="${k}"><span aria-hidden="true">${e}</span>${l}</a>`).join('');
@@ -4807,7 +4817,15 @@ function wrapQuiz(){const c=Object.values(wrapData()).filter(p=>p.sk.length>=10)
   sl.push(['cream','ring',`<div class="wemo" aria-hidden="true">🎉</div><h1>Crew quiz</h1><p class="wlead1">How well do you know the boys?</p><p class="whint">Tap or swipe</p>`,'cover']);
   Q.forEach(([q,f,say],i)=>{const L=[...c].sort((a,b)=>f(b)-f(a));if(f(L[0])===f(L[1]))return;const o=WK_ORDER.filter(k=>c.some(p=>p.k===k));sl.push([cs[i%cs.length],bg[i%3],wQuiz(q,o.map(k=>`${PEM[k]} ${esc(first(k))}`),o.indexOf(L[0].k),`<span class="wem pemo sm">${PEM[L[0].k]}</span><h3>${esc(first(L[0].k))}</h3><p>${say(L[0])}</p>`),'q'])});
   return {k:'quiz',title:'Crew quiz',em:'🎉',sl,quiz:sl.length-1}}
-const wrapFor=k=>k==='club'?wrapClub():k==='quiz'?wrapQuiz():wrapPlayer(k);
+/* finished years live in wrapped.json, saved exactly as they looked (tools/save_wrapped.cjs). A saved year always wins over a live rebuild */
+let _wy=WRAP.y;const wSaved=y=>WSAVED&&WSAVED[y]&&WSAVED[y].decks?WSAVED[y]:null;
+const wrapFor=(k,y=WRAP.y)=>{const s=wSaved(y);if(s)return s.decks[k]||null;return +y!==WRAP.y?null:k==='club'?wrapClub():k==='quiz'?wrapQuiz():wrapPlayer(k)};
+const wWhen=y=>(wSaved(y)||{}).when||wrapWhen(),wFinal=y=>!!wSaved(y)||+y<WRAP.y||wrapDone();
+const wrapYears=()=>[...new Set([WRAP.y,...Object.keys(WSAVED||{}).map(Number)])].sort((a,b)=>b-a);
+window.AST.wrapDump=()=>({when:wrapWhen(),savedAt:new Date().toISOString(),decks:Object.fromEntries([...WK_ORDER,'club','quiz'].map(k=>[k,k==='club'?wrapClub():k==='quiz'?wrapQuiz():wrapPlayer(k)]).filter(x=>x[1]))});
+/* Club › Wrapped: every year, for good */
+const wrapChips=y=>`<div class="chips">${[...WK_ORDER,'club','quiz'].filter(k=>wrapFor(k,y)).map(k=>`<button class="chip" data-wrap="${k}" data-wy="${y}">${k==='club'?'🚀 Club':k==='quiz'?'🎉 Crew quiz':PEM[k]+' '+first(k)}</button>`).join('')}</div>`;
+function wrapVault(){return `<div class="grid">${wrapYears().map(y=>{const c=wrapFor('club',y);return `<section class="card s4 wrapcard" data-wvault="${y}"><div class="h"><h2>🎁 Wrapped ${y}</h2><span class="pill">${wSaved(y)?'Saved':wFinal(y)?'Final':'Updates through Dec 31'}</span></div>${c?`<div class="stats" style="margin-bottom:12px">${c.sum.map(([v,l])=>`<div class="stat"><div class="k">${esc(l.charAt(0).toUpperCase()+l.slice(1))}</div><div class="v num">${esc(v)}</div></div>`).join('')}</div>`:''}${wrapChips(y)}<p class="small muted" style="margin:10px 0 0">${wSaved(y)?`${esc(wWhen(y))}. Saved the way it looked at the end of the year.`:'Locks in after New Year’s and stays here for good.'}</p></section>`}).join('')}</div>`}
 const wrapMore=k=>`<div class="wmore">${[...WK_ORDER,'club','quiz'].filter(x=>x!==k).map(x=>`<button class="chip" data-wrap="${x}">${x==='club'?'🚀 Club':x==='quiz'?'🎉 Quiz':PEM[x]+' '+first(x)}</button>`).join('')}</div>`;
 const wrapOver=W=>W.k==='quiz'?['navy','ring',`<h2>Final score</h2><div class="wbig"><b class="num" id="wscore">0/${W.quiz}</b><span id="wscoret"></span></div><button class="chip wshare" data-wshare="quiz">📤 Send your score</button>${wrapMore(W.k)}`,'end']
   :['navy','ring',`<h2 class="sr">Share it</h2><div class="wcard"><div class="wcem" aria-hidden="true">${W.em}</div><b>${esc(W.title)}</b>${W.tag?`<span>${esc(W.tag)}</span>`:''}<div class="wgrid">${W.sum.map(([v,l])=>`<div><b class="num">${esc(v)}</b><span>${l}</span></div>`).join('')}</div></div><button class="chip wshare" data-wshare="${W.k}">📤 Share my wrap</button>${wrapMore(W.k)}`,'end'];
@@ -4816,9 +4834,9 @@ function wRoll(el){if(FX.rm||el._r)return;el._r=1;const nd=[...el.childNodes].fi
   const go=now=>{const k=Math.max(0,Math.min(1,(now-t0)/1100)),e=1-Math.pow(1-k,4);nd.nodeValue=k>=1?orig:m[1]+(dc?(v*e).toFixed(dc):Math.round(v*e).toLocaleString('en-US'))+m[3];if(k<1)requestAnimationFrame(go)};nd.nodeValue=m[1]+(0).toFixed(dc)+m[3];requestAnimationFrame(go)}
 let _wrapBack=null;
 function closeWrap(){const o=document.getElementById('wrapOv');if(!o)return;o.remove();document.documentElement.style.overflow='';const b=_wrapBack;_wrapBack=null;if(b&&b.isConnected)b.focus({preventScroll:true})}
-function openWrap(k){const W=wrapFor(k);if(!W)return;const back=_wrapBack||document.activeElement;closeWrap();_wrapBack=back;track('open: wrapped › '+(NICK[k]?first(k):k));
-  const sl=[...W.sl,wrapOver(W)],o=document.createElement('div');o.id='wrapOv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',W.title+' Wrapped '+WRAP.y);
-  o.innerHTML=`<div class="wtop"><div class="wbars">${sl.map(()=>'<i></i>').join('')}</div><div class="wtl"><span>${W.k==='quiz'?'Crew quiz':`Wrapped ${WRAP.y}${wrapDone()?'':' so far'} · ${esc(wrapWhen())}`}</span><button class="wx" data-wclose="1" aria-label="Close">✕</button></div></div>
+function openWrap(k,y=WRAP.y){const W=wrapFor(k,y);if(!W)return;_wy=+y;const back=_wrapBack||document.activeElement;closeWrap();_wrapBack=back;track('open: wrapped › '+(NICK[k]?first(k):k));
+  const sl=[...W.sl,wrapOver(W)],o=document.createElement('div');o.id='wrapOv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',W.title+' Wrapped '+_wy);
+  o.innerHTML=`<div class="wtop"><div class="wbars">${sl.map(()=>'<i></i>').join('')}</div><div class="wtl"><span>${W.k==='quiz'?'Crew quiz':`Wrapped ${_wy}${wFinal(_wy)?'':' so far'} · ${esc(wWhen(_wy))}`}</span><button class="wx" data-wclose="1" aria-label="Close">✕</button></div></div>
    <div class="wtrack" tabindex="0">${sl.map(([c,bg,h,kind],i)=>`<section class="wsl ${c} bg-${bg} ${kind||''}" aria-label="${i+1} of ${sl.length}"><div class="wart" aria-hidden="true"><i></i><i></i></div><div class="wrin">${h}</div></section>`).join('')}</div>
    <div class="wnav"><button data-wstep="-1" aria-label="Back">‹</button><button data-wstep="1" aria-label="Next">›</button></div>`;
   document.body.appendChild(o);document.documentElement.style.overflow='hidden';try{fxReact(o)}catch(e){}
@@ -4839,39 +4857,40 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wrap],[dat
   if(d.wans!=null){const q=t.closest('.wquiz');if(q.dataset.done)return;q.dataset.done='1';const ok=d.wans===q.dataset.right;if(ok&&o)o._right++;q.querySelectorAll('button').forEach((b,i)=>{const r=String(i)===q.dataset.right;b.classList.add(r?'yes':'no');if(b===t){b.classList.add('pick');b.setAttribute('aria-label',b.textContent+(ok?', correct':', wrong'))}b.setAttribute('aria-disabled','true')});
     const a=q.nextElementSibling;setTimeout(()=>{a.insertAdjacentHTML('afterbegin',`<p class="wverd">${ok?'Got it.':'Nope.'}</p>`);a.hidden=false;a.querySelectorAll('.wcu').forEach(wRoll)},FX.rm?0:350)}
   else if(d.wpack!=null){const i=+d.wpack,N=+d.n;if(i>N)return;t.classList.add('open');t.querySelectorAll('.wtc').forEach((c,j)=>{c.hidden=j!==Math.min(i,N-1)});const f=t.querySelector('.wfoil');if(f)f.hidden=true;d.wpack=Math.min(i+1,N);if(i>=N&&o)o._step(1)}
-  else if(d.wrap)openWrap(d.wrap);else if(d.wclose)closeWrap();else if(d.wstep)o._step(+d.wstep);
+  else if(d.wrap)openWrap(d.wrap,d.wy||(o?_wy:WRAP.y));else if(d.wclose)closeWrap();else if(d.wstep)o._step(+d.wstep);
   else if(d.wshare){t.disabled=true;shareWrap(d.wshare).finally(()=>{t.disabled=false})}
   else if(d.vedit){S.voteEdit=true;render(true)}
   else if(d.meask){try{localStorage.removeItem('amc-me-skip')}catch(_){}render(true);window.scrollTo(0,0);const c=document.querySelector('#cMe [data-me]');if(c)c.focus({preventScroll:true})}
   else if(d.meskip){try{localStorage.setItem('amc-me-skip',String(Date.now()))}catch(_){}render(true)}});
 const wrapSlug=k=>NICK[k]?first(k).toLowerCase():k;
 /* the picture for the group chat: his card on top of his receipt */
-async function shareWrap(k){const link=location.href.split('#')[0]+'#wrapped-'+wrapSlug(k);
+async function shareWrap(k){const link=location.href.split('#')[0]+'#wrapped-'+_wy+'-'+wrapSlug(k);
   if(k==='quiz'){const o=document.getElementById('wrapOv'),s=o.querySelector('#wscore').textContent,txt=`I got ${s} on the Astroneers crew quiz. Beat it: ${link}`,b=o.querySelector('[data-wshare]');if(navigator.share){try{await navigator.share({text:txt})}catch(e){}return}try{await navigator.clipboard.writeText(txt);b.textContent='Copied ✓'}catch(e){}return}
-  const W=wrapFor(k);if(!W)return;const H=560+190+W.rc.length*62+110+(W.quote?330:110),cv=document.createElement('canvas');cv.width=1080;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#b92c28';x.fillRect(0,0,1080,H);
+  const W=wrapFor(k,_wy);if(!W)return;const H=560+190+W.rc.length*62+110+(W.quote?330:110),cv=document.createElement('canvas');cv.width=1080;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#b92c28';x.fillRect(0,0,1080,H);
   x.strokeStyle='rgba(255,255,255,.13)';x.lineWidth=26;[250,430,640].forEach(r=>{x.beginPath();x.arc(930,170,r,0,7);x.stroke()});
   const T=(s,X,Y,sz,c,w,mx,al,ff)=>{let z=sz;const F=()=>{x.font=`${w||700} ${z}px ${ff||'-apple-system,Segoe UI,Arial,sans-serif'}`};F();while(mx&&x.measureText(s).width>mx&&z>16){z-=2;F()}x.fillStyle=c;x.textAlign=al||'left';x.fillText(s,X,Y)};
-  T(`ASTRONEERS WRAPPED ${WRAP.y}`,70,110,38,'#eae6ca',800,700);if(k==='club'){try{const im=new Image();im.src='logo.png';await im.decode();x.drawImage(im,780,50,230,230)}catch(e){T(W.em,1010,240,180,'#fff',400,0,'right')}}else T(W.em,1010,240,180,'#fff',400,0,'right');
+  T(`ASTRONEERS WRAPPED ${_wy}`,70,110,38,'#eae6ca',800,700);if(k==='club'){try{const im=new Image();im.src='logo.png';await im.decode();x.drawImage(im,780,50,230,230)}catch(e){T(W.em,1010,240,180,'#fff',400,0,'right')}}else T(W.em,1010,240,180,'#fff',400,0,'right');
   T(W.title,70,235,84,'#fff',800,690);if(W.tag)T(W.tag,70,305,42,'#eae6ca',700,690);
   W.sum.forEach(([v,l],i)=>{const X=70+i*240;T(v,X,440,66,'#fff',800,222);T(l,X,486,27,'#ffe3df',600,222)});
   const mono='ui-monospace,Menlo,Consolas,monospace',ry=560,rows=W.rc.length,rh=190+rows*62+110;x.fillStyle='#f6f3e6';x.beginPath();x.moveTo(110,ry);x.lineTo(970,ry);x.lineTo(970,ry+rh);for(let i=0;i<20;i++)x.lineTo(970-(i+.5)*43,ry+rh+(i%2?0:22));x.lineTo(110,ry+rh);x.closePath();x.fill();
-  T('ASTRONEERS H.C.',540,ry+72,40,'#1b2a44',800,0,'center',mono);T(`${wrapWhen()}, ${WRAP.y}`,540,ry+118,28,'#1b2a44',500,0,'center',mono);let y=ry+190;
+  T('ASTRONEERS H.C.',540,ry+72,40,'#1b2a44',800,0,'center',mono);T(`${wWhen(_wy)}, ${_wy}`,540,ry+118,28,'#1b2a44',500,0,'center',mono);let y=ry+190;
   const row=(l,v,b)=>{T(l,165,y,b?38:34,'#1b2a44',b?800:500,0,'left',mono);T(v,915,y,b?38:34,b?'#b92c28':'#1b2a44',800,0,'right',mono);y+=62};W.rc.forEach(([l,v])=>row(l,v));x.strokeStyle='#1b2a44';x.lineWidth=3;x.setLineDash([10,10]);x.beginPath();x.moveTo(165,y-34);x.lineTo(915,y-34);x.stroke();x.setLineDash([]);y+=22;row(W.rTot[0],W.rTot[1],1);
   if(W.quote){x.font='italic 600 32px -apple-system,Segoe UI,Arial,sans-serif';const L=[''];`“${W.quote}”`.split(' ').forEach(w=>{const a=(L[L.length-1]+' '+w).trim();if(x.measureText(a).width>930)L.push(w);else L[L.length-1]=a});let q=ry+rh+92;L.slice(0,4).forEach(l=>{x.fillStyle='#fff';x.textAlign='center';x.fillText(l,540,q);q+=44});T('Coach Finklestein',540,q+4,26,'#eae6ca',700,0,'center')}
   const blob=await new Promise(r=>cv.toBlob(r,'image/png')),file=new File([blob],`astroneers-wrapped-${wrapSlug(k)}.png`,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:`${W.title} Wrapped ${WRAP.y}: ${link}`})}catch(e){}return}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:`${W.title} Wrapped ${_wy}: ${link}`})}catch(e){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function wrapCard(){if(!wrapGames().length||new Date().toLocaleDateString('en-CA',{timeZone:TZ})>=WRAP.homeUntil)return '';
-  return `<section class="card s4 wrapcard" id="cWrap"><div class="h"><h2>🎁 Wrapped ${WRAP.y}</h2><span class="pill">${wrapDone()?'Final':'Updates through Dec 31'}</span></div><p class="small" style="margin:0 0 10px">Your year with the Astroneers. Tap a name.</p><div class="chips">${WK_ORDER.map(k=>`<button class="chip" data-wrap="${k}">${PEM[k]} ${first(k)}</button>`).join('')}<button class="chip" data-wrap="club">🚀 Club</button><button class="chip" data-wrap="quiz">🎉 Crew quiz</button></div></section>`}
+  return `<section class="card s4 wrapcard" id="cWrap"><div class="h"><h2>🎁 Wrapped ${WRAP.y}</h2><span class="pill">${wrapDone()?'Final':'Updates through Dec 31'}</span></div><p class="small" style="margin:0 0 10px">Your year with the Astroneers. Tap a name. It stays in <a href="#wraps">Club › Wrapped</a> for good.</p><div class="chips">${WK_ORDER.map(k=>`<button class="chip" data-wrap="${k}">${PEM[k]} ${first(k)}</button>`).join('')}<button class="chip" data-wrap="club">🚀 Club</button><button class="chip" data-wrap="quiz">🎉 Crew quiz</button></div></section>`}
 /* put the new cards on Home and a Wrapped button on each player's page */
 {const _H=VIEWS.home;VIEWS.home=()=>{let h=_H();const ask=askMe(),t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.zgrid');if(!z)return h;
   if(ask){t.content.querySelectorAll('.bwho,.whophone').forEach(e=>e.remove());z.insertAdjacentHTML('afterbegin',meCard())}
   else z.insertAdjacentHTML('afterbegin',meKey()?`<div class="mebar"><span>${PEM[meKey()]||''} ${esc(first(meKey()))}’s phone</span><button class="chip" data-me="">Switch</button></div>`:`<div class="mebar"><span>👀 Just looking</span><button class="chip" data-meask="1">Whose phone is this?</button></div>`);
+  z.insertAdjacentHTML('afterbegin',healthNote());
   const wk=t.content.querySelector('#cWeekly');if(wk){wk.parentNode.classList.add('hstack');wk.insertAdjacentHTML('beforebegin',recipeCard()+wrapCard())}else z.insertAdjacentHTML('beforeend',recipeCard()+wrapCard());
   return t.innerHTML}
- const _P=VIEWS.players;VIEWS.players=()=>{const h=_P();if(S.pmode!=='player'||!wrapPlayer(S.sel))return h;
+ const _P=VIEWS.players;VIEWS.players=()=>{const h=_P();if(S.pmode!=='player'||!wrapFor(S.sel))return h;
   return h.replace(/(<section class="card panel pfaces">[\s\S]*?)(<\/section>)/,(m,a,b)=>a+`<button class="chip wrapbtn" data-wrap="${esc(S.sel)}">🎁 ${esc(first(S.sel))}’s Wrapped ${WRAP.y}</button>`+b)}}
-function curTab(){const h=(location.hash||'').slice(1);{const m=h.match(/^wrapped(?:-(\w+))?$/);if(m){const k=WK_ORDER.find(x=>first(x).toLowerCase()===m[1])||(m[1]==='quiz'?'quiz':'club');try{history.replaceState(null,'','#home')}catch(_){}setTimeout(()=>openWrap(k),60);return 'home'}}{const m=h.match(/^explore-(.+)$/);if(m){try{S.ex=JSON.parse(unb64u(m[1]))}catch(_){}S.gview='explore';try{history.replaceState(null,'','#games')}catch(_){}return 'games'}}{const m=h.match(/^report-(\d{4}-\d{2}-\d{2})$/);if(m){const i=withAutoReports().findIndex(r=>r.night===m[1]);if(i>=0)repSel=i;S.gview='report';try{history.replaceState(null,'','#games')}catch(_){}return 'games'}}if(ALIAS[h]){const A=ALIAS[h];for(let i=1;i<A.length;i+=2)S[A[i]]=A[i+1];try{history.replaceState(null,'','#'+ALIAS[h][0])}catch(_){}return ALIAS[h][0]}return VIEWS[h]?h:'home'}
+function curTab(){const h=(location.hash||'').slice(1);{const m=h.match(/^wrapped(?:-(\d{4}))?(?:-([a-z]+))?$/);if(m){const k=WK_ORDER.find(x=>first(x).toLowerCase()===m[2])||(m[2]==='quiz'?'quiz':'club');try{history.replaceState(null,'','#home')}catch(_){}setTimeout(()=>openWrap(k,m[1]&&wSaved(m[1])?m[1]:WRAP.y),60);return 'home'}}{const m=h.match(/^explore-(.+)$/);if(m){try{S.ex=JSON.parse(unb64u(m[1]))}catch(_){}S.gview='explore';try{history.replaceState(null,'','#games')}catch(_){}return 'games'}}{const m=h.match(/^report-(\d{4}-\d{2}-\d{2})$/);if(m){const i=withAutoReports().findIndex(r=>r.night===m[1]);if(i>=0)repSel=i;S.gview='report';try{history.replaceState(null,'','#games')}catch(_){}return 'games'}}if(ALIAS[h]){const A=ALIAS[h];for(let i=1;i<A.length;i+=2)S[A[i]]=A[i+1];try{history.replaceState(null,'','#'+ALIAS[h][0])}catch(_){}return ALIAS[h][0]}return VIEWS[h]?h:'home'}
 /* "1 games" -> "1 game" in generated text (skips decimals and "of 1 games") */
 const SING={games:'game',giveaways:'giveaway',takeaways:'takeaway',hits:'hit',shots:'shot',saves:'save',assists:'assist',goals:'goal',points:'point',wins:'win',losses:'loss',blocks:'block',nights:'night',levels:'level',penalties:'penalty',interceptions:'interception',dangles:'dangle',pokechecks:'pokecheck'};
 const singular=h=>String(h).replace(/(^|[^\d.,\w])(?<!of )1 (games|giveaways|takeaways|hits|shots|saves|assists|goals|points|wins|losses|blocks|nights|levels|penalties|interceptions|dangles|pokechecks)\b/g,(m,a,w)=>a+'1 '+SING[w]);
@@ -4885,7 +4904,7 @@ function render(keepScroll){
   try{$('#view').innerHTML=singular(VIEWS[S.tab]())}catch(err){console.error(err);$('#view').innerHTML='<div class="card"><div class="empty">Something went wrong drawing this page. ('+esc(err.message)+')</div></div>'}
   if(dstate)document.querySelectorAll('#view details').forEach(d=>{const k=dkey(d);if(dstate.has(k))d.open=dstate.get(k)});
   document.querySelectorAll('[data-tab]').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  const t=new Date(D.fetchedAt);
+  const t=lastCheck();
   {const lg=SESS.filter(x=>/^\d{4}/.test(x.key)).map(x=>x.key).sort().pop();$('#stamp').textContent='Last checked '+t.toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET'+(lg?' · Latest game '+fmtDay(lg):'');
    /* mission day = days since the first tracked game (day 1), from the data, not a made-up start */
    const f0k=SESS.filter(x=>/^\d{4}/.test(x.key)).map(x=>x.key).sort()[0];if(f0k){const today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});const md=Math.round((Date.parse(today)-Date.parse(f0k))/864e5)+1;
@@ -5031,8 +5050,9 @@ function load(){
     fetch('season.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
     fetch('shotcharts.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
     fetch('legacy.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-    fetch('careerlog.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
-  ]).then(([d,m,r,se,sc,lg,cl])=>{D=d;M=m;R=r;SEA=se;LEGACY=lg;CLOG=cl;_ovc=null;_ovG=null;_ova={};prep();buildNSC(sc);try{syncReportOvr()}catch(e){console.error(e)}render(true)});
+    fetch('careerlog.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch('wrapped.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+  ]).then(([d,m,r,se,sc,lg,cl,ws])=>{WSAVED=ws||{};D=d;M=m;R=r;SEA=se;LEGACY=lg;CLOG=cl;_ovc=null;_ovG=null;_ova={};prep();buildNSC(sc);try{syncReportOvr()}catch(e){console.error(e)}render(true)});
 }
 /* ---------- MOTION & CELEBRATIONS ----------
    Everything here is skipped when the phone/computer asks for reduced motion. Add ?fx=horn, ?fx=promo or ?fx=potw to the URL to replay a one-time animation. */
