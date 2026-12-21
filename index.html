@@ -217,7 +217,8 @@ svg.chart .dotsel{stroke:#ec443d;stroke-width:2.4;stroke-dasharray:4 3;pointer-e
 .vdone{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.vdone p{margin:4px 0!important;font-size:14.5px}.vdone small{white-space:nowrap}.vdone .chip{min-height:44px;flex:none}
 .wchg{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.24)}.wchg ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}.wchg li{display:flex;gap:10px;font-size:14.5px;line-height:1.4;align-items:flex-start}.wchg li>span{font-size:18px;line-height:1.3}.wchg small{display:block;font-size:12px;color:var(--muted)}.wchg .up{color:#7fd8a0;font-weight:700}.wchg .dn{color:var(--badText);font-weight:700}
 .qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qb{border:0;border-radius:16px;padding:12px 8px;color:var(--ink);background:var(--chip);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;font:inherit;cursor:pointer}.qb>span{font-size:24px}.qb b{font-size:28px;line-height:1.1}.qb strong{font-size:14px}.qb small{font-size:12px;line-height:1.3;color:var(--muted)}.qb.them{background:rgba(99,166,221,.2)}.qb.us{background:rgba(236,68,61,.2)}
-#cRecipe .rct{table-layout:fixed}#cRecipe .rct th:first-child{width:150px}.rcmore{margin-top:8px}.rcmore summary{min-height:44px}
+#home #cWeek .wkg .eyebrow,#cWeek .wkg .eyebrow{color:#8f2326!important}#cRecipe .rct{table-layout:fixed}#cRecipe .rct th:first-child{width:150px}.rdbar{position:relative;height:14px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden}.rdbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}.rdbar .a{background:#63a6dd}.rdbar .b{background:repeating-linear-gradient(115deg,#5fcf8a 0 7px,#3f9d66 7px 14px)}.rdl{display:flex;justify-content:space-between;margin:6px 0 10px;font-size:13px;color:var(--muted)}.rdl b{color:var(--cream);font-size:18px}.rdo,.wkf{list-style:none;margin:0;padding:0}.rdo li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid rgba(234,230,202,.16)}.rdo li>div,.wkf div{flex:1;min-width:0}.rdo b,.wkf b{display:block;color:var(--cream);font-size:15px}.rdo small,.wkf small{color:var(--muted);font-size:13px}.rdu{font-weight:800;font-size:17px;color:#7fe0a3}.wkf li{border-top:1px solid rgba(234,230,202,.16)}.wkf button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:9px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.wkf button>span:first-child{font-size:22px}.wkh{display:flex;align-items:center;gap:14px;margin-bottom:4px}.wkh>b{font-size:44px;line-height:1;color:var(--cream);white-space:nowrap}.wkh strong,.wkh small{display:block}.wkh small{color:var(--muted);font-size:13px;margin-top:2px}.wkg{margin-top:12px;padding:12px 14px;border-radius:16px;background:#eae6ca;color:#1b2a44}.wkg .eyebrow{color:#8c2f2b}.wkg b{font-size:18px;display:block}.wkg small{display:block;font-size:13px}.wkg p{margin:4px 0 0;font-size:14px;line-height:1.4}
+.rcmore{margin-top:8px}.rcmore summary{min-height:44px}
 </style>
 <style>
 /* Same team palette as the live site: steel blue, ice blue, crimson, red, cream on deep navy. Layout: rail on desktop, bottom tabs on phone; each tab opens with the answer, detail sits below it. */
@@ -2470,10 +2471,7 @@ function nightNews(s){const ns=nightsAsc(),i=ns.findIndex(x=>x.key===s.key),pv=n
   const mv=[];P.forEach(p=>{const played=s.games.some(g=>g.rows.some(r=>r.name===p.key&&(r.position==='goalie'?n(r.glshots)>0:r.skgoals!=null&&isActive(r))));if(!played)return;
     const a=n(overallAt(p,pv.key)),b=n(overallAt(p,s.key));if(a&&b&&a!==b)mv.push({p,a,b})});
   if(mv.length)out.push(['📈','Overall',mv.sort((x,y)=>Math.abs(y.b-y.a)-Math.abs(x.b-x.a)).map(({p,a,b})=>`${esc(first(p.key))} ${a} → <b>${b}</b> <span class="${b>a?'up':'dn'}">${b>a?'▲':'▼'}${Math.abs(b-a)}</span>`).join(' · ')]);
-  const B=[];WK_ORDER.forEach(k=>[['points',r=>n(r.skgoals)+n(r.skassists)],['goals',r=>n(r.skgoals)],['assists',r=>n(r.skassists)],['takeaways',r=>n(r.sktakeaways)],['hits',r=>n(r.skhits)],['saves',r=>n(r.glsaves),1]].forEach(([l,f,G],w)=>{let was=0,c=0,now=0,at=null;
-    chronoGames().forEach(g=>g.rows.forEach(r=>{if(r.name!==k||(r.position==='goalie')!==!!G||(G?!n(r.glshots):!isActive(r)||r.skgoals==null))return;const v=f(r);if(old.has(g.key)){c++;was=Math.max(was,v)}else if(g.key===s.key&&v>now){now=v;at=g}}));
-    if(c>=10&&now>was)B.push({k,l,now,was,at,w})}));
-  B.sort((a,b)=>a.w-b.w).filter((x,j,L)=>L.findIndex(y=>y.k===x.k)===j).slice(0,2).forEach(x=>out.push(['🔥','New best',`${esc(first(x.k))}: <b>${x.now} ${x.l}</b> vs ${esc(x.at.opp)} (was ${x.was})`]));
+  newBests(k=>old.has(k),k=>k===s.key).slice(0,2).forEach(x=>out.push(['🔥','New best',`${esc(first(x.k))}: <b>${x.now} ${x.l}</b> vs ${esc(x.at.opp)} (was ${x.was})`]));
   const seen={};s.games.forEach(g=>{const k=oppKey(g);if(seen[k])return;const all=chronoGames().filter(x=>oppKey(x)===k&&x.key<=s.key);if(all.some(x=>old.has(x.key))){seen[k]=1;const t=tally(all);out.push(['⚔️','Rematch',`${esc(g.opp)}, now <b>${recText(t)}</b> against them`])}});
   return out.length?`<div class="wchg"><div class="eyebrow">What changed</div><ul>${out.slice(0,4).map(([e,l,h])=>`<li><span aria-hidden="true">${e}</span><div><small>${l}</small>${h}</div></li>`).join('')}</ul></div>`:''}
 function shameView(){const rows=[];chronoGames().forEach(g=>g.rows.forEach(r=>{if(NICK[r.name])rows.push({g,r})}));const sk=rows.filter(x=>x.r.position!=='goalie'&&x.r.skgoals!=null),gl=rows.filter(x=>x.r.position==='goalie'&&n(x.r.glshots)>0);
@@ -4081,12 +4079,13 @@ const OVR_SHRINK=5,shrink=(s,k)=>s*k/(k+OVR_SHRINK);
 /* Overall scale: 70 is an average player for the role at the level of competition; the spread is wide enough that a 90 is crazy production against strong clubs (about +30% on the weighted mix), and a soft ceiling bends toward 99 */
 const OVR_K=40,ovrMap=s=>{const r=70+OVR_K*s;return r>90?90+9*(1-Math.exp(-(r-90)/9)):r};
 function overallRaw(p,night){return overallCalc(p,night).raw}
-function overallCalc(p,night){
-  if(p.isG){const it=[];SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===p.key&&r.position==='goalie'&&n(r.glshots)>0)it.push({r,g})}))});
-    if(it.length<3)return {raw:null};const GB_=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},lc=goalieBench().loc[p.key],sg=goalieSignal(it,GB_,null,lc,GK_FULL.ovr);if(sg==null)return {raw:null};it.sort((a,b)=>(b.g.m.ts||0)-(a.g.m.ts||0));const rc=it.length>=OVR_MIN_RECENT?goalieSignal(it.slice(0,OVR_RECENT),GB_,null,lc,GK_FULL.ovr):null;const f5=it.length>=OVR_STEP?goalieSignal(it.slice(0,5),GB_,null,lc,GK_FULL.ovr):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),it.length))),25,99),n:it.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)}}
+/* mod(row): optional what-if, used by Road to 90. It swaps in changed stats and runs the same formula. x is the rating before rounding */
+function overallCalc(p,night,mod){
+  if(p.isG){const it=[];SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===p.key&&r.position==='goalie'&&n(r.glshots)>0)it.push({r:mod?mod(r):r,g})}))});
+    if(it.length<3)return {raw:null};const GB_=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},lc=goalieBench().loc[p.key],sg=goalieSignal(it,GB_,null,lc,GK_FULL.ovr);if(sg==null)return {raw:null};it.sort((a,b)=>(b.g.m.ts||0)-(a.g.m.ts||0));const rc=it.length>=OVR_MIN_RECENT?goalieSignal(it.slice(0,OVR_RECENT),GB_,null,lc,GK_FULL.ovr):null;const f5=it.length>=OVR_STEP?goalieSignal(it.slice(0,5),GB_,null,lc,GK_FULL.ovr):null;return {x:ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),it.length)),raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),it.length))),25,99),n:it.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)}}
   const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{};const items=[];
-  SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(r.name===p.key&&r.position!=='goalie'&&(!p.pos||r.position===p.pos)&&isActive(r)&&B[rkey(r.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position)),gm:g})})})});
-  if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
+  SESS.forEach(s=>{if(!/^\d{4}/.test(s.key)||s.key>night)return;s.games.forEach(g=>{const f=gameCtx(g).f*gameEnv(g);g.rows.forEach(r0=>{const r=mod&&r0.name===p.key?mod(r0):r0;if(r0.name===p.key&&r0.position!=='goalie'&&(!p.pos||r0.position===p.pos)&&isActive(r0)&&B[rkey(r0.position)])items.push({ts:g.m.ts||0,r,b:B[rkey(r.position)],role:rkey(r.position),f,lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(p.key),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,rkey(r.position)),gm:g})})})});
+  if(items.length<3)return {raw:null};const sg=skaterSignal(items);if(sg==null)return {raw:null};items.sort((a,b)=>(b.ts||0)-(a.ts||0));const rc=items.length>=OVR_MIN_RECENT?skaterSignal(items.slice(0,OVR_RECENT)):null;const f5=items.length>=OVR_STEP?skaterSignal(items.slice(0,5)):null;return {x:ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length)),raw:clamp(Math.round(ovrMap(shrink((rc==null?sg:(1-OVR_FORM)*sg+OVR_FORM*rc),items.length))),25,99),n:items.length,form:f5==null?null:clamp(Math.round(ovrMap(f5)),25,99)};
 }
 const GRADING_VERSION='v69';/* bump whenever grading rules change so the auto reports rebuild */
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
@@ -4668,7 +4667,7 @@ S.pmode='player';
   if(S.pmode==='h2h')return `<div class="ph"><h2>Players</h2><p>Put players side by side.</p></div><div style="margin:0 0 14px">${seg}</div>${stripHead(vCompare())}`;
   if(S.pmode==='lineups')return `<div class="ph"><h2>Players</h2><p>How each trio does together.</p></div><div style="margin:0 0 14px">${seg}</div>${stripHead(vLineups())}<section class="card" style="margin-top:14px"><details class="fold"><summary><span>🔮 What-if sim</span><span class="pill">Try a lineup against any division</span></summary><div style="margin-top:12px">${simView()}</div></details></section>`;
   let body=_VP();const pv=viewP(S.sel),sp=specialsCard(pv),gc=goalieCorner(pv);
-  body+=`<div class="grid" style="margin-top:14px">${honorsCard(pv)}${skDivCard(pv)}${tradingCard(pv)}${medalLine(pv)}</div>`;
+  body+=`<div class="grid" style="margin-top:14px">${roadCard(pv)}${honorsCard(pv)}${skDivCard(pv)}${tradingCard(pv)}${medalLine(pv)}</div>`;
   /* less per screen: the deep cuts fold under "More on <name>" */
   body=foldPlayer(body,(sp||'')+(gc?gc.replace('class="card s4"','class="card s4 gcorner"'):''),pv);
   body+=`<section class="card" style="margin-top:14px"><details class="fold"><summary><span>📈 Ratings for everyone, night by night</span><span class="pill">Grades + Astroneers Overall</span></summary><div style="margin-top:12px">${stripHead(_VR())}</div></details></section>`;
@@ -4896,12 +4895,107 @@ async function shareWrap(k){const link=location.href.split('#')[0]+'#wrapped-'+_
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function wrapCard(){if(!wrapGames().length||new Date().toLocaleDateString('en-CA',{timeZone:TZ})>=WRAP.homeUntil)return '';
   return `<section class="card s4 wrapcard" id="cWrap"><div class="h"><h2>🎁 Wrapped ${WRAP.y}</h2><span class="pill">${wrapDone()?'Final':'Updates through Dec 31'}</span></div><p class="small" style="margin:0 0 10px">Your year with the Astroneers. Tap a name. It stays in <a href="#wraps">Club › Wrapped</a> for good.</p><div class="chips">${WK_ORDER.map(k=>`<button class="chip" data-wrap="${k}">${PEM[k]} ${first(k)}</button>`).join('')}<button class="chip" data-wrap="club">🚀 Club</button><button class="chip" data-wrap="quiz">🎉 Crew quiz</button></div></section>`}
+/* ---------- ROAD TO 90: which one change would raise his rating most. Every number comes from overallCalc with that stat changed in every game ---------- */
+const RD_UP=.25;/* each step is him doing one thing 25% better (5 points better for a %) */
+const RD_SK=[
+ {id:'gv',t:'Cut the giveaways',s:'giveaways',k:'skgiveaways',d:-1},
+ {id:'g',t:'Score more',s:'goals',k:'skgoals',d:1},
+ {id:'a',t:'Set guys up more',s:'assists',k:'skassists',d:1},
+ {id:'tk',t:'Take more pucks away',s:'takeaways',k:'sktakeaways',d:1},
+ {id:'ic',t:'Pick off more passes',s:'interceptions',k:'skinterceptions',d:1},
+ {id:'ht',t:'Finish more checks',s:'hits',k:'skhits',d:1},
+ {id:'ps',t:'Complete more passes',s:'passing',of:['skpasses','skpassattempts']},
+ {id:'fo',t:'Win more draws',s:'faceoffs',of:['skfow','skfol'],pos:'center'}];
+let _rd={};
+function roadTo(key,pos,night){const G=computeGrades();if(!G.length||!pos)return null;night=night||G[G.length-1].night;const ck=key+pos+night;if(ck in _rd)return _rd[ck];
+  const gl=pos==='goalie',pv={key,isG:gl,pos:gl?'':pos},base=overallCalc(pv,night),now=ovrOf(key,pos,night);if(base.x==null||now==null)return _rd[ck]=null;
+  const L=(LOG[key]||{sk:[],gl:[]})[gl?'gl':'sk'].filter(x=>/^\d{4}/.test(x.g.key)&&x.g.key<=night&&(gl?n(x.r.glshots)>0:x.r.position===pos&&isActive(x.r))),N=L.length,sum=k=>L.reduce((a,x)=>a+n(x.r[k]),0);if(N<5)return _rd[ck]=null;
+  const run=m=>{const c=overallCalc(pv,night,m);return c.x==null?0:c.x-base.x},out=[];
+  if(gl){const sv=sum('glsaves')/N,bs=sum('glbrkshots'),bv=sum('glbrksaves'),one=r=>{const u=Math.min(.5,Math.max(0,n(r.glshots)-n(r.glsaves)));return {...r,glsaves:n(r.glsaves)+u,glga:Math.max(0,n(r.glga)-u)}};
+    out.push({id:'sv',t:'One more save every other game',from:f1(sv),to:f1(sv+.5),s:'saves a game',mod:one});
+    if(bs>=10&&bv/bs<.5){const up=.5-bv/bs;out.push({id:'brk',t:'Stop half the breakaways',from:Math.round(bv/bs*100)+'%',to:'50%',s:'of breakaways',mod:r=>{const u=Math.min(n(r.glbrkshots)*up,Math.max(0,n(r.glshots)-n(r.glsaves)));return {...r,glsaves:n(r.glsaves)+u,glbrksaves:n(r.glbrksaves)+u,glga:Math.max(0,n(r.glga)-u)}}})}}
+  else RD_SK.filter(x=>!x.pos||x.pos===pos).forEach(x=>{
+    if(x.of){const [a,b]=x.of,fo=x.id==='fo',A=sum(a),T=fo?A+sum(b):sum(b);if(T<20||A/T>=.95)return;
+      out.push({id:x.id,t:x.t,from:Math.round(A/T*100)+'%',to:Math.round(A/T*100+5)+'%',s:x.s,mod:r=>{const t=fo?n(r[a])+n(r[b]):n(r[b]),u=.05*t;return {...r,[a]:n(r[a])+u,...(fo?{[b]:Math.max(0,n(r[b])-u)}:{})}}})}
+    else{const v=sum(x.k)/N;if(v<.2)return;out.push({id:x.id,t:x.t,from:f1(v),to:f1(v*(1+x.d*RD_UP)),s:x.s+' a game',mod:r=>({...r,[x.k]:n(r[x.k])*(1+x.d*RD_UP)})})}});
+  out.forEach(x=>x.up=run(x.mod));const top=out.filter(x=>x.up>=.3).sort((a,b)=>b.up-a.up).slice(0,3),all=top.length?run(r=>top.reduce((q,x)=>x.mod(q),r)):0;
+  /* where he's under the bar: the position average for scoring stats and takeaways, our own crew for the rest */
+  if(!gl){const rk=rkey(pos),b=((M.gradingBenchmarks||{}).roles||{})[rk]||{},X=extraBench(rk),po=sum('skpossession')/60,v=k=>sum(k)/N,low={g:v('skgoals')<b.goals,a:v('skassists')<b.assists,tk:v('sktakeaways')<b.takeaways,ic:v('skinterceptions')<X.ic,ht:v('skhits')<trkAvg(rk,'hit'),gv:po>0?sum('skgiveaways')/po>gvBenchPM():v('skgiveaways')>b.giveaways,ps:sum('skpasses')/Math.max(1,sum('skpassattempts'))<X.pp,fo:sum('skfow')<sum('skfol')};out.forEach(x=>x.low=!!low[x.id])}
+  const focus=out.filter(x=>x.low&&x.up>=.5).sort((a,b)=>b.up-a.up)[0]||top[0];
+  return _rd[ck]={pos,now,N,top,focus,all:Math.min(99,Math.round(now+all))}}
+const mainPos=(key,L)=>{const c={};(L||[...((LOG[key]||{}).sk||[]).filter(x=>isActive(x.r)),...((LOG[key]||{}).gl||[]).filter(x=>n(x.r.glshots)>0)]).forEach(x=>c[x.r.position]=(c[x.r.position]||0)+1);return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]};
+function roadCard(pv){const key=pv.key,sk=(LOG[key]||{sk:[]}).sk.filter(x=>isActive(x.r)),pos=pv.isG?'goalie':(S.pos&&S.pos[key])||mainPos(key,sk),R=roadTo(key,pos);if(!R||!R.top.length)return '';
+  const w=v=>Math.max(0,Math.min(100,(v-50)/40*100));
+  return `<section class="card s4" id="cRoad90"><div class="h"><h2>🛣️ Road to 90</h2><span class="pill">${esc(ovName(pos))} · ${R.now} OVR</span></div>
+   <div class="rdbar" role="img" aria-label="${R.now} now, ${R.all} with all of these, on the way to 90"><i class="b" style="width:${w(R.all)}%"></i><i class="a" style="width:${w(R.now)}%"></i></div>
+   <div class="rdl"><span><b class="num">${R.now}</b> now</span><span><b class="num">${R.all}</b> with ${R.top.length===1?'this':'all '+R.top.length}</span><span><b class="num">90</b></span></div>
+   <ol class="rdo">${R.top.map(x=>`<li><div><b>${esc(x.t)}</b><small>${x.from} → ${x.to} ${esc(x.s)}${x.low?' · below average now':''}</small></div><span class="rdu num">+${f1(x.up)}</span></li>`).join('')}</ol>
+   <p class="small muted" style="margin:10px 0 0">${pos==='goalie'?'Each line changes one thing in every game he’s played in net.':'Each line is him doing one thing 25% better, or 5 points better for a percentage, in every game he’s played there.'} Same formula as his real rating, which moves a few points at a time.</p></section>`}
+
+/* ---------- WEEKLY CLUB REPORT: the last finished week (Monday to Sunday). New one every Monday ---------- */
+const wkNow=()=>weekOf(etKey(new Date(Date.now()-6*36e5)));
+function newBests(isOld,isNew){const B=[];WK_ORDER.forEach(k=>[['points',r=>n(r.skgoals)+n(r.skassists)],['goals',r=>n(r.skgoals)],['assists',r=>n(r.skassists)],['takeaways',r=>n(r.sktakeaways)],['hits',r=>n(r.skhits)],['saves',r=>n(r.glsaves),1]].forEach(([l,f,G],w)=>{let was=0,c=0,now=0,at=null;
+    chronoGames().forEach(g=>g.rows.forEach(r=>{if(r.name!==k||(r.position==='goalie')!==!!G||(G?!n(r.glshots):!isActive(r)||r.skgoals==null))return;const v=f(r);if(isOld(g.key)){c++;was=Math.max(was,v)}else if(isNew(g.key)&&v>now){now=v;at=g}}));
+    if(c>=10&&now>was)B.push({k,l,now,was,at,w})}));
+  return B.sort((a,b)=>a.w-b.w).filter((x,j,L)=>L.findIndex(y=>y.k===x.k)===j)}
+/* one crew goal: the win-recipe ingredient that swings our record most, among the ones we missed in at least half that week's games */
+function crewGoal(wk){const end=addDays(wk,6),all=chronoGames().filter(g=>g.key<=end&&!g.res.dnf),w=all.filter(g=>g.key>=wk);if(w.length<3||all.length<20)return null;
+  const p=(f,v)=>{const t=tally(all.filter(g=>f(g)===v));return t.n>=5?t.w/t.n:null};
+  const L=[...RECIPE,...RECIPE_MORE].map(x=>{const a=p(x.f,true),b=p(x.f,false),k=w.map(g=>x.f(g)).filter(v=>v!=null),hit=k.filter(Boolean).length;return {x,sw:a==null||b==null?-1:a-b,hit,of:k.length}}).filter(o=>o.sw>0&&o.of&&o.hit/o.of<=.5).sort((a,b)=>b.sw-a.sw);
+  if(!L.length)return null;const o=L[0],rec=v=>recText(tally(all.filter(g=>o.x.f(g)===v)));return {...o,yes:rec(true),no:rec(false)}}
+const goalTxt=x=>x.t==='Give up 3 or fewer'?'Give up 3 goals or fewer':x.t;
+let _wr={};
+function weekReport(){const weeks=[...new Set(nightsAsc().map(s=>weekOf(s.key)))].filter(w=>w<wkNow()),wk=weeks[weeks.length-1];if(!wk||wkNow()>addDays(wk,14))return null;
+  const ck=wk+MS.length;if(_wr[ck])return _wr[ck];
+  const end=addDays(wk,6),inW=k=>k>=wk&&k<=end,cg=chronoGames(),gs=cg.filter(g=>inW(g.key)),ns=nightsAsc().filter(s=>inW(s.key)),before=cg.filter(g=>g.key<wk),last=ns[ns.length-1].key,pn=nightsAsc().filter(s=>s.key<wk).slice(-1)[0];
+  const divs=stints().flatMap(st=>st.games.map(g=>[g.id,st.div])),D_=Object.fromEntries(divs),d1=D_[gs[gs.length-1].id],d0=before.length?D_[before[before.length-1].id]:D_[gs[0].id];
+  const T=potwTable(wk),pw=T&&T.L[0]&&T.L[0].ok?T.L[0]:null;
+  const mv=P.map(p=>({k:p.key,a:pn?overallAt(p,pn.key):null,b:overallAt(p,last)})).filter(x=>x.a!=null&&x.b!=null&&x.a!==x.b).sort((x,y)=>Math.abs(y.b-y.a)-Math.abs(x.b-x.a));
+  const best=newBests(k=>k<wk,inW).slice(0,3);
+  const fix=WK_ORDER.filter(k=>NICK[k]).map(k=>{const L=[...((LOG[k]||{}).sk||[]).filter(x=>isActive(x.r)),...((LOG[k]||{}).gl||[]).filter(x=>n(x.r.glshots)>0)].filter(x=>inW(x.g.key)),pos=mainPos(k,L.length?L:null),R=pos&&roadTo(k,pos,last);return R&&R.focus?{k,pos,x:R.focus}:null}).filter(Boolean);
+  /* how we did on the goal the report before this one set */
+  const pwk=addDays(wk,-7),pg=crewGoal(pwk),pv=pg?gs.filter(g=>!g.res.dnf).map(g=>pg.x.f(g)).filter(v=>v!=null):[];
+  return _wr[ck]={wk,end,t:tally(gs),nights:ns.length,d0,d1,pw,mv,best,fix,goal:crewGoal(wk),prev:wk>'2026-12-14'/* the first report had no goal before it */&&pg&&pv.length?{x:pg.x,hit:pv.filter(Boolean).length,of:pv.length}:null}}
+/* votes come from the crew's sheet, so they're read fresh every time */
+function weekWeak(W){const c=voteCount(nightsAsc().filter(s=>s.key>=W.wk&&s.key<=W.end).flatMap(s=>nightVotes(s.key)));return c.length?{ks:c.filter(x=>x[1]===c[0][1]).map(x=>x[0]),n:c[0][1]}:null}
+const wkRange=W=>`${shortDay(W.wk)} to ${shortDay(W.end)}`,wkDiv=W=>W.d1==null?'':W.d0===W.d1||W.d0==null?`Stayed in Div ${W.d1}`:W.d1<W.d0?`Up to Div ${W.d1}`:`Down to Div ${W.d1}`;
+function weekCard(){let W=null;try{W=weekReport()}catch(e){console.error(e)}if(!W)return '';const weak=weekWeak(W),gd=W.t.gf-W.t.ga;
+  const li=(e,l,h)=>`<li><span aria-hidden="true">${e}</span><div><small>${l}</small>${h}</div></li>`;
+  return `<section class="card s4 wkrep" id="cWeek"><div class="h"><h2>📰 Weekly club report</h2><span class="pill">${esc(wkRange(W))}</span></div>
+   <div class="wkh"><b class="num">${recText(W.t)}</b><div><strong>${esc(wkDiv(W))}</strong><small>${W.t.n} games, ${W.nights} night${W.nights===1?'':'s'} · goals ${W.t.gf}–${W.t.ga} (${gd>0?'+':gd<0?'−':''}${Math.abs(gd)})</small></div></div>
+   <div class="wchg"><ul>${[W.pw?li('🏅','Player of the Week',`${PEM[W.pw.pk]} <b>${esc(first(W.pw.pk))}</b>, ${letter(Math.round(W.pw.avg))} average over ${W.pw.n} games`):'',
+     weak?li('🔗','Weak link of the week',`${weak.ks.map(k=>`${PEM[k]} <b>${esc(first(k))}</b>`).join(' & ')}, ${weak.n} vote${weak.n===1?'':'s'}${weak.ks.length>1?' each':''}`):'',
+     W.mv.length?li('📈','Overall',W.mv.map(x=>`${esc(first(x.k))} ${x.a} → <b>${x.b}</b> <span class="${x.b>x.a?'up':'dn'}">${x.b>x.a?'▲':'▼'}${Math.abs(x.b-x.a)}</span>`).join(' · ')):'',
+     W.best.length?li('🔥','New personal bests',W.best.map(x=>`${esc(first(x.k))}: <b>${x.now} ${x.l}</b> (was ${x.was})`).join('<br>')):'',
+     W.prev?li(W.prev.hit*2>=W.prev.of?'✅':'❌','Last week’s goal',`${esc(goalTxt(W.prev.x))}: hit it in <b>${W.prev.hit} of ${W.prev.of}</b> finished games`):''].join('')}</ul></div>
+   ${W.goal?`<div class="wkg"><div class="eyebrow">This week’s goal</div><b>${W.goal.x.ic} ${esc(goalTxt(W.goal.x))}</b>${W.goal.x.d?`<small>${esc(W.goal.x.d)}</small>`:''}<p>We’re ${W.goal.yes} when we do it and ${W.goal.no} when we don’t. Last week we did it in ${W.goal.hit} of ${W.goal.of} finished games.</p></div>`:''}
+   ${W.fix.length?`<div class="eyebrow" style="margin:14px 0 4px">One thing each</div><ul class="wkf">${W.fix.map(f=>`<li><button type="button" data-road="${f.k}" data-rpos="${f.pos}"><span aria-hidden="true">${PEM[f.k]}</span><div><b>${esc(first(f.k))}: ${esc(f.x.t.charAt(0).toLowerCase()+f.x.t.slice(1))}</b><small>${f.x.from} → ${f.x.to} ${esc(f.x.s)} ${f.pos==='goalie'?'in net':(f.pos==='center'?'at ':'on ')+esc(ovName(f.pos).toLowerCase())}</small></div><span class="rdu num">+${f1(f.x.up)}</span></button></li>`).join('')}</ul>`:''}
+   <button class="chip" data-wkshare="1" style="margin-top:12px;min-height:44px">📤 Send to the boys</button></section>`}
+async function shareWeek(){const W=weekReport();if(!W)return;const weak=weekWeak(W),rows=[];
+  if(W.pw)rows.push(['PLAYER OF THE WEEK',`${PEM[W.pw.pk]} ${first(W.pw.pk)}, ${letter(Math.round(W.pw.avg))} average`]);
+  if(weak)rows.push(['WEAK LINK OF THE WEEK',weak.ks.map(k=>`${PEM[k]} ${first(k)}`).join(' & ')+` (${weak.n} vote${weak.n===1?'':'s'})`]);
+  if(W.mv.length)rows.push(['OVERALL',W.mv.map(x=>`${first(x.k)} ${x.a}→${x.b}`).join('   ')]);
+  W.best.slice(0,2).forEach(x=>rows.push(['NEW PERSONAL BEST',`${first(x.k)}: ${x.now} ${x.l} (was ${x.was})`]));
+  if(W.goal)rows.push(['THIS WEEK’S GOAL',`${W.goal.x.ic} ${goalTxt(W.goal.x)}`]);
+  const fh=W.fix.length?90+W.fix.length*66:0,H=430+rows.length*118+fh+70,cv=document.createElement('canvas');cv.width=1080;cv.height=H;const x=cv.getContext('2d'),gr=x.createLinearGradient(0,0,1080,H);gr.addColorStop(0,'#c8322d');gr.addColorStop(.55,'#7a2f3a');gr.addColorStop(1,'#1f3557');x.fillStyle=gr;x.fillRect(0,0,1080,H);
+  const T=(s,X,Y,sz,c,w,mx,al)=>{let z=sz;const F=()=>{x.font=`${w||700} ${z}px -apple-system,Segoe UI,Arial,sans-serif`};F();while(mx&&x.measureText(s).width>mx&&z>18){z-=2;F()}x.fillStyle=c;x.textAlign=al||'left';x.fillText(s,X,Y)};
+  T('ASTRONEERS WEEKLY REPORT',70,105,40,'#eae6ca',800,700);T(wkRange(W),70,155,32,'#ffe3df',600,700);try{const im=new Image();im.src='logo.png';await im.decode();x.drawImage(im,830,45,180,180)}catch(e){}
+  T(recText(W.t),70,320,150,'#fff',800,560);T(wkDiv(W),70,385,42,'#eae6ca',700,560);T(`Goals ${W.t.gf}–${W.t.ga}`,1010,385,42,'#eae6ca',700,400,'right');
+  let y=470;rows.forEach(([l,v])=>{T(l,70,y,26,'#ffd9a0',800,940);T(v,70,y+50,44,'#fff',700,940);y+=118});
+  if(W.fix.length){T('ONE THING EACH',70,y,26,'#ffd9a0',800);y+=54;W.fix.forEach(f=>{T(`${PEM[f.k]} ${first(f.k)}: ${f.x.t.charAt(0).toLowerCase()+f.x.t.slice(1)}, ${f.x.from} → ${f.x.to}`,70,y,36,'#fff',600,940);y+=66})}
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png')),file=new File([blob],`astroneers-week-${W.wk}.png`,{type:'image/png'}),link=location.href.split('#')[0].split('?')[0];
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:`Weekly club report: ${recText(W.t)}. ${link}`})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-wkshare],[data-road]');if(!t)return;
+  if(t.dataset.wkshare){t.disabled=true;track('share: weekly report');shareWeek().finally(()=>{t.disabled=false});return}
+  /* open his Road to 90 at that position */
+  const k=t.dataset.road,ps=t.dataset.rpos,g=ps==='goalie';S.sel=k;S.pmode='player';S.role=S.role||{};S.role[k]=g?'G':'S';S.pos=S.pos||{};S.pos[k]=g?null:ps;if(S.tcpos)delete S.tcpos[k];location.hash='#players';{const go=k=>{const c=document.getElementById('cRoad90');if(c&&Math.abs(c.getBoundingClientRect().top-80)>60)scrollTo({top:c.getBoundingClientRect().top+scrollY-80,behavior:FX.rm||k?'auto':'smooth'})};setTimeout(go,500);setTimeout(()=>go(1),1500)}});
 /* put the new cards on Home and a Wrapped button on each player's page */
 {const _H=VIEWS.home;VIEWS.home=()=>{let h=_H();const ask=askMe(),t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.zgrid');if(!z)return h;
   if(ask){t.content.querySelectorAll('.bwho,.whophone').forEach(e=>e.remove());z.insertAdjacentHTML('afterbegin',meCard())}
   else z.insertAdjacentHTML('afterbegin',meKey()?`<div class="mebar"><span>${PEM[meKey()]||''} ${esc(first(meKey()))}’s phone</span><button class="chip" data-me="">Switch</button></div>`:`<div class="mebar"><span>👀 Just looking</span><button class="chip" data-meask="1">Whose phone is this?</button></div>`);
   z.insertAdjacentHTML('afterbegin',healthNote());
-  const wk=t.content.querySelector('#cWeekly');if(wk){wk.parentNode.classList.add('hstack');wk.insertAdjacentHTML('beforebegin',recipeCard()+wrapCard())}else z.insertAdjacentHTML('beforeend',recipeCard()+wrapCard());
+  const wk=t.content.querySelector('#cWeekly');if(wk){wk.parentNode.classList.add('hstack');wk.insertAdjacentHTML('beforebegin',weekCard()+recipeCard()+wrapCard())}else z.insertAdjacentHTML('beforeend',weekCard()+recipeCard()+wrapCard());
   return t.innerHTML}
  const _P=VIEWS.players;VIEWS.players=()=>{const h=_P();if(S.pmode!=='player'||!wrapFor(S.sel))return h;
   return h.replace(/(<section class="card panel pfaces">[\s\S]*?)(<\/section>)/,(m,a,b)=>a+`<button class="chip wrapbtn" data-wrap="${esc(S.sel)}">🎁 ${esc(first(S.sel))}’s Wrapped ${WRAP.y}</button>`+b)}}
@@ -5067,7 +5161,7 @@ function load(){
     fetch('legacy.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
     fetch('careerlog.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
     fetch('wrapped.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
-  ]).then(([d,m,r,se,sc,lg,cl,ws])=>{WSAVED=ws||{};D=d;M=m;R=r;SEA=se;LEGACY=lg;CLOG=cl;_ovc=null;_ovG=null;_ova={};prep();buildNSC(sc);try{syncReportOvr()}catch(e){console.error(e)}render(true)});
+  ]).then(([d,m,r,se,sc,lg,cl,ws])=>{WSAVED=ws||{};D=d;M=m;R=r;SEA=se;LEGACY=lg;CLOG=cl;_ovc=null;_ovG=null;_ova={};_rd={};_wr={};prep();buildNSC(sc);try{syncReportOvr()}catch(e){console.error(e)}render(true)});
 }
 /* ---------- MOTION & CELEBRATIONS ----------
    Everything here is skipped when the phone/computer asks for reduced motion. Add ?fx=horn, ?fx=promo or ?fx=potw to the URL to replay a one-time animation. */
