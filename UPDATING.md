@@ -33,3 +33,8 @@ ChelHead calculates DTW from shots, possession, passing, faceoffs, takeaways/giv
 
 ## Shot chart history
 EA only exposes shot locations as career totals. `shotcharts.json` snapshots those arrays on every refresh (`tools/shotcharts.cjs`; `node tools/shotcharts.cjs backfill` rebuilds it from git history). The change between snapshots estimates where a night's shots came from; the coach only uses it when the change lines up with the tracked shot count.
+
+## Win recipe, Wrapped and "Whose phone is this?"
+- **Win recipe** (`RECIPE` in `index.html`): all three skaters score, 3 or fewer goals against, 30+ completed passes. Finished games only; records recount themselves after every update.
+- **Wrapped** (`WRAP` in `index.html`): builds itself from tracked games up to `WRAP.end` (Dec 31, 2026). The Home card hides on `WRAP.homeUntil`; the button on each player page stays. Direct links: `#wrapped-moose`, `#wrapped-flappy`, `#wrapped-gordy`, `#wrapped-gumbo`, `#wrapped-club`.
+- **Whose phone is this?** shows at the top of Home until someone picks a name. "Just looking" hides it for a week.
