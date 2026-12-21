@@ -16,6 +16,8 @@ F.games.slice().sort((a, b) => a.ts - b.ts).forEach(g => {
     goalieShots: g.oppGoalie ? g.oppGoalie.shots : 0, goalieSaves: g.oppGoalie ? g.oppGoalie.saves : 0,
     oppDivision: g.oppDivision, ourDivision: g.usDivision, source: (F.source || 'ChelHead club-matches feed') + ', ' + F.pulledAt.slice(0, 10)};
   let m = M.matches.find(x => String(x.id) === g.id) ||
+          /* same second and same score is the same game, even if it was saved earlier under another club name */
+          M.matches.find(x => x.ts === g.ts && Number(x.us.score) === g.us && Number(x.opp.score) === g.th) ||
           M.matches.find(x => x.opp && x.opp.name === (g.opp || 'Unnamed club') && Number(x.us.score) === g.us && Number(x.opp.score) === g.th && (x.ts == null || Math.abs(x.ts - g.ts) < 7200));
   if (m) {
     upgraded++;

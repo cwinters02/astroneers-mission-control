@@ -39,3 +39,9 @@ EA only exposes shot locations as career totals. `shotcharts.json` snapshots tho
 - **Wrapped** (`WRAP` in `index.html`): builds itself from tracked games up to `WRAP.end` (Dec 31, 2026). The Home card hides on `WRAP.homeUntil`; the button on each player page stays. Tap-through stories (cover, first game, season bars, guess, card pack, puck status, better half, receipt, crew ranks, Coach) plus a crew quiz; all the copy is in the `WSTATUS`, `WPRAISE` and `WKNOCK` lists. Direct links: `#wrapped-quiz`, `#wrapped-moose`, `#wrapped-flappy`, `#wrapped-gordy`, `#wrapped-gumbo`, `#wrapped-club`.
 - **Whose phone is this?** shows at the top of Home until someone picks a name. "Just looking" shrinks it to one line for a week, with a button to bring the question back.
 - **Self-update:** `checkUpdate` compares the page's Last-Modified date with GitHub's and reloads once when there is a newer version, so Home Screen apps don't sit on an old copy.
+
+## Numbers rules (Dec 21 cleanup)
+- One Nov 16 game (9-3, bowl snappers) was stored twice; the copy is gone and `tools/update.cjs` now treats the same second plus the same score as the same game.
+- Division seasons take their division from `gameCtx`, so the Nov 15-16 games count in Div 10. Ties share an award (`awWin`).
+- Quit games show the final score, or our goalie's own line for 3-0 forfeits. Never guess a score from plus-minus.
+- ChelHead insight and trend cards are off the site because the snapshot went stale (Nov 17).
