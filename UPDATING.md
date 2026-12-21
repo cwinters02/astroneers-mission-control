@@ -49,3 +49,4 @@ EA only exposes shot locations as career totals. `shotcharts.json` snapshots tho
 - **Votes:** "Who carried us?" saves to the same blame sheet with 3 in front of the year (3026-12-18 = carried vote for 2026-12-18). Counts hide until you vote, or two days after the night. Nobody can vote for himself on this one (`selfCarry`).
 - **What changed** (`nightNews`) on Home: Overall moves, up to two new personal bests (10+ earlier games), rematches.
 - **More win ingredients** (`RECIPE_MORE`): shown behind a tap, sorted by how much each one swings our record. The main three (`RECIPE`) stay fixed so the 2-of-3 record stays comparable.
+- **One Overall per player**: every page prints `ovrNow(key)` (or `overallAt(p,night)` for a past night). `roleOvrAt` is only an input for two-role players, never shown. `syncReportOvr` rewrites the Overall lines in saved reports on load. The smoke test fails if two spots disagree.

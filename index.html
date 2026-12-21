@@ -1447,6 +1447,8 @@ function homeCards(p,night){const G=computeGrades(),g=G.find(x=>x.night===night)
     const rs=[g.rows[base.key],g.alt&&g.alt[base.key]].filter(Boolean),best=rs.sort((a,b)=>b.n-a.n)[0];
     const pl=list.find(x=>/\((?:Combined|Overall)\)/.test(x.name))||list[0],line=(pl.bullets&&pl.bullets[0]&&String(pl.bullets[0].t||pl.bullets[0]))||'';
     return `<details class="hcard"><summary><span class="pemo">${esc(PEM[base.key]||pl.emoji||'🏒')}</span><span class="hc-n"><b>${esc(f)}</b><small>${esc(line.replace(/<[^>]*>/g,''))}</small></span>${best?`<span class="grade g${esc(best.grade[0])}">${esc(best.grade)}</span>`:'<span class="small muted">Didn\'t play</span>'}</summary>${best?whyGrade(best,base.key,night):''}${reportCards({...p,players:list},night)}</details>`}).join('')}</div>`}
+/* an older report shows the rating he had that night, so say so */
+const ovLbl=night=>{const G=computeGrades();return night&&G.length&&night<G[G.length-1].night?'Overall that night':'Overall'};
 function reportCards(p,night){
   const mem={};P.forEach(x=>{mem[x.nick.split(' ')[0]]=x});
   const nm=pl=>String(pl.name||'').split(' ')[0];
@@ -1461,12 +1463,12 @@ function reportCards(p,night){
     const dflt=list.find(x=>roleOf(x)==='C')||(base&&base.isG?list.find(x=>roleOf(x)==='G')||list[0]:list[0]);
     const pane=pl=>{const on=pl===dflt;
       const ins=pl.bullets&&pl.bullets.length?`<ul class="blt">${pl.bullets.map(subli).join('')}</ul>`:(pl.body?`<p>${esc(pl.body)}</p>`:(pl.quote?`<p>“${esc(pl.quote)}”</p>`:''));
-      return `<div class="rpane" data-role="${roleOf(pl)}"${on?'':' hidden'}><div class="rhead"><span class="rovr">Overall <b>${esc(pl.overall||'–')}</b></span>${pl.delta?`<span class="rdel ${/^\+/.test(pl.delta)?'up':/^[−-]/.test(pl.delta)?'dn':''}" aria-label="Change since last game night">${/^\+/.test(pl.delta)?'▲':/^[−-]/.test(pl.delta)?'▼':'●'} ${esc(pl.delta)}</span>`:''}</div>${(()=>{const rl=roleOf(pl),pg=base?Object.entries(base.posGP).filter(([k,v])=>v>0&&(rl==='C'||(rl==='G')===(k==='Goalie'))):[];return pg.length?`<div class="posg" aria-label="Career games by position">${pg.map(([k,v])=>`<span class="pg"><span class="pgp">${esc(k)}</span><small>${f0(v)} career games</small></span>`).join('')}</div>`:''})()}${ins?'<div class="eyebrow" style="margin:10px 0 4px">'+esc(latestLbl())+'</div>'+ins:''}${pl.next?(()=>{const q=splitS(pl.next);return `<div class="nxt"><b>Next game:</b><ul class="blt sub0">${q.map(x=>`<li>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</li>`).join('')}</ul></div>`})():''}</div>`};
+      return `<div class="rpane" data-role="${roleOf(pl)}"${on?'':' hidden'}><div class="rhead"><span class="rovr">${ovLbl(night)} <b>${esc(pl.overall||'–')}</b></span>${pl.delta?`<span class="rdel ${/^\+/.test(pl.delta)?'up':/^[−-]/.test(pl.delta)?'dn':''}" aria-label="Change since last game night">${/^\+/.test(pl.delta)?'▲':/^[−-]/.test(pl.delta)?'▼':'●'} ${esc(pl.delta)}</span>`:''}</div>${(()=>{const rl=roleOf(pl),pg=base?Object.entries(base.posGP).filter(([k,v])=>v>0&&(rl==='C'||(rl==='G')===(k==='Goalie'))):[];return pg.length?`<div class="posg" aria-label="Career games by position">${pg.map(([k,v])=>`<span class="pg"><span class="pgp">${esc(k)}</span><small>${f0(v)} career games</small></span>`).join('')}</div>`:''})()}${ins?'<div class="eyebrow" style="margin:10px 0 4px">'+esc(latestLbl())+'</div>'+ins:''}${pl.next?(()=>{const q=splitS(pl.next);return `<div class="nxt"><b>Next game:</b><ul class="blt sub0">${q.map(x=>`<li>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</li>`).join('')}</ul></div>`})():''}</div>`};
     const rchips=dual?`<div class="chips pchips rchips" role="group" aria-label="Switch role">${list.map(pl=>`<button class="chip" type="button" data-crole="${roleOf(pl)}" aria-pressed="${pl===dflt}">${roleOf(pl)==='C'?'⭐ Overall':roleOf(pl)==='G'?'🥅 Goalie':'🏒 '+(base?skRoleName(base):'Skater')}</button>`).join('')}</div>`:'';
     const nick=base?base.nick.split(' ')[0]:gr.first;
     return `<div class="prep fc"><div class="fcin">
      <div class="fcf"><div class="pbtn0"><span class="pemo">${esc(list[0].emoji||'🏒')}</span><span class="pname">${esc(nick)}</span><button class="flipbtn" type="button" data-flip="1" aria-label="Flip ${esc(nick)} card for detailed stats">Stats ↻</button></div>
-      <details class="rfold"><summary><span class="rsum">Overall <b>${esc(dflt.overall||'–')}</b>${dflt.delta?` <span class="rdel ${/^\+/.test(dflt.delta)?'up':/^[−-]/.test(dflt.delta)?'dn':''}">${/^\+/.test(dflt.delta)?'▲':/^[−-]/.test(dflt.delta)?'▼':'●'} ${esc(dflt.delta)}</span>`:''}${(()=>{const l=(dflt.bullets&&dflt.bullets[0])||dflt.body||'';const t1=String(typeof l==='string'?l:(l.t||l.text||'')).split(/(?<=\.)\s/)[0];return t1?` · <span class="muted">${esc(t1.slice(0,70))}${t1.length>70?'…':''}</span>`:''})()}</span><span class="pill i">Notes</span></summary><div class="pmore">${rchips}${list.map(pane).join('')}</div></details></div>
+      <details class="rfold"><summary><span class="rsum">${ovLbl(night)} <b>${esc(dflt.overall||'–')}</b>${dflt.delta?` <span class="rdel ${/^\+/.test(dflt.delta)?'up':/^[−-]/.test(dflt.delta)?'dn':''}">${/^\+/.test(dflt.delta)?'▲':/^[−-]/.test(dflt.delta)?'▼':'●'} ${esc(dflt.delta)}</span>`:''}${(()=>{const l=(dflt.bullets&&dflt.bullets[0])||dflt.body||'';const t1=String(typeof l==='string'?l:(l.t||l.text||'')).split(/(?<=\.)\s/)[0];return t1?` · <span class="muted">${esc(t1.slice(0,70))}${t1.length>70?'…':''}</span>`:''})()}</span><span class="pill i">Notes</span></summary><div class="pmore">${rchips}${list.map(pane).join('')}</div></details></div>
      <div class="fcb"><div class="fch"><b>${esc(nick)}</b><button class="flipbtn" type="button" data-flip="1">↻ Insights</button></div>${cardBack(base,night)}</div>
     </div></div>`}).join('')}</div>`}
 function coachBlock(rep,withLate){
@@ -1646,7 +1648,7 @@ function askParts(row){const ps=[...(row.parts||[])].map(x=>({l:x.l,pts:x.v*x.w*
 function askSign(x){return (x>=0?'+':'')+x.toFixed(1)}
 function askGradeWhy(p){
   const g=askLastGrade(p);if(!g)return `${p.nick} has no graded night as a ${p.isG?'goalie':'skater'} yet.`;
-  const {best,worst}=askParts(g.row);const ov=overallAt(p,g.night);
+  const {best,worst}=askParts(g.row);const ov=ovrNow(p.key);
   const L=[`${p.nick} (${p.isG?'Goalie':'Skater'}) · ${shortDay(g.night)}: ${g.row.grade} (${g.row.score})${ov!=null?` · Overall ${ov}`:''}`,`• ${g.row.detail}`];
   if(best.length)L.push(`• Helped: ${best.map(x=>`${x.l.toLowerCase()} ${askSign(x.pts)}`).join(', ')}`);
   if(worst.length){L.push(`• Hurt: ${worst.map(x=>`${x.l.toLowerCase()} ${askSign(x.pts)}`).join(', ')}`);L.push(`• Fix: ${ASK_TIPS[worst[0].l]||''}`)}
@@ -1695,7 +1697,7 @@ function askNight(p,q){
   const L=[];
   if(latest&&nt.night!==latest&&/last night|yesterday|tonight/.test(q))L.push(`${nm} didn't dress on ${shortDay(latest)}. His last game was ${shortDay(nt.night)}.`);
   const G=computeGrades(),gn=G.find(x=>x.night===nt.night),gr=gn&&(isG===P.find(x=>x.key===p.key).isG?gn.rows:gn.alt)[p.key];
-  const ov=overallAt(pp,nt.night);
+  const ov=ovrNow(pp.key);
   L.push(`${pp.nick} · ${isG?'in net':'skating'} · ${shortDay(nt.night)}${gr?` · Grade ${gr.grade} (${gr.score})`:''}${ov!=null?` · Overall ${ov}`:''}`);
   const ctx=nt.rs.map(({g})=>({g,c:gameCtx(g)}));
   ctx.forEach(({g,c})=>L.push(`• ${g.res.code} ${g.us}-${g.th} vs ${g.opp}${c.od!=null?` (Div ${c.od})`:''}${g.res.dnf?' · '+quitTxt(g):''}${c.goalie==='ai'?' · AI goalie':c.goalie==='human'?' · human goalie':''}`));
@@ -1862,7 +1864,7 @@ function coachRaw(q){
   if(/lineup|line.?up|line combo/.test(L)&&!p)return R('team',null,askLineup());
   if(p&&/improv|trend|getting better|getting worse|progress/.test(L))return R('stat',p,askTrend(p));
   if(/how (do|does|are)\b.*(grade|graded|rating|rated|work|calculat)|grading|how .*grade/.test(L)&&!p)return R('how',null,askHow());
-  if(p&&!/(career|season|all.?time|total|so far|work on|grade|rating|overall|ovr)/.test(L)&&/(last night|yesterday|tonight|last game|night|how (did|was|good|bad|well)|play(ed)?\b|break ?(it )?down|walk me through|recap|game go)/.test(L))return R('night',p,askNight(p,L));
+  if(p&&!/(career|season|all.?time|total|so far|work on|grade|rating|rated|overall|ovr)/.test(L)&&/(last night|yesterday|tonight|last game|night|how (did|was|good|bad|well)|play(ed)?\b|break ?(it )?down|walk me through|recap|game go)/.test(L))return R('night',p,askNight(p,L));
   if(p&&/(why|how come|explain|what.*(grade|rating)|grade)/.test(L)&&!/(goal|assist|point|shot|hit|block)s?\b/.test(L.replace(/grade/g,'')))return R('grade',p,askGradeWhy(p));
   if(/(work on|improve|better|fix|tips?|advice|get better|raise)/.test(L)){if(p)return R('work',p,askWork(p));return R('next',null,askNext())}
   if(/(star|mvp|best|top player|who won)/.test(L)&&!p)return R('star',null,askStar());
@@ -1870,7 +1872,7 @@ function coachRaw(q){
   if(/(next game|focus|plan)/.test(L))return R('next',null,askNext());
   if(/(slot|high danger|shot map|where.*(score|goals)|location)/.test(L))return R('slot',null,askSlot());
   if(/(opponent|opp|division|div\b|toughest|hardest)/.test(L))return R('opp',null,askOpp());
-  if(p)return /(grade|rating|overall|ovr)/.test(L)?R('grade',p,askGradeWhy(p)):R('stat',p,askStat(p,L));
+  if(p)return /(grade|rating|rated|overall|ovr)/.test(L)?R('grade',p,askGradeWhy(p)):R('stat',p,askStat(p,L));
   if(/(team|club).*(goal|record)|how many (wins|games)/.test(L)){const T=tally(SESS.flatMap(x=>x.games));return R('team',null,`Tracked record: ${T.w}-${T.l}${T.o?'-'+T.o:''}, goals ${T.gf}-${T.ga}.`)}
   return R('none',null,'')}
 function coachAnswer(q){const r=coachRaw(q);return r.t||`I can answer questions about grades, stats and last night. Try: "${askSugg().slice(0,4).join('", "')}".`}
@@ -1963,12 +1965,12 @@ function playerZones(p,mode){
 }
 function viewP(key){const base=P.find(x=>x.key===key),alt=PALT[key];
   if(alt&&S.role&&S.role[key]&&((S.role[key]==='G')!==base.isG))return alt;return base}
-function roleGrade(pv){const G=computeGrades();for(let i=G.length-1;i>=0;i--){const r=(pv.alt?G[i].alt:G[i].rows)[pv.key];if(r)return {night:G[i].night,row:r,ov:overallAt(pv,G[i].night)}}return null}
+function roleGrade(pv){const G=computeGrades();for(let i=G.length-1;i>=0;i--){const r=(pv.alt?G[i].alt:G[i].rows)[pv.key];if(r)return {night:G[i].night,row:r,ov:ovrNow(pv.key)}}return null}
 function roleBar(p){
   const alt=PALT[p.key];if(!alt)return '';
   const cur=p.isG?'G':'S';
   const tile=(pv,on)=>{const g=roleGrade(pv),isG=pv.isG;
-    return `<button class="rtile${on?' on':''}" type="button" data-role="${isG?'G':'S'}" aria-pressed="${on}"><span class="rt-h">${isG?'🥅 Goalie':'🏒 '+skRoleName(p)}</span>${g?`<span class="rt-g"><span class="grade ${gcls(g.ov!=null?letter(g.ov):g.row.grade)}" style="font-variant-numeric:tabular-nums">${g.ov??esc(g.row.grade)}</span><span class="rt-s"><b>Overall</b><br>${esc(shortDay(g.night))}: ${esc(g.row.grade)} (${g.row.score})</span></span>`:'<span class="rt-s">No graded nights yet</span>'}</button>`};
+    return `<button class="rtile${on?' on':''}" type="button" data-role="${isG?'G':'S'}" aria-pressed="${on}"><span class="rt-h">${isG?'🥅 Goalie':'🏒 '+skRoleName(p)}</span>${g?`<span class="rt-g"><span class="grade ${gcls(g.row.grade)}">${esc(g.row.grade)}</span><span class="rt-s"><b>Night grade</b><br>${esc(shortDay(g.night))} (${g.row.score})</span></span>`:'<span class="rt-s">No graded nights yet</span>'}</button>`};
   const base=P.find(x=>x.key===p.key),skater=base.isG?alt:base,goalie=base.isG?base:alt;
   return `<section class="card rolebar"><div class="h"><h2>${esc(base.nick.split(' ')[0])} plays both</h2><span class="pill i">Tap to flip</span></div><div class="rtiles">${tile(skater,cur==='S')}${tile(goalie,cur==='G')}</div></section>`}
 function posGrades(p){const out={};try{const G=computeGrades();for(let i=0;i<G.length;i++){const r=(p.alt?G[i].alt:G[i].rows)[p.key];if(r&&r.byPos)Object.keys(r.byPos).forEach(k=>{out[k]=Object.assign({night:G[i].night},r.byPos[k])})}}catch(e){}return out}
@@ -1987,7 +1989,7 @@ function vPlayers(){
   /* the record and games played shown must belong to the role on screen (EA's plain wins/losses are skater-only) */
   const R_=p.raw,rw=p.isG?[R_.glwins,R_.gllosses,R_.glotl]:[R_.skwins??R_.wins,R_.sklosses??R_.losses,R_.skotl??R_.otl],rGP=p.isG?n(p.glgp):n(p.gp);
   const rec=`${n(rw[0])}-${n(rw[1])}${n(rw[2])?'-'+n(rw[2]):''}`;
-  const head=`<section class="card s4"><div class="h" style="margin-bottom:10px"><div style="display:flex;gap:12px;align-items:center;min-width:0"><span class="cdot" style="background:${p.color};width:14px;height:14px"></span><div style="min-width:0"><h2 style="font-size:20px">${esc(p.nick)}</h2><div class="small muted">${esc(p.role)} · ${esc(p.raw.clientPlatform||'')} · ${p.style?esc(p.style)+' · ':''}${f0(rGP)} games ${p.isG?'in net':'skating'} · Record ${rec} <span class="src">EA lifetime</span></div></div></div>${p.isG?(p.glovr!=null?`<span class="pill i">Goalie rating ${p.glovr}</span>`:''):(p.ovr!=null?`<span class="pill i">3v3 overall ${p.ovr}</span>`:'')}</div>
+  const head=`<section class="card s4"><div class="h" style="margin-bottom:10px"><div style="display:flex;gap:12px;align-items:center;min-width:0"><span class="cdot" style="background:${p.color};width:14px;height:14px"></span><div style="min-width:0"><h2 style="font-size:20px">${esc(p.nick)}</h2><div class="small muted">${esc(p.role)} · ${esc(p.raw.clientPlatform||'')} · ${p.style?esc(p.style)+' · ':''}${f0(rGP)} games ${p.isG?'in net':'skating'} · Record ${rec} <span class="src">EA lifetime</span></div></div></div>${(o=>o!=null?`<span class="pill i" style="font-size:15px">Overall <b>${o}</b></span>`:'')(ovrNow(p.key))}</div>
    <div class="stats">${(p.isG
      ?[MET('Save %',q=>q.svp,'p',{g:1}),MET('Saves','glsaves','n',{g:1}),MET('Goals against avg','glgaa','r',{lower:true,g:1}),MET('Shutouts','glso','n',{g:1}),MET('Wins','glwins','n',{g:1}),MET('Games in net','glgp','n',{g:1})]
      :[MET('Points','skpoints','n'),MET('Goals','skgoals','n'),MET('Assists','skassists','n'),MET('Points per game',q=>q.ppg,'r'),MET('Shooting %','skshotpct','p'),MET('Puck time per game',q=>q.poss,'sec'),MET('Share of team puck time',q=>pshare(q),'p')]).map(m=>mtile(m,p,peers)).join('')}</div></section>`;
@@ -2464,9 +2466,9 @@ function quitCard(){const q=quitCount(MS),N=q.them.length+q.us.length+q.conn.len
 /* ---------- WHAT CHANGED: rating moves, new personal bests and rematches from the latest night. Shows nothing when nothing did ---------- */
 function nightNews(s){const ns=nightsAsc(),i=ns.findIndex(x=>x.key===s.key),pv=ns[i-1],out=[];if(!pv)return '';
   const old=new Set(ns.slice(0,i).map(x=>x.key));
-  const mv=[];P.forEach(p0=>[p0,PALT[p0.key]].filter(Boolean).forEach(p=>{const played=s.games.some(g=>g.rows.some(r=>r.name===p.key&&(p.isG?r.position==='goalie'&&n(r.glshots)>0:r.position!=='goalie'&&r.skgoals!=null&&isActive(r))));if(!played)return;
-    const a=n(overallAt(p,pv.key)),b=n(overallAt(p,s.key));if(a&&b&&a!==b)mv.push({p,a,b,alt:!!PALT[p.key]})}));
-  if(mv.length)out.push(['📈','Overall',mv.sort((x,y)=>Math.abs(y.b-y.a)-Math.abs(x.b-x.a)).map(({p,a,b,alt})=>`${esc(first(p.key))}${alt&&p.isG?' in net':''} ${a} → <b>${b}</b> <span class="${b>a?'up':'dn'}">${b>a?'▲':'▼'}${Math.abs(b-a)}</span>`).join(' · ')]);
+  const mv=[];P.forEach(p=>{const played=s.games.some(g=>g.rows.some(r=>r.name===p.key&&(r.position==='goalie'?n(r.glshots)>0:r.skgoals!=null&&isActive(r))));if(!played)return;
+    const a=n(overallAt(p,pv.key)),b=n(overallAt(p,s.key));if(a&&b&&a!==b)mv.push({p,a,b})});
+  if(mv.length)out.push(['📈','Overall',mv.sort((x,y)=>Math.abs(y.b-y.a)-Math.abs(x.b-x.a)).map(({p,a,b})=>`${esc(first(p.key))} ${a} → <b>${b}</b> <span class="${b>a?'up':'dn'}">${b>a?'▲':'▼'}${Math.abs(b-a)}</span>`).join(' · ')]);
   const B=[];WK_ORDER.forEach(k=>[['points',r=>n(r.skgoals)+n(r.skassists)],['goals',r=>n(r.skgoals)],['assists',r=>n(r.skassists)],['takeaways',r=>n(r.sktakeaways)],['hits',r=>n(r.skhits)],['saves',r=>n(r.glsaves),1]].forEach(([l,f,G],w)=>{let was=0,c=0,now=0,at=null;
     chronoGames().forEach(g=>g.rows.forEach(r=>{if(r.name!==k||(r.position==='goalie')!==!!G||(G?!n(r.glshots):!isActive(r)||r.skgoals==null))return;const v=f(r);if(old.has(g.key)){c++;was=Math.max(was,v)}else if(g.key===s.key&&v>now){now=v;at=g}}));
     if(c>=10&&now>was)B.push({k,l,now,was,at,w})}));
@@ -2561,9 +2563,6 @@ function tcRoles(key){const L=LOG[key]||{sk:[],gl:[]},out=[];
   const gl=L.gl.filter(x=>n(x.r.glshots)>0);if(gl.length>=3)out.push({pos:'goalie',rs:gl});
   return out.sort((a,b)=>b.rs.length-a.rs.length)}
 function tcPv(key,pos){const base=P.find(x=>x.key===key);if(!base)return null;const wantG=pos==='goalie';return base.isG===wantG?base:(PALT[key]&&PALT[key].isG===wantG?PALT[key]:base)}
-/* career OVR at one position: every night he played it, weighted by games that night, so it matches the career stats on the card */
-function posOvr(pv,pos){const G=computeGrades();let t=0,c=0;G.forEach(g=>{const r=(pv.alt?g.alt:g.rows)[pv.key];const b=r&&r.byPos&&r.byPos[pos];if(b&&b.score!=null){const w=b.n||1;t+=b.score*w;c+=w}});
-  return c?Math.round(t/c):null}
 function tcPos(key,isG){const R=tcRoles(key);if(!R.length)return null;S.tcpos=S.tcpos||{};const cur=S.tcpos[key];if(cur&&R.some(r=>r.pos===cur))return cur;
   const pref=R.find(r=>isG?r.pos==='goalie':r.pos!=='goalie');return (pref||R[0]).pos}
 function cardData(key,pos){const R=tcRoles(key),ro=R.find(r=>r.pos===pos);if(!ro)return null;const pv=tcPv(key,pos),rs=ro.rs,gp=rs.length,t=tally(rs.map(x=>x.g)),G=pos==='goalie';
@@ -2574,21 +2573,21 @@ function cardData(key,pos){const R=tcRoles(key),ro=R.find(r=>r.pos===pos);if(!ro
     const sx=(sigAll()[key]||[]).find(x=>x.pos===pos);ar=sx?{name:sx.sig.name,e:sx.sig.e,t:sigText(sx).t}:archetype(pv);
     if(shots)stats.push(['SH%',f1(g/shots*100)])}
   const b=ladderBadges(pv),base_=P.find(x=>x.key===key),alt_=PALT[key],lv=ladderBadges(base_).concat(alt_?ladderBadges(alt_):[]).reduce((a,x)=>a+Math.max(0,x.level),0),top=[...b].sort((a,c)=>c.tier-a.tier||c.pct-a.pct)[0];
-  return {ov:posOvr(pv,pos),ar,lv,top,stats:stats.slice(0,4),role:POSNAME[pos],rec:`${t.w}–${t.l}${t.o?'–'+t.o:''}`,gp,pv}}
+  return {ov:ovrNow(key),ar,lv,top,stats:stats.slice(0,4),role:POSNAME[pos],rec:`${t.w}–${t.l}${t.o?'–'+t.o:''}`,gp,pv}}
 function tradingCard(p){if(!p)return '';const key=p.key,R=tcRoles(key),pos=tcPos(key,p.isG);if(!pos)return '';const c=cardData(key,pos);if(!c)return '';const tier=c.ov>=90?'gold':c.ov>=80?'silver':'bronze';
   return `<section class="card s2" id="cCard"><div class="h"><h2>Trading card</h2><button class="chip" data-tcard="${esc(key)}" data-tpos="${pos}">📤 Share card</button></div>
    ${R.length>1?`<div class="chips tcposc" role="group" aria-label="Card position">${R.map(r=>`<button class="chip" data-tcpos="${esc(key)}|${r.pos}" aria-pressed="${r.pos===pos}">${POSNAME[r.pos]} · ${r.rs.length}</button>`).join('')}</div>`:''}
-   <div class="tcard ${tier}"><div class="tc-top"><div class="tc-ov"><b class="num">${c.ov??'–'}</b><small>${POSAB[pos]||''} OVR</small></div><div class="tc-role">${esc(c.role)}</div></div>
+   <div class="tcard ${tier}"><div class="tc-top"><div class="tc-ov"><b class="num">${c.ov??'–'}</b><small>OVR</small></div><div class="tc-role">${esc(c.role)}</div></div>
    <div class="tc-em" aria-hidden="true">${PEM[key]||'🏒'}</div><div class="tc-name">${esc(P.find(x=>x.key===key).nick)}</div>${c.ar?`<div class="tc-arch">${c.ar.e} ${esc(c.ar.name)}</div>`:''}
    <div class="tc-stats">${c.stats.map(([k,v])=>`<div><b class="num">${esc(v)}</b><small>${k}</small></div>`).join('')}</div>
    <div class="tc-foot">Astroneers games ${c.role==="Goalie"?"in net":"at "+esc(c.role.toLowerCase())} · ${c.rec} · ${c.lv} medal levels</div>${c.ar?`<div class="tc-flav">"${esc(c.ar.t)}"</div>`:''}</div>
-   <p class="small muted" style="margin:8px 0 0">Stats are from our tracked Astroneers games at that spot. The card's OVR is his career grade at that position, every game he's played there. The Overall at the top of the page mixes all positions and leans on recent games, so the two can differ.</p></section>`}
+   <p class="small muted" style="margin:8px 0 0">Stats are from our tracked Astroneers games at that spot. OVR is his one Overall, the same number as everywhere else on the site, so it doesn't change with the position.</p></section>`}
 async function shareTradingCard(key,pos){const c=cardData(key,pos);if(!c)return;const p={...c.pv,nick:P.find(x=>x.key===key).nick};
   const cv=document.createElement('canvas');cv.width=750;cv.height=1050;const x=cv.getContext('2d');const col=c.ov>=90?['#f2c14e','#7a5a10']:c.ov>=80?['#d9e2ec','#5c6b7d']:['#d9a07a','#6b3d22'];
   const gr=x.createLinearGradient(0,0,750,1050);gr.addColorStop(0,col[0]);gr.addColorStop(1,col[1]);x.fillStyle=gr;x.beginPath();x.roundRect(0,0,750,1050,40);x.fill();
   x.fillStyle='#14213a';x.beginPath();x.roundRect(24,24,702,1002,28);x.fill();
   const T=(t,X,Y,sz,cl,w,al)=>{x.font=`${w||700} ${sz}px -apple-system,Segoe UI,Arial,sans-serif`;x.fillStyle=cl||'#fff';x.textAlign=al||'left';x.fillText(t,X,Y)};
-  T(String(c.ov??'–'),70,150,120,col[0],800);T(`${POSAB[pos]||''} OVR`,78,195,26,'#c9d3e2',600);T(c.role.toUpperCase(),680,110,34,'#c9d3e2',700,'right');
+  T(String(c.ov??'–'),70,150,120,col[0],800);T('OVR',78,195,26,'#c9d3e2',600);T(c.role.toUpperCase(),680,110,34,'#c9d3e2',700,'right');
   try{const im=new Image();im.src='logo.png';await im.decode();x.drawImage(im,520,130,150,150)}catch(e){}
   T(PEM[p.key]||'🏒',375,470,200,'#fff',400,'center');T(p.nick,375,590,54,'#ffffff',800,'center');if(c.ar)T(`${c.ar.e} ${c.ar.name}`,375,645,36,col[0],700,'center');
   c.stats.forEach(([k,v],i)=>{const X=120+i*170;T(v,X,770,54,'#fff',800,'center');T(k,X,810,28,'#9fb3cc',700,'center')});
@@ -4026,7 +4025,25 @@ function overallState(p,night){
     const cap=Math.max(row.score>=90||row.score<65?4:3,c.n<20?Math.ceil(Math.abs(c.raw-cur)*.5):0);/* one night moves a rating 3 points (4 after a standout or awful night); only a rookie sample catches up faster *//* a big gap to the career number closes faster so early small samples do not linger */
     cur=clamp(cur+clamp(c.raw-cur,-cap,cap),25,99);lastN=c.n});
   return _ovc[ck]={ovr:cur,form:form!=null&&cur!=null?form-cur:null}}
-const overallAt=(p,night)=>overallState(p,night).ovr;
+/* rating for one role only (goalie or skater). Only an input to overallAt: never print it, or the site shows two ratings for one guy */
+const roleOvrAt=(p,night)=>overallState(p,night).ovr;
+/* THE Overall: one number per player, the same on every page. Two-role players mix both roles by games played in each */
+let _ova={};
+function overallAt(p,night){const ck=p.key+'|'+night;if(ck in _ova)return _ova[ck];
+  const L=LOG[p.key]||{sk:[],gl:[]},upto=x=>/^\d{4}/.test(x.g.key)&&x.g.key<=night;let t=0,c=0;
+  [P.find(x=>x.key===p.key),PALT[p.key]].filter(Boolean).forEach(v=>{const o=roleOvrAt(v,night);if(o==null)return;
+    const w=v.isG?L.gl.filter(x=>upto(x)&&n(x.r.glshots)>0).length:L.sk.filter(x=>upto(x)&&isActive(x.r)).length;t+=o*w;c+=w});
+  return _ova[ck]=c?Math.round(t/c):null}
+/* his Overall right now, as of the latest night anyone played */
+function ovrNow(key){const G=computeGrades(),p=P.find(x=>x.key===key);return p&&G.length?overallAt(p,G[G.length-1].night):null}
+/* saved reports carry the Overall from the day they were written; rewrite those lines so they match the rest of the site */
+function syncReportOvr(){const G=computeGrades().map(x=>x.night);((R&&R.reports)||[]).forEach(r=>{let cur=null;const i=G.indexOf(r.night),pv=i>0?G[i-1]:null;
+  r.summary=String(r.summary||'').split('\n').map(l=>{
+    const m=l.match(/^([^\p{L}\p{N}]*)(\p{L}+)(.*Night Grade\s+\S+\s*·\s*(?:Astroneers\s+)?Overall\s+)(\d+)(\s*\([^)]*\))?(.*)$/u);
+    if(m){const p=P.find(q=>first(q.key)===m[2]);cur=p||null;const o=p&&overallAt(p,r.night);if(o==null)return l;const b=pv&&!/Grade\s+N\/A/.test(l)?overallAt(p,pv):null,d=o-b;
+      return m[1]+m[2]+m[3]+o+(b==null?'':d>0?` (+${d})`:d<0?` (−${-d})`:' (±0)')+m[6]}
+    if(cur&&/Overall: \d+/.test(l)){const o=overallAt(cur,r.night);if(o!=null)return l.replace(/Overall: \d+/,'Overall: '+o)}
+    return l}).join('\n')})}
 /* hot or cold: last 5 games vs the base rating */
 function formAt(p,night){const d=overallState(p,night).form;if(d==null)return null;return d>=8?{t:'Hot',d:Math.round(d)}:d<=-8?{t:'Cold',d:Math.round(d)}:null}
 /* Overall works like a Madden or 2K rating: anchored on career play across every game, with the last 10 games counting only 12% so it nudges as the season goes on */
@@ -4269,11 +4286,10 @@ function buildReport(night){
   /* combined card for two-role players */
   P.forEach(p=>{const L=gl.find(x=>x.p.key===p.key&&x.dual);if(!L)return;
     const ap=PALT[p.key],r1=G.rows[p.key],r2=G.alt[p.key];
-    const nm0=n(overallAt(p,night)),nm1=ap?n(overallAt(ap,night)):0;const cnt=(pp)=>{let c=0;SESS.forEach(x=>{if(x.key>night||!/^\d{4}/.test(x.key))return;x.games.forEach(g=>g.rows.forEach(r=>{if(r.name===pp.key&&(pp.isG?(r.position==='goalie'&&n(r.glshots)>0):(r.position!=='goalie'&&isActive(r))))c++}))});return c};
-    const c0=cnt(p),c1=ap?cnt(ap):0,ov=(overallAt(p,night)!=null&&ap&&overallAt(ap,night)!=null&&c0+c1>0)?Math.round((overallAt(p,night)*c0+overallAt(ap,night)*c1)/(c0+c1)):(overallAt(p,night)??'N/A');
+    const ov=overallAt(p,night)??'N/A';
     const gkR=p.isG?r1:r2,skR=p.isG?r2:r1,gkN=gkR?gkR.n:0,skN=skR?skR.n:0,tot=(gkN+skN)||1;
     const skPos=Object.keys((skR&&skR.byPos)||{});const skName=skPos.length>1?'Skater':skRoleName(p),lead=gkN>skN?'his goalie games':skN>gkN?`his ${skName.toLowerCase()} games`:'both positions equally';
-    const hd=`${EM[p.key]||'🏒'} ${p.nick.split(' ')[0]} (Overall) · Night Grade ${L.gr} · Astroneers Overall ${ov}`;
+    const hd=`${EM[p.key]||'🏒'} ${p.nick.split(' ')[0]} (Overall) · Night Grade ${L.gr} · Astroneers Overall ${ov}${dTxt(p)}`;
     const nxt=(gkN>=skN?lastIns[p.key+'G']:lastIns[p.key+'S'])||lastIns[p.key+'G']||lastIns[p.key+'S']||{};
     const pgAll=Object.assign({},(r1&&r1.byPos)||{},(r2&&r2.byPos)||{});const pgTxt=Object.keys(pgAll).length?`\n• 🏷 ${Object.keys(pgAll).map(k=>`${POSNAME[k]||k}: ${pgAll[k].grade} (${pgAll[k].score}, ${pgAll[k].n} GP)`).join(' · ')}`:'';
     cards.push(`${hd}\n• 📊 ${gkN} game${gkN===1?'':'s'} as Goalie · ${skN} game${skN===1?'':'s'} as ${skName} (${Math.round(gkN/tot*100)}% Goalie, ${Math.round(skN/tot*100)}% ${skName})${pgTxt}\n• Goalie: ${(lastIns[p.key+'G']||{}).stat||'no games'}\n• ${skName}: ${(lastIns[p.key+'S']||{}).stat||'no games'}\n• Weighted toward ${lead}${gkN===skN?'':', where he played more'}\nNext game: ${nxt.next||'keep it simple in both positions'}`)});
@@ -4425,10 +4441,10 @@ function vRatings(){
   const lastNight=G.length?G[G.length-1]:null;
   const cards=ents.map(e=>{const p=e.p,alt=e.alt;
     let latest=null,when=null;for(let i=G.length-1;i>=0;i--){if(rowsOf(G[i],e)){latest=rowsOf(G[i],e);when=G[i].night;break}}
-    let rov=null;if(alt){rov=when?overallAt(p,when):null}else Object.keys(RG).sort().forEach(k=>{if(RG[k][p.key]&&RG[k][p.key].overall!=null)rov=RG[k][p.key].overall});
+    const rov=ovrNow(p.key);
     const sat=lastNight&&when!==lastNight.night;
     return `<section class="card s2"><div class="h" style="margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center;min-width:0"><span class="cdot" style="background:${p.color};width:12px;height:12px"></span><div style="min-width:0"><h2 style="font-size:16px">${esc(p.nick)}${PALT[p.key]?` <span class="pill">${p.isG?'Goalie':'Skater'}</span>`:''}</h2><div class="small muted">${esc(p.role)}${p.style?' · '+esc(p.style):''}</div></div></div>${latest?`<div style="text-align:right;flex:none"><div class="small muted" style="margin-bottom:4px">Night of ${esc(shortDay(when))}</div>${gradeChip(nightLetter(when,p,alt))}</div>`:''}</div>
-     <div class="stats"><div class="stat"><div class="k">Astroneers Overall (all nights)</div><div class="v num">${rov!=null?rov:'–'}${(()=>{const f=when?formAt(p,when):null;return f?` <span class="pill ${f.t==='Hot'?'hot':'cold'}" title="Last 5 games vs his rating" style="font-size:11px;vertical-align:middle">${f.t==='Hot'?'🔥 Hot':'🥶 Cold'} ${f.d>0?'+':''}${f.d}</span>`:''})()}</div></div></div>
+     <div class="stats"><div class="stat"><div class="k">Astroneers Overall${PALT[p.key]?' (both roles)':''}</div><div class="v num">${rov!=null?rov:'–'}${(()=>{const f=when?formAt(p,when):null;return f?` <span class="pill ${f.t==='Hot'?'hot':'cold'}" title="Last 5 games vs his rating" style="font-size:11px;vertical-align:middle">${f.t==='Hot'?'🔥 Hot':'🥶 Cold'} ${f.d>0?'+':''}${f.d}</span>`:''})()}</div></div></div>
      <p class="small muted" style="margin:10px 0 0">${latest?esc(latest.detail)+'.':'No graded night yet.'}${sat?' Did not play the latest night ('+esc(shortDay(lastNight.night))+').':''}</p>${latest?gbreak(latest.parts):''}</section>`}).join('');
   const sery=ents.map(e=>({name:e.p.nick+(PALT[e.p.key]?(e.p.isG?' (G)':' (S)'):''),color:e.p.color,dash:e.alt,vals:G.map(x=>GNUM[nightLetter(x.night,e.p,e.alt)]??null)}));
   const chart=G.length>1?lineChart({labels:lab,series:sery,min:0,max:4,yfmt:v=>'FDCBA'[v]||'',fmt:v=>'FDCBA'[v],tipTitle:i=>'Night of '+fmtDay(G[i].night,true),aria:'Night grade by night'}):'<div class="empty">Need two graded nights for a chart.</div>';
@@ -5003,7 +5019,7 @@ function load(){
     fetch('shotcharts.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
     fetch('legacy.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
     fetch('careerlog.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
-  ]).then(([d,m,r,se,sc,lg,cl])=>{D=d;M=m;R=r;SEA=se;LEGACY=lg;CLOG=cl;prep();buildNSC(sc);render(true)});
+  ]).then(([d,m,r,se,sc,lg,cl])=>{D=d;M=m;R=r;SEA=se;LEGACY=lg;CLOG=cl;_ovc=null;_ovG=null;_ova={};prep();buildNSC(sc);try{syncReportOvr()}catch(e){console.error(e)}render(true)});
 }
 /* ---------- MOTION & CELEBRATIONS ----------
    Everything here is skipped when the phone/computer asks for reduced motion. Add ?fx=horn, ?fx=promo or ?fx=potw to the URL to replay a one-time animation. */
