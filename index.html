@@ -160,6 +160,22 @@ button.cald{cursor:pointer;color:#0e1424;font:800 11px/1 inherit}
 @media (min-width:700px){.sfov{align-items:flex-start;padding-top:8vh}.sfbox{width:600px;max-height:80vh;border-radius:18px;border:1px solid rgba(160,180,210,.25);padding:14px 16px 0;box-shadow:0 24px 70px rgba(0,0,0,.5)}.sfres{padding-bottom:14px}}
 /* css slot F ends */
 /* css slot G */
+.stats .stat{position:relative}.stats .stat .v,.stats .stat .rk{padding-right:22px}
+.pinb{position:absolute;bottom:2px;right:2px;width:28px;height:28px;border:0;background:none;padding:0;cursor:pointer;font-size:12px;line-height:1;filter:grayscale(1);opacity:.35}
+.pinb[aria-pressed="true"]{filter:none;opacity:1;background:var(--line);border-radius:50%}
+.pins{margin:12px 0;min-width:0;max-width:100%;text-align:left}
+.pins-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.pins-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:7px 2px 4px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.pinw{position:relative;flex:0 0 118px;scroll-snap-align:start;display:flex}
+.pint{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--chip);border:0;border-radius:14px;padding:10px;color:var(--ink);font:inherit;cursor:pointer}
+.pint .who{font-size:12px;font-weight:700}
+.pint .lab{font-size:10.5px;color:var(--muted);line-height:1.25}
+.pint .val{font-size:19px;font-weight:700}
+.pint .chg{font-size:10.5px;color:var(--muted)}
+.pint .chg.up{color:var(--goodText)}.pint .chg.dn{color:#ec443d}
+.pinx{position:absolute;top:-6px;right:-2px;width:28px;height:28px;border-radius:50%;border:0;background:#ec443d;color:#fff;font-size:13px;cursor:pointer}
+.pinask{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:1000;max-width:420px;margin:0 auto;background:var(--chip);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.pinask b{display:block;margin-bottom:8px}
 /* css slot G ends */
 /* css slot H */
 /* css slot H ends */
@@ -2025,7 +2041,7 @@ S={tab:'home',sel:null,zmode:'shots',cmp:[],cgrp:'Overview',pgmode:'pg',gfilter:
 /* rank chip text: T- for ties, and who it's counted against */
 const rkTxt=(rk,peers,p,v,m)=>{const tie=Number.isFinite(v)&&peers.some(q=>q!==p&&m.get(q)===v);const who=peers.every(q=>q.isG)?'goalies':peers.every(q=>!q.isG)?'skaters':'players';return `${tie?'T-':'#'}${rk} of ${peers.length} ${who}`};
 const mtile=(m,p,peers)=>{const v=m.get(p);let rk=posSel(p)?null:rankOf(m,p,peers);if(rk===1&&(!Number.isFinite(v)||v===0||peers.filter(q=>q!==p&&m.get(q)===v).length))rk=null;/* no 'best' badge for a tie or a zero */
-  return `<div class="stat"><div class="k">${esc(m.label)}</div><div class="v num">${fmtV(m.type,v)}</div>${rk?`<div class="rk">${rk===1?'<b>Best on team</b>':rkTxt(rk,peers,p,v,m)}</div>`:''}${tkBtn(m.label)}${tkBody(m.label)}</div>`};
+  return `<div class="stat"><div class="k">${esc(m.label)}</div><div class="v num">${fmtV(m.type,v)}</div>${rk?`<div class="rk">${rk===1?'<b>Best on team</b>':rkTxt(rk,peers,p,v,m)}</div>`:''}${tkBtn(m.label)}${tkBody(m.label)}${pinBtn(m,p)}</div>`};
 const cmTake=l=>{const t=takeFor(l);if(!t)return '';const S_=STAFF[t.k];return `<div class="cmt"><span class="sbadge sm" style="background:${S_.col}">${S_.ini}</span><span>${esc(t.text)}</span></div>`};
 const chipsOf=(attr,items,cur)=>`<div class="chips" role="group">${items.map(([k,l,c])=>`<button class="chip" data-${attr}="${esc(k)}" aria-pressed="${String(k)===String(cur)}">${c?`<span class="cdot" style="background:${c}"></span>`:''}${esc(l)}</button>`).join('')}</div>`;
 const BENCHKEY={'Goals per game':'goals','Assists per game':'assists','Giveaways per game':'giveaways','Takeaways per game':'takeaways','Blocks per game':'blocks'};
@@ -2885,7 +2901,9 @@ function syncPull(){if(!syncOn())return Promise.resolve();const g=u=>u?fetch(u,{
     if(JSON.stringify([REM.players,REM.votes])!==before&&typeof render==='function'&&S.tab)render(true)})}
 let _pushT=null,_pushLog=[];
 function syncPush(log){const me=meKey();if(!SYNC.props||!me)return;if(log)_pushLog.push(log);clearTimeout(_pushT);
-  _pushT=setTimeout(()=>{const body=JSON.stringify({m:me,picks:pickStore(),bets:betStore(),log:_pushLog.splice(0)});
+  _pushT=setTimeout(()=>{const b=betStore();/* a phone with nothing on it must not blank the saved row just because someone picked a name */
+    if(!_pushLog.length&&!Object.keys(pickStore()).length&&!Object.keys(b.b).length&&!Object.keys(b.par).length&&!b.refills)return;
+    const body=JSON.stringify({m:me,picks:pickStore(),bets:betStore(),log:_pushLog.splice(0)});
     fetch(SYNC.props,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{})},900)}
 function votePush(night,k){const me=meKey();if(!SYNC.blame||!me)return;fetch(SYNC.blame,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({m:me,night,k:k||''})}).catch(()=>{})}
 /* your picks record from any picks store */
@@ -5438,6 +5456,75 @@ document.addEventListener('keydown',e=>{const ov=document.getElementById('sfov')
 window.addEventListener('hashchange',sfClose);
 /* (slot F ends) */
 /* ===== feature slot G: pins ===== */
+/* Pinned stats, unlimited, per picked name. A pin is {k: player, s: stat label, r: 'G' | 'S' | position}; the number is always worked out fresh.
+   Kept on this phone in amc-pins, and synced through the props web app once it runs the new tools/apps-script/props.gs. */
+function pinAll(){try{return JSON.parse(localStorage.getItem('amc-pins')||'{}')||{}}catch(e){return {}}}
+function pinMine(me){const x=pinAll()[me||meKey()]||{};return {t:x.t||0,pins:Array.isArray(x.pins)?x.pins:[],m:!!x.m}}
+function pinStore(me,v){const a=pinAll();a[me]=v;try{localStorage.setItem('amc-pins',JSON.stringify(a))}catch(e){}}
+const pinId=x=>x.k+'|'+x.s+'|'+x.r;
+function pinHas(id){return !!meKey()&&pinMine().pins.some(x=>pinId(x)===id)}
+function pinBtn(m,p){const id=pinId({k:p.key,s:m.label,r:p.isG?'G':posSel(p)||'S'}),on=pinHas(id);
+  return `<button type="button" class="pinb" data-pin="${esc(id)}" aria-pressed="${on}" aria-label="${on?'Unpin':'Pin'} ${esc(m.label)}">📌</button>`}
+function pinToggle(id){const me=meKey();if(!me)return;const v=pinMine(),i=v.pins.findIndex(x=>pinId(x)===id);
+  if(i>=0)v.pins.splice(i,1);else{const [k,s,r]=id.split('|');v.pins.push({k,s,r})}
+  v.t=Date.now();pinStore(me,v);pinLater()}
+/* sync. Only a script that answers v:2 is ever posted to, and the post carries pins only:
+   the new script keeps the picks and bets already in the sheet, so a phone with none can't wipe them.
+   The old script would store empty picks for such a post, so it never gets one. */
+let _pinT=null;
+function pinLater(){clearTimeout(_pinT);_pinT=setTimeout(pinSync,900)}
+function pinSync(){const me=meKey();if(!SYNC.props||!me)return Promise.resolve();
+  return fetch(SYNC.props,{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.ok||!(j.v>=2)||meKey()!==me)return;
+    const srv=(j.players||{})[me]||{},st=Number(srv.pinsT)||0,sp=Array.isArray(srv.pins)?srv.pins:[],v=pinMine(me),before=JSON.stringify(v.pins);
+    /* first time this phone meets the sheet: keep both sets. After that the newest change wins */
+    if(!v.m&&st&&v.pins.length){const have=new Set(sp.map(pinId));v.pins=sp.concat(v.pins.filter(x=>!have.has(pinId(x))));v.t=Math.max(Date.now(),st+1)}
+    else if(st>v.t){v.pins=sp;v.t=st}
+    v.m=true;pinStore(me,v);
+    if(v.t>st)fetch(SYNC.props,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({m:me,pins:v.pins,pinsT:v.t})}).catch(()=>{});
+    if(JSON.stringify(v.pins)!==before&&(S.tab==='home'||S.tab==='players'))render(true)}).catch(()=>{})}
+setTimeout(pinSync,1800);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pinSync()});
+/* the number for one pin, using the same stat definitions and range as the player page.
+   skip = a night to leave out, to see what it was before that night */
+function pinCalc(pin,skip){const base=P.find(x=>x.key===pin.k),G=pin.r==='G';if(!base)return null;const p=base.isG===G?base:PALT[pin.k];if(!p)return null;
+  const find=L=>{for(const [,ms] of L){const m=ms.find(x=>x.label===pin.s);if(m)return m}},m=G?find(GLG)||find(SKG):find(SKG)||find(GLG);if(!m)return null;
+  const keep={tab:S.tab,pos:S.pos,scope:S.scope,flt:FLT,log:LOG},ps=G||pin.r==='S'?null:pin.r;
+  S.tab='players';S.pos={[pin.k]:ps};FLT=null;
+  if(skip){const cut=a=>a.filter(x=>x.g.key!==skip);LOG={};Object.entries(keep.log).forEach(([k,L])=>{LOG[k]={sk:cut(L.sk),gl:cut(L.gl)}});SCACHE={}}
+  try{let v=m.get(p),career=false;/* EA only keeps some stats as career totals */
+    if(!Number.isFinite(v)&&!skip&&S.scope!=='career'&&!ps){S.scope='career';v=m.get(p);career=true}
+    return {m,v,career,tracked:S.scope!=='career'||!!ps}}
+  finally{S.tab=keep.tab;S.pos=keep.pos;S.scope=keep.scope;FLT=keep.flt;if(skip){LOG=keep.log;SCACHE={}}}}
+function pinTile(pin){const c=pinCalc(pin);if(!c)return '';const id=pinId(pin),last=(SESS.find(s=>/^\d{4}/.test(s.key))||{}).key;let chg='';
+  /* career totals come straight from EA, so there is no honest "before" for them */
+  if(last&&c.tracked&&!c.career&&Number.isFinite(c.v)){const b=pinCalc(pin,last);if(b&&Number.isFinite(b.v)){const d=c.v-b.v,t=fmtV(c.m.type,Math.abs(d));
+    chg=Math.abs(d)<1e-9||t===fmtV(c.m.type,0)?'<span class="chg">No change</span>':`<span class="chg ${(c.m.lower?d<0:d>0)?'up':'dn'}">${d>0?'▲':'▼'} ${t}</span>`}}
+  const role=pin.r==='G'?' 🥅':pin.r!=='S'?` <small class="muted">${esc(POSLBL[pin.r]||'')}</small>`:'';
+  return `<span class="pinw"><button type="button" class="pint" data-pingo="${esc(id)}"><span class="who">${PEM[pin.k]||''} ${esc(first(pin.k))}${role}</span><span class="lab">${esc(pin.s)}</span><span class="val num">${fmtV(c.m.type,c.v)}</span>${c.career?'<span class="chg">Career</span>':chg}</button>${S.pinEdit?`<button type="button" class="pinx" data-pinx="${esc(id)}" aria-label="Unpin ${esc(first(pin.k)+' '+pin.s)}">✕</button>`:''}</span>`}
+function pinsRow(){if(!meKey())return '';const tiles=pinMine().pins.map(pinTile).join('');if(!tiles)return '';
+  return `<div class="pins" id="cPins"><div class="pins-h"><span><span class="eyebrow">📌 My pins</span><br><small class="muted">${esc(SCOPE_LBL[S.scope])}</small></span><button type="button" class="chip" data-pinedit="1" aria-pressed="${!!S.pinEdit}">${S.pinEdit?'Done':'Edit'}</button></div><div class="pins-row">${tiles}</div></div>`}
+{const _H=VIEWS.home;VIEWS.home=()=>{const h=_H();if(S.tab!=='home')return h;const y=pinsRow();if(!y)return h;const t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.zgrid');if(!z)return h;
+  const w=document.createElement('template');w.innerHTML=y;const yn=z.querySelector('.ynight'),res=z.querySelector('#cRes'),st=res&&res.querySelector('.hstars'),nx=res&&res.querySelector('.wchg,.hacts');
+  if(yn)yn.after(w.content);else if(st)st.after(w.content);else if(nx)nx.before(w.content);else if(res)res.appendChild(w.content);else z.prepend(w.content);return t.innerHTML}}
+/* tap a pin: that player's page, at that stat */
+function pinOpen(id){const [k,,r]=id.split('|');S.sel=k;S.pmode='player';S.role=S.role||{};S.role[k]=r==='G'?'G':'S';S.pos=S.pos||{};S.pos[k]=r==='G'||r==='S'?null:r;if(S.tcpos)delete S.tcpos[k];
+  goTo('players','|'+k);
+  setTimeout(()=>{const b=[...document.querySelectorAll('#view .pinb')].find(x=>x.dataset.pin===id);if(!b)return;const el=b.closest('.stat');
+    for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
+    el.scrollIntoView({behavior:FX.rm?'auto':'smooth',block:'center'});el.classList.remove('jumpflash');void el.offsetWidth;el.classList.add('jumpflash')},750)}
+/* no name picked yet: ask here, with the same data-me buttons as "Whose phone is this?" */
+let _pinWant=null;
+function pinAskClose(){const a=document.getElementById('pinAsk');if(a)a.remove()}
+function pinAsk(id){pinAskClose();_pinWant=id;const a=document.createElement('div');a.id='pinAsk';a.className='pinask';a.setAttribute('role','dialog');
+  a.innerHTML=`<b>Whose phone is this?<br><small class="muted">Pick your name to pin stats.</small></b><div class="chips">${Object.keys(NICK).map(k=>`<button type="button" class="chip" data-me="${k}">${PEM[k]||''} ${esc(first(k))}</button>`).join('')}<button type="button" class="chip" data-pinno="1">Not now</button></div>`;document.body.appendChild(a)}
+window.addEventListener('hashchange',pinAskClose);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.pin){if(!meKey()){pinAsk(d.pin);return}pinToggle(d.pin);const on=pinHas(d.pin);document.querySelectorAll('.pinb').forEach(b=>{if(b.dataset.pin===d.pin){b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/^(Unpin|Pin)/,on?'Unpin':'Pin'))}})}
+  else if(d.pingo){if(!S.pinEdit)pinOpen(d.pingo)}
+  else if(d.pinx){pinToggle(d.pinx);render(true)}
+  else if(d.pinedit){S.pinEdit=!S.pinEdit;render(true)}
+  else if(d.pinno){_pinWant=null;pinAskClose()}
+  else if(d.me!=null){const id=_pinWant;_pinWant=null;pinAskClose();S.pinEdit=false;/* after the page's own handler has saved the name */setTimeout(()=>{if(!meKey())return;if(id&&d.me&&!pinHas(id)){pinToggle(id);render(true)}pinLater()},0)}});
 /* (slot G ends) */
 /* ===== feature slot H: time machine ===== */
 /* (slot H ends) */
