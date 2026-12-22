@@ -107,6 +107,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 .ynight .yn-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.yn-t>b{display:block;font-size:22px;line-height:1.15}.yn-t>span{font-size:12px;line-height:1.35;color:var(--muted)}.ynight .yn-go{font-size:13px;font-weight:700;color:var(--cream)}
 /* css slot B ends */
 /* css slot C */
+.blab h3{margin:12px 0 4px;font-size:14px}
+.blab table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.blab th,.blab td{padding:6px 5px;text-align:right;border-bottom:1px solid rgba(255,255,255,.08)}
+.blab th:first-child,.blab td:first-child{text-align:left;white-space:nowrap;padding-left:6px;position:sticky;left:0;background:var(--card,#132030)}
+.blab thead th{white-space:nowrap;vertical-align:bottom}
 /* css slot C ends */
 /* css slot D */
 /* css slot D ends */
@@ -5038,6 +5043,33 @@ function yourNight(){const me=meKey(),s=SESS[0],p=P.find(x=>x.key===me);if(!p||!
   if(st)st.after(w.content);else if(nx)nx.before(w.content);else res.appendChild(w.content);return t.innerHTML}}
 /* (slot B ends) */
 /* ===== feature slot C: build lab ===== */
+/* OWNER: fill in build names here, keyed by the class ID EA sends, e.g. {435:'Sniper',466:'Playmaker'}.
+   Any ID not listed shows as "Build 435". */
+const BUILD_NAMES={};
+const BL_MIN=3;/* fewer completed games than this: listed, not compared */
+const blName=id=>BUILD_NAMES[id]||'Build '+id;
+function buildLabCard(pv){if(!pv)return '';const G=!!pv.isG,L=LOG[pv.key];if(!L)return '';
+  const sel=G?null:posSel(pv),by={};
+  /* completed games only: no early quits; skaters must have really played, goalies must have faced a shot */
+  (G?L.gl:L.sk).forEach(x=>{const c=x.r.class;if(c==null||c===''||x.g.res.dnf||!(G?n(x.r.glshots)>0:isActive(x.r)))return;
+    const pos=G?'goalie':x.r.position;if(sel&&pos!==sel)return;const B=by[pos]=by[pos]||{};(B[c]=B[c]||[]).push(x)});
+  if(G&&Object.keys(by.goalie||{}).length<2)return '';
+  const order=['center','leftWing','rightWing','defenseMen','goalie'].filter(k=>by[k]);if(!order.length)return '';
+  const sum=(a,f)=>a.reduce((t,x)=>t+n(x.r[f]),0);
+  /* per game over only the games that carry every field, so a partial box score does not count as zero */
+  const per=(a,...F)=>{const h=a.filter(x=>F.every(f=>x.r[f]!=null&&x.r[f]!==''));return h.length?f2(h.reduce((t,x)=>t+F.reduce((s,f)=>s+n(x.r[f]),0),0)/h.length):'–'};
+  const win=a=>Math.round(a.filter(x=>x.g.res.w).length/a.length*100)+'%';
+  const rows=G?[['Save %',a=>{const s=sum(a,'glshots');return s?f1(sum(a,'glsaves')/s*100)+'%':'–'}],['Goals against',a=>f2((sum(a,'glshots')-sum(a,'glsaves'))/a.length)],['Saves',a=>per(a,'glsaves')],['Win %',win]]
+    :[['Points',a=>per(a,'skgoals','skassists')],['Goals',a=>per(a,'skgoals')],['Shooting %',a=>{const s=sum(a,'skshots');return s?f1(sum(a,'skgoals')/s*100)+'%':'–'}],['Giveaways',a=>per(a,'skgiveaways')],['TK + INT',a=>per(a,'sktakeaways','skinterceptions')],['Win %',win]];
+  const gm=k=>k+(k===1?' game':' games');
+  const block=pos=>{const all=Object.entries(by[pos]).sort((a,b)=>b[1].length-a[1].length),big=all.filter(e=>e[1].length>=BL_MIN),small=all.filter(e=>e[1].length<BL_MIN);
+    return `<h3>${esc(POSNAME[pos]||pos)}</h3>`+(big.length?`<div class="tscroll"><table><thead><tr><th></th>${big.map(([id,a])=>`<th>${esc(blName(id))}<br><span class="small muted">${gm(a.length)}</span></th>`).join('')}</tr></thead><tbody>${rows.map(([l,f])=>`<tr><td>${l}</td>${big.map(([,a])=>`<td>${f(a)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'')
+      +(small.length?`<div class="small muted" style="margin-top:4px">Small sample (under ${BL_MIN} games)${small.map(([id,a])=>`<br>${esc(blName(id))}: ${gm(a.length)}`).join('')}</div>`:'')};
+  return `<div class="grid" style="margin-top:14px"><section class="card s4 blab" id="cBuildLab"><div class="h"><h2>🧪 Build Lab</h2><span class="pill i">Completed games</span></div>${order.map(block).join('')}<p class="small muted" style="margin:10px 0 0">${G?'Goals against and saves are per game.':'Points, goals, giveaways and TK + INT are per game.<br>TK + INT means takeaways plus interceptions.'}<br>These differences describe results, not cause.</p></section></div>`}
+{const _P=VIEWS.players;VIEWS.players=()=>{const h=_P();if(S.pmode!=='player')return h;const c=buildLabCard(viewP(S.sel));if(!c)return h;
+  /* sits just above the club-wide ratings fold at the bottom of the page */
+  const i=h.lastIndexOf('<section class="card" style="margin-top:14px"><details class="fold"><summary><span>📈 Ratings for everyone');
+  return i<0?h+c:h.slice(0,i)+c+h.slice(i)}}
 /* (slot C ends) */
 /* ===== feature slot D: goalie support + efficiency ===== */
 /* (slot D ends) */
