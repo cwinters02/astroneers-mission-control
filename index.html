@@ -2474,7 +2474,7 @@ function nightNews(s){const ns=nightsAsc(),i=ns.findIndex(x=>x.key===s.key),pv=n
   const old=new Set(ns.slice(0,i).map(x=>x.key));
   const mv=[];P.forEach(p=>{const played=s.games.some(g=>g.rows.some(r=>r.name===p.key&&(r.position==='goalie'?n(r.glshots)>0:r.skgoals!=null&&isActive(r))));if(!played)return;
     const a=n(overallAt(p,pv.key)),b=n(overallAt(p,s.key));if(a&&b&&a!==b)mv.push({p,a,b})});
-  if(mv.length)out.push(['📈','Overall',mv.sort((x,y)=>Math.abs(y.b-y.a)-Math.abs(x.b-x.a)).map(({p,a,b})=>`${esc(first(p.key))} ${a} → <b>${b}</b> <span class="${b>a?'up':'dn'}">${b>a?'▲':'▼'}${Math.abs(b-a)}</span>`).join(' · ')]);
+  if(mv.length)out.push(['📈','Overall',mv.sort((x,y)=>Math.abs(y.b-y.a)-Math.abs(x.b-x.a)).map(({p,a,b})=>`${esc(first(p.key))} ${a} → <b>${b}</b> <span class="${b>a?'up':'dn'}">${b>a?'▲':'▼'}${Math.abs(b-a)}</span>`).join('<br>')]);
   newBests(k=>old.has(k),k=>k===s.key).slice(0,2).forEach(x=>out.push(['🔥','New best',`${esc(first(x.k))}: <b>${x.now} ${x.l}</b> vs ${esc(x.at.opp)} (was ${x.was})`]));
   const seen={};s.games.forEach(g=>{const k=oppKey(g);if(seen[k])return;const all=chronoGames().filter(x=>oppKey(x)===k&&x.key<=s.key);if(all.some(x=>old.has(x.key))){seen[k]=1;const t=tally(all);out.push(['⚔️','Rematch',`${esc(g.opp)}, now <b>${recText(t)}</b> against them`])}});
   return out.length?`<div class="wchg"><div class="eyebrow">What changed</div><ul>${out.slice(0,4).map(([e,l,h])=>`<li><span aria-hidden="true">${e}</span><div><small>${l}</small>${h}</div></li>`).join('')}</ul></div>`:''}
@@ -5012,7 +5012,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wkshare],[
   if(res){
     /* score line: games and goals, plus how well we played */
     const hm=res.querySelector('.hero-meta');if(hm){const s=res.querySelector('.hero-meta .dtw');const seg=hm.innerHTML.split(/<br\s*\/?>/i).map(x=>x.replace(/<[^>]*>/g,'').trim());
-      if(seg.length>1&&/^Goals /.test(seg[1])){hm.innerHTML=`${esc(seg[0])} · ${esc(seg[1])}`;if(s){s.textContent=s.textContent.replace(/ ·.*$/,'');hm.appendChild(document.createElement('br'));hm.appendChild(s)}}}
+      if(seg.length>1&&/^Goals /.test(seg[1])){hm.innerHTML=`${esc(seg[0])}<br>${esc(seg[1])}`;if(s){s.textContent=s.textContent.replace(/ ·.*$/,'');hm.appendChild(document.createElement('br'));hm.appendChild(s)}}}
     rm('#cRes .hstars .eyebrow small');
     /* the vote, the goal replay, the share buttons and the box score sit under one fold */
     const parts=['#cBlame','.replay','.hacts','.hgames'].map(s=>res.querySelector(s)).filter(Boolean);
@@ -5026,6 +5026,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wkshare],[
     rm('#cWeek .wkg p');
     const eb=[...wk.querySelectorAll(':scope > .eyebrow')].find(e=>/one thing each/i.test(e.textContent)),ul=wk.querySelector('.wkf');
     if(eb&&ul){const d=document.createElement('details');d.className='fold wkmore';d.innerHTML='<summary><span>One thing each</span></summary>';eb.replaceWith(d);d.appendChild(ul)}}
+  /* stack lists of facts on their own lines instead of one long run-on line */
+  const stack=(sel,re)=>z.querySelectorAll(sel).forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
+    ns.forEach(tn=>{const parts=tn.nodeValue.split(re);if(parts.length<2)return;const f=document.createDocumentFragment();parts.forEach((x,i)=>{if(i)f.appendChild(document.createElement('br'));f.appendChild(document.createTextNode(x))});tn.replaceWith(f)})});
+  stack('#cWeek .wkh small, #cNext .nxmil small, #cRecipe th small, #cWeekly .bank small',/\s+·\s+/);
+  stack('#cNext > p.small',/(?<=\.)\s+(?=[A-Z])/);
   /* drop the fine print */
   rm('#cNext .nxlad p.small','#cRecipe > p.small','#cWrap > p.small','#cWeekly .bank small.muted','#cWeekly .crewl');
   z.querySelectorAll('#cWeekly .accbox').forEach(e=>{if(/Make some picks/.test(e.textContent))e.remove()});
@@ -5045,7 +5050,7 @@ function render(keepScroll){
   if(dstate)document.querySelectorAll('#view details').forEach(d=>{const k=dkey(d);if(dstate.has(k))d.open=dstate.get(k)});
   document.querySelectorAll('[data-tab]').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const t=lastCheck();
-  {const lg=SESS.filter(x=>/^\d{4}/.test(x.key)).map(x=>x.key).sort().pop();$('#stamp').textContent='Last checked '+t.toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET'+(lg?' · Latest game '+fmtDay(lg):'');
+  {const lg=SESS.filter(x=>/^\d{4}/.test(x.key)).map(x=>x.key).sort().pop();$('#stamp').innerHTML=esc('Last checked '+t.toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET')+(lg?'<br>'+esc('Latest game '+fmtDay(lg)):'');
    /* mission day = days since the first tracked game (day 1), from the data, not a made-up start */
    const f0k=SESS.filter(x=>/^\d{4}/.test(x.key)).map(x=>x.key).sort()[0];if(f0k){const today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});const md=Math.round((Date.parse(today)-Date.parse(f0k))/864e5)+1;
      let c=document.getElementById('mday');if(!c){c=document.createElement('span');c.id='mday';c.className='mday';$('#stamp').after(c)}c.textContent='🚀 Mission day '+md;c.title='Days since our first tracked game ('+fmtDay(f0k)+')'}}
