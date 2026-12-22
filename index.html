@@ -102,6 +102,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 /* css slot A */
 /* css slot A ends */
 /* css slot B */
+.ynight{display:flex;flex-direction:column;gap:10px;width:100%;box-sizing:border-box;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.ynight span{display:block}.ynight .grade{display:grid}.ynight .yn-o,.ynight .yn-r{display:flex;align-items:center;gap:10px}.yn-o>b{font-size:34px;line-height:1;min-width:40px;text-align:center}.ynight .yn-h{font-size:14px;line-height:1.35}.yn-h>span{font-size:12px;color:var(--muted)}.ynight .yn-h>.yn-m.up{color:#7fd8a0;font-weight:700}.ynight .yn-h>.yn-m.dn{color:var(--badText);font-weight:700}
+.ynight .yn-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.yn-t>b{display:block;font-size:22px;line-height:1.15}.yn-t>span{font-size:12px;line-height:1.35;color:var(--muted)}.ynight .yn-go{font-size:13px;font-weight:700;color:var(--cream)}
 /* css slot B ends */
 /* css slot C */
 /* css slot C ends */
@@ -5016,6 +5019,23 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wkshare],[
 /* ===== feature slot A: data quality + animations ===== */
 /* (slot A ends) */
 /* ===== feature slot B: your night on Home ===== */
+/* the picked player's own line on the latest night: grade, Overall move, a few numbers. Nothing if he sat out */
+function yourNight(){const me=meKey(),s=SESS[0],p=P.find(x=>x.key===me);if(!p||!s||!/^\d{4}/.test(s.key))return '';
+  const gn=computeGrades().find(x=>x.night===s.key);if(!gn)return '';
+  const roles=[gn.rows[me],gn.alt&&gn.alt[me]].filter(Boolean);if(!roles.length)return '';
+  const tile=(v,l)=>`<span class="yn-t"><b class="num">${v}</b><span>${l}</span></span>`;
+  const blocks=roles.map(a=>{const G=a.role==='G',rs=[];s.games.forEach(g=>g.rows.forEach(r=>{if(r.name===me&&(G?r.position==='goalie'&&n(r.glshots)>0:r.position!=='goalie'&&r.skgoals!=null&&isActive(r)))rs.push(r)}));
+    if(!rs.length)return '';const sum=f=>rs.reduce((t,r)=>t+n(r[f]),0);let tiles;
+    if(G){const sh=sum('glshots'),sv=sum('glsaves');tiles=tile(f1(sv/sh*100)+'%','Save %')+tile(sv,'Saves')+tile(sh-sv,'Goals against')}
+    else{const g=sum('skgoals'),as=sum('skassists');tiles=tile(g+as,`Points<br>${g}G ${as}A`)+tile(sum('skshots'),'Shots')+tile(sum('skgiveaways'),'Giveaways')}
+    return `<span class="yn-r"><span class="grade ${gcls(a.grade)}">${esc(a.grade)}</span><span class="yn-h"><b>${G?'In net':'Skating'}</b><span>${rs.length} ${rs.length===1?'game':'games'}</span></span></span><span class="yn-g">${tiles}</span>`}).join('');
+  if(!blocks)return '';
+  const ns=nightsAsc(),pv=ns[ns.findIndex(x=>x.key===s.key)-1],ov=overallAt(p,s.key),was=pv?overallAt(p,pv.key):null,d=ov!=null&&was!=null?ov-was:null;
+  const move=d==null?'':d===0?'<span class="yn-m">No change</span>':`<span class="yn-m ${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${Math.abs(d)} from ${was}</span>`;
+  return `<button type="button" class="wchg ynight" data-go="players" data-to="|${esc(me)}"><span class="eyebrow">Your night</span>${ov!=null?`<span class="yn-o"><b class="num">${ov}</b><span class="yn-h"><b>Overall</b>${move}</span></span>`:''}${blocks}<span class="yn-go">Open my page →</span></button>`}
+{const _H=VIEWS.home;VIEWS.home=()=>{const h=_H(),y=yourNight();if(!y)return h;const t=document.createElement('template');t.innerHTML=h;const res=t.content.querySelector('#cRes');if(!res)return h;
+  const w=document.createElement('template');w.innerHTML=y;const st=res.querySelector('.hstars'),nx=res.querySelector('.wchg,.hacts');
+  if(st)st.after(w.content);else if(nx)nx.before(w.content);else res.appendChild(w.content);return t.innerHTML}}
 /* (slot B ends) */
 /* ===== feature slot C: build lab ===== */
 /* (slot C ends) */
