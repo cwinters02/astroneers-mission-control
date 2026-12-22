@@ -5003,6 +5003,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wkshare],[
   return t.innerHTML}
  const _P=VIEWS.players;VIEWS.players=()=>{const h=_P();if(S.pmode!=='player'||!wrapFor(S.sel))return h;
   return h.replace(/(<section class="card panel pfaces">[\s\S]*?)(<\/section>)/,(m,a,b)=>a+`<button class="chip wrapbtn" data-wrap="${esc(S.sel)}">🎁 ${esc(first(S.sel))}’s Wrapped ${WRAP.y}</button>`+b)}}
+/* site-wide: lists of facts ("a · b · c") and multi-sentence notes read as stacked lines, not one long run-on line.
+   Labels stay on one line: pills, chips, buttons, headings, table cells, legends, quotes and the coach's report prose. */
+const STACK_SKIP='blockquote,.hot,.pill,.chip,button,summary,h1,h2,h3,th,td,svg,.legend,option,label,select,.hquote,.prose,.nostack,a,.grade,.tc,.mebar';
+function stackText(root){if(!root)return;const DOT=/\s+·\s+/,SENT=/(?<=[.!?])\s+(?=[A-Z“"(])/;
+  root.querySelectorAll('small,.small,.muted,p,.sub,.rk').forEach(el=>{if(el.closest(STACK_SKIP))return;const isP=el.tagName==='P'||/\b(small|muted)\b/.test(el.className);
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(STACK_SKIP)&&n.parentElement.closest(STACK_SKIP)!==el.closest(STACK_SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),ns=[];while(w.nextNode())ns.push(w.currentNode);
+    ns.forEach(tn=>{if(tn.parentElement.closest(STACK_SKIP))return;let parts=tn.nodeValue.split(DOT);if(isP)parts=parts.flatMap(x=>x.split(SENT));if(parts.length<2)return;
+      const f=document.createDocumentFragment();parts.forEach((x,i)=>{if(i)f.appendChild(document.createElement('br'));f.appendChild(document.createTextNode(x))});tn.replaceWith(f)})})}
 /* simpler Home: one copy of each stat, fewer sentences, the extras of last night folded away */
 {const _H=VIEWS.home;VIEWS.home=()=>{const h=_H(),t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.zgrid');if(!z)return h;
   const $=s=>z.querySelector(s),rm=(...ss)=>ss.forEach(s=>z.querySelectorAll(s).forEach(e=>e.remove()));
@@ -5048,6 +5056,7 @@ function render(keepScroll){
   const dstate=keepScroll&&prevTab===S.tab?new Map([...document.querySelectorAll('#view details')].map(d=>[dkey(d),d.open])):null;
   try{$('#view').innerHTML=singular(VIEWS[S.tab]())}catch(err){console.error(err);$('#view').innerHTML='<div class="card"><div class="empty">Something went wrong drawing this page. ('+esc(err.message)+')</div></div>'}
   if(dstate)document.querySelectorAll('#view details').forEach(d=>{const k=dkey(d);if(dstate.has(k))d.open=dstate.get(k)});
+  try{stackText($('#view'))}catch(e){console.error(e)}
   document.querySelectorAll('[data-tab]').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const t=lastCheck();
   {const lg=SESS.filter(x=>/^\d{4}/.test(x.key)).map(x=>x.key).sort().pop();$('#stamp').innerHTML=esc('Last checked '+t.toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET')+(lg?'<br>'+esc('Latest game '+fmtDay(lg)):'');
