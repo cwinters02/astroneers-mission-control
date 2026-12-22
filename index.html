@@ -136,6 +136,7 @@ button.cald{cursor:pointer;color:#0e1424;font:800 11px/1 inherit}
 .calinfo{margin-top:10px;font-size:13.5px;line-height:1.6}
 .callg{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:11px;color:var(--muted)}.callg .cald{width:14px;height:14px;border-radius:4px}
 /* css slot E ends */
+.nfold{border-top:1px solid var(--line)}.nfold:first-of-type{border-top:0}.nfold>summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;padding:6px 0}.nfold>summary::-webkit-details-marker{display:none}.nfold>summary::before{content:'▸';color:var(--muted);transition:transform .2s}.nfold[open]>summary::before{transform:rotate(90deg)}.nft{display:flex;flex-direction:column;min-width:0;flex:1}.nft small{font-size:12px}.nfold>summary .pill{margin-left:auto;text-align:center;line-height:1.25}.nfold>.games{padding:2px 0 12px}
 /* css slot F */
 .sfov{position:fixed;inset:0;z-index:200;background:rgba(3,8,18,.82);display:flex;justify-content:center;align-items:stretch}
 .sfov[hidden]{display:none}
@@ -2259,7 +2260,9 @@ function vGames(){
   CHG=null;CHLINK=false;CHN=null;
   const dotBox=`<section class="card s4 dotbox" id="dotBox"><div class="h"><h2>🔴 Follow the dot</h2></div><p class="small muted" style="margin:0">Tap any game on the charts above. The same game gets marked on goals, shots, puck care and goaltending, and its box score opens here.</p></section>`;
   const c5=sess.length>1?`<section class="card s4"><div class="h"><h2>Results by night</h2><span class="pill">${sess.length} sessions</span></div>${legend([{name:'Wins',color:'#63a6dd'},{name:'Losses',color:'#ec443d'},{name:'OT losses',color:'#eae6ca'}])}${stackedBars({labels:sess.map(s=>shortDay(s.key)),stacks:[{name:'Wins',vals:sess.map(s=>tally(s.games).w),color:'#63a6dd'},{name:'Losses',vals:sess.map(s=>tally(s.games).l),color:'#ec443d'},{name:'OT losses',vals:sess.map(s=>tally(s.games).o),color:'#eae6ca'}],tipTitle:i=>fmtDay(sess[i].key,true),extra:i=>{const x=tally(sess[i].games);return `Goals ${x.gf}–${x.ga}`},aria:'Wins and losses by night',w:1240,h:250})}</section>`:'';
-  const list=fl.length?fl.map(({s,games},si)=>{const l=slabel(s),tt2=tally(games);return `<section class="card s4"><div class="h"><h2>${esc(l.title)}</h2><span class="small muted">${esc(l.sub)}</span><span class="pill num">${recText(tt2)} · ${tt2.gf}–${tt2.ga}</span></div><div class="games">${games.map((g,i)=>gameRow(g,`gm${si}-${i}`)).join('')}</div></section>`}).join(''):'<section class="card s4"><div class="empty">No games match that filter.</div></section>';
+  /* every night folds: the newest one starts open, the rest open on tap (all open while a filter or search is on) */
+  const fopen=(S.gfilter&&S.gfilter!=='all')||!!(S.gq||'').trim();
+  const list=fl.length?`<section class="card s4 nightlist"><div class="h"><h2>Every night</h2><span class="pill">${fl.length} night${fl.length===1?'':'s'}</span></div>${fl.map(({s,games},si)=>{const l=slabel(s),tt2=tally(games);return `<details class="nfold"${fopen||si===0?' open':''}><summary><span class="nft"><b>${esc(l.title)}</b><small class="muted">${esc(l.sub)}</small></span><span class="pill num">${recText(tt2)}<br>${tt2.gf}–${tt2.ga}</span></summary><div class="games">${games.map((g,i)=>gameRow(g,`gm${si}-${i}`)).join('')}</div></details>`}).join('')}</section>`:'<section class="card s4"><div class="empty">No games match that filter.</div></section>';
   if(S.gview==='charts')S.gview='explore';
   const gvw=S.gview||'list',vt=`<section class="card s4 gseg" style="padding:10px 16px">${chipsOf('gview',[['list','📋 Games'],['explore','🔎 Explore'],['report','🎙️ Report']],gvw)}</section>`;
   if(gvw==='explore')return `<div class="ph"><h2>Games</h2><p>Every stat, every night. Tap anything to filter.</p></div><div class="grid">${vt}${vExplore()}${splitsCard()}</div>`;
@@ -4669,7 +4672,8 @@ function vClubHub(){
   if(S.club==='hof')body=hofView();else if(S.club==='shame')body=shameView();else if(S.club==='rivals')body=rivalsView();else if(S.club==='wraps')body=wrapVault();
   else if(S.club==='stats')body=vProfile()+stripHead(vStats());
   else{/* Trophy case: milestones coming up, honors and records, medals, then awards */const H=homeParts();
-    body=`<div class="grid">${(H.mil||'').replace('class="card"','class="card s4"')}</div>`+foldSecs(stripHead(vTrophies()),['Team records','Single-game records','Club leaders'])+`<div class="eyebrow" style="margin:18px 0 8px" id="cAwards">Awards</div>`+awardsView()}
+    /* the awards race leads the page (Time Machine slots in right after it), then milestones, honors and records */
+    body=`<div id="cAwards">${awardsView()}</div><!--tm--><div class="grid" style="margin-top:var(--gap,14px)">${(H.mil||'').replace('class="card"','class="card s4"')}</div>`+foldSecs(stripHead(vTrophies()),['Team records','Single-game records','Club leaders'])}
   return `<div class="ph"><h2>Club</h2><p>Trophies and medals, the Hall of Fame and record book, the Hall of Shame, rivals and every club stat.</p></div><div style="margin:0 0 14px">${seg}</div>${body}`;
 }
 
@@ -5622,7 +5626,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.tm==='play')return tmPlay();tmStop();tmGo(tmIndex(tmSnaps())+Number(b.dataset.tm))});
 window.addEventListener('hashchange',tmStop);
 {const _C=VIEWS.club;VIEWS.club=()=>{let h=_C();if(S.club!=='trophies')return h;
-  try{const c=tmCard();h=h.replace(/<div class="ph">[\s\S]*?<\/div><div style="margin:0 0 14px">[\s\S]*?<\/div><\/div>/,m=>m+c)}catch(e){console.error(e)}return h}}
+  try{const c=tmCard();if(h.includes('<!--tm-->'))h=h.replace('<!--tm-->','<div style="margin-top:var(--gap,14px)">'+c+'</div>');else h=h.replace(/<div class="ph">[\s\S]*?<\/div><div style="margin:0 0 14px">[\s\S]*?<\/div><\/div>/,m=>m+c)}catch(e){console.error(e)}return h}}
 /* (slot H ends) */
 /* ===== feature slot I: grades as of game night ===== */
 /* GRADE_METHOD: the grading criteria (weights, thresholds, formulas, and the league role benchmarks kept by hand in matches.json).
