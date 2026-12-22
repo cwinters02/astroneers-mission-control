@@ -114,6 +114,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 .blab thead th{white-space:nowrap;vertical-align:bottom}
 /* css slot C ends */
 /* css slot D */
+.sdfun td,.sdfun th{white-space:nowrap}.sdfun{width:100%}
+.sdb{border-top:1px solid var(--line)}.sdb>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px}
+.sdb>summary>span{flex:1;min-width:0;text-align:left}.sdb>summary b{font-size:16px}.sdb>summary small{display:block;color:var(--muted);font-size:11px}.sdb>.games{margin-bottom:10px}
 /* css slot D ends */
 /* css slot E */
 /* css slot E ends */
@@ -5072,6 +5075,43 @@ function buildLabCard(pv){if(!pv)return '';const G=!!pv.isG,L=LOG[pv.key];if(!L)
   return i<0?h+c:h.slice(0,i)+c+h.slice(i)}}
 /* (slot C ends) */
 /* ===== feature slot D: goalie support + efficiency ===== */
+{const have=v=>v!=null&&v!=='';
+ const played=()=>chronoGames().filter(g=>!g.res.dnf);/* finished games only */
+ const lastN=a=>S.scope==='career'?a:a.slice(-SCOPE_N[S.scope]);
+ const rng=()=>S.scope==='career'?'All tracked games':SCOPE_LBL[S.scope];
+ const skEnts=(key,pos)=>{const o=[];played().forEach(g=>g.rows.forEach(r=>{if(r.name===key&&r.position!=='goalie'&&(!pos||r.position===pos)&&isActive(r))o.push({g,r})}));return lastN(o)};
+ const glEnts=key=>{const o=[];played().forEach(g=>g.rows.forEach(r=>{if(r.name===key&&r.position==='goalie'&&n(r.glshots)>0&&have(r.glsaves))o.push({g,r})}));return lastN(o)};
+ /* each rate only uses games that recorded every number it needs */
+ const pool=(ents,fs)=>{const rs=ents.filter(({r})=>fs.every(f=>have(r[f]))&&(!fs.includes('skpossession')||n(r.skpossession)>0)),t={gp:rs.length};fs.forEach(f=>t[f]=rs.reduce((a,x)=>a+n(x.r[f]),0));return t};
+ const effOf=ents=>{const p=pool(ents,['skpossession','skgoals','skassists']),s=pool(ents,['skpossession','skshots']),f=pool(ents,['skshotattempts','skshots','skgoals']);
+  return {p,s,f,pts:p.gp?(p.skgoals+p.skassists)/p.skpossession*600:null,sh:s.gp?s.skshots/s.skpossession*600:null,on:f.skshotattempts?f.skshots/f.skshotattempts*100:null,fin:f.skshotattempts?f.skgoals/f.skshotattempts*100:null}};
+ const num2=v=>v==null?'–':f2(v),pct=v=>v==null?'–':f1(v)+'%';
+ const effCard=p=>{const pos=posSel(p),mine=skEnts(p.key,pos);if(!mine.length)return '';
+  const me=effOf(mine),crew=effOf([].concat(...P.map(x=>skEnts(x.key))));
+  if(!me.p.gp&&!me.s.gp&&!me.f.gp)return '';
+  const tile=(k,v,c,gp)=>`<div class="stat"><div class="k">${k}</div><div class="v num">${num2(v)}</div><div class="rk">Crew avg ${num2(c)}<br>${gp} game${gp===1?'':'s'}</div></div>`;
+  const row=(k,v,r,c)=>`<tr><td>${k}</td><td class="num">${v}</td><td class="num">${r}</td><td class="num">${c}</td></tr>`;
+  return `<section class="card s4" id="cEff"><div class="h"><h2>Efficiency</h2><span class="pill">${pos?POSNAME[pos]+' · ':''}${rng()}</span></div>
+   <div class="stats">${tile('Points per 10 min with the puck',me.pts,crew.pts,me.p.gp)}${tile('Shots on net per 10 min with the puck',me.sh,crew.sh,me.s.gp)}</div>
+   ${me.f.gp?`<div class="tscroll" style="margin-top:10px"><table class="sdfun"><thead><tr><th>Shot funnel</th><th>Total</th><th>Rate</th><th>Crew</th></tr></thead><tbody>${row('Attempts',me.f.skshotattempts,'','')}${row('On net',me.f.skshots,pct(me.on),pct(crew.on))}${row('Goals',me.f.skgoals,pct(me.fin),pct(crew.fin))}</tbody></table></div>`:''}
+   <p class="small muted" style="margin:8px 0 0">On net rate is per attempt.<br>Goal rate is goals per attempt.<br>Funnel covers ${me.f.gp} game${me.f.gp===1?'':'s'}.<br>Crew is all our skaters over the same range.<br>Games that ended early are left out.</p></section>`};
+ const STORM=20,OUTSHOT=8,WELL=.10;
+ const goalieCard=p=>{const B=BENCH().goalie||{},bar=B.savePct,L=glEnts(p.key);if(bar==null||!L.length)return '';
+  const K={steal:[],team:[],wasted:[],bail:[],tough:[],storm:[]};
+  L.forEach(x=>{const {g,r}=x,sv=n(r.glsaves)/n(r.glshots),good=sv>=bar,out=g.shOk!==false&&g.sa-g.sf>=OUTSHOT;
+   K[g.res.w?(sv>=bar+WELL||(good&&out)?'steal':good?'team':'bail'):(good?'wasted':'tough')].push(x);
+   if(n(r.glshots)>=STORM)K.storm.push(x)});
+  const N=L.length,sum=f=>L.reduce((a,x)=>a+f(x),0),all=played(),sh=sum(x=>n(x.r.glshots));
+  const tile=(k,v,s)=>`<div class="stat"><div class="k">${k}</div><div class="v num">${v}</div><div class="rk">${s}</div></div>`;
+  const pc=v=>f1(v*100)+'%',hi=pc(bar+WELL),lo=pc(bar);
+  const bucket=(k,ic,name,rule)=>{const a=K[k];return `<details class="sdb" data-sdb="${k}"><summary><span>${ic} ${name}<small>${rule}</small></span><b class="num">${a.length}</b></summary>${a.length?`<div class="games">${[...a].reverse().map(x=>gameRow(x.g,'sdg-'+k+'-'+x.g.id)).join('')}</div>`:'<p class="small muted">None in this range.</p>'}</details>`};
+  return `<section class="card s4" id="cGsup"><div class="h"><h2>Goalie support</h2><span class="pill">${N} game${N===1?'':'s'} in net · ${rng()}</span></div>
+   <div class="stats">${tile('Goal support per game',f2(sum(x=>x.g.us)/N),`Team avg ${f2(all.reduce((a,g)=>a+g.us,0)/Math.max(1,all.length))}`)}${tile('Shots faced per game',f1(sh/N),`${sh} total`)}${tile('Save %',pc(sum(x=>n(x.r.glsaves))/sh),`Average goalie ${lo}`)}</div>
+   <div style="margin-top:10px">${bucket('steal','🥷','Stole it',`Won with ${hi}+ saves, or ${lo}+ while outshot by ${OUTSHOT}+`)}${bucket('team','🤝','Team effort',`Won with ${lo}+ saves`)}${bucket('bail','🛟','Bailed out',`Won with under ${lo}`)}${bucket('wasted','💎','Wasted gem',`Lost with ${lo}+ saves`)}${bucket('tough','🌧️','Tough night',`Lost with under ${lo}`)}${bucket('storm','🌪️','Shot storm',`${STORM}+ shots faced (also counted above)`)}</div>
+   <p class="small muted" style="margin:8px 0 0">${lo} is the average human 3v3 goalie.<br>Tap a row to see the games.<br>Games that ended early are left out.</p></section>`};
+ const _P=VIEWS.players;VIEWS.players=()=>{const h=_P();if(S.pmode!=='player')return h;const p=viewP(S.sel);if(!p)return h;
+  const card=p.isG?goalieCard(p):effCard(p);if(!card)return h;
+  const t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.flipwrap>.grid');if(!z)return h;z.insertAdjacentHTML('beforeend',card);return t.innerHTML}}
 /* (slot D ends) */
 /* ===== feature slot E: game discovery + activity calendar ===== */
 /* (slot E ends) */
