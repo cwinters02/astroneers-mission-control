@@ -99,6 +99,16 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 #cMe.mecard{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 14px}#cMe.mecard>div:first-child{flex:0 0 auto}
 .hmore{margin-top:10px}.hmore>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--goodText);min-height:40px;display:flex;align-items:center;gap:8px}.hmore[open]>summary{margin-bottom:4px}
 .wkmore{margin-top:10px}.zgrid>#cWrap{grid-column:1/-1;margin:0;height:auto}
+/* css slot A */
+/* css slot A ends */
+/* css slot B */
+/* css slot B ends */
+/* css slot C */
+/* css slot C ends */
+/* css slot D */
+/* css slot D ends */
+/* css slot E */
+/* css slot E ends */
 .hgames{margin-top:10px}.hgames>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--goodText);min-height:40px;display:flex;align-items:center}
 .replink{display:inline-flex;margin:10px 0 4px;text-decoration:none;min-height:40px;align-items:center}
 .dnfl{color:var(--cream)}
@@ -5003,6 +5013,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wkshare],[
   return t.innerHTML}
  const _P=VIEWS.players;VIEWS.players=()=>{const h=_P();if(S.pmode!=='player'||!wrapFor(S.sel))return h;
   return h.replace(/(<section class="card panel pfaces">[\s\S]*?)(<\/section>)/,(m,a,b)=>a+`<button class="chip wrapbtn" data-wrap="${esc(S.sel)}">🎁 ${esc(first(S.sel))}’s Wrapped ${WRAP.y}</button>`+b)}}
+/* ===== feature slot A: data quality + animations ===== */
+/* (slot A ends) */
+/* ===== feature slot B: your night on Home ===== */
+/* (slot B ends) */
+/* ===== feature slot C: build lab ===== */
+/* (slot C ends) */
+/* ===== feature slot D: goalie support + efficiency ===== */
+/* (slot D ends) */
+/* ===== feature slot E: game discovery + activity calendar ===== */
+/* (slot E ends) */
 /* site-wide: lists of facts ("a · b · c") and multi-sentence notes read as stacked lines, not one long run-on line.
    Labels stay on one line: pills, chips, buttons, headings, table cells, legends, quotes and the coach's report prose. */
 const STACK_SKIP='blockquote,.hot,.pill,.chip,button,summary,h1,h2,h3,th,td,svg,.legend,option,label,select,.hquote,.prose,.nostack,a,.grade,.tc,.mebar';
