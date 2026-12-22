@@ -108,6 +108,22 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 /* css slot D */
 /* css slot D ends */
 /* css slot E */
+.collg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.coll{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;border:2px solid transparent;border-radius:16px;padding:10px 12px;min-width:0;background:linear-gradient(145deg,var(--tc),rgba(20,26,40,.55))}
+.coll>span{font-size:26px;line-height:1.2}.coll>b{font-size:14px;line-height:1.2}.coll>small{font-size:11.5px;line-height:1.3;opacity:.85}.coll>i{font-style:normal;font-size:12px;font-weight:800;margin-top:auto;padding-top:4px}
+.coll[aria-pressed=true]{border-color:var(--cream)}
+.colllist{margin-top:12px}.colllist>p{margin:0 0 8px}
+.simg{margin-top:12px;border-top:1px solid var(--line)}.simg>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--goodText);min-height:40px;display:flex;align-items:center}
+.simg .why{font-size:12px;color:var(--muted);margin:8px 0 4px}
+.calwrap{display:flex;gap:6px;align-items:flex-end}.calscroll{overflow-x:auto;min-width:0;padding:2px}
+.caldays,.calgrid{display:grid;grid-template-rows:repeat(7,30px);gap:4px}.caldays span{font-size:10.5px;color:var(--muted);line-height:30px}
+.calgrid{grid-auto-flow:column;grid-auto-columns:30px}.calmon{display:grid;grid-auto-flow:column;grid-auto-columns:30px;gap:4px;font-size:11px;color:var(--muted);height:18px;white-space:nowrap}
+.cald{width:30px;height:30px;border-radius:7px;background:rgba(255,255,255,.07);border:0;padding:0}.cald.pre{background:none}
+button.cald{cursor:pointer;color:#0e1424;font:800 11px/1 inherit}
+.cald.l1{background:rgba(99,166,221,.35);color:#fff}.cald.l2{background:rgba(99,166,221,.65)}.cald.l3{background:#8fc4ee}.cald.l4{background:var(--cream)}
+.cald[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
+.calinfo{margin-top:10px;font-size:13.5px;line-height:1.6}
+.callg{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:11px;color:var(--muted)}.callg .cald{width:14px;height:14px;border-radius:4px}
 /* css slot E ends */
 .hgames{margin-top:10px}.hgames>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--goodText);min-height:40px;display:flex;align-items:center}
 .replink{display:inline-flex;margin:10px 0 4px;text-decoration:none;min-height:40px;align-items:center}
@@ -5022,6 +5038,71 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wkshare],[
 /* ===== feature slot D: goalie support + efficiency ===== */
 /* (slot D ends) */
 /* ===== feature slot E: game discovery + activity calendar ===== */
+{
+const sumR=(g,k)=>g.rows.reduce((t,r)=>t+n(r[k]),0);
+const passPct=g=>{const a=sumR(g,'skpassattempts');return a>=30?sumR(g,'skpasses')/a*100:null};
+const dtwOf=g=>g.m&&g.m.dtw!=null?n(g.m.dtw):null;
+const shd=g=>g.shOk===false?null:g.sf-g.sa;
+/* each shelf: the rule, who gets in, and (if not newest first) what "best" means */
+const COLLS=[
+  {id:'heist',ic:'🥷',t:'Goalie Heists',c:'#3f6f8f',rule:'Won while outshot by 5+',f:g=>g.res.w&&shd(g)!=null&&shd(g)<=-5},
+  {id:'dom',ic:'💪',t:'Absolute Domination',c:'#2f6b4f',rule:'Won by 3+, +5 shots, deserved 70%+',f:g=>g.res.w&&g.us-g.th>=3&&shd(g)!=null&&shd(g)>=5&&dtwOf(g)>=70,best:g=>(g.us-g.th)+shd(g)/5+dtwOf(g)/20},
+  {id:'puck',ic:'🏒',t:'Puck Control Clinics',c:'#5a4b8c',rule:'Team passing 82% or better',f:g=>passPct(g)>=82,best:passPct},
+  {id:'heart',ic:'💔',t:'Heartbreak Hotel',c:'#8c3340',rule:'Lost by one goal, or in OT',f:g=>!g.res.w&&(g.res.ot||g.th-g.us===1)},
+  {id:'ugly',ic:'🤢',t:'The Ugly Wins',c:'#6f7030',rule:'Won, but deserved under 40% or passed under 65%',f:g=>g.res.w&&((dtwOf(g)!=null&&dtwOf(g)<40)||(passPct(g)!=null&&passPct(g)<65))},
+  {id:'classic',ic:'🍿',t:'Instant Classics',c:'#8a5a2b',rule:'One goal or OT, with 9+ goals scored',f:g=>(g.res.ot||Math.abs(g.us-g.th)===1)&&g.us+g.th>=9}];
+const collGames=c=>{const L=chronoGames().filter(g=>!g.res.dnf&&c.f(g)).reverse();if(c.best)L.sort((a,b)=>c.best(b)-c.best(a));return L};
+const collList=()=>{const c=COLLS.find(x=>x.id===S.coll);if(!c)return '';const L=collGames(c);if(!L.length)return '';
+  return `<p class="small muted"><b>${c.ic} ${c.t}</b><br>${c.rule}<br>${L.length>8?`${c.best?'Best':'Newest'} 8 of ${L.length}`:c.best?'Best first':'Newest first'}</p><div class="games">${L.slice(0,8).map((g,i)=>gameRow(g,`co-${c.id}-${i}`)).join('')}</div>`};
+function collCard(){const tiles=COLLS.map(c=>({c,k:collGames(c).length})).filter(x=>x.k);if(!tiles.length)return '';
+  return `<section class="card s4" id="cColl"><div class="h"><h2>📚 Collections</h2><span class="pill">Full games only</span></div><div class="collg">${tiles.map(({c,k})=>`<button type="button" class="coll" style="--tc:${c.c}" data-coll="${c.id}" aria-pressed="${S.coll===c.id}"><span aria-hidden="true">${c.ic}</span><b>${c.t}</b><small>${c.rule}</small><i>${k} ${k===1?'game':'games'}</i></button>`).join('')}</div><div class="colllist">${collList()}</div></section>`}
+
+/* similar games: same result, then closest on margin, goals, shots and deserved-to-win */
+function similar(g){const dv=(a,b,w,miss)=>a==null||b==null?miss:Math.abs(a-b)/w,sh=(x,k)=>x.shOk===false?null:x[k];
+  return chronoGames().filter(x=>x!==g&&!x.res.dnf&&x.res.w===g.res.w).map(x=>({x,d:2*Math.abs((x.us-x.th)-(g.us-g.th))+Math.abs(x.us-g.us)+Math.abs(x.th-g.th)+dv(sh(x,'sf'),sh(g,'sf'),5,2)+dv(sh(x,'sa'),sh(g,'sa'),5,2)+dv(dtwOf(x),dtwOf(g),15,2)})).sort((a,b)=>a.d-b.d).slice(0,3).map(o=>o.x)}
+function why(g,x){const m=g.us-g.th,mx=x.us-x.th,k=Math.abs(m),end=g.res.w?'win':'loss',bits=[];
+  bits.push(g.us===x.us&&g.th===x.th?`Same ${x.us}–${x.th} ${end}`:m===mx?`Same ${k}-goal ${end}`:`${g.res.w?'Another win':'Another loss'}, by ${Math.abs(mx)}`);
+  if(g.shOk!==false&&x.shOk!==false&&Math.abs(g.sf-x.sf)<=4&&Math.abs(g.sa-x.sa)<=4)bits.push('similar shots');
+  else if(dtwOf(g)!=null&&dtwOf(x)!=null&&Math.abs(dtwOf(g)-dtwOf(x))<=10)bits.push('played about as well');
+  else if(Math.abs(g.us+g.th-x.us-x.th)<=2)bits.push('about as many goals');
+  return bits.join(', ')}
+{const _GR=gameRow;gameRow=(g,id)=>_GR(g,id).replace('<div class="gmore" ',()=>`<div class="gmore" data-gid="${esc(g.id)}" `)}
+document.addEventListener('click',e=>{const b=e.target.closest('.gbtn');if(!b||b.closest('.simg'))return;const box=b.parentNode.querySelector('.gmore');if(!box||!box.dataset.gid||box.querySelector('.simg'))return;
+  const g=MS.find(x=>String(x.id)===box.dataset.gid);if(!g||g.res.dnf)return;const L=similar(g);if(!L.length)return;
+  box.insertAdjacentHTML('beforeend',`<details class="simg"><summary>🔁 Games like this one</summary>${L.map((x,i)=>`<div class="why">${why(g,x)}</div><div class="games">${gameRow(x,`${box.id}-s${i}`)}</div>`).join('')}</details>`)});
+
+/* activity calendar: one square per day, weeks left to right, Monday on top */
+const dow=k=>(new Date(k+'T12:00:00Z').getUTCDay()+6)%7;
+const calNights=()=>{const by={};chronoGames().forEach(g=>(by[g.key]=by[g.key]||[]).push(g));return by};
+const calLvl=k=>k>=8?4:k>=6?3:k>=4?2:1;
+function calInfo(key,gs){if(!gs)return '';const t=tally(gs),who={};gs.forEach(g=>g.rows.forEach(r=>{if(NICK[r.name])(who[r.name]=who[r.name]||new Set()).add(g)}));
+  return `<b>${esc(fmtDay(key,true))}</b><br>${recText(t)} in ${t.n} ${t.n===1?'game':'games'}<br>Goals ${t.gf}–${t.ga}${Object.keys(NICK).filter(k=>who[k]).map(k=>`<br>${PEM[k]||''} ${esc(first(k))}: ${who[k].size} ${who[k].size===1?'game':'games'}`).join('')||'<br>No player lines captured'}<br><a class="chip replink" href="#report-${esc(key)}">Night report →</a>`}
+function calCard(){const by=calNights(),ks=Object.keys(by).sort();if(!ks.length)return '';
+  const lo=ks[0],today=new Date().toLocaleDateString('en-CA',{timeZone:TZ}),hi=today>ks[ks.length-1]?today:ks[ks.length-1],sel=by[S.calSel]?S.calSel:ks[ks.length-1];
+  let cells='',months='',prev='';
+  for(let wk=addDays(lo,-dow(lo));wk<=hi;wk=addDays(wk,7)){const mk=addDays(wk,6).slice(0,7),mo=new Date(mk+'-15T12:00:00Z').toLocaleDateString('en-US',{month:'short',timeZone:'UTC'});months+=`<span>${mk!==prev?mo:''}</span>`;prev=mk;
+    for(let i=0;i<7;i++){const k=addDays(wk,i),gs=by[k];
+      cells+=gs?`<button type="button" class="cald l${calLvl(gs.length)}" data-cal="${k}" aria-pressed="${k===sel}" title="${esc(fmtDay(k))}: ${recText(tally(gs))}" aria-label="${esc(fmtDay(k,true))}, ${gs.length} games, record ${recText(tally(gs))}">${gs.length}</button>`:`<span class="cald${k<lo||k>hi?' pre':''}"></span>`}}
+  return `<section class="card s4" id="cCal"><div class="h"><h2>🗓️ Ice time</h2><span class="pill">${ks.length} nights</span></div><p class="small muted" style="margin:0 0 8px">Tap a night.<br>Brighter means more games.</p>
+   <div class="calwrap"><div class="caldays">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span>${d}</span>`).join('')}</div><div class="calscroll"><div class="calmon">${months}</div><div class="calgrid">${cells}</div></div></div>
+   <div class="callg">1–3<i class="cald l1"></i><i class="cald l2"></i><i class="cald l3"></i><i class="cald l4"></i>8+ games</div>
+   <div class="calinfo" aria-live="polite">${calInfo(sel,by[sel])}</div></section>`}
+function calPick(t){const k=t.dataset.cal,card=t.closest('#cCal');if(!card||S.calSel===k&&t.getAttribute('aria-pressed')==='true')return;S.calSel=k;
+  card.querySelectorAll('[data-cal]').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));card.querySelector('.calinfo').innerHTML=calInfo(k,calNights()[k])}
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const t=e.target.closest('[data-cal]');if(t)calPick(t)});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-cal]');if(d){calPick(d);return}
+  const t=e.target.closest('[data-coll]');if(!t)return;const card=t.closest('#cColl');S.coll=S.coll===t.dataset.coll?null:t.dataset.coll;
+  card.querySelectorAll('[data-coll]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.coll===S.coll)));const box=card.querySelector('.colllist');box.innerHTML=collList();
+  if(S.coll)box.scrollIntoView({behavior:FX.rm?'auto':'smooth',block:'nearest'})});
+
+{const _G=VIEWS.games;VIEWS.games=()=>{let h=_G();if((S.gview||'list')!=='list')return h;
+  try{const add=collCard()+calCard(),t=document.createElement('template');t.innerHTML=h;
+    const at=t.content.querySelector('#cTrends')||t.content.querySelector('#cQuits')||t.content.querySelector('#cGameList');
+    if(at){at.insertAdjacentHTML('beforebegin',add);h=t.innerHTML}}catch(e){console.error(e)}
+  return h}}
+/* keep the calendar scrolled to the newest weeks */
+new MutationObserver(()=>{const c=document.querySelector('#cCal .calscroll:not([data-end])');if(c){c.dataset.end=1;c.scrollLeft=c.scrollWidth}}).observe(document.getElementById('view'),{childList:true,subtree:true});
+}
 /* (slot E ends) */
 /* site-wide: lists of facts ("a · b · c") and multi-sentence notes read as stacked lines, not one long run-on line.
    Labels stay on one line: pills, chips, buttons, headings, table cells, legends, quotes and the coach's report prose. */
