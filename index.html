@@ -1405,7 +1405,8 @@ function priorities(p){
    Stars use the same game score as the night grades (78 + 25 x the role signal), so they agree with the report cards. */
 let _trk=null;
 function trkAvg(role,k){
-  if(!_trk){const a={};MS.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'||!isActive(r))return;const o=a[rkey(r.position)]=a[rkey(r.position)]||{c:0,sh:0,hit:0};o.c++;o.sh+=n(r.skshots);o.hit+=n(r.skhits)}));
+  const C=asofC();if(C&&!C._trk&&!C._trkB){C._trkB=1;const t=_trk;_trk=null;try{trkAvg(role,k);C._trk=_trk}finally{_trk=t;C._trkB=0}}if(C&&C._trk)return (C._trk[role]||{})[k];/* grading: games up to that night (slot I) */
+  if(!_trk){const a={};gMS().forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'||!isActive(r))return;const o=a[rkey(r.position)]=a[rkey(r.position)]||{c:0,sh:0,hit:0};o.c++;o.sh+=n(r.skshots);o.hit+=n(r.skhits)}));
     _trk={};Object.keys(a).forEach(x=>{_trk[x]={sh:a[x].sh/a[x].c,hit:a[x].hit/a[x].c}})}
   return (_trk[role]||{})[k]}
 const zTone=(z,flip)=>{const v=flip?-z:z;return v>=1.5?'g2':v>=.75?'g1':v<=-1.5?'r2':v<=-.75?'r1':''};
@@ -1419,6 +1420,7 @@ function glTone(r){const sh=n(r.glshots),sv=n(r.glsaves),b=(((BENCH()||{}).goali
 const _gsc=new Map();
 function gameScores(g){
   if(_gsc.has(g)) return _gsc.get(g);
+  if(!GASOF&&!_GASOFOFF&&/^\d{4}/.test(g.key))return withAsOf(g.key,()=>gameScores(g));/* game stars grade with that night's averages (slot I) */
   const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{},out=[];
   g.rows.forEach(r=>{
     if(!P.find(p=>p.key===r.name))return;
@@ -3428,7 +3430,7 @@ function vStats(){
   return `<div class="ph"><h2>Stat tables</h2><p>Every number, side by side. Pick a category, or search.</p></div><div class="toolbar">${chips}</div><section class="card"><div class="toolbar" style="margin-bottom:12px"><h2 style="font-size:16px;margin:0">${esc(S.sgrp)}</h2><label class="search" style="flex:1;min-width:180px;max-width:320px"><span style="position:absolute;left:-9999px">Filter stats</span><input id="sq" type="search" placeholder="Filter stats" value="${esc(S.sq)}" autocomplete="off"></label></div>${table}</section>`;
 }
 
-/* ---------- NIGHT GRADES computed from box scores (grading method v4) ---------- */
+/* ---------- NIGHT GRADES computed from box scores (grading method v4, see GRADE_METHOD in slot I: grades are as of each game night) ---------- */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rkey=pos=>pos==='center'?'center':pos==='defenseMen'?'defender':'wing';
 /* one puck-care count for the whole site. GV_ALL: count everyone who skated (Gumbo's skater games and guests too); false = only the regular skaters */
@@ -3438,7 +3440,8 @@ const gvRow=r=>r.position!=='goalie'&&r.skgiveaways!=null&&isActive(r)&&(GV_ALL|
    Guys who carry the puck more give it away more. So the measure that matters is giveaways per minute with the puck
    ("1.07 per minute with the puck"), compared with the crew at that position (or overall), never the raw count alone. */
 let _GVB=null;
-function gvBase(){const cg=chronoGames();if(_GVB&&_GVB.n===cg.length)return _GVB;const B={all:{p:0,g:0},center:{p:0,g:0},wing:{p:0,g:0},defender:{p:0,g:0}};
+function gvBase(){const C=asofC();if(C){if(!C._GVB){const t=_GVB;_GVB=null;C._GVB=gvBase0(gChrono());_GVB=t}return C._GVB}return gvBase0(chronoGames())}
+function gvBase0(cg){if(_GVB&&_GVB.n===cg.length)return _GVB;const B={all:{p:0,g:0},center:{p:0,g:0},wing:{p:0,g:0},defender:{p:0,g:0}};
   cg.forEach(g=>g.rows.forEach(r=>{if(!gvRow(r))return;const p=n(r.skpossession);if(!(p>0))return;const b=POSBENCH[r.position];[B.all,B[b]].forEach(o=>{if(o){o.p+=p;o.g+=n(r.skgiveaways)}})}));
   const rt=o=>o.g?o.p/o.g:null;_GVB={n:cg.length,all:rt(B.all),center:rt(B.center),wing:rt(B.wing),defender:rt(B.defender)};return _GVB}
 const gvBench=pos=>{const B=gvBase();return (pos&&B[POSBENCH[pos]||pos])||B.all};
@@ -3467,18 +3470,20 @@ const letter=s=>s>=90?'A':s>=80?'B':s>=70?'C':s>=60?'D':'F';
    of shot locations, scored by how often the club converts from each of the 16 zones. A point shot is worth ~0.02, a slot shot ~0.4+.
    Tips/deflections are left out (not how this team plays), and raw shot volume no longer pays by itself. */
 let _xg=null;
-function xgTable(){if(_xg)return _xg;const sh=Array(16).fill(0),gl=Array(16).fill(0);
-  P.forEach(q=>{if(!q.raw)return;for(let k=1;k<=16;k++){sh[k-1]+=n(q.raw['skShotsLocationOnIce'+k]);gl[k-1]+=n(q.raw['skGoalsLocationOnIce'+k])}});
+function xgTable(){const C=asofC();if(C){if(!C._xg){const t=_xg;_xg=null;C._xg=xgTable0();_xg=t}return C._xg}return xgTable0()}
+function xgTable0(){if(_xg)return _xg;const sh=Array(16).fill(0),gl=Array(16).fill(0);
+  P.forEach(q=>{const qr=rawOf(q);if(!qr)return;for(let k=1;k<=16;k++){sh[k-1]+=n(qr['skShotsLocationOnIce'+k]);gl[k-1]+=n(qr['skGoalsLocationOnIce'+k])}});
   const T=sh.reduce((a,b)=>a+b,0),G=gl.reduce((a,b)=>a+b,0),base=T?G/T:.3;
   /* zones with few shots lean on the club average (10 shots of prior) */
   const conv=sh.map((v,i)=>(gl[i]+10*base)/(v+10));const per={};
-  P.forEach(q=>{if(!q.raw)return;let t=0,x=0;for(let k=1;k<=16;k++){const v=n(q.raw['skShotsLocationOnIce'+k]);t+=v;x+=v*conv[k-1]}per[q.key]={t,xgps:t>=40?x/t:base,xg:x,g:n(q.raw.skgoals)}});
+  P.forEach(q=>{const qr=rawOf(q);if(!qr)return;let t=0,x=0;for(let k=1;k<=16;k++){const v=n(qr['skShotsLocationOnIce'+k]);t+=v;x+=v*conv[k-1]}per[q.key]={t,xgps:t>=40?x/t:base,xg:x,g:n(qr.skgoals)}});
   _xg={conv,base,per,sh,gl};return _xg}
 const xgps=pk=>{const X=xgTable(),o=X.per[pk];return o?o.xgps:X.base};
 const chanceVal=r=>n(r.skshots)*xgps(r.name);
 let _cb=null;
 function chanceBench(role){
-  if(!_cb){const acc={};SESS.forEach(s=>s.games.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'||!isActive(r))return;const k=rkey(r.position);(acc[k]=acc[k]||[]).push(chanceVal(r))})));
+  const C=asofC();if(C&&!C._cb&&!C._cbB){C._cbB=1;const t=_cb;_cb=null;try{chanceBench(role);C._cb=_cb}finally{_cb=t;C._cbB=0}}if(C&&C._cb)return C._cb[role]||0;
+  if(!_cb){const acc={};gSESS().forEach(s=>s.games.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'||!isActive(r))return;const k=rkey(r.position);(acc[k]=acc[k]||[]).push(chanceVal(r))})));
     _cb={};Object.keys(acc).forEach(k=>_cb[k]=acc[k].reduce((a,b)=>a+b,0)/acc[k].length)}
   return _cb[role]||0}
 /* career shot chart: share of shots from the slot zones (EA only gives shot locations as career totals, not per game) */
@@ -3493,7 +3498,7 @@ function shotProf(p){
    snapshots is where that stretch of games' shots came from. Only trusted when it lines up with the tracked shot count. */
 let NSC={};
 function buildNSC(SC){
-  NSC={};if(!SC||!SC.snaps||SC.snaps.length<2)return;
+  SCSNAP=SC||null;_GASOFC=null;NSC={};if(!SC||!SC.snaps||SC.snaps.length<2)return;
   for(let i=1;i<SC.snaps.length;i++){
     const a=Date.parse(SC.snaps[i-1].at),b=Date.parse(SC.snaps[i].at);if(!(a<b))continue;
     const keys=new Set(MS.filter(g=>g.m.ts&&g.m.ts*1000>a&&g.m.ts*1000<=b).map(g=>g.key));
@@ -3657,29 +3662,32 @@ function archetype(p){
   return {name:nm(top[0]),e:ARCH[top[0]].e,t:ARCH[top[0]].t,alt:sec[1]>=1.0?{name:nm(sec[0]),e:ARCH[sec[0]].e}:null,why:why(top[0])}}
 let _sw=null;
 function slotMult(name){
+  const C=asofC();if(C&&!C._sw&&!C._swB){C._swB=1;const t=_sw;_sw=null;try{slotMult(name);C._sw=_sw}finally{_sw=t;C._swB=0}}if(C&&C._sw)return C._sw[name]||1;
   if(!_sw){_sw={};const slotK=[7,4,6,8];let T=0,S=0;const per={};
-    P.forEach(p=>{if(p.isG)return;let t=0,sl=0;for(let k=1;k<=16;k++){const v=n(p.raw['skShotsLocationOnIce'+k]);t+=v;if(slotK.includes(k))sl+=v}per[p.key]=t?sl/t:null;T+=t;S+=sl});
+    P.forEach(p=>{if(p.isG)return;const pr=rawOf(p);let t=0,sl=0;for(let k=1;k<=16;k++){const v=n(pr['skShotsLocationOnIce'+k]);t+=v;if(slotK.includes(k))sl+=v}per[p.key]=t?sl/t:null;T+=t;S+=sl});
     const base=T?S/T:0;Object.keys(per).forEach(k=>_sw[k]=per[k]==null||!base?1:clamp(1+(per[k]-base)*1.5,.85,1.2))}
   return _sw[name]||1}
 /* game scoring environment: defensive battles lower expected points, shootouts raise them (half-strength) */
 let _ag=null;
 const teamGoals=g=>g.rows.reduce((a,r)=>a+(r.position==='goalie'?0:n(r.skgoals)),0);
 function gameEnv(g){
-  if(_ag==null){let t=0,c=0;SESS.forEach(s=>s.games.forEach(x=>{t+=teamGoals(x);c++}));_ag=c?t/c:0}
-  return _ag?clamp(.5+.5*teamGoals(g)/_ag,.6,1.4):1}
+  const C=asofC();let ag=C?C._ag:_ag;
+  if(ag==null){let t=0,c=0;gSESS().forEach(s=>s.games.forEach(x=>{t+=teamGoals(x);c++}));ag=c?t/c:0;if(C)C._ag=ag;else _ag=ag}
+  return ag?clamp(.5+.5*teamGoals(g)/ag,.6,1.4):1}
 /* involvement: share of our goals the player had a hand in (goal or assist), vs a typical ~55% */
 const involve=(r,g)=>{const G=teamGoals(g);return G>0?Math.min(1,(n(r.skgoals)+n(r.skassists))/G):null};
 /* own-team role averages for passing %, shooting % and penalty balance (drawn minus minors taken) */
 let _xb=null;
 function extraBench(role){
-  if(!_xb){const a={};SESS.forEach(s=>s.games.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'||!isActive(r))return;const k=rkey(r.position);const o=a[k]=a[k]||{ps:0,pa:0,g:0,sh:0,pen:0,c:0,po:0,pc:0,nb:0,ic:0};o.ic+=n(r.skinterceptions);if(n(r.skpossession)>0){o.po+=n(r.skpossession);o.pc++;o.nb+=n(r.sktakeaways)-n(r.skgiveaways)}o.ps+=n(r.skpasses);o.pa+=n(r.skpassattempts);o.g+=n(r.skgoals);o.sh+=n(r.skshots);o.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;o.c++})));
+  const C=asofC();if(C&&!C._xb&&!C._xbB){C._xbB=1;const t=_xb;_xb=null;try{extraBench(role);C._xb=_xb}finally{_xb=t;C._xbB=0}}if(C&&C._xb)return C._xb[role]||{pp:0,sp:0,pen:0};
+  if(!_xb){const a={};gSESS().forEach(s=>s.games.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'||!isActive(r))return;const k=rkey(r.position);const o=a[k]=a[k]||{ps:0,pa:0,g:0,sh:0,pen:0,c:0,po:0,pc:0,nb:0,ic:0};o.ic+=n(r.skinterceptions);if(n(r.skpossession)>0){o.po+=n(r.skpossession);o.pc++;o.nb+=n(r.sktakeaways)-n(r.skgiveaways)}o.ps+=n(r.skpasses);o.pa+=n(r.skpassattempts);o.g+=n(r.skgoals);o.sh+=n(r.skshots);o.pen+=n(r.skpenaltiesdrawn)-n(r.skpim)/2;o.c++})));
     _xb={};Object.keys(a).forEach(k=>{const o=a[k];_xb[k]={pp:o.pa?o.ps/o.pa:0,sp:o.sh?o.g/o.sh:0,pen:o.c?o.pen/o.c:0,pag:o.c?o.pa/o.c:0,pos:o.pc?o.po/o.pc:0,nb5:o.po?o.nb/o.po*300:0,ic:o.c?o.ic/o.c:0}})}
   return _xb[role]||{pp:0,sp:0,pen:0}}
 /* puck-care context: giveaways scale with how much the puck is on your stick and how fast the game is.
    touchF = (your pass attempts vs a typical game for your role) x (game pace: total shots vs average). 1 = normal. */
 let _pace=null;
-function paceOf(g){if(_pace==null){let t=0,c=0;SESS.forEach(s=>s.games.forEach(x=>{if(x.sf+x.sa>0){t+=x.sf+x.sa;c++}}));_pace=c?t/c:0}
-  return _pace&&g&&g.sf+g.sa>0?clamp(.6+.4*(g.sf+g.sa)/_pace,.8,1.3):1}
+function paceOf(g){const C=asofC();let pc=C?C._pace:_pace;if(pc==null){let t=0,c=0;gSESS().forEach(s=>s.games.forEach(x=>{if(x.sf+x.sa>0){t+=x.sf+x.sa;c++}}));pc=c?t/c:0;if(C)C._pace=pc;else _pace=pc}
+  return pc&&g&&g.sf+g.sa>0?clamp(.6+.4*(g.sf+g.sa)/pc,.8,1.3):1}
 function touchF(r,g,role){const X=extraBench(role),pa=n(r.skpassattempts),po=n(r.skpossession);
   /* puck time is the real measure of how much he had it: giveaways scale with it (pass attempts are the fallback) */
   const pf=po>0&&X.pos>0?clamp(.08+.92*po/X.pos,.45,2.8):pa>0&&X.pag>0?clamp(.6+.4*pa/X.pag,.7,1.5):1;return pf*paceOf(g)}
@@ -3692,7 +3700,7 @@ const winOf=g=>g.res?(g.res.w?1:g.res.ot?0:-1):null;
    Those count as 0.75 of a goal in scoring; the league bar drops by the same share so an average night is still average. */
 const POSAB={center:'C',leftWing:'LW',rightWing:'RW',defenseMen:'D',goalie:'G'};
 const PS_VAL=.75,PS_SHARE=.11;
-function psRate(key){const p=P.find(x=>x.key===key),r=p&&p.raw;const a=n(r&&r.skpenaltyattempts),g=n(r&&r.skpenaltyshotgoals);return a>=10?g/a:.43}
+function psRate(key){const p=P.find(x=>x.key===key),r=p&&rawOf(p);const a=n(r&&r.skpenaltyattempts),g=n(r&&r.skpenaltyshotgoals);return a>=10?g/a:.43}
 const psEst=r=>Math.min(n(r.skgoals),n(r.skpenaltiesdrawn)*psRate(r.name));
 function skaterSignal(items,out){
   if(!items.length)return null;
@@ -3752,9 +3760,10 @@ function skaterSignal(items,out){
    shrunk toward a .704 prior that fades as shots pile up. Pokechecks/special saves/GA use our goalie's own history with a small prior. */
 let _gb=null;
 function goalieBench(){
-  if(_gb)return _gb;
+  const C=asofC();if(C){if(C._gb)return C._gb;if(!C._gbB){C._gbB=1;const t=_gb;_gb=null;try{C._gb=goalieBench()}finally{_gb=t;C._gbB=0}return C._gb}}/* grading: same formula, games up to that night (slot I) */
+  else if(_gb)return _gb;
   let oSh=0,oSv=0,gSh=0,gSv=0,gGa=0,gN=0,tg=0,tn=0,pk=0,sp=0;
-  SESS.forEach(s=>s.games.forEach(g=>{
+  gSESS().forEach(s=>s.games.forEach(g=>{
     /* human goalies only: EA's AI goalie stops about 10 points more than people do, so counting it made our goalies look worse than they are */
     const oc=g.m.oppContext;if(oc&&oc.goalie==='human'&&n(oc.goalieShots)>0){oSh+=n(oc.goalieShots);oSv+=n(oc.goalieSaves);tg+=n(oc.goalieShots)-n(oc.goalieSaves);tn++}
     g.rows.forEach(r=>{if(r.position==='goalie'&&n(r.glshots)>0){gSh+=n(r.glshots);gSv+=n(r.glsaves);gGa+=n(r.glga);gN++;tg+=n(r.glga);tn++;pk+=n(r.glpokechecks);sp+=n(r.glbrksaves)+n(r.glpensaves)+n(r.gldsaves)}})}));
@@ -3775,7 +3784,7 @@ function goalieBench(){
   /* shot difficulty. By game: breakaways and penalty shots each get their own bar (EA box score); every other shot gets the bar that keeps an average mix at sv.
      By career: loc[key] is how much easier (+) or harder (-) his shots are by location than the average shot. EA only keeps locations as career totals, so it counts in the Overall and never in a night grade */
   const cr=f=>P.reduce((t,p)=>t+n(p.raw&&p.raw[f]),0),brk=(cr('glbrksaves')+8)/(cr('glbrkshots')+20),pen=(cr('glpensaves')+11)/(cr('glpenshots')+20);
-  let dS=0,dB=0,dP=0;SESS.forEach(s=>s.games.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'&&n(r.glshots)>0&&r.glbrkshots!=null){dS+=n(r.glshots);dB+=n(r.glbrkshots);dP+=n(r.glpenshots)}})));
+  let dS=0,dB=0,dP=0;gSESS().forEach(s=>s.games.forEach(g=>g.rows.forEach(r=>{if(r.position==='goalie'&&n(r.glshots)>0&&r.glbrkshots!=null){dS+=n(r.glshots);dB+=n(r.glbrkshots);dP+=n(r.glpenshots)}})));
   const reg=dS?clamp((sv*dS-brk*dB-pen*dP)/Math.max(1,dS-dB-dP),sv,.9):sv,loc={};
   try{const Z=[...Array(16)].map((_,i)=>i+1),v=(p,f,k)=>n(p.raw&&p.raw[f+k]),sum=(f,k)=>P.reduce((t,p)=>t+v(p,f,k),0),A=Z.map(k=>sum('skShotsLocationOnIce',k)+sum('glShotsLocationOnIce',k)),R_=Z.map((k,i)=>A[i]>=15?(sum('skGoalsLocationOnIce',k)+sum('glGoalsLocationOnIce',k))/A[i]:null);
     const ex=w=>{let a=0,b=0;w.forEach((x,i)=>{if(R_[i]!=null){a+=x*R_[i];b+=x}});return b?1-a/b:null},all=ex(A);
@@ -3808,7 +3817,7 @@ function computeGrades(){
   const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{};
   const nights=[...SESS].filter(s=>/^\d{4}/.test(s.key)).sort((a,b)=>a.key<b.key?-1:1);
   const out=[];const hist={};P.forEach(p=>hist[p.key]=[]);
-  nights.forEach(s=>{
+  nights.forEach(s=>withAsOf(s.key,()=>{/* every average this night leans on is as of this night (slot I) */
     const res={night:s.key,rows:{}};
     const byP={};P.forEach(p=>byP[p.key]=[]);
     s.games.forEach(g=>{const cf=gameCtx(g).f*gameEnv(g);g.rows.forEach(r=>{if(byP[r.name]){byP[r.name].push(r);rowF.set(r,cf);rowG.set(r,g)}})});
@@ -3853,7 +3862,7 @@ function computeGrades(){
       if(alt&&dualRole(p))res.alt[p.key]=alt;
     });
     if(Object.keys(res.rows).length||Object.keys(res.alt).length){res.record=recText(tally(s.games));res.games=s.games.length;out.push(res)}
-  });
+  }));
   return out;
 }
 window.AST={computeGrades:()=>computeGrades(),ask:q=>coachAnswer(q),say:q=>coachSay(q),gb:()=>goalieBench()};
@@ -3943,10 +3952,11 @@ const CTX={perDivision:.065,cap:.40,anchor:5,aiPrior:150};/* re-checked Dec 17 o
 /* AI goalie effect is measured, not assumed: our shooting % vs AI goalies over our shooting % vs human goalies,
    pulled toward 1.0 until we have a lot of AI-goalie shots (aiPrior shots = half weight). Below 1 means AI goalies are harder. */
 let _aiF=null;
-function aiFactor(){if(_aiF!=null)return _aiF;const o={human:[0,0],ai:[0,0]};
-  (MS||[]).forEach(g=>{const k=g.m.oppContext&&g.m.oppContext.goalie;if(o[k]&&g.shOk!==false){o[k][0]+=g.us;o[k][1]+=g.sf}});
+function aiFactor(){const C=asofC();if(C){if(C._aiF==null)C._aiF=aiFactor0(gMS());return C._aiF}if(_aiF!=null)return _aiF;return _aiF=aiFactor0(MS)}
+function aiFactor0(ms){const o={human:[0,0],ai:[0,0]};
+  (ms||[]).forEach(g=>{const k=g.m.oppContext&&g.m.oppContext.goalie;if(o[k]&&g.shOk!==false){o[k][0]+=g.us;o[k][1]+=g.sf}});
   const h=o.human[1]?o.human[0]/o.human[1]:0,a=o.ai[1]?o.ai[0]/o.ai[1]:0;
-  if(!h||!o.ai[1]){_aiF=1;return 1}const w=o.ai[1]/(o.ai[1]+CTX.aiPrior);_aiF=clamp(1+(a/h-1)*w,.6,1.2);return _aiF}
+  if(!h||!o.ai[1])return 1;const w=o.ai[1]/(o.ai[1]+CTX.aiPrior);return clamp(1+(a/h-1)*w,.6,1.2)}
 function gameCtx(g){
   /* The ChelHead feed numbers divisions with 10 as the top division. The site shows Div 1 as the best,
      so feed values are flipped (11 - x). Stored us/opp.division on older games already use the site scale. */
@@ -5615,6 +5625,44 @@ window.addEventListener('hashchange',tmStop);
   try{const c=tmCard();h=h.replace(/<div class="ph">[\s\S]*?<\/div><div style="margin:0 0 14px">[\s\S]*?<\/div><\/div>/,m=>m+c)}catch(e){console.error(e)}return h}}
 /* (slot H ends) */
 /* ===== feature slot I: grades as of game night ===== */
+/* GRADE_METHOD: the grading criteria (weights, thresholds, formulas, and the league role benchmarks kept by hand in matches.json).
+   Night grades change ONLY when this criteria changes. New games never move a past night's grade: every average a night grade
+   leans on is taken from the games up to and including that night ("the averages when the games happened"):
+   goalie save % bar (goalieBench), AI-goalie factor (aiFactor), team goals a game (gameEnv), role averages for passing/shooting/
+   penalties/puck time/interceptions (extraBench), shot-quality bar (chanceBench), game pace (paceOf), hits a game (trkAvg),
+   crew giveaway pace (gvBase). EA's career-only numbers (shot locations for shot quality and slot weight, penalty-shot make rate)
+   come from the first career snapshot saved after that night (careerlog.json / shotcharts.json), so they are frozen too.
+   Everything outside grading (odds, sim, coach notes, tables, Overall) keeps using all games: the as-of window is only switched on
+   inside computeGrades() and the per-game stars (gameScores). Bump GRADE_METHOD when the criteria changes. */
+var GRADE_METHOD='v4';
+var GASOF=null,_GASOFC=null,_GASOFOFF=false,SCSNAP=null;
+function asofC(){return GASOF?GASOF.c:null}
+function gSESS(){return GASOF?GASOF.sess:SESS}
+function gMS(){return GASOF?GASOF.ms:MS}
+function gChrono(){return GASOF?GASOF.chrono:chronoGames()}
+/* first snapshot taken at or after the night's last game (null = none yet: use the live career numbers) */
+function snapAfter(snaps,t){if(!snaps||!snaps.length)return null;let best=null,bt=Infinity;snaps.forEach(x=>{const a=Date.parse(x.at)/1000;if(a>=t&&a<bt){bt=a;best=x}});return best}
+function asofCtx(night){
+  if(_GASOFOFF||!night||!/^\d{4}/.test(night))return null;
+  if(!_GASOFC||_GASOFC.ms!==MS||_GASOFC.method!==GRADE_METHOD)_GASOFC={ms:MS,method:GRADE_METHOD,by:{}};
+  const hit=_GASOFC.by[night];if(hit)return hit;
+  /* same night included; undated games ('unknown') count everywhere, as they always have */
+  const ok=k=>k==='unknown'||k<=night,own=MS.filter(g=>g.key===night);
+  const ts=own.map(g=>n(g.m.ts)).filter(x=>x>0),end=ts.length?Math.max(...ts):Date.parse(night+'T12:00:00Z')/1000+86400;
+  return _GASOFC.by[night]={night,c:{},raws:{},ms:MS.filter(g=>ok(g.key)),sess:SESS.filter(s=>ok(s.key)),chrono:chronoGames().filter(g=>g.key<=night),
+    sc:snapAfter(SCSNAP&&SCSNAP.snaps,end),cl:snapAfter(CLOG&&CLOG.snaps,end)}}
+function withAsOf(night,fn){const prev=GASOF;GASOF=asofCtx(night);try{return fn()}finally{GASOF=prev}}
+/* a player's EA career numbers as of the night being graded (only the fields grading reads from career totals) */
+function rawOf(p){const A=GASOF;if(!p||!p.raw||!A)return p&&p.raw;if(A.raws[p.key])return A.raws[p.key];
+  const nm=String(p.key).replace('astroneer_',''),o=Object.assign({},p.raw),sc=A.sc&&A.sc.m&&A.sc.m[nm],cl=A.cl&&A.cl.m&&A.cl.m[nm];
+  if(sc&&sc.sk&&sc.sg)for(let k=1;k<=16;k++){o['skShotsLocationOnIce'+k]=n(sc.sk[k-1]);o['skGoalsLocationOnIce'+k]=n(sc.sg[k-1])}
+  if(cl&&cl.skpenaltyattempts!=null){o.skpenaltyattempts=cl.skpenaltyattempts;o.skpenaltyshotgoals=cl.skpenaltyshotgoals}
+  return A.raws[p.key]=o}
+/* the old way (every average from all games), for comparisons only */
+function gradesAllGames(){const was=_GASOFOFF;_GASOFOFF=true;try{return computeGrades()}finally{_GASOFOFF=was}}
+window.AST=window.AST||{};Object.assign(window.AST,{gradeMethod:()=>GRADE_METHOD,gradesAllGames,
+  gameScoresAll:()=>{const o={};MS.forEach(g=>gameScores(g).forEach(s=>o[g.id+'|'+s.name]=s.score));return o},
+  nightMatchIds:k=>MS.filter(g=>g.key===k).map(g=>g.m.id)});
 /* (slot I ends) */
 /* site-wide: lists of facts ("a · b · c") and multi-sentence notes read as stacked lines, not one long run-on line.
    Labels stay on one line: pills, chips, buttons, headings, table cells, legends, quotes and the coach's report prose. */
