@@ -95,6 +95,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 .linkbtn{background:none;border:0;color:var(--goodText);font:inherit;font-size:13px;cursor:pointer;padding:0 4px;min-width:28px;min-height:24px}
 .hquote{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--cream);background:rgba(234,230,202,.07);border-radius:0 12px 12px 0;font-size:15px;line-height:1.45;font-style:italic}.hquote cite{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:4px}
 .hacts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.hacts .chip{min-height:40px;text-decoration:none}.hacts .sharebtn{margin:0}
+.zgrid{--gap:14px;--pad:18px}.zgrid .card>.h{margin-bottom:10px}.zgrid .wchg,.zgrid .hquote{margin-top:10px}.zgrid .wchg{padding:10px 12px}.zgrid .wchg ul{gap:6px;margin-top:6px}.zgrid .wchg li{line-height:1.3}.zgrid .hero-meta{line-height:1.6}
+#cMe.mecard{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 14px}#cMe.mecard>div:first-child{flex:0 0 auto}
+.hmore{margin-top:10px}.hmore>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--goodText);min-height:40px;display:flex;align-items:center;gap:8px}.hmore[open]>summary{margin-bottom:4px}
+.wkmore{margin-top:10px}
 .hgames{margin-top:10px}.hgames>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--goodText);min-height:40px;display:flex;align-items:center}
 .replink{display:inline-flex;margin:10px 0 4px;text-decoration:none;min-height:40px;align-items:center}
 .dnfl{color:var(--cream)}
@@ -4999,6 +5003,33 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wkshare],[
   return t.innerHTML}
  const _P=VIEWS.players;VIEWS.players=()=>{const h=_P();if(S.pmode!=='player'||!wrapFor(S.sel))return h;
   return h.replace(/(<section class="card panel pfaces">[\s\S]*?)(<\/section>)/,(m,a,b)=>a+`<button class="chip wrapbtn" data-wrap="${esc(S.sel)}">🎁 ${esc(first(S.sel))}’s Wrapped ${WRAP.y}</button>`+b)}}
+/* simpler Home: one copy of each stat, fewer sentences, the extras of last night folded away */
+{const _H=VIEWS.home;VIEWS.home=()=>{const h=_H(),t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.zgrid');if(!z)return h;
+  const $=s=>z.querySelector(s),rm=(...ss)=>ss.forEach(s=>z.querySelectorAll(s).forEach(e=>e.remove()));
+  /* phone picker: one line until someone picks (then it is the small "X's phone" bar) */
+  rm('#cMe .muted');
+  const res=$('#cRes');
+  if(res){
+    /* score line: games and goals, plus how well we played */
+    const hm=res.querySelector('.hero-meta');if(hm){const s=res.querySelector('.hero-meta .dtw');const seg=hm.innerHTML.split(/<br\s*\/?>/i).map(x=>x.replace(/<[^>]*>/g,'').trim());
+      if(seg.length>1&&/^Goals /.test(seg[1])){hm.innerHTML=`${esc(seg[0])} · ${esc(seg[1])}`;if(s){s.textContent=s.textContent.replace(/ ·.*$/,'');hm.appendChild(document.createElement('br'));hm.appendChild(s)}}}
+    rm('#cRes .hstars .eyebrow small');
+    /* the vote, the goal replay, the share buttons and the box score sit under one fold */
+    const parts=['#cBlame','.replay','.hacts','.hgames'].map(s=>res.querySelector(s)).filter(Boolean);
+    if(parts.length){const lab=((res.querySelector('.h .eyebrow')||{}).textContent||'last night').trim(),vb=res.querySelector('#cBlame');
+      const d=document.createElement('details');d.className='hmore';
+      d.innerHTML=`<summary>More from ${esc(lab)}${vb&&vb.classList.contains('todo')?' <span class="pill l">Vote</span>':''}</summary>`;
+      parts.forEach(p=>d.appendChild(p));res.appendChild(d)}}
+  /* weekly report: rating changes and new bests already show in last night's What changed */
+  const wk=$('#cWeek');
+  if(wk){wk.querySelectorAll('.wchg li').forEach(li=>{const l=(li.querySelector('small')||{}).textContent||'';if(/^(Overall|New personal bests)$/.test(l.trim()))li.remove()});
+    rm('#cWeek .wkg p');
+    const eb=[...wk.querySelectorAll(':scope > .eyebrow')].find(e=>/one thing each/i.test(e.textContent)),ul=wk.querySelector('.wkf');
+    if(eb&&ul){const d=document.createElement('details');d.className='fold wkmore';d.innerHTML='<summary><span>One thing each</span></summary>';eb.replaceWith(d);d.appendChild(ul)}}
+  /* drop the fine print */
+  rm('#cNext .nxlad p.small','#cRecipe > p.small','#cWrap > p.small','#cWeekly .bank small.muted','#cWeekly .crewl');
+  z.querySelectorAll('#cWeekly .accbox').forEach(e=>{if(/Make some picks/.test(e.textContent))e.remove()});
+  return t.innerHTML}}
 function curTab(){const h=(location.hash||'').slice(1);{const m=h.match(/^wrapped(?:-(\d{4}))?(?:-([a-z]+))?$/);if(m){const k=WK_ORDER.find(x=>first(x).toLowerCase()===m[2])||(m[2]==='quiz'?'quiz':'club');try{history.replaceState(null,'','#home')}catch(_){}setTimeout(()=>openWrap(k,m[1]&&wSaved(m[1])?m[1]:WRAP.y),60);return 'home'}}{const m=h.match(/^explore-(.+)$/);if(m){try{S.ex=JSON.parse(unb64u(m[1]))}catch(_){}S.gview='explore';try{history.replaceState(null,'','#games')}catch(_){}return 'games'}}{const m=h.match(/^report-(\d{4}-\d{2}-\d{2})$/);if(m){const i=withAutoReports().findIndex(r=>r.night===m[1]);if(i>=0)repSel=i;S.gview='report';try{history.replaceState(null,'','#games')}catch(_){}return 'games'}}if(ALIAS[h]){const A=ALIAS[h];for(let i=1;i<A.length;i+=2)S[A[i]]=A[i+1];try{history.replaceState(null,'','#'+ALIAS[h][0])}catch(_){}return ALIAS[h][0]}return VIEWS[h]?h:'home'}
 /* "1 games" -> "1 game" in generated text (skips decimals and "of 1 games") */
 const SING={games:'game',giveaways:'giveaway',takeaways:'takeaway',hits:'hit',shots:'shot',saves:'save',assists:'assist',goals:'goal',points:'point',wins:'win',losses:'loss',blocks:'block',nights:'night',levels:'level',penalties:'penalty',interceptions:'interception',dangles:'dangle',pokechecks:'pokecheck'};
