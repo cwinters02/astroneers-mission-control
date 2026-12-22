@@ -137,6 +137,7 @@ button.cald{cursor:pointer;color:#0e1424;font:800 11px/1 inherit}
 .callg{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:11px;color:var(--muted)}.callg .cald{width:14px;height:14px;border-radius:4px}
 /* css slot E ends */
 .nfold{border-top:1px solid var(--line)}.nfold:first-of-type{border-top:0}.nfold>summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;padding:6px 0}.nfold>summary::-webkit-details-marker{display:none}.nfold>summary::before{content:'▸';color:var(--muted);transition:transform .2s}.nfold[open]>summary::before{transform:rotate(90deg)}.nft{display:flex;flex-direction:column;min-width:0;flex:1}.nft small{font-size:12px}.nfold>summary .pill{margin-left:auto;text-align:center;line-height:1.25}.nfold>.games{padding:2px 0 12px}
+.rcseg{margin:0 0 12px}.rcnone{margin:10px 0 0}
 /* css slot F */
 .sfov{position:fixed;inset:0;z-index:200;background:rgba(3,8,18,.82);display:flex;justify-content:center;align-items:stretch}
 .sfov[hidden]{display:none}
@@ -4859,20 +4860,25 @@ const RECIPE_MORE=[
  {ic:'🎯',t:'Score on 30% of shots',f:g=>g.shOk===false||!g.sf?null:g.us/g.sf>=.3},
  {ic:'🔒',t:'Clean with the puck',d:'1 giveaway or less per minute with it',f:g=>{const s=recSk(g);if(!recHas(s,'skgiveaways','skpossession'))return null;const m=recSum(s,'skpossession')/60;return m?recSum(s,'skgiveaways')/m<=1:null}},
  {ic:'🔄',t:'Win 55% of draws',f:g=>{const s=recSk(g);if(!recHas(s,'skfow','skfol'))return null;const w=recSum(s,'skfow'),l=recSum(s,'skfol');return w+l?w/(w+l)>=.55:null}}];
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rcg]');if(!b)return;S.rcg=b.dataset.rcg;track('win recipe: '+(S.rcg||'all')+' goalies');render(true);const x=document.querySelector(`[data-rcg="${S.rcg}"]`);if(x)x.focus({preventScroll:true})});
 /* our three skaters, or null when a line is missing (then the check can't be made) */
 function recSk(g){const s=g.rows.filter(r=>r.position!=='goalie'&&r.skgoals!=null);return s.length===3?s:null}
 function recipeOf(g){if(g.res.dnf)return null;const v=RECIPE.map(x=>x.f(g));return {v,hit:v.filter(x=>x===true).length,ok:v.every(x=>x!=null)}}
 const recMark=v=>v==null?'<i class="rcx na" title="Not recorded">–</i>':v?'<i class="rcx y" title="Yes">✓</i>':'<i class="rcx no" title="No">✕</i>';
-function recipeCard(){const all=chronoGames().filter(g=>!g.res.dnf),s=nightsAsc().slice(-1)[0];if(!s||all.length<10)return '';
-  const gs=(inOrder(s)||[...s.games].reverse()),fin=gs.filter(g=>!g.res.dnf),quit=gs.length-fin.length;
+function recipeCard(){const every=chronoGames().filter(g=>!g.res.dnf),s=nightsAsc().slice(-1)[0];if(!s||every.length<10)return '';
+  /* the toggle: every number on the card, and that night's columns, for games against that kind of opposing goalie */
+  const gt=g=>gameCtx(g).goalie,of=k=>every.filter(g=>gt(g)===k),G=S.rcg==='human'||S.rcg==='ai'?S.rcg:'',all=G?of(G):every;
+  const seg=`<div class="chips rcseg" role="group" aria-label="Opposing goalie">${[['','All',every.length],['human','🧍 Human',of('human').length],['ai','🤖 AI',of('ai').length]].map(([k,l,c])=>`<button class="chip" data-rcg="${k}" aria-pressed="${G===k}">${l} (${c})</button>`).join('')}</div>`;
+  const gs=(inOrder(s)||[...s.games].reverse()),nfin=gs.filter(g=>!g.res.dnf),fin=G?nfin.filter(g=>gt(g)===G):nfin,quit=gs.length-nfin.length;
   const rec=(f,want)=>recText(tally(all.filter(g=>f(g)===want)));
   const rows=L=>L.map(x=>`<tr><th scope="row"><b>${x.ic} ${x.t}</b><small>${x.d&&RECIPE_MORE.includes(x)?x.d+'<br>':''}${rec(x.f,true)} with it · ${rec(x.f,false)} without</small></th>${fin.map(g=>`<td>${recMark(x.f(g))}</td>`).join('')}</tr>`).join('');
   const swing=x=>{const p=v=>{const t=tally(all.filter(g=>x.f(g)===v));return t.n?t.w/t.n:0};return p(true)-p(false)},more=[...RECIPE_MORE].sort((a,b)=>swing(b)-swing(a));
   const full=all.map(g=>({g,r:recipeOf(g)})).filter(x=>x.r.ok),by=k=>tally(full.filter(x=>k(x.r.hit)).map(x=>x.g));
   const two=by(h=>h>=2),low=by(h=>h<=1);
-  return `<section class="card s4" id="cRecipe"><div class="h"><h2>🧪 Win recipe</h2><span class="pill">${esc(shortDay(s.key))}</span></div>
+  return `<section class="card s4" id="cRecipe"><div class="h"><h2>🧪 Win recipe</h2><span class="pill">${esc(shortDay(s.key))}</span></div>${seg}
    <div class="rcsum"><div class="y"><b class="num">${recText(two)}</b><span>when we hit 2 or 3</span></div><div class="no"><b class="num">${recText(low)}</b><span>when we hit 0 or 1</span></div></div>
-   ${fin.length?`<div class="tscroll"><table class="rct" style="min-width:${150+fin.length*34}px"><thead><tr><th><span class="sr">Ingredient</span></th>${fin.map(g=>`<th title="${esc(g.opp)}"><span class="rp ${g.res.cls}">${g.res.w?'W':g.res.ot?'OT':'L'}</span><small class="num">${g.us}–${g.th}</small></th>`).join('')}</tr></thead><tbody>
+   ${G&&nfin.length&&!fin.length?`<div class="small muted rcnone">No finished games against ${G==='ai'?'an AI':'a human'} goalie that night.</div>`:''}
+   ${fin.length||G?`<div class="tscroll"><table class="rct" style="min-width:${150+fin.length*34}px"><thead><tr><th><span class="sr">Ingredient</span></th>${fin.map(g=>`<th title="${esc(g.opp)}"><span class="rp ${g.res.cls}">${g.res.w?'W':g.res.ot?'OT':'L'}</span><small class="num">${g.us}–${g.th}</small></th>`).join('')}</tr></thead><tbody>
     ${rows(RECIPE)}</tbody></table></div>
    <details class="fold rcmore"><summary><span>${more.length} more that go with winning</span></summary><div class="tscroll"><table class="rct" style="min-width:${150+fin.length*34}px"><tbody>${rows(more)}</tbody></table></div><p class="small muted" style="margin:8px 0 0">Biggest swing in our record first. These go with winning, but they don't prove why: we may just hit more when we're behind, for example.</p></details>`
     :`<p class="small muted">Every game that night ended with someone quitting, so there was nothing to check.</p>`}
