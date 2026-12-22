@@ -137,6 +137,27 @@ button.cald{cursor:pointer;color:#0e1424;font:800 11px/1 inherit}
 .callg{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:11px;color:var(--muted)}.callg .cald{width:14px;height:14px;border-radius:4px}
 /* css slot E ends */
 /* css slot F */
+.sfov{position:fixed;inset:0;z-index:200;background:rgba(3,8,18,.82);display:flex;justify-content:center;align-items:stretch}
+.sfov[hidden]{display:none}
+.sfbox{width:100%;display:flex;flex-direction:column;background:var(--bg,#0b1524);color:var(--ink,#eef3fa);min-height:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0}
+.sftop{display:flex;gap:8px;align-items:center}
+.sftop input{flex:1;min-width:0;font:inherit;font-size:17px;padding:12px 14px;border-radius:999px;border:1px solid rgba(160,180,210,.35);background:rgba(255,255,255,.07);color:inherit;outline:none}
+.sftop input:focus{border-color:#63a6dd}
+.sftop input::-webkit-search-cancel-button{display:none}
+.sfres{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 24px)}
+.sfgrp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:14px 4px 4px}
+.sfit{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;font:inherit;color:inherit;background:rgba(255,255,255,.05);border:1px solid transparent;border-radius:12px;padding:10px 12px;margin:0 0 6px;cursor:pointer;overflow-wrap:anywhere}
+.sfit span{display:block;line-height:1.3}
+.sft{font-size:13px;opacity:.8}
+.sfv{font-size:19px;font-weight:800}
+.sfs{font-size:13px;opacity:.65}
+.sfit.ans{border-color:rgba(99,166,221,.6);background:rgba(99,166,221,.14);padding:14px}
+.sfit.ans .sfv{font-size:28px}
+.sfit:hover,.sfit.on{border-color:#eae6ca}
+.sfchips{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:6px}
+.sfempty{opacity:.7;margin:12px 4px}
+.sfflash{outline:2px solid #eae6ca;outline-offset:3px;border-radius:10px}
+@media (min-width:700px){.sfov{align-items:flex-start;padding-top:8vh}.sfbox{width:600px;max-height:80vh;border-radius:18px;border:1px solid rgba(160,180,210,.25);padding:14px 16px 0;box-shadow:0 24px 70px rgba(0,0,0,.5)}.sfres{padding-bottom:14px}}
 /* css slot F ends */
 /* css slot G */
 /* css slot G ends */
@@ -932,6 +953,7 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
       <div class="hello"><h1>Astroneers Mission Control</h1><p id="sub">NHL 27 · EASHL 3v3 · Club 69789</p></div>
       <a class="round" href="https://chelhead.com/view-club/common-gen5/69789" target="_blank" rel="noopener" aria-label="Open the club on ChelHead" title="Open on ChelHead">🔗</a>
       <button class="round" id="fsBtn" type="button" aria-label="Full screen" title="Full screen"><span>⛶</span></button>
+      <button class="round" id="searchBtn" type="button" aria-label="Search" title="Search ( / )"><span>🔎</span></button>
       <button class="round" id="refreshBtn" type="button" aria-label="Check for new stats" title="Check for new stats"><span>↻</span></button>
     </div>
     <div class="stamp"><span class="dot off" id="dot"></span><span id="stamp">Loading stats…</span></div>
@@ -5225,6 +5247,195 @@ new MutationObserver(()=>{const c=document.querySelector('#cCal .calscroll:not([
 }
 /* (slot E ends) */
 /* ===== feature slot F: search ===== */
+/* everything is built in the browser from the data already loaded, the first time the sheet opens */
+let SF=null,SF_HITS=[],SF_ON=0;
+const SF_STOP=new Set('who whos has have the what whats is are was of in our we show me for s how many much does do did his he a an to on and'.split(' '));
+const SF_SYN={sv:'save',pts:'points',pt:'points',g:'goals',gaa:'goals against avg',ppg:'points per game',gpg:'goals per game',apg:'assists per game',fo:'faceoff',faceoffs:'faceoff',ga:'goals against',sh:'shooting',pim:'penalty minutes',tk:'takeaways',gv:'giveaways',sog:'shots on goal',ovr:'overall',versus:'vs',gwg:'game winning goals',blk:'blocked',wl:'record',percentage:'pct',percent:'pct',average:'avg',december:'dec',january:'jan',february:'feb',march:'mar',april:'apr',october:'oct',november:'nov',september:'sep'};
+function sfToks(str){const s=String(str==null?'':str).toLowerCase().replace(/[’']/g,'').replace(/–/g,'-').replace(/\bw\s*\/\s*l\b/g,' record ').replace(/\bsv\s*%/g,' save pct ').replace(/\b(sh|shot|shooting)\s*%/g,' shooting pct ').replace(/\bs%/g,' save pct ').replace(/%/g,' pct ');
+  return (s.match(/\d+-\d+|[a-z0-9]+/g)||[]).flatMap(t=>(SF_SYN[t]||t).split(' '))}
+function sfQuery(str){const t=sfToks(str.replace(/\s+a\s*$/i,' assists'));return t.filter(x=>!SF_STOP.has(x))}
+function sfNear(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;
+  if(a.length===b.length)return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+  const [s,l]=a.length<b.length?[a,b]:[b,a];return s.slice(i)===l.slice(i+1)}
+/* 3 exact, 2 prefix (as you type), 1 one typo */
+function sfTok(q,w){if(q===w)return 3;if(/^\d/.test(q))return 0;if(w.startsWith(q))return 2;return q.length>=4&&w.length>=3&&!sfKnown(q)&&sfNear(q,w)?1:0}
+/* typo forgiveness only for words that don't exist on the site as typed, so "moose" never finds Loose and "slot" never finds shot */
+function sfKnown(q){if(!SF||!SF.vocab)return false;let k=SF.seen.get(q);if(k===undefined){k=SF.vocab.some(w=>w.startsWith(q));SF.seen.set(q,k)}return k}
+const sfBest=(q,words)=>words.reduce((m,w)=>Math.max(m,sfTok(q,w)),0);
+
+function sfViews(key){const b=P.find(x=>x.key===key),a=PALT[key];return a?[b,a]:[b]}
+function sfAsCareer(f){const o=S.scope;S.scope='career';try{return f()}finally{S.scope=o}}
+const sfScope=()=>SCOPE_LBL[S.scope]||'Career';
+function sfStats(){const out=[];SKG.forEach(([,ms])=>ms.forEach(m=>out.push({m,g:false})));GLG.forEach(([,ms])=>ms.forEach(m=>out.push({m,g:true})));
+  out.forEach(x=>x.w=sfToks(x.m.label).filter(t=>!SF_STOP.has(t)));return out}
+const SF_ALIAS={shots:'Shots on goal',faceoff:'Faceoff %','faceoff pct':'Faceoff %',penalties:'Penalty minutes',wins:'Wins',blocks:'Blocked shots','plus minus':null};
+/* the one stat a phrase means */
+function sfStat(toks){if(!toks.length)return null;const al=SF_ALIAS[toks.join(' ')];let best=null,bs=0;
+  SF.stats.forEach(x=>{if(al){if(x.m.label===al&&!bs){best=x;bs=99}return}
+    let sc=0;for(const t of toks){const v=sfBest(t,x.w);if(!v)return;sc+=v*10}
+    sc-=Math.max(0,x.w.length-toks.length)*3;if(x.w.join(' ')===toks.join(' '))sc+=20;
+    if(sc>bs){bs=sc;best=x}});
+  return best}
+/* pull player names out of a query */
+function sfPlayers(toks){const found=[],rest=[];toks.forEach(t=>{let top=0,key=null;P.forEach(p=>{const v=sfBest(t,SF.names[p.key]);if(v>top){top=v;key=p.key}});
+  if(key&&(top===3||(t.length>=3&&!SF.statWords.has(t)))){if(!found.includes(key))found.push(key)}else rest.push(t)});return {found,rest}}
+function sfVal(key,st,career){const vs=sfViews(key),v=vs.find(x=>x.isG===st.g)||vs[0];const get=()=>st.m.get(v);return {v,val:career?sfAsCareer(get):get()}}
+
+/* ---- where a result goes ---- */
+function sfNav(route,state,after){Object.assign(S,state||{});
+  if(location.hash==='#'+route)render(false);else location.hash='#'+route;
+  if(after)setTimeout(after,220)}
+function sfFlash(el){if(!el)return;let d=el.closest('details:not([open])');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details:not([open])')}
+  el.scrollIntoView({behavior:FX.rm?'auto':'smooth',block:'center'});el.classList.add('sfflash');setTimeout(()=>el.classList.remove('sfflash'),2600);
+  /* cards above can still be growing; look again and correct once or twice */
+  [800,1500].forEach(ms=>setTimeout(()=>{const r=el.getBoundingClientRect();if(el.isConnected&&(r.top<60||r.bottom>innerHeight-90))el.scrollIntoView({block:'center'})},ms))}
+const sfFind=(sel,txt)=>[...document.querySelectorAll(sel)].find(e=>e.textContent.trim()===txt);
+function sfRole(v){S.role=S.role||{};if(PALT[v.key])S.role[v.key]=v.isG?'G':'S'}
+function sfGoPlayer(v,label){sfRole(v);if(S.pos)S.pos[v.key]=null;
+  sfNav('players',{sel:v.key,pmode:'player'},()=>{if(!label){window.scrollTo(0,0);return}
+    const k=sfFind('#view .stat .k',label);sfFlash(k&&k.closest('.stat'))})}
+function sfGoGame(g){sfNav('games',{gview:'list',gfilter:'all',gq:g.opp},()=>{const m=[...document.querySelectorAll('#view .gmore[data-gid]')].find(x=>x.dataset.gid===String(g.id));
+  if(!m)return;const b=m.previousElementSibling;m.hidden=false;if(b)b.setAttribute('aria-expanded','true');sfFlash(m.parentElement)})}
+function sfGoOpp(name){sfNav('games',{gview:'list',gfilter:'all',gq:name},()=>{const x=document.getElementById('cGameList');if(x)x.scrollIntoView({block:'start'})})}
+function sfGoNight(k){const s=SESS.find(x=>x.key===k);if(SF.reports.has(k))location.hash='#report-'+k;else if(s)sfGoGame(s.games[s.games.length-1])}
+function sfGoCompare(a,b){S.cmp=[a,b];goTo('compare')}
+
+/* ---- the index ---- */
+const sfRec=t=>recText(t);
+function sfGameItem(g){const d=gdate(g);return {type:'Games',title:'vs '+g.opp,value:`${g.res.code} ${g.us}–${g.th}`,sub:d,words:sfToks(`${g.opp} ${d} ${g.us}-${g.th} game ${g.res.w?'win':'loss'}`),go:()=>sfGoGame(g),base:10+g.idx*-.01}}
+function sfOppItem(o){return {type:'Opponents',title:o.name,value:sfRec(o.t),sub:o.last?'Last '+o.last:'',words:sfToks(o.name+' record vs').concat(sfToks(o.name).join('')),name:sfToks(o.name),go:()=>sfGoOpp(o.name),base:30}}
+function sfNightItem(s){const t=tally(s.games),d=shortDay(s.key);return {type:'Nights',title:fmtDay(s.key,true),value:sfRec(t),sub:`Goals ${t.gf}–${t.ga}`,words:sfToks(`${fmtDay(s.key,true)} ${d} ${s.key} night session`),go:()=>sfGoNight(s.key),base:9}}
+function sfBuild(){
+  const key=[S.scope,JSON.stringify(S.role||{}),MS.length,(MS[0]||{}).id].join('|');if(SF&&SF.key===key&&SF.ms===MS)return;
+  SF={key,ms:MS,items:[],names:{},stats:sfStats(),reports:new Set(),statWords:new Set()};SF.stats.forEach(x=>x.w.forEach(w=>SF.statWords.add(w)));
+  const titles=new Set(),add=x=>{if(x.type==='Records'){const k=x.title.replace(/^(Team|All-time) · /,'')+'|'+x.value;if(titles.has(k))return;titles.add(k)}SF.items.push(x)},safe=f=>{try{f()}catch(e){console.error(e)}};
+  P.forEach(p=>{SF.names[p.key]=[...new Set(sfToks(`${first(p.key)} ${NICK[p.key]||''} ${p.short}`))].filter(t=>t.length>2&&t!=='astroneer')});
+  P.forEach(p=>safe(()=>{const o=ovrNow(p.key);
+    add({type:'Players',title:NICK[p.key]||p.short,value:o!=null?o+' Overall':first(p.key),sub:p.role,words:SF.names[p.key].concat('player'),player:p.key,go:()=>sfGoPlayer(viewP(p.key)),base:40});
+    if(o!=null)add({type:'Player stats',title:first(p.key)+' · Overall',value:String(o),sub:'Current rating',words:SF.names[p.key].concat('overall','rating'),stat:['overall','rating'],player:p.key,go:()=>sfGoPlayer(viewP(p.key)),base:21});
+    sfViews(p.key).forEach(v=>SF.stats.forEach((st,i)=>{if(st.g!==v.isG)return;const val=st.m.get(v);if(!Number.isFinite(val))return;const car=S.scope==='career'?null:sfAsCareer(()=>st.m.get(v));
+      add({type:'Player stats',title:`${first(p.key)} · ${st.m.label}`,value:fmtV(st.m.type,val),sub:sfScope()+(Number.isFinite(car)?'\nEA career '+fmtV(st.m.type,car):''),words:SF.names[p.key].concat(st.w),stat:st.w,player:p.key,go:()=>sfGoPlayer(v,st.m.label),base:20-i*.01-st.w.length*.1})}))}));
+  safe(()=>{const by={};chronoGames().forEach(g=>{(by[g.opp]=by[g.opp]||[]).push(g)});Object.entries(by).forEach(([name,gs])=>add(sfOppItem({name,t:tally(gs),last:gdate(gs[gs.length-1])})))});
+  safe(()=>chronoGames().slice().reverse().forEach(g=>add(sfGameItem(g))));
+  safe(()=>SESS.filter(s=>/^\d{4}/.test(s.key)).forEach(s=>add(sfNightItem(s))));
+  safe(()=>withAutoReports().forEach(r=>{SF.reports.add(r.night);const strs=[];const walk=v=>{if(typeof v==='string'){if(v.length>14)strs.push(v)}else if(v&&typeof v==='object')Object.values(v).forEach(walk)};walk(r);
+    const text=nickText(strs.join('\n')),head=nickText(r.title||r.headline||(r.summary||'').split('\n')[0]||'Coach report').replace(/^[^\w]+/,'');
+    add({type:'Coach reports',title:'Coach report · '+shortDay(r.night),value:head,sub:'',text,words:sfToks(`coach report finklestein ${shortDay(r.night)} ${text}`),long:true,go:()=>{location.hash='#report-'+r.night},base:2})}));
+  /* records, Hall of Fame and Hall of Shame, read from the same cards those pages draw */
+  const rec=(group,title,value,sub,go,extra)=>add({type:'Records',title,value,sub,words:sfToks(`${title} ${sub} ${group} ${extra||''}`),name:sfToks(title),go,base:19});
+  const toCard=(route,head,sel,label)=>()=>{goTo(route,head);setTimeout(()=>{const e=sfFind(sel,label);sfFlash(e&&e.parentElement)},1100)};
+  safe(()=>gameRecords().forEach(r=>rec('record',r.label,r.txt,`${r.who} vs ${r.vs}${r.day?' · '+r.day:''}`,toCard('trophies','Single-game records','#view .rec .eyebrow',r.label),'record')));
+  safe(()=>teamRecords().forEach(r=>rec('team record','Team · '+r.label,r.txt,r.sub,toCard('trophies','Team records','#view .rec .eyebrow',r.label),'record')));
+  safe(()=>{const t=document.createElement('template');t.innerHTML=hofView();t.content.querySelectorAll('.rbk').forEach(e=>{const l=(e.querySelector('.eyebrow')||{}).textContent,li=e.querySelector('li'),
+      v=li?(li.querySelector('b')||{}).textContent:(e.querySelector('b.num')||{}).textContent;if(!l||!v)return;
+    let who='';if(li){const sp=li.querySelector('span').cloneNode(true);sp.querySelectorAll('.rkn,.etag').forEach(x=>x.remove());who=sp.textContent.trim()}else{const sm=e.querySelector('small');if(sm){const c=sm.cloneNode(true);c.querySelectorAll('.etag').forEach(x=>x.remove());who=c.textContent.trim()}}
+    rec('record book hall of fame',li?'Career '+l:/ in a game$/.test(l)?'All-time · '+l:l,v,who.replace(/\s+,/g,','),toCard('hof','📖 Record book','#view .rbk .eyebrow',l))})});
+  safe(()=>{const t=document.createElement('template');t.innerHTML=shameView();t.content.querySelectorAll('.shame').forEach(e=>{const b=e.querySelector('b'),v=e.querySelector('.sh-v');if(!b||!v)return;const l=b.textContent.trim(),parts=v.textContent.split(' · ');
+    rec('hall of shame',l,parts[0].trim(),parts.slice(1).join('\n'),()=>{goTo('shame','🤡 Hall of Shame');setTimeout(()=>{const x=sfFind('#view .shame b',l);sfFlash(x&&x.closest('.shame'))},1100)},'shame worst')})});
+  const pg=(ic,name,desc,route,words,to)=>add({type:'Pages',title:ic+' '+name,value:'',sub:desc,words:sfToks(`${name} ${words||''} page`),name:sfToks(name),go:()=>goTo(route,to||''),base:15});
+  pg('🏠','Home','Next game and last night','home','dashboard');
+  pg('🏒','Games','Every tracked game','games','schedule results scores');
+  pg('🎙️','Coach report','Coach Finklestein','coach','finklestein grades');
+  pg('🧑‍🏫','Staff room','Assistant coaches','staff','analysts');
+  pg('🧑‍🚀','Players','Every stat for every player','players','roster stats');
+  pg('⚖️','Compare','Players side by side','compare','head to head vs');
+  pg('🔗','Lineups','Line chemistry','lineups','lines pairs chemistry');
+  pg('🏆','Club','Trophies and club pages','club','team');
+  pg('🏅','Trophy case','Awards and records','trophies','awards medals records');
+  pg('🎁','Wrapped','Season wraps','wraps','recap');
+  pg('📊','Club stats','Every club stat','stats','team stats profile');
+  JUMPS.forEach(([ic,name,route,to])=>pg(ic,name,'',route,({shame:'worst',hof:'records',sim:'simulator odds',rivals:'rematch villain'})[route],to));
+  SF.vocab=[...new Set(SF.items.flatMap(x=>x.words))];SF.seen=new Map();
+}
+
+/* ---- ranking ---- */
+function sfSearch(q){const toks=sfQuery(q);if(!toks.length)return [];
+  const {found,rest}=sfPlayers(toks),want=sfStat(rest);
+  const out=[],dated=toks.some(t=>/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)$/.test(t))&&toks.some(t=>/^\d+$/.test(t));
+  SF.items.forEach(it=>{let sc=0,inStat=0,inName=0;
+    for(const t of toks){const v=sfBest(t,it.words);if(!v||(it.long&&v===1))return;sc+=v;if(it.stat&&sfBest(t,it.stat))inStat++;if(it.name&&sfBest(t,it.name))inName++}
+    let rank=it.base+sc/toks.length*4;
+    if(dated)rank+=({Nights:40,Games:30,'Coach reports':20})[it.type]||0;
+    if(it.type==='Player stats'){if(!inStat)return;if(found.includes(it.player)){rank+=60;if(want&&it.title.endsWith('· '+want.m.label))rank+=20}else if(found.length)return}
+    else if(it.type==='Players'){if(found.includes(it.player))rank+=30}
+    else if(it.name){if(inName===toks.length)rank+=it.type==='Pages'&&it.name.length<=toks.length+1?22:12;else if(!inName&&it.type!=='Records')rank-=8}
+    out.push({it,rank})});
+  out.sort((a,b)=>b.rank-a.rank);
+  /* don't let one kind crowd out the rest */
+  const cap={'Player stats':found.length?5:4,Games:4,'Coach reports':3,Records:4,Nights:3},used={};
+  return out.filter(x=>(used[x.it.type]=(used[x.it.type]||0)+1)<=(cap[x.it.type]||8)).slice(0,8).map(x=>x.it)}
+
+/* ---- direct answers to question shapes ---- */
+function sfAnswer(q){
+  const raw=sfToks(q.replace(/\s+a\s*$/i,' assists'));if(!raw.length)return null;const s=raw.join(' '),toks=raw.filter(x=>!SF_STOP.has(x));
+  const A=(title,value,sub,go)=>({type:'Answer',ans:true,title,value,sub,go});
+  const cg=chronoGames();if(!cg.length)return null;
+  if(/^(whats? )?(the |our )?(biggest|best|largest) (win|victory|blowout)/.test(s)){const g=cg.filter(x=>x.res.w).sort((a,b)=>(b.us-b.th)-(a.us-a.th)||(b.us-a.us))[0];return g&&A('Biggest win',`${g.us}–${g.th}`,`vs ${g.opp}\n${gdate(g)}`,()=>sfGoGame(g))}
+  if(/^(whats? )?(the |our )?(worst|biggest|ugliest) (loss|defeat)/.test(s)){const g=cg.filter(x=>!x.res.w).sort((a,b)=>(b.th-b.us)-(a.th-a.us))[0];return g&&A('Worst loss',`${g.us}–${g.th}`,`vs ${g.opp}\n${gdate(g)}`,()=>sfGoGame(g))}
+  if(/^((what|how) (was |did )?)?(the |our |we )?(last|latest) game/.test(s)){const g=cg[cg.length-1];return A('Last game',`${g.res.code} ${g.us}–${g.th}`,`vs ${g.opp}\n${gdate(g)}`,()=>sfGoGame(g))}
+  if(/(last|latest) (night|session)|^tonight$/.test(s)){const n_=latestNight();if(n_){const t=tally(n_.games);return A(slabel(n_).title,sfRec(t),`${fmtDay(n_.key,true)}\nGoals ${t.gf}–${t.ga}\n${t.n} games`,()=>sfGoNight(n_.key))}}
+  const {found,rest}=sfPlayers(toks);
+  if(rest.some(t=>t==='streak'||t==='streaks')){const si=streakInfo();
+    if(found.length){const x=si.pl.find(y=>y.p.key===found[0]);if(x)return A(first(x.p.key)+' · Streaks',x.pts?`${x.pts}-game point streak`:x.dry?`${x.dry} games without a goal`:'No streak',`Goal streak: ${x.gl}\nBest point streak: ${x.best}`,()=>sfGoPlayer(viewP(x.p.key)))}
+    else if(si.team)return A('Team streak',`${si.team.k} ${si.team.w?'win':'loss'}${si.team.k===1?'':si.team.w?'s':'es'} in a row`,`Longest win streak: ${si.team.best}`,()=>goTo('games','cTrends'))}
+  if(found.length>=2&&rest.every(t=>t==='vs'||t==='compare')){const [a,b]=found,line=k=>{const st=SF.stats.find(x=>x.m.label==='Points'),ov=ovrNow(k),p=sfVal(k,st).val;return `${first(k)}: ${ov!=null?ov+' OVR':''}${Number.isFinite(p)?', '+f0(p)+' pts':''}`};
+    return A('Head to head',`${first(a)} vs ${first(b)}`,`${line(a)}\n${line(b)}\nOpen Compare`,()=>sfGoCompare(a,b))}
+  /* record vs <opp> */
+  const vs=s.match(/\b(?:record|w l)? ?(?:vs|against) (.+)$/);
+  if(vs&&!/goals against/.test(s)){const want=sfToks(vs[1]).filter(t=>!SF_STOP.has(t));
+    let best=null,bs=0;SF.items.forEach(it=>{if(it.type!=='Opponents'||!want.length)return;let sc=0;for(const t of want){const v=sfBest(t,it.words);if(!v)return;sc+=v}sc-=it.name.length*.1;if(sc>bs){bs=sc;best=it}});
+    if(best)return A('Record vs '+best.title,best.value,best.sub,best.go)}
+  if(s==='record'||s==='our record'){const t=tally(cg);return A('Tracked 3v3 record',sfRec(t),`${t.n} games\nGoals ${t.gf}–${t.ga}`,()=>goTo('games'))}
+  /* most / best / worst <stat> */
+  const h=rest.find(t=>['most','best','worst','least','fewest','top','highest','lowest','leader','leads'].includes(t));
+  if(h&&!/ in (a )?(game|night|season)/.test(s)){const words=rest.filter(t=>t!==h&&t!=='player'&&t!=='team');if(!words.length)return null;
+    if(words.join(' ')==='overall'){const L=P.map(p=>({k:p.key,v:ovrNow(p.key)})).filter(x=>x.v!=null).sort((a,b)=>/worst|least|lowest|fewest/.test(h)?a.v-b.v:b.v-a.v);return L[0]&&A(cap(h)+' overall',`${first(L[0].k)} · ${L[0].v}`,L.slice(1).map(x=>`${first(x.k)} · ${x.v}`).join('\n'),()=>sfGoPlayer(viewP(L[0].k)))}
+    const st=sfStat(words);if(!st)return null;
+    const low=/least|fewest|lowest/.test(h)?true:h==='worst'?!st.m.lower:h==='best'?!!st.m.lower:false;
+    const rank=career=>{const L=P.filter(p=>sfViews(p.key).some(v=>v.isG===st.g)).map(p=>({k:p.key,...sfVal(p.key,st,career)})).filter(x=>Number.isFinite(x.val)).sort((a,b)=>low?a.val-b.val:b.val-a.val);return L};
+    const L=rank(false);if(!L.length)return null;const top=L.filter(x=>x.val===L[0].val),C=S.scope==='career'?null:rank(true);
+    return A(`${cap(h)} · ${st.m.label}`,`${top.map(x=>first(x.k)).join(' & ')} · ${fmtV(st.m.type,L[0].val)}`,[sfScope(),...L.slice(top.length,top.length+2).map(x=>`Next: ${first(x.k)} ${fmtV(st.m.type,x.val)}`),C&&C.length?`EA career: ${first(C[0].k)} ${fmtV(st.m.type,C[0].val)}`:''].filter(Boolean).join('\n'),()=>sfGoPlayer(L[0].v,st.m.label))}
+  /* <player> <stat> */
+  if(found.length===1&&rest.length){const k=found[0];
+    if(rest.join(' ')==='overall'){const o=ovrNow(k);return o==null?null:A(first(k)+' · Overall',String(o),'Current rating',()=>sfGoPlayer(viewP(k)))}
+    const st=sfStat(rest);if(!st||!sfViews(k).some(v=>v.isG===st.g))return null;const x=sfVal(k,st);if(!Number.isFinite(x.val))return null;
+    const car=S.scope==='career'?null:sfVal(k,st,true).val;
+    return A(`${first(k)} · ${st.m.label}`,fmtV(st.m.type,x.val),sfScope()+(Number.isFinite(car)?'\nEA career '+fmtV(st.m.type,car):''),()=>sfGoPlayer(x.v,st.m.label))}
+  return null}
+
+/* ---- the sheet ---- */
+const SF_IDEAS=['most goals','biggest win','last night','Hall of Shame','streak'];
+const sfLines=t=>String(t||'').split(/\n| · /).filter(Boolean).map(x=>`<span class="sfs">${esc(x)}</span>`).join('');
+function sfSnip(it,toks){if(!it.text)return it.sub;const low=it.text.toLowerCase();let i=-1;for(const t of toks){i=low.indexOf(t);if(i>=0)break}if(i<0)return '';
+  const a=Math.max(0,low.lastIndexOf(' ',Math.max(0,i-30)));return '…'+it.text.slice(a,i+60).replace(/\s+/g,' ').trim()+'…'}
+function sfDraw(){const ov=document.getElementById('sfov'),q=ov.querySelector('input').value,box=ov.querySelector('.sfres');SF_HITS=[];SF_ON=0;
+  if(!q.trim()){box.innerHTML=`<div class="sfgrp">Try</div><div class="sfchips">${SF_IDEAS.map(x=>`<button type="button" class="chip" data-sfq="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;return}
+  let ans=null,res=[];try{ans=sfAnswer(q);res=sfSearch(q)}catch(e){console.error(e)}
+  if(ans)res=res.filter(x=>x.title.replace(/^\S+ /,'')!==ans.title&&x.title!==ans.title&&!(ans.title.startsWith('Record vs ')&&x.title===ans.title.slice(10))).slice(0,7);
+  const groups=[];res.forEach(it=>{let g=groups.find(x=>x[0]===it.type);if(!g)groups.push(g=[it.type,[]]);g[1].push(it)});
+  const toks=sfQuery(q),row=it=>{const i=SF_HITS.push(it)-1;return `<button type="button" role="option" class="sfit${it.ans?' ans':''}" data-sfi="${i}"><span class="sft">${esc(it.title)}</span>${it.value?`<span class="sfv">${esc(it.value)}</span>`:''}${sfLines(it.long?sfSnip(it,toks):it.sub)}</button>`};
+  box.innerHTML=(ans?`<div class="sfgrp">Answer</div>${row(ans)}`:'')+groups.map(([g,l])=>`<div class="sfgrp">${g}</div>${l.map(row).join('')}`).join('')||'<p class="sfempty">Nothing found.<br>Try a player, a stat or a team.</p>';
+  box.scrollTop=0;sfMark(false)}
+function sfMark(scroll){document.querySelectorAll('#sfov .sfit').forEach((e,i)=>{e.classList.toggle('on',i===SF_ON);e.setAttribute('aria-selected',String(i===SF_ON));if(scroll&&i===SF_ON)e.scrollIntoView({block:'nearest'})})}
+function sfPick(i){const it=SF_HITS[i];if(!it)return;sfClose();track('search: picked '+it.type);try{it.go()}catch(e){console.error(e)}}
+function sfClose(){const ov=document.getElementById('sfov');if(!ov||ov.hidden)return;ov.hidden=true;if(ov.contains(document.activeElement))document.activeElement.blur();document.documentElement.style.overflow=''}
+function sfOpen(){if(!D||!M)return;let ov=document.getElementById('sfov');
+  if(!ov){ov=document.createElement('div');ov.id='sfov';ov.className='sfov';ov.hidden=true;
+    ov.innerHTML='<div class="sfbox" role="dialog" aria-modal="true" aria-label="Search"><div class="sftop"><input type="search" placeholder="Search players, teams, stats" aria-label="Search the site" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="round" data-sfx="1" aria-label="Close search">✕</button></div><div class="sfres" role="listbox" aria-label="Results"></div></div>';
+    document.body.appendChild(ov);const inp=ov.querySelector('input');
+    inp.addEventListener('input',sfDraw);
+    inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(SF_HITS.length){SF_ON=(SF_ON+(e.key==='ArrowDown'?1:-1)+SF_HITS.length)%SF_HITS.length;sfMark(true)}}
+      else if(e.key==='Enter'){e.preventDefault();sfPick(SF_ON)}});
+    ov.addEventListener('click',e=>{e.stopPropagation();if(e.target===ov||e.target.closest('[data-sfx]')){sfClose();return}
+      const c=e.target.closest('[data-sfq]');if(c){inp.value=c.dataset.sfq;sfDraw();return}
+      const r=e.target.closest('[data-sfi]');if(r)sfPick(+r.dataset.sfi)})}
+  sfBuild();ov.hidden=false;document.documentElement.style.overflow='hidden';
+  const inp=ov.querySelector('input');inp.value='';sfDraw();inp.focus();track('search: opened')}
+document.getElementById('searchBtn').addEventListener('click',sfOpen);
+document.addEventListener('keydown',e=>{const ov=document.getElementById('sfov'),open=ov&&!ov.hidden;
+  if(e.key==='Escape'&&open){e.preventDefault();sfClose();return}
+  if(e.key==='/'&&!open&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||'')&&!(e.target&&e.target.isContentEditable)&&!document.getElementById('wrapOv')){e.preventDefault();sfOpen()}});
+window.addEventListener('hashchange',sfClose);
 /* (slot F ends) */
 /* ===== feature slot G: pins ===== */
 /* (slot G ends) */
