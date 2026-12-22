@@ -5,7 +5,11 @@
   Copy the Web app URL (ends in /exec) and send it to Claude.
 
   Tab 1 (the first tab) is a readable log of every pick and bet.
-  The "State" tab is created automatically and holds each player's full picks and bets for the site.
+  The "State" tab is created automatically and holds each player's full picks, bets and pinned stats for the site.
+
+  Pins (Dec 2026): rows now also hold pins, and a post that leaves out picks, bets or pins keeps what is already saved.
+  To update the live script: paste this file over the old one, Save,
+  then Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy, so the URL stays the same.
 */
 const SHEET_ID = '1As-lxx79RBbIphYsh7zkcjubIyvxXOUqzIULp7iWNmU';
 const PLAYERS = ['astroneer_moose', 'astroneer_flappy', 'astroneer_gordy', 'astroneer_gumbo'];
@@ -25,10 +29,10 @@ function doGet() {
     if (PLAYERS.indexOf(r[0]) < 0) return;
     try {
       const d = JSON.parse(r.slice(2).join(''));
-      players[r[0]] = { t: r[1] instanceof Date ? r[1].getTime() : Number(r[1]) || 0, picks: d.picks || {}, bets: d.bets || {} };
+      players[r[0]] = { t: r[1] instanceof Date ? r[1].getTime() : Number(r[1]) || 0, picks: d.picks || {}, bets: d.bets || {}, pins: d.pins || [], pinsT: d.pinsT || 0 };
     } catch (e) {}
   });
-  return json_({ ok: true, players: players });
+  return json_({ ok: true, v: 2, players: players }); // v: 2 tells the site this script keeps pins
 }
 
 function doPost(e) {
@@ -36,13 +40,19 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (PLAYERS.indexOf(d.m) < 0) return json_({ ok: false, error: 'unknown player' });
-    const s = JSON.stringify({ picks: d.picks || {}, bets: d.bets || {} }), parts = [];
-    for (let i = 0; i < s.length; i += CHUNK) parts.push(s.slice(i, i + CHUNK));
     const sh = stateSheet_(), v = sh.getDataRange().getValues();
     let row = -1; for (let i = 1; i < v.length; i++) if (v[i][0] === d.m) row = i + 1;
+    // anything the post leaves out is kept from the saved row. If the saved row can't be read, this throws and nothing is written
+    const partial = d.picks === undefined || d.bets === undefined || d.pins === undefined;
+    const old = row > 0 && partial ? JSON.parse(v[row - 1].slice(2).join('')) : {};
+    const keep = k => d[k] !== undefined ? d[k] : old[k];
+    const s = JSON.stringify({ picks: keep('picks') || {}, bets: keep('bets') || {}, pins: keep('pins') || [], pinsT: keep('pinsT') || 0 }), parts = [];
+    for (let i = 0; i < s.length; i += CHUNK) parts.push(s.slice(i, i + CHUNK));
+    // "Updated" means picks and bets, so a pins-only post leaves it alone
+    const when = d.picks === undefined && d.bets === undefined ? (row > 0 ? v[row - 1][1] : '') : new Date();
     if (row < 0) row = sh.getLastRow() + 1;
     sh.getRange(row, 1, 1, Math.max(sh.getLastColumn(), 2 + parts.length)).clearContent();
-    sh.getRange(row, 1, 1, 2 + parts.length).setValues([[d.m, new Date()].concat(parts)]);
+    sh.getRange(row, 1, 1, 2 + parts.length).setValues([[d.m, when].concat(parts)]);
     const log = SpreadsheetApp.openById(SHEET_ID).getSheets()[0];
     (d.log || []).slice(0, 25).forEach(L => log.appendRow([new Date(), L.who, L.session, L.prop, L.pick, L.bet, L.odds, L.bal]));
     return json_({ ok: true });
