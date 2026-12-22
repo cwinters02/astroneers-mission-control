@@ -98,7 +98,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 .zgrid{--gap:14px;--pad:18px}.zgrid .card>.h{margin-bottom:10px}.zgrid .wchg,.zgrid .hquote{margin-top:10px}.zgrid .wchg{padding:10px 12px}.zgrid .wchg ul{gap:6px;margin-top:6px}.zgrid .wchg li{line-height:1.3}.zgrid .hero-meta{line-height:1.6}
 #cMe.mecard{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 14px}#cMe.mecard>div:first-child{flex:0 0 auto}
 .hmore{margin-top:10px}.hmore>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--goodText);min-height:40px;display:flex;align-items:center;gap:8px}.hmore[open]>summary{margin-bottom:4px}
-.wkmore{margin-top:10px}
+.wkmore{margin-top:10px}.zgrid>#cWrap{grid-column:1/-1;margin:0;height:auto}
 .hgames{margin-top:10px}.hgames>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--goodText);min-height:40px;display:flex;align-items:center}
 .replink{display:inline-flex;margin:10px 0 4px;text-decoration:none;min-height:40px;align-items:center}
 .dnfl{color:var(--cream)}
@@ -5014,6 +5014,8 @@ function stackText(root){if(!root)return;const DOT=/\s+·\s+/,SENT=/(?<=[.!?])\s
 /* simpler Home: one copy of each stat, fewer sentences, the extras of last night folded away */
 {const _H=VIEWS.home;VIEWS.home=()=>{const h=_H(),t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.zgrid');if(!z)return h;
   const $=s=>z.querySelector(s),rm=(...ss)=>ss.forEach(s=>z.querySelectorAll(s).forEach(e=>e.remove()));
+  /* Wrapped is a limited-time event, so it leads the page while it is on Home */
+  {const wr=$('#cWrap');if(wr)z.insertBefore(wr,z.firstChild)}
   /* phone picker: one line until someone picks (then it is the small "X's phone" bar) */
   rm('#cMe .muted');
   const res=$('#cRes');
