@@ -178,6 +178,24 @@ button.cald{cursor:pointer;color:#0e1424;font:800 11px/1 inherit}
 .pinask b{display:block;margin-bottom:8px}
 /* css slot G ends */
 /* css slot H */
+.tm{margin:0 0 14px}.tm .h{flex-wrap:wrap}.tmctl{display:flex;align-items:center;gap:6px;margin:4px 0 0}
+.tmctl input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--ice);cursor:pointer}
+.tmbtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.tmbtn:disabled{opacity:.35;cursor:default}
+.tmplay{display:block;width:100%;min-height:44px;margin:6px 0 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.tmplay[aria-pressed=true]{background:var(--solid);color:#fff}
+.tmdate{display:flex;flex-direction:column;gap:2px}.tmdate b{font-size:21px;line-height:1.2;color:var(--cream)}.tmdate span{font-size:13px;color:var(--muted)}
+.tmtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tmtile{background:var(--chip);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tmtile small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.tmtile b{font-size:22px;line-height:1.2}.tmtile span{font-size:12px;color:var(--muted)}
+.tmh{margin:14px 0 4px}
+.tmrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.tmrk{width:22px;flex:none;font-weight:800;font-size:13px;color:var(--muted)}
+.tmwho{flex:1;min-width:0;display:flex;flex-direction:column}.tmwho small{font-size:12px;color:var(--muted)}
+.tmov{font-size:22px;font-weight:800;min-width:34px;text-align:right}
+.tmd{width:38px;flex:none;text-align:right;font-size:12px;font-weight:700;color:var(--muted)}.tmd.up{color:var(--goodText)}.tmd.dn{color:var(--badText)}
+.tmlead b.tmval{font-size:18px;margin-left:auto;white-space:nowrap}
+.tmrep{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;border-radius:999px;background:var(--chip);color:var(--goodText);font-weight:700;text-decoration:none}
 /* css slot H ends */
 /* css slot I */
 /* css slot I ends */
@@ -5527,6 +5545,74 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   else if(d.me!=null){const id=_pinWant;_pinWant=null;pinAskClose();S.pinEdit=false;/* after the page's own handler has saved the name */setTimeout(()=>{if(!meKey())return;if(id&&d.me&&!pinHas(id)){pinToggle(id);render(true)}pinLater()},0)}});
 /* (slot G ends) */
 /* ===== feature slot H: time machine ===== */
+/* "Mission Time Machine" on the Club tab: the club as of the end of any game night, using only games up to then.
+   S.tmNight is the chosen night (null = latest, so it follows new games). */
+const TM_MINSV=20;/* shots faced before a save % counts as a leader */
+let _tm=null,tmTimer=null;
+function tmSnaps(){
+  if(_tm&&_tm.ms===MS&&_tm.ova===_ova)return _tm.list;
+  const nights=nightsAsc(),reps=new Set(withAutoReports().map(r=>r.night)),chron=chronoGames(),tot={};
+  P.forEach(p=>{tot[p.key]={g:0,a:0,sv:0,sh:0}});
+  let games=[],div=null,ups=0,prev={};
+  const list=nights.map((s,i)=>{
+    games=games.concat(s.games);
+    s.games.forEach(g=>g.rows.forEach(r=>{const t=tot[r.name];if(!t)return;
+      if(r.position==='goalie'){if(n(r.glshots)>0&&r.glsaves!=null&&r.glsaves!==''){t.sh+=n(r.glshots);t.sv+=n(r.glsaves)}}
+      else{t.g+=n(r.skgoals);t.a+=n(r.skassists)}}));
+    /* division and promotions, counted the same way as Road to Div 1 */
+    const wc=s.games.filter(g=>g.m.oppContext&&g.m.oppContext.ourDivision!=null),ds=(wc.length?wc:s.games).map(g=>gameCtx(g).ud).filter(v=>v!=null);
+    if(ds.length){const d=Math.min(...ds);if(div!=null&&d<div)ups++;div=d}
+    let streak=0;for(let k=chron.length-1;k>=0;k--){const g=chron[k];if(!/^\d{4}/.test(g.key)||g.key>s.key)continue;if(!g.res.w)break;streak++}
+    const crew=P.map(p=>({k:p.key,ov:overallAt(p,s.key)}));
+    crew.sort((a,b)=>(b.ov??-1)-(a.ov??-1));
+    crew.forEach(c=>{c.rank=c.ov==null?null:1+crew.filter(x=>x.ov!=null&&x.ov>c.ov).length;c.d=c.ov!=null&&prev[c.k]!=null?c.ov-prev[c.k]:null;c.fresh=i>0&&c.ov!=null&&prev[c.k]==null});
+    prev=Object.fromEntries(crew.map(c=>[c.k,c.ov]));
+    const lead=(val,ok)=>{const L=P.filter(p=>ok(tot[p.key])).map(p=>({k:p.key,v:val(tot[p.key])}));if(!L.length)return null;const v=Math.max(...L.map(x=>x.v));return {v,who:L.filter(x=>x.v===v).map(x=>x.k)}};
+    const sv=lead(t=>t.sv/t.sh,t=>t.sh>=TM_MINSV);if(sv)sv.sh=sv.who.map(k=>tot[k].sh);
+    return {key:s.key,day:Math.round((Date.parse(s.key)-Date.parse(nights[0].key))/864e5)+1,nights:i+1,games:games.length,
+      rec:recText(tally(games)),night:tally(s.games),div,ups,streak,crew,report:reps.has(s.key),
+      goals:lead(t=>t.g,t=>t.g>0),pts:lead(t=>t.g+t.a,t=>t.g+t.a>0),sv}});
+  _tm={ms:MS,ova:_ova,list};return list}
+function tmIndex(L){const i=L.findIndex(x=>x.key===S.tmNight);return i<0?L.length-1:i}
+function tmBody(x){
+  const nt=x.night,tile=(k,v,sub)=>`<div class="tmtile"><small>${k}</small><b class="num">${v}</b><span>${sub}</span></div>`;
+  const lead=(label,L,fmt,sub)=>L?`<div class="tmrow tmlead">${avatar(L.who[0],32)}<div class="tmwho"><small>${label}</small>${L.who.map((k,j)=>`<b>${esc(first(k))}</b>${sub?`<small>${sub(j)}</small>`:''}`).join('')}</div><b class="tmval num">${fmt(L.v)}</b></div>`:'';
+  const leads=lead('Goals',x.goals,v=>v)+lead('Points',x.pts,v=>v)+lead('Save %',x.sv,v=>f1(v*100)+'%',j=>`${x.sv.sh[j]} shots faced`);
+  return singular(`<div class="tmdate"><b>${fmtDay(x.key,true)}</b><span>${x.key.slice(0,4)}</span><span>🚀 Mission day ${x.day}</span></div>
+  <div class="tmtiles">${tile('Club record',x.rec,'W–L–OTL so far')}${tile('This night',recText(nt),`Goals ${nt.gf}–${nt.ga}`)}
+  ${tile('Division',x.div!=null?'Div '+x.div:'–',`${x.ups} promotion${x.ups===1?'':'s'} so far`)}${tile('Win streak',x.streak?x.streak+(x.streak>=3?' 🔥':''):'0',x.streak?'wins in a row':'no active streak')}
+  ${tile('Nights',x.nights,'played so far')}${tile('Games',x.games,'played so far')}</div>
+  <div class="eyebrow tmh">Crew ratings</div>
+  ${x.crew.map(c=>`<div class="tmrow"><span class="tmrk num">${c.rank?'#'+c.rank:''}</span>${avatar(c.k,32)}<div class="tmwho"><b>${esc(first(c.k))}</b>${c.ov==null?'<small>No rating yet</small>':''}</div><b class="tmov num">${c.ov??'–'}</b><span class="tmd num ${c.d>0?'up':c.d<0?'dn':''}">${c.fresh?'new':c.d==null?'':c.d>0?'▲'+c.d:c.d<0?'▼'+-c.d:'±0'}</span></div>`).join('')}
+  ${leads?`<div class="eyebrow tmh">Leaders so far</div>${leads}`:''}
+  ${x.report?`<a class="tmrep" href="#report-${x.key}">Open that night's report →</a>`:''}`)}
+function tmCard(){
+  const L=tmSnaps();if(!L.length)return '';const i=tmIndex(L),on=!!tmTimer;
+  return `<section class="card tm" id="cTime"><div class="h"><h2>🛸 Mission Time Machine</h2></div>
+  <div class="tmctl"><button type="button" class="tmbtn" data-tm="-1" aria-label="Previous night"${i===0?' disabled':''}>◀</button>
+  <input type="range" id="tmRange" min="0" max="${L.length-1}" step="1" value="${i}" aria-label="Game night" aria-valuetext="${fmtDay(L[i].key,true)}">
+  <button type="button" class="tmbtn" data-tm="1" aria-label="Next night"${i===L.length-1?' disabled':''}>▶</button></div>
+  <button type="button" class="tmplay" data-tm="play" aria-pressed="${on}">${on?'⏸ Pause':'▶ Play the season'}</button>
+  <div id="tmBody">${tmBody(L[i])}</div></section>`}
+/* moves the slider and redraws only the card body */
+function tmGo(i){
+  const L=tmSnaps(),card=document.getElementById('cTime');if(!card||!L.length)return;
+  i=Math.max(0,Math.min(L.length-1,i));S.tmNight=i===L.length-1?null:L[i].key;
+  const r=card.querySelector('#tmRange');r.value=i;r.setAttribute('aria-valuetext',fmtDay(L[i].key,true));
+  card.querySelector('[data-tm="-1"]').disabled=i===0;card.querySelector('[data-tm="1"]').disabled=i===L.length-1;
+  card.querySelector('#tmBody').innerHTML=tmBody(L[i])}
+function tmStop(){clearInterval(tmTimer);tmTimer=null;const b=document.querySelector('#cTime .tmplay');if(b){b.textContent='▶ Play the season';b.setAttribute('aria-pressed','false')}}
+function tmPlay(){
+  if(tmTimer)return tmStop();
+  const L=tmSnaps();if(tmIndex(L)===L.length-1)tmGo(0);/* at the end: start over */
+  tmTimer=setInterval(()=>{if(!document.getElementById('cTime'))return tmStop();const L=tmSnaps(),i=tmIndex(L)+1;tmGo(i);if(i>=L.length-1)tmStop()},1200);
+  const b=document.querySelector('#cTime .tmplay');if(b){b.textContent='⏸ Pause';b.setAttribute('aria-pressed','true')}}
+document.addEventListener('input',e=>{if(e.target.id==='tmRange'){tmStop();tmGo(+e.target.value)}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tm]');if(!b)return;
+  if(b.dataset.tm==='play')return tmPlay();tmStop();tmGo(tmIndex(tmSnaps())+Number(b.dataset.tm))});
+window.addEventListener('hashchange',tmStop);
+{const _C=VIEWS.club;VIEWS.club=()=>{let h=_C();if(S.club!=='trophies')return h;
+  try{const c=tmCard();h=h.replace(/<div class="ph">[\s\S]*?<\/div><div style="margin:0 0 14px">[\s\S]*?<\/div><\/div>/,m=>m+c)}catch(e){console.error(e)}return h}}
 /* (slot H ends) */
 /* ===== feature slot I: grades as of game night ===== */
 /* (slot I ends) */
