@@ -1038,6 +1038,13 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 .haspill{position:relative}.mnav.haspill{position:fixed;touch-action:none}.haspill a{position:relative;z-index:1;-webkit-tap-highlight-color:transparent}.haspill a[aria-current=page]{background:none!important}
 .navpill{position:absolute;left:0;top:0;z-index:0;background:var(--solid);border-radius:22px;pointer-events:none}
 .navpuck{position:absolute;left:0;top:1px;z-index:2;width:16px;height:7px;border-radius:50%;background:#05070c;box-shadow:0 0 0 1px rgba(255,255,255,.55);pointer-events:none;opacity:0}.rail-inner .navpuck{display:none}
+/* highlighted cards: same treatment as Last night. Gold for trophies and awards, red-first for the "what's next" kind */
+.accent.acc-red{background:linear-gradient(135deg,#c23a40 0%,#7a2f3a 45%,#2c4f7d 100%)!important}
+.accent.acc-gold{background:linear-gradient(135deg,#b8893a 0%,#7a4b2c 42%,#6e2c38 70%,#2c4f7d 100%)!important}
+.accent.acc-gold::after{background:radial-gradient(circle,rgba(255,226,150,.38),transparent 68%)}
+.accent.acc{border-color:rgba(234,230,202,.55);box-shadow:inset 0 1px 0 rgba(234,230,202,.6),0 10px 28px rgba(0,0,0,.4)}
+.accent.acc .muted{color:rgba(255,255,255,.78)}
+.accent.acc .stat,.accent.acc .honor,.accent.acc .rtile,.accent.acc .aw-row,.accent.acc .tms,.accent.acc .rec{background:rgba(10,14,24,.28)}
 </style>
 </head><body>
 
@@ -5043,6 +5050,11 @@ function foldPlayer(h,extra,p){const t=document.createElement('template');t.inne
   if(moved.length||extra)host.appendChild(box);return t.innerHTML}
 
 const ALIAS={coach:['games','gview','report'],report:['games','gview','report'],staff:['games','gview','report'],explore:['games','gview','explore'],compare:['players','pmode','h2h'],lineups:['players','pmode','lineups'],sim:['players','pmode','lineups'],ratings:['players','pmode','player'],hof:['club','club','hof'],trophies:['club','club','trophies'],awards:['club','club','trophies'],medals:['club','club','trophies'],stats:['club','club','stats'],profile:['club','club','stats'],rivals:['club','club','rivals'],wraps:['club','club','wraps'],shame:['club','club','shame']};
+/* the cards that matter most on each page get the Last night colors; trophies and awards get the gold version */
+const ACC=[['#cNext','acc-red'],['.gsum',''],['.lyh-report','acc-red'],['#cName',''],['#cShelf','acc-gold'],['#cAwards>.grid>section.card:first-child','acc-gold'],['#cTime','acc-red']];
+function accentPass(v){if(!v)return;ACC.forEach(([q,k])=>v.querySelectorAll(q).forEach(e=>{if(!e.classList.contains('card'))return;e.classList.add('accent','acc');if(k)e.classList.add(k)}));
+  const bl=v.querySelector('.card.line');if(bl&&!bl.closest('details'))bl.classList.add('accent','acc','acc-gold');
+  const mr=[...v.querySelectorAll('section.card>.h h2')].find(h=>h.textContent.trim()==='Morning report');if(mr)mr.closest('section.card').classList.add('accent','acc','acc-red')}
 function navHtml(){
   $('#rail').innerHTML=TABS.map(([k,l,e])=>`<a class="rbtn" href="#${k}" data-tab="${k}"><span aria-hidden="true">${e}</span>${l}</a>`).join('');
   $('#mnav').innerHTML=TABS.map(([k,l,e])=>`<a href="#${k}" data-tab="${k}"><span aria-hidden="true">${e}</span>${l}</a>`).join('');
@@ -6090,6 +6102,7 @@ function render(keepScroll){
   try{$('#view').innerHTML=singular(VIEWS[S.tab]())}catch(err){console.error(err);$('#view').innerHTML='<div class="card"><div class="empty">Something went wrong drawing this page. ('+esc(err.message)+')</div></div>'}
   if(dstate)document.querySelectorAll('#view details').forEach(d=>{const k=dkey(d);if(dstate.has(k))d.open=dstate.get(k)});
   try{stackText($('#view'))}catch(e){console.error(e)}
+  try{accentPass($('#view'))}catch(e){console.error(e)}
   document.querySelectorAll('[data-tab]').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const t=lastCheck();
   {const lg=SESS.filter(x=>/^\d{4}/.test(x.key)).map(x=>x.key).sort().pop();$('#stamp').innerHTML=esc('Last checked '+t.toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET')+(lg?'<br>'+esc('Latest game '+fmtDay(lg)):'');
