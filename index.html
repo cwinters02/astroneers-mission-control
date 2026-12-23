@@ -2142,7 +2142,19 @@ const chipsOf=(attr,items,cur)=>`<div class="chips" role="group">${items.map(([k
 const BENCHKEY={'Goals per game':'goals','Assists per game':'assists','Giveaways per game':'giveaways','Takeaways per game':'takeaways','Blocks per game':'blocks'};
 
 /* ---------- PLAYERS ---------- */
+/* shot locations split by the other team's goalie. EA keeps locations only as career totals, so this adds up the change between two saved
+   snapshots (shotcharts.json) when every game he skated in between was against the same kind of goalie. Stretches that mix both are left out */
+let _zvs=null;
+function zoneVs(pk,kind){if(!_zvs||_zvs.ms!==MS||_zvs.sc!==SCSNAP)_zvs={ms:MS,sc:SCSNAP,c:{}};const ck=pk+'|'+kind;if(ck in _zvs.c)return _zvs.c[ck];
+  const L=(SCSNAP&&SCSNAP.snaps)||[],nm=String(pk).replace('astroneer_',''),o={sh:Array(16).fill(0),gl:Array(16).fill(0),games:0,shots:0,left:0};
+  for(let i=1;i<L.length;i++){const a=L[i-1].m&&L[i-1].m[nm],b=L[i].m&&L[i].m[nm],t0=Date.parse(L[i-1].at),t1=Date.parse(L[i].at);if(!a||!b||!a.sk||!b.sk||!(t0<t1))continue;
+    const ds=b.sk.map((v,k)=>n(v)-n(a.sk[k])),dg=(b.sg||[]).map((v,k)=>n(v)-n((a.sg||[])[k]));const tot=ds.reduce((x,y)=>x+y,0);if(!tot||ds.some(v=>v<0)||dg.some(v=>v<0))continue;
+    const G=MS.filter(g=>g.m.ts&&g.m.ts*1000>t0&&g.m.ts*1000<=t1&&g.rows.some(r=>r.name===pk&&r.position!=='goalie'));const kinds=new Set(G.map(g=>gameCtx(g).goalie));
+    if(G.length&&kinds.size===1&&kinds.has(kind)){ds.forEach((v,k)=>o.sh[k]+=v);dg.forEach((v,k)=>o.gl[k]+=v);o.games+=G.length;o.shots+=tot}else o.left+=tot}
+  return _zvs.c[ck]=o}
 function playerZones(p,mode){
+  if(p._vs){const sh={},gl={};for(let k=1;k<=16;k++){sh[k]=p._vs.sh[k-1];gl[k]=p._vs.gl[k-1]}const tot=p._vs.shots,top=Object.keys(sh).map(Number).sort((a,b)=>n(sh[b])-n(sh[a]))[0];
+    return `<div>${zoneMap(sh,gl,mode)}<p class="small muted" style="margin:12px 0 0">${tot?`${f0(tot)} shots in ${p._vs.games} games against ${p._vs.kind==='ai'?'AI':'human'} goalies. Favorite spot: <b style="color:var(--ink)">${ZNAME[top]}</b> (${f1(n(sh[top])/tot*100)}% of shots).${p._vs.games<10?' Small sample.':''} Since Nov 22. Where the puck goes on the net is only kept for all games.`:`No shots we can tie to ${p._vs.kind==='ai'?'AI':'human'} goalies yet.`}</p></div>`}
   const q=p.isG?'gl':'sk';const sh={},gl={};for(let k=1;k<=16;k++){sh[k]=p.raw[q+(p.isG?'Shots':'Shots')+'LocationOnIce'+k];gl[k]=p.raw[q+'GoalsLocationOnIce'+k]}
   const ns={},ng={};for(let k=1;k<=5;k++){ns[k]=p.raw[q+'ShotsLocationOnNet'+k];ng[k]=p.raw[q+'GoalsLocationOnNet'+k]}
   const tot=Object.values(sh).reduce((a,b)=>a+n(b),0);
@@ -2214,7 +2226,7 @@ function vPlayers(){
   /* last nights as simple bars */
   const rows=p.isG?L.gl.filter(x=>n(x.r.glshots)>0):L.sk;
   const trend=rows.length?pNightBars(p,rows):'';
-  const zones=(p.isG?n(p.raw.glshots):n(p.raw.skshots))?`<section class="card s4"><div class="h"><h2>${p.isG?'Shots against map':'Shot map'}</h2>${chipsOf('zmode',p.isG?[['shots','Shots against'],['goals','Goals against'],['pct','Goal % against'],['sv','Save %']]:[['shots','Shots'],['goals','Goals'],['pct','Shooting %']],(S.zmode==='sv'&&!p.isG)?'pct':S.zmode)}</div>${playerZones(p,(S.zmode==='sv'&&!p.isG)?'pct':S.zmode)}<p class="small muted" style="margin:10px 0 0">Darker zones have more. Shooting % only shows for zones with 8 or more shots. ChelHead sometimes logs a goal without a matching shot in the same zone, so a zone never shows more than 100%. Tap or hover a zone for the exact numbers.</p></section>`:'';
+  const zones=(p.isG?n(p.raw.glshots):n(p.raw.skshots))?`<section class="card s4"><div class="h"><h2>${p.isG?'Shots against map':'Shot map'}</h2>${p.isG?'':chipsOf('zgk',[['','All goalies'],['human','🧍 Human'],['ai','🤖 AI']],S.zgk||'')}${chipsOf('zmode',p.isG?[['shots','Shots against'],['goals','Goals against'],['pct','Goal % against'],['sv','Save %']]:[['shots','Shots'],['goals','Goals'],['pct','Shooting %']],(S.zmode==='sv'&&!p.isG)?'pct':S.zmode)}</div>${playerZones(!p.isG&&(S.zgk==='human'||S.zgk==='ai')?Object.assign(Object.create(p),{_vs:Object.assign({kind:S.zgk},zoneVs(p.key,S.zgk))}):p,(S.zmode==='sv'&&!p.isG)?'pct':S.zmode)}<p class="small muted" style="margin:10px 0 0">Darker zones have more. Shooting % only shows for zones with 8 or more shots. ChelHead sometimes logs a goal without a matching shot in the same zone, so a zone never shows more than 100%. Tap or hover a zone for the exact numbers.</p></section>`:'';
   const groups=(p.isG?GLG.concat(SKG):SKG.concat(GLG.slice(0,0))).map(([name,ms],gi)=>`<details class="sess" ${gi===0?'open':''}><summary><span>${esc(name)}</span></summary><div class="stats" style="padding:2px 0 14px">${ms.map(m=>mtile(m,p,(p.isG&&GLG.some(g=>g[1].includes(m)))?GK:SK)).join('')}</div></details>`).join('');
   const all=`<section class="card s4"><div class="h"><h2>Every stat</h2><span class="small muted">Rank is among ${peers.length} ${p.isG?'goalie':'skaters'}${p.isG?'':' on the club'}</span></div>${groups}</section>`;
   return `<div class="ph"><h2>Players</h2><p>Pick a player to see how they play, how they compare, and every number EA tracks.</p></div><section class="card panel pfaces">${(()=>{const w=potw();return `<div class="faces" role="group" aria-label="Player">${P.map(x=>`<button class="face" data-psel="${esc(x.key)}" aria-pressed="${x.key===S.sel}">${avatar(x.key,46)}${w&&w.pk===x.key?'<i class="fstar" title="Player of the week">⭐</i>':''}<span>${esc(first(x.key))}</span></button>`).join('')}</div>`})()}<div class="frange"><span class="muted small">Stats from</span>${scopeChips()}</div></section><div class="flipwrap${fin?' fin':''}">${roleBar(p)}${posBar(p)}<div class="grid">${head}${archCard}${radarCard}${benchCard}${posCard}${trend}${zones}${all}</div></div>`;
@@ -6214,6 +6226,7 @@ document.addEventListener('click',e=>{
   if(d.pos!=null){S.pos=S.pos||{};S.pos[S.sel]=d.pos||null;if(S.tcpos)delete S.tcpos[S.sel];render(true);return}
   if(d.role){const fw=document.querySelector('.flipwrap'),go=()=>{S.role=S.role||{};S.role[S.sel]=d.role;if(S.tcpos)delete S.tcpos[S.sel];S.flipIn=true;render(true)};
     if(fw&&!matchMedia('(prefers-reduced-motion: reduce)').matches){fw.classList.add('fout');setTimeout(go,170)}else go();return}
+  if(d.zgk!=null){S.zgk=d.zgk;try{track('shot map: '+(d.zgk||'all')+' goalies')}catch(_){}render(true);return}
   if(d.zmode||d.zscale){const card=t.closest('.card');if(d.zmode)S.zmode=d.zmode;if(d.zscale)S.zscale=d.zscale;
     /* recolor in place so the rink stays still; only re-render if this card has no maps */
     if(card&&card.querySelector('.zwrap')){const goalieMap=!!card.querySelector('.zwrap[data-g]');const m=(S.zmode==='sv'&&!goalieMap&&!card.querySelector('[data-zmode="sv"]'))?'pct':S.zmode;
