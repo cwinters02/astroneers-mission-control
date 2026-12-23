@@ -1,5 +1,5 @@
 {
-  "_help": "Division thresholds from ChelHead (safe/promotion/title points, total games). The record, points and W/L strip are computed from EA's recent results. marks = optional manual badges [{id,kind}]. upcoming = optional specific next game. titles = optional list [{div,date,rec}] that replaces the computed NHL 27 titles on the rafters. titlesAdd = titles the crew confirmed that the game log comes up short on [{div,date}]. titlesNot = trips the crew says were not titles [{div,date}]. retired = retired jersey numbers [{name,num,era}] for Hall of Famers.",
+  "_help": "Division thresholds from ChelHead (safe/promotion/title points, total games). The record, points and W/L strip are computed from EA's recent results. marks = optional manual badges [{id,kind}]. upcoming = optional specific next game. titles = optional list [{div,date,rec}] that replaces the computed NHL 27 titles on the rafters. titlesAdd = titles the crew confirmed that the game log comes up short on [{div,date}]. titlesNot = trips the crew says were not titles [{div,date}]. retired = retired jersey numbers [{name,num,era}] for Hall of Famers. captains = {C: player key, A: [player keys]} for the C and A patches.",
   "asOf": "2026-12-01",
   "division": 5,
   "race": {
@@ -21,5 +21,12 @@
       "num": 62,
       "era": "NHL 26"
     }
-  ]
+  ],
+  "captains": {
+    "C": "astroneer_gordy",
+    "A": [
+      "astroneer_moose",
+      "astroneer_flappy"
+    ]
+  }
 }
