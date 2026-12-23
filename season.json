@@ -1,5 +1,5 @@
 {
-  "_help": "Division thresholds from ChelHead (safe/promotion/title points, total games). The record, points and W/L strip are computed from EA's recent results. marks = optional manual badges [{id,kind}]. upcoming = optional specific next game. titles = optional list [{div,date,rec}] that replaces the computed NHL 27 titles on the rafters. titlesAdd = titles the crew confirmed that the game log comes up short on [{div,date}].",
+  "_help": "Division thresholds from ChelHead (safe/promotion/title points, total games). The record, points and W/L strip are computed from EA's recent results. marks = optional manual badges [{id,kind}]. upcoming = optional specific next game. titles = optional list [{div,date,rec}] that replaces the computed NHL 27 titles on the rafters. titlesAdd = titles the crew confirmed that the game log comes up short on [{div,date}]. titlesNot = trips the crew says were not titles [{div,date}].",
   "asOf": "2026-12-01",
   "division": 5,
   "race": {
@@ -20,6 +20,13 @@
       "div": 5,
       "date": "2026-12-07",
       "note": "Confirmed by the crew; log shows 12 of 13 pts"
+    }
+  ],
+  "titlesNot": [
+    {
+      "div": 5,
+      "date": "2026-12-18",
+      "note": "Crew says the December Div 5 run was not a title"
     }
   ]
 }
