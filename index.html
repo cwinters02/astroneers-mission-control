@@ -3371,10 +3371,10 @@ function hofCheck(q,LP,recHolders){const gpAll=q.gp+q.ggp,met=[];
 const TITLE_PTS={10:8,9:9,8:10,7:11,6:12,5:13,4:13,3:14,2:15,1:16};
 /* a trip to a division is a title when
    1) our points in its last 10 tracked games reach that division's title mark, or
-   2) its last season ended short of 10 games and we went up: the game only ends a season early once the title is clinched (a tracker miss explains any missing points).
+   2) the whole trip was under 10 games and we went up (we can't tell where seasons split inside a longer trip): the game only ends a season early once the title is clinched (a tracker miss explains any missing points).
    Near misses are kept so the page can say so */
 function nhl27TitleCheck(){const ss=stints(),cur=ss.length-1;return ss.map((st,i)=>{const g=st.games.slice(-10),t=tally(g),pts=2*t.w+t.o,need=TITLE_PTS[st.div]||99,lastLen=st.games.length%10,up=!!ss[i+1]&&ss[i+1].div<st.div;
-  const early=up&&lastLen>0&&lastLen<10,ls=early?st.games.slice(-lastLen):g,lt=tally(ls);
+  const early=up&&st.games.length<10,ls=early?st.games.slice(-lastLen):g,lt=tally(ls);
   return {div:st.div,date:g[g.length-1].key,rec:recText(early&&pts<need?lt:t),pts,need,n:g.length,live:i===cur,title:i!==cur&&(pts>=need||early),early}})}
 function nhl27Titles(){if(SEA&&Array.isArray(SEA.titles)&&SEA.titles.length)return SEA.titles.map(t=>({div:t.div,date:t.date||'',rec:t.rec||''}));return nhl27TitleCheck().filter(x=>x.title)}
 function raftersCard(){const T=nhl27Titles(),cs=D.clubStats||{},ea=n(cs.titlesWon),old=LEG().find(e=>/26/.test(e.title)),o26=old&&(old.clubStats||[]).find(x=>/Division titles/i.test(x[0]));
