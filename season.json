@@ -1,5 +1,5 @@
 {
-  "_help": "Division thresholds from ChelHead (safe/promotion/title points, total games). The record, points and W/L strip are computed from EA's recent results. marks = optional manual badges [{id,kind}]. upcoming = optional specific next game.",
+  "_help": "Division thresholds from ChelHead (safe/promotion/title points, total games). The record, points and W/L strip are computed from EA's recent results. marks = optional manual badges [{id,kind}]. upcoming = optional specific next game. titles = NHL 27 division titles for the rafters banners [{div,date,rec}].",
   "asOf": "2026-12-01",
   "division": 5,
   "race": {
@@ -9,5 +9,22 @@
     "total": 10
   },
   "upcoming": null,
-  "marks": []
+  "marks": [],
+  "titles": [
+    {
+      "div": 10,
+      "date": "2026-11-20",
+      "rec": "7–1"
+    },
+    {
+      "div": 8,
+      "date": "2026-11-23",
+      "rec": "5–2"
+    },
+    {
+      "div": 7,
+      "date": "2026-11-26",
+      "rec": "5–2"
+    }
+  ]
 }
