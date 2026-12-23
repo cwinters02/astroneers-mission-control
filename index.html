@@ -714,7 +714,7 @@ td.best{color:var(--cream);font-weight:700}
 .fx-hornt{position:relative;font-weight:900;font-size:28px;line-height:1;color:#fff;letter-spacing:.04em;text-shadow:0 0 18px rgba(236,68,61,.9),0 4px 0 #8f2a31;animation:fxhorn 1s ease-out forwards}
 .fx-conf{position:fixed;left:0;top:0;width:100vw;height:96px;z-index:201;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){
- #view.fx-in{animation:fxin .35s ease-out}#view.fx-in-r{animation:fxinr .32s ease-out}#view.fx-in-l{animation:fxinl .32s ease-out}
+ #view.fx-in{animation:fxin .35s ease-out}#view.fx-in-r{animation:fxinr .3s cubic-bezier(.2,.8,.2,1)}#view.fx-in-l{animation:fxinl .3s cubic-bezier(.2,.8,.2,1)}
  button,.chip,.ktile,.sdot,.simrow,.badge,.gbtn{transition:transform .14s cubic-bezier(.3,1.6,.5,1)}
  button:active,.chip:active,.ktile:active,.sdot:active,.simrow:active,.badge:active,.gbtn:active{transform:scale(.95)}
  .officeBtn:active{transform:scale(.92)}
@@ -752,8 +752,8 @@ td.best{color:var(--cream);font-weight:700}
  .replay.go .rp-net{animation:fxnet .35s ease-out 3}
 }
 @keyframes fxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes fxinr{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-@keyframes fxinl{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes fxinr{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+@keyframes fxinl{from{opacity:0;transform:translateX(-56px)}to{opacity:1;transform:none}}
 @keyframes fxgrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes fxfade{from{opacity:0}}/* no end frame: it settles on each shape's own opacity */
 @keyframes fxpop{from{transform:scale(0)}to{transform:scale(1)}}
@@ -945,6 +945,7 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
   .mnav{border-top:2px solid var(--red);background:#171c2a}
   .mnav a{color:#cdc8aa}
   .mnav a[aria-current=page]{background:var(--red);color:#fff}
+  .mnav.haspill .navpill{background:var(--red);border-radius:14px}
   .card{border-top:3px solid rgba(236,68,61,.75)}
   .grid>.card:nth-child(even),.col2>.card:nth-child(even),.zgrid>*:nth-child(even) .card{border-top-color:rgba(234,230,202,.8)}
   .h h2{color:var(--cream)}
@@ -1033,6 +1034,10 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 @media (max-width:900px){.lstack>.card:nth-child(even){background:linear-gradient(225deg,rgba(194,58,64,.42) 0%,rgba(110,44,56,.58) 40%,rgba(44,79,125,.62) 100%),rgba(20,26,40,.30)}}
 /* css slot L ends */
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* switching tabs: the highlight glides to the new tab and a puck slides along the bar ahead of it */
+.haspill{position:relative}.mnav.haspill{position:fixed}.haspill a{position:relative;z-index:1;-webkit-tap-highlight-color:transparent}.haspill a[aria-current=page]{background:none!important}
+.navpill{position:absolute;left:0;top:0;z-index:0;background:var(--solid);border-radius:22px;pointer-events:none}
+.navpuck{position:absolute;left:0;top:1px;z-index:2;width:16px;height:7px;border-radius:50%;background:#05070c;box-shadow:0 0 0 1px rgba(255,255,255,.55);pointer-events:none;opacity:0}.rail-inner .navpuck{display:none}
 </style>
 </head><body>
 
@@ -6079,7 +6084,26 @@ function render(keepScroll){
   {const ob=document.getElementById('officeBtn');if(ob)ob.classList.toggle('ofhide',!(S.tab==='home'||(S.tab==='games'&&S.gview==='report'))&&!S.officeOpen)}/* Coach's Office button lives on Home and Coach only *//* first paint gets the full show; in-page re-renders and refreshes stay still */
   const act=document.querySelector('#mnav a[aria-current=page]');if(act&&act.scrollIntoView)try{act.scrollIntoView({inline:'center',block:'nearest'})}catch(_){}
 }
-window.addEventListener('hashchange',()=>render(false));
+/* tab switch: the bar moves the moment you tap, before the new page is drawn, and only with effects the phone can run on its own, so a slow page can't make it stutter */
+const NAV={pend:false,n:0,out:null};
+function navPlace(nav,go){const a=nav&&nav.querySelector('a[aria-current=page]');if(!a||!a.offsetWidth)return;let p=nav.querySelector('.navpill');const was=p&&p._at;
+  if(!p){p=document.createElement('i');p.className='navpill';p.setAttribute('aria-hidden','true');const k=document.createElement('i');k.className='navpuck';k.setAttribute('aria-hidden','true');nav.append(p,k);nav.classList.add('haspill')}
+  const at=[a.offsetLeft,a.offsetTop,a.offsetWidth,a.offsetHeight];if(was&&was.join()===at.join())return;p._at=at;
+  p.style.cssText=`transform:translate(${at[0]}px,${at[1]}px);width:${at[2]}px;height:${at[3]}px`;p.getAnimations().forEach(x=>x.cancel());
+  if(!go||!was||FX.rm||!p.animate)return;const E='cubic-bezier(.3,1.25,.4,1)';p.style.transformOrigin='0 0';
+  p.animate([{transform:`translate(${was[0]}px,${was[1]}px) scale(${was[2]/at[2]},${was[3]/at[3]})`},{transform:`translate(${at[0]}px,${at[1]}px)`}],{duration:340,easing:E});
+  const k=nav.querySelector('.navpuck'),x0=was[0]+was[2]/2-8,x1=at[0]+at[2]/2-8;k.getAnimations().forEach(x=>x.cancel());
+  k.animate([{transform:`translateX(${x0}px)`,opacity:1},{transform:`translateX(${x1}px)`,opacity:1,offset:.7},{transform:`translateX(${x1}px)`,opacity:0}],{duration:460,easing:'cubic-bezier(.1,.7,.2,1)'});
+  const e=a.querySelector('span');if(e)e.animate([{transform:'none'},{transform:'translateY(-3px) scale(1.22)',offset:.45},{transform:'none'}],{duration:360,easing:'ease-out'})}
+const navSync=go=>['mnav','rail'].forEach(id=>navPlace(document.getElementById(id),go));
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-tab]');if(!a||FX.rm||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||a.dataset.tab===S.tab)return;
+  const o=TABS.map(t=>t[0]),d=o.indexOf(a.dataset.tab)<o.indexOf(S.tab)?1:-1;NAV.pend=true;
+  document.querySelectorAll('[data-tab]').forEach(x=>{if(x.dataset.tab===a.dataset.tab)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});navSync(true);
+  const v=$('#view');if(NAV.out)NAV.out.cancel();NAV.out=v.animate?v.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${d*28}px)`}],{duration:110,easing:'ease-in',fill:'forwards'}):null});
+function navRender(){const k=++NAV.n,go=()=>{if(k!==NAV.n)return;NAV.n++;render(false);if(NAV.out){NAV.out.cancel();NAV.out=null}};
+  if(!NAV.pend)return go();NAV.pend=false;/* one frame first, so the bar is already moving */requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,150)}
+window.addEventListener('hashchange',navRender);
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>navSync(false));['mnav','rail'].forEach(id=>{const e=document.getElementById(id);if(e)ro.observe(e)})}
 /* tapping the tab you're already on takes you back to the top */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-tab]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||a.dataset.tab!==S.tab||(location.hash||'#home')!==a.getAttribute('href'))return;e.preventDefault();window.scrollTo({top:0,behavior:FX.rm?'auto':'smooth'})});
 document.addEventListener('click',e=>{
@@ -6295,7 +6319,7 @@ function replayStrip(){const ln=fxLastNight();if(!ln.goals.length)return '';cons
   return `<div class="replay" data-replay="1" role="img" aria-label="${esc(latestLbl())}'s goals: ${Object.entries(cnt).map(([k,v])=>`${first(k)} ${v}`).join(', ')}"><div class="rp-h"><span class="eyebrow">🚨 ${esc(latestLbl())}'s goals</span><span class="small muted">${ln.goals.length}${(()=>{const x=tally(ln.s.games).gf-ln.goals.length;return x>0?` + ${x} with no scorer`:''})()} · tap to replay</span></div><div class="rp-ice">${ln.goals.map((k,i)=>`<span class="rp-p" style="--i:${i};--j:${ln.goals.length-1-i};--n:${ln.goals.length}"><i class="rp-puck"></i><b>${PEM[k]||'🏒'}</b></span>`).join('')}<span class="rp-net" aria-hidden="true"></span></div><div class="rp-legend">${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span>${PEM[k]||''} ${esc(first(k))} ×${v}</span>`).join('')}</div></div>`}
 /* a freshly broken record: the old mark slides down, the new one drops in on top. Once per record per phone */
 function fxRecords(v){v.querySelectorAll('.recbrk[data-recid]').forEach(el=>{const k=el.dataset.recid;if(fxSeen(k))return;fxMark(k);if(!FX.rm)el.classList.add('recgo')})}
-function fxAfterRender(full){const v=$('#view');fxReact(v);if(full&&S.tab==='home'){try{whatChanged(v)}catch(e){}}if(FX.rm)return;
+function fxAfterRender(full){const v=$('#view');navSync(full);fxReact(v);if(full&&S.tab==='home'){try{whatChanged(v)}catch(e){}}if(FX.rm)return;
   if(full){const order=TABS.map(t=>t[0]),a=order.indexOf(FX.prev),b=order.indexOf(S.tab);v.classList.remove('fx-in-l','fx-in-r','fx-in');void v.offsetWidth;v.classList.add(FX.prev==null?'fx-in':b<a?'fx-in-l':'fx-in-r');FX.prev=S.tab;
     fxObserve(v);fxRecords(v);if(S.tab==='home')fxHome(v);fxPromo(v);const rp=v.querySelector('.replay');if(rp)rp.classList.add('go')}}
 /* pull down at the top of the page to refresh, with a spinning puck */
