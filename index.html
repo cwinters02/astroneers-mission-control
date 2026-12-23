@@ -2609,7 +2609,7 @@ function honorsCard(pv){if(!pv)return '';const key=pv.key,H=honorsAll(),hs=caree
   const sk=hs.filter(x=>!x.goalie),gl=hs.filter(x=>x.goalie);
   return `<section class="card s4"><div class="h"><h2>${fn}'s trophy shelf</h2><span class="pill">Astroneers games</span></div>
    <div class="honors hsm">${tiles.map(([e,v,l])=>`<div class="honor"><span aria-hidden="true">${e}</span><b class="num">${v}</b><small>${l}</small></div>`).join('')}</div>${cab}
-   ${now.length?`<p class="small" style="margin:10px 0 0">Leading right now: ${now.map(esc).join(' · ')}</p>`:''}
+   ${now.length?`<p class="small" style="margin:10px 0 0"><b>Leading right now</b><br>${now.map(esc).join(' · ')}</p>`:''}
    <p class="small muted" style="margin:8px 0 0">Season awards are won when a division stint ends (${Object.values(H.season).reduce((t,a)=>t+a.length,0)} handed out so far). Player of the Week counts finished weeks (${wks} so far). Stars are from ${H.nights} game nights.</p>
    ${sk.length?`<div class="eyebrow" style="margin:18px 0 6px">Career highs · skating</div><div class="recs hig">${sk.map(hiRow).join('')}</div>`:''}
    ${gl.length?`<div class="eyebrow" style="margin:18px 0 6px">Career highs · in net</div><div class="recs hig">${gl.map(hiRow).join('')}</div>`:''}
@@ -6003,8 +6003,12 @@ function lyPlayer(c,hint){const pf=c.querySelector('.pfaces'),fw=c.querySelector
   const eff=c.querySelector('#cEff')||c.querySelector('#cGsup'),shelf=lyH2(c,/trophy shelf$/),div=lyH(c,'By opponent division'),card=c.querySelector('#cCard'),lab=c.querySelector('#cBuildLab');
   if(shelf)shelf.id='cShelf';if(div)div.id='cSkDiv';
   const host=g2||(med||card||shelf).parentElement,rd=c.querySelector('#cRoad90');host.classList.add('pfolds');if(rd)rd.classList.replace('s4','s2');if(med)(rd?rd.after(med):host.prepend(med));
-  [[eff,'p-eff'],[shelf,'p-shelf'],[div,'p-div'],[card,'p-card'],[lab,'p-lab']].forEach(([e,k])=>{if(!e)return;const was=e.parentElement;lyFold(e,k,k==='p-eff'&&p_isG(e)?{pill:esc(e.querySelector('.h .pill').textContent.split(' · ')[0])}:null);e.classList.remove('s4');e.classList.add('s2');host.appendChild(e);if(was!==host&&!was.children.length)was.remove()});
-  if(rd){const st=lyStack([med,eff,shelf,div]);rd.after(st)}
+  [[eff,'p-eff'],[div,'p-div'],[card,'p-card'],[lab,'p-lab']].forEach(([e,k])=>{if(!e)return;const was=e.parentElement;lyFold(e,k,k==='p-eff'&&p_isG(e)?{pill:esc(e.querySelector('.h .pill').textContent.split(' · ')[0])}:null);e.classList.remove('s4');e.classList.add('s2');host.appendChild(e);if(was!==host&&!was.children.length)was.remove()});
+  if(rd){const st=lyStack([med,eff,div]);rd.after(st)}
+  /* his trophy case sits right under his summary card: trophies up top, career highs and the fine print behind one tap */
+  if(shelf){const was=shelf.parentElement;shelf.classList.remove('s2');shelf.classList.add('s4');head.after(shelf);if(was&&was!==head.parentElement&&!was.children.length)was.remove();
+    const hi=[...shelf.querySelectorAll(':scope>.eyebrow,:scope>.recs.hig')],fine=[...shelf.querySelectorAll(':scope>p.small.muted')];
+    if(hi.length)lyMore([...fine.slice(0,1),...hi,...fine.slice(1)],'Career highs','p-highs');else lyMore(fine,'How trophies are counted','p-tnote')}
   const more=c.querySelector('.card.pmore>details');if(more){more.dataset.fk='p-more';host.after(more.parentElement)}
   hint(c,'Style, shots, every stat');hint(c,'Grades + Astroneers Overall');lyRadar(c)}
 const lyH2=(c,re)=>{const h=[...c.querySelectorAll('section.card>.h h2')].find(x=>re.test(x.textContent.trim()));return h&&h.closest('section.card')};
