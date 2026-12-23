@@ -22,11 +22,16 @@ function doGet() {
   return json_({ ok: true, votes: votes });
 }
 
+const KEYS = ['m', 'night', 'k'], MAX_POST = 500; // a vote is one short line
 function doPost(e) {
+  const raw = e && e.postData && e.postData.contents;
+  if (typeof raw !== 'string' || raw.length > MAX_POST) return json_({ ok: false, error: 'post too big or empty' });
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    const d = JSON.parse(e.postData.contents), sh = sheet_();
-    if (PLAYERS.indexOf(d.m) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d.night)) return json_({ ok: false, error: 'bad vote' });
+    const d = JSON.parse(raw), sh = sheet_();
+    if (!d || typeof d !== 'object' || Array.isArray(d) || Object.keys(d).some(x => KEYS.indexOf(x) < 0)) return json_({ ok: false, error: 'unknown post' });
+    // every cell below is a known player or a plain date, so no text can turn into a formula
+    if (typeof d.night !== 'string' || (d.k !== undefined && typeof d.k !== 'string') || PLAYERS.indexOf(d.m) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d.night)) return json_({ ok: false, error: 'bad vote' });
     const v = sh.getDataRange().getValues();
     let row = -1; for (let i = 1; i < v.length; i++) if (night_(v[i][0]) === d.night && v[i][1] === d.m) row = i + 1;
     if (!d.k) { if (row > 0) sh.deleteRow(row); return json_({ ok: true }); }

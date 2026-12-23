@@ -2840,9 +2840,27 @@ function gradeProps(night){const s=SESS.find(x=>x.key===night);if(!s)return [];c
     return Object.assign({},p,{act,res})});out.basis=sheet.basis;return out}
 /* your own over/under picks, saved on this device against the sheet's basis night */
 const PKEY='amc-picks';
-const pickStore=()=>{try{return JSON.parse(localStorage.getItem(PKEY)||'{}')||{}}catch(e){return {}}};
+/* saved and synced data is checked before use: anything with the wrong shape is dropped, so one bad row can't break a page */
+const syObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),syKey=k=>k.length>0&&k.length<=80&&k!=='__proto__',syMs=v=>Number.isFinite(v)&&v>0&&v<Date.now()+864e5;
+const syBet=x=>syObj(x)&&(x.v==='o'||x.v==='u')&&Number.isFinite(x.stake)&&x.stake>0&&Number.isFinite(x.odds)&&x.odds!==0;
+const syPar=x=>syObj(x)&&Number.isFinite(x.stake)&&x.stake>0&&Number.isFinite(x.odds)&&x.odds!==0&&Array.isArray(x.legs)&&x.legs.length>0&&x.legs.every(L=>syObj(L)&&typeof L.id==='string'&&(L.v==='o'||L.v==='u')&&Number.isFinite(L.odds)&&L.odds!==0);
+const syMap=(x,ok)=>{const o={};if(syObj(x))Object.entries(x).forEach(([b,m])=>{if(!syObj(m)||!syKey(b))return;o[b]={};Object.entries(m).forEach(([id,v])=>{if(syKey(id)&&ok(v))o[b][id]=v})});return o};
+const syPicks=x=>syMap(x,v=>v==='o'||v==='u');
+const syHash=t=>{let a=5381,b=52711;for(let i=0;i<t.length;i++){a=(a*33^t.charCodeAt(i))|0;b=(b*31+t.charCodeAt(i))|0}return (a>>>0).toString(36)+(b>>>0).toString(36)};
+/* bets: b = single bets, par = parlays (i = its ID), refills = bank refills (rl = when each one happened),
+   t = when each pick, bet or removed parlay last changed, so two phones can be merged and a removed pick stays removed */
+function syBets(x){const y=syObj(x)?x:{},o={b:syMap(y.b,syBet),par:{},refills:Number.isInteger(y.refills)&&y.refills>0?y.refills:0,t:syMap(y.t,syMs),rl:Array.isArray(y.rl)?y.rl.filter(syMs):[]};
+  o.rl=o.rl.slice(0,o.refills);
+  if(syObj(y.par))Object.entries(y.par).forEach(([b,a])=>{if(!Array.isArray(a)||!syKey(b))return;const L=a.filter(syPar),has=new Set(L.map(q=>q.i).filter(Boolean));
+    o.par[b]=L.map(q=>{if(typeof q.i==='string'&&q.i)return q;/* older parlays get an ID from what's in them, so every phone gives the same one */
+      const h='L'+syHash(JSON.stringify([q.legs.map(l=>[l.id,l.v,l.odds]),q.stake,q.odds]));let k=0;while(has.has(h+'-'+k))k++;has.add(h+'-'+k);return Object.assign({},q,{i:h+'-'+k})})});
+  return o}
+const pickStore=()=>{try{return syPicks(JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){return {}}};
+/* note when a pick, bet or parlay changed */
+function syStamp(st,basis,id){const m=st.t[basis]||(st.t[basis]={});m[id]=Math.max(Date.now(),(m[id]||0)+1)}
 const pickId=p=>p.k+':'+p.id;
-function setPick(basis,id,v){const st=pickStore();const b=st[basis]||(st[basis]={});if(b[id]===v)delete b[id];else b[id]=v;try{localStorage.setItem(PKEY,JSON.stringify(st))}catch(e){}}
+function setPick(basis,id,v){const st=pickStore();const b=st[basis]||(st[basis]={});if(b[id]===v)delete b[id];else b[id]=v;try{localStorage.setItem(PKEY,JSON.stringify(st))}catch(e){}
+  const bs=betStore();syStamp(bs,basis,id);betSave(bs)}
 /* pick 'o' (over / yes) wins on a hit, 'u' (under / no) wins on a miss */
 const pickWon=(v,res)=>res==='void'?null:(v==='o')===(res==='hit');
 function myPickRecord(){const st=pickStore();let w=0,l=0;nightsAsc().forEach(s=>{const G=gradeProps(s.key),b=st[G.basis];if(!b)return;G.forEach(p=>{const v=b[pickId(p)];if(!v)return;const r=pickWon(v,p.res);if(r===true)w++;else if(r===false)l++})});return {w,l}}
@@ -2855,12 +2873,12 @@ function myPickStats(){const st=pickStore(),L=[];nightsAsc().forEach(s=>{const G
   return {all:rec(L),base:rec(L.map(x=>({won:x.res==='hit'}))),side:grp(x=>x.v),who:grp(x=>x.k),kind:grp(x=>x.k==='team'?'team':x.role==='G'||x.id==='sv'?'sv':x.id==='pts'?'pts':'stat'),nights,streak,sw}}
 /* fake betting: Space Credits, saved on this device. Every device starts with 1,000; odds lock when the bet goes in */
 const BETKEY='amc-bets',BANK0=1000,STAKES=[10,25,50,100];
-const betStore=()=>{try{const o=JSON.parse(localStorage.getItem(BETKEY)||'{}')||{};o.b=o.b||{};o.par=o.par||{};o.refills=o.refills||0;return o}catch(e){return {b:{},par:{},refills:0}}};
+const betStore=()=>{try{return syBets(JSON.parse(localStorage.getItem(BETKEY)||'{}'))}catch(e){return syBets(null)}};
 /* American odds <-> decimal, for parlays */
 const decOf=a=>a>0?1+a/100:1+100/-a,amOf=d=>d>=2?Math.round((d-1)*100):-Math.round(100/(d-1));
 const parOdds=legs=>amOf(legs.reduce((t,x)=>t*decOf(x.odds),1));
 const betSave=o=>{try{localStorage.setItem(BETKEY,JSON.stringify(o))}catch(e){}};
-function bankroll(st0){const st=st0||betStore(),graded=new Set();let pl=0,w=0,l=0,push=0;const log=[];
+function bankroll(st0){const st=st0?syBets(st0):betStore(),graded=new Set();let pl=0,w=0,l=0,push=0;const log=[];
   nightsAsc().forEach(s=>{const G=gradeProps(s.key),bb=st.b[G.basis];if(!bb)return;graded.add(G.basis);
     G.forEach(p=>{const x=bb[pickId(p)];if(!x)return;const won=pickWon(x.v,p.res);let d=0;if(won===true){d=payOf(x.stake,x.odds);w++}else if(won===false){d=-x.stake;l++}else push++;pl+=d;log.push({night:s.key,p,x,d,won})})});
   /* parlays: every leg has to hit; a void leg drops out and the odds shrink to the legs left */
@@ -2887,7 +2905,7 @@ const meKey=()=>{try{return localStorage.getItem('amc-me')||''}catch(e){return '
 /* nobody can carry himself: a "carried" vote (year starts with 3) for the voter is dropped wherever votes are read */
 const selfCarry=(key,who,k)=>String(key)[0]==='3'&&who===k;
 const blameStore=()=>{try{const b=JSON.parse(localStorage.getItem('amc-blame')||'{}')||{},me=meKey();Object.keys(b).forEach(x=>{if(selfCarry(x,me,b[x]))delete b[x]});return b}catch(e){return {}}};
-const crewStore=()=>{try{return JSON.parse(localStorage.getItem('amc-crew')||'{}')||{}}catch(e){return {}}};
+const crewStore=()=>{try{const x=JSON.parse(localStorage.getItem('amc-crew')||'{}'),o={};if(syObj(x))Object.keys(NICK).forEach(m=>{const c=x[m];if(syObj(c)&&c.m===m)o[m]=Object.assign({},c,{p:syObj(c.p)?c.p:{},v:syObj(c.v)?c.v:{},c:Number(c.c)||0,r:Array.isArray(c.r)?[Number(c.r[0])||0,Number(c.r[1])||0]:[0,0]})});return o}catch(e){return {}}};
 const b64u=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64u=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
 /* a slip code: your picks for next session, your Space Credits, pick record and blame votes, pasted by teammates */
@@ -2919,16 +2937,46 @@ function vUsage(){const st=uStore(),all=Object.entries(st.all||{}).sort((a,b)=>b
    <section class="card s4"><div class="h"><h2>Whole crew</h2><span class="pill">${SYNC.usage?(R?'Last 30 days':S.uRem==='loading'?'Loading…':'Could not load'):'Sheet not connected yet'}</span></div>${R?tbl(R,true):'<p class="small muted">Once the usage sheet is connected, everyone\'s counts show here.</p>'}</section>
    <section class="card s4"><div class="h"><h2>This phone</h2><span class="pill">Since ${esc(st.since||'today')}</span></div>${all.length?tbl(all):'<p class="empty">Nothing yet.</p>'}</section></div>`}
 const syncOn=()=>!!(SYNC.props||SYNC.blame);
-function syncPull(){if(!syncOn())return Promise.resolve();const g=u=>u?fetch(u,{cache:'no-store'}).then(r=>r.json()).catch(()=>null):Promise.resolve(null);
-  return Promise.all([g(SYNC.props),g(SYNC.blame)]).then(([a,b])=>{const before=JSON.stringify([REM.players,REM.votes]);
-    if(a&&a.ok)REM.players=a.players||{};if(b&&b.ok)REM.votes=b.votes||{};REM.err=!(a&&a.ok)&&!(b&&b.ok);REM.at=Date.now();_propRec=null;
-    if(JSON.stringify([REM.players,REM.votes])!==before&&typeof render==='function'&&S.tab)render(true)})}
-let _pushT=null,_pushLog=[];
+const syPlayers=x=>{const o={};if(syObj(x))Object.keys(NICK).forEach(m=>{const d=x[m];if(syObj(d))o[m]={t:Number(d.t)||0,picks:syPicks(d.picks),bets:syBets(d.bets)}});return o};
+const syVotes=x=>syMap(x,k=>typeof k==='string'&&Object.keys(NICK).includes(k));
+const syGet=u=>u?fetch(u,{cache:'no-store'}).then(r=>r.json()).catch(()=>null):Promise.resolve(null);
+function syncPull(){if(!syncOn())return Promise.resolve();
+  return Promise.all([syGet(SYNC.props),syGet(SYNC.blame)]).then(([a,b])=>{const before=JSON.stringify([REM.players,REM.votes]),ok=!!(a&&a.ok&&syObj(a.players));
+    if(ok)REM.players=syPlayers(a.players);if(b&&b.ok)REM.votes=syVotes(b.votes);REM.err=!ok&&!(b&&b.ok);REM.at=Date.now();_propRec=null;
+    const mine=ok&&propsTake();
+    if((mine||JSON.stringify([REM.players,REM.votes])!==before)&&typeof render==='function'&&S.tab)render(true)})}
+/* ---- one player, several phones: read the sheet, merge it with this phone, and only then post ----
+   Nothing is ever posted without a fresh reply first, so a phone with fewer picks can't replace a fuller set. */
+/* same content = same text, whatever order it was saved in */
+const syText=x=>Array.isArray(x)?'['+(x.length&&x.every(q=>syObj(q)&&q.i)?x.slice().sort((a,b)=>a.i<b.i?-1:1):x).map(syText).join()+']':syObj(x)?'{'+Object.keys(x).sort().map(k=>[k,syText(x[k])]).filter(q=>q[1]!=='{}'&&q[1]!=='[]').map(q=>q.join(':')).join()+'}':JSON.stringify(x);
+function syJoin(L,R){const out={picks:{},bets:{b:{},par:{},refills:0,t:{},rl:[]}},keys=(...o)=>[...new Set(o.flatMap(x=>Object.keys(x||{})))],B=out.bets;
+  keys(L.picks,R.picks,L.bets.b,R.bets.b,L.bets.t,R.bets.t,L.bets.par,R.bets.par).forEach(bs=>{
+    const lp=L.picks[bs]||{},rp=R.picks[bs]||{},lb=L.bets.b[bs]||{},rb=R.bets.b[bs]||{},lt=L.bets.t[bs]||{},rt=R.bets.t[bs]||{},P=out.picks[bs]={},Q=B.b[bs]={},T=B.t[bs]={};
+    keys(lp,rp,lb,rb,lt,rt).forEach(id=>{const a=lt[id]||0,b=rt[id]||0;if(a||b)T[id]=Math.max(a,b);if(id.startsWith('par:'))return;
+      const lv=lp[id]||(lb[id]||{}).v,rv=rp[id]||(rb[id]||{}).v;let p,q;
+      if(a>b||(a===b&&lv&&rv&&lv!==rv)){p=lp[id];q=lb[id];/* no times on either: this phone's pick stands, and gets a time so every phone settles on it */if(a===b)T[id]=Date.now()}
+      else if(b>a){p=rp[id];q=rb[id]}else{p=lp[id]||rp[id];q=lb[id]||rb[id]}
+      if(p)P[id]=p;if(q)Q[id]=q});
+    const lq=L.bets.par[bs]||[],rq=R.bets.par[bs]||[],have=new Set(lq.map(x=>x.i));
+    B.par[bs]=lq.concat(rq.filter(x=>!have.has(x.i))).filter(x=>!T['par:'+x.i])});
+  B.rl=[...new Set(L.bets.rl.concat(R.bets.rl))].sort((a,b)=>a-b);
+  B.refills=Math.max(L.bets.refills-L.bets.rl.length,R.bets.refills-R.bets.rl.length)+B.rl.length;return out}
+/* picks, bets and votes on this phone belong to one name (amc-picks-who). Picking another name puts them away and brings that name's back */
+const SWHO='amc-picks-who',SPUT=[PKEY,BETKEY,'amc-blame'];
+function syOwner(){const me=meKey();if(!me)return false;try{const who=localStorage.getItem(SWHO);if(who===me)return true;
+  if(who){SPUT.forEach(k=>{const v=localStorage.getItem(k),w=localStorage.getItem(k+'@'+me);if(v!=null)localStorage.setItem(k+'@'+who,v);if(w!=null)localStorage.setItem(k,w);else localStorage.removeItem(k)})}
+  localStorage.setItem(SWHO,me)}catch(e){return false}return true}
+let _pushT=null,_pushLog=[],_postWas='',_postAt=0;
+/* merge the sheet's row for whoever holds this phone. True when this phone's picks changed */
+function propsTake(){const me=meKey();if(!me||!syOwner())return false;const L={picks:pickStore(),bets:betStore()},r=REM.players[me],R={picks:syPicks(r&&r.picks),bets:syBets(r&&r.bets)},J=syJoin(L,R),was=syText(L),now=syText(J);
+  if(was!==now){try{localStorage.setItem(PKEY,JSON.stringify(J.picks))}catch(e){}betSave(J.bets)}
+  if(now!==syText(R)||_pushLog.length){/* don't repeat a post the sheet hasn't taken more than every 10 minutes */
+    if(_pushLog.length||_postWas!==now||Date.now()-_postAt>6e5){_postWas=now;_postAt=Date.now();
+      fetch(SYNC.props,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({m:me,picks:J.picks,bets:J.bets,log:_pushLog.splice(0,25)})}).catch(()=>{_postWas=''})}}
+  return was!==now}
 function syncPush(log){const me=meKey();if(!SYNC.props||!me)return;if(log)_pushLog.push(log);clearTimeout(_pushT);
-  _pushT=setTimeout(()=>{const b=betStore();/* a phone with nothing on it must not blank the saved row just because someone picked a name */
-    if(!_pushLog.length&&!Object.keys(pickStore()).length&&!Object.keys(b.b).length&&!Object.keys(b.par).length&&!b.refills)return;
-    const body=JSON.stringify({m:me,picks:pickStore(),bets:betStore(),log:_pushLog.splice(0)});
-    fetch(SYNC.props,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{})},900)}
+  _pushT=setTimeout(()=>syGet(SYNC.props).then(a=>{if(!a||!a.ok||!syObj(a.players))return;/* no reply: the pick is saved here and goes up with the next check */
+    REM.players=syPlayers(a.players);REM.at=Date.now();if(propsTake()&&S.tab)render(true)}),900)}
 function votePush(night,k){const me=meKey();if(!SYNC.blame||!me)return;fetch(SYNC.blame,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({m:me,night,k:k||''})}).catch(()=>{})}
 /* your picks record from any picks store */
 function recordOf(picks){let w=0,l=0;nightsAsc().forEach(s=>{const G=gradeProps(s.key),my=picks[G.basis];if(!my)return;G.forEach(p=>{const r=pickWon(my[pickId(p)],p.res);if(r===true)w++;else if(r===false)l++})});return [w,l]}
@@ -4483,13 +4531,18 @@ window.AST.buildReport=night=>buildReport(night);
 window.AST.potw=()=>potwTable();
 Object.assign(window.AST,{gameCtx:g=>gameCtx(g),games:()=>MS,fantasy:()=>fantasy(),bingoWeek:w=>bingoWeek(w),gradeProps:k=>gradeProps(k),propSheet:k=>propSheet(k),propRecord:()=>propRecord(),fpOf:(r,g)=>fpOf(r,g),rcpts:()=>{const o=[];P.forEach(p=>[p,PALT[p.key]].filter(Boolean).forEach(pp=>LADD.filter(L=>pp.isG?L.g:!L.g).forEach(L=>medalReceipts(pp,L).forEach(r=>o.push([pp.key,L.id,n(L.f(pp)),r.step,r.g.key,r.g.opp])))));return o},games:()=>chronoGames(),hotTakes:()=>hotTakes(),vzRaw:()=>{const st=stints().slice(-1)[0],acc={};st.games.forEach(g=>g.rows.forEach(r=>{if(NICK[r.name]&&r.position==="goalie"&&n(r.glshots)>0){const a=acc[r.name]=acc[r.name]||{sv:0,sh:0,ggp:0};a.sv+=n(r.glsaves);a.sh+=n(r.glshots);a.ggp++}}));return acc}});
 
-/* last time the updater ran: games and career totals are saved separately, so take the newer one */
-const lastCheck=()=>new Date(Math.max(...[D&&D.fetchedAt,M&&M.updatedAt].map(x=>+new Date(x||0)||0)));
+/* last time the updater checked for games. Career totals are saved separately and can be older: healthNote says so */
+const lastCheck=()=>new Date(+new Date((M&&M.updatedAt)||(D&&D.fetchedAt)||0)||0);
 /* a note on Home when the updater has gone quiet, may have missed games, or two ratings disagree. Shows nothing when all is well */
 function healthNote(){const H=(M&&M.health)||{},t=lastCheck(),hrs=(Date.now()-t)/36e5,et=+new Date().toLocaleString('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}),out=[];
   if(hrs>20||(hrs>3&&(et>=23||et<3)))out.push(`Stats haven't updated since ${t.toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. New games may not be here yet.`);
   if(H.missing>0&&Date.now()-new Date(H.missAt||0)<3*864e5)out.push(`We're missing ${H.missing} game${H.missing===1?'':'s'}. EA's club record has more games than we saved.`);
   else if(H.maybe&&Date.now()-new Date(H.maybe)<3*864e5)out.push('We may have missed a game or two on the last night. Check the game list.');
+  /* career totals and EA's game count come from the club page, which can stop while games still arrive */
+  const ca=+new Date((D&&D.fetchedAt)||0)||0,ea=+new Date(H.eaAt||(H.ea&&ca)||0)||0,old=Date.now()-ca>48*36e5;
+  if(old)out.push(ca?`Career totals are from ${new Date(ca).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric'})}.`:'Career totals are missing.');
+  if(Date.now()-ea>48*36e5)out.push("We can't check for missed games right now.");
+  if(old&&hrs<=20)out.push('New games still come in.');
   if(H.ratings&&H.ratings.length)out.push('Two ratings on the site don\'t match: '+H.ratings.map(x=>esc(x.replace('Rating differs for ',''))).join(', ')+'.');
   return out.length?`<div class="hnote" id="cHealth" role="status"><span aria-hidden="true">⚠️</span><div>${out.map(x=>`<p>${x}</p>`).join('')}</div></div>`:''}
 function withAutoReports(){
@@ -5502,8 +5555,12 @@ window.addEventListener('hashchange',sfClose);
 /* ===== feature slot G: pins ===== */
 /* Pinned stats, unlimited, per picked name. A pin is {k: player, s: stat label, r: 'G' | 'S' | position}; the number is always worked out fresh.
    Kept on this phone in amc-pins, and synced through the props web app once it runs the new tools/apps-script/props.gs. */
-function pinAll(){try{return JSON.parse(localStorage.getItem('amc-pins')||'{}')||{}}catch(e){return {}}}
-function pinMine(me){const x=pinAll()[me||meKey()]||{};return {t:x.t||0,pins:Array.isArray(x.pins)?x.pins:[],m:!!x.m}}
+function pinAll(){try{const a=JSON.parse(localStorage.getItem('amc-pins')||'{}');return syObj(a)?a:{}}catch(e){return {}}}
+const PINR=['G','S',...Object.keys(POSLBL)],PINMAX=200;
+const pinOk=x=>syObj(x)&&Object.keys(NICK).includes(x.k)&&typeof x.s==='string'&&x.s.length>0&&x.s.length<=60&&!x.s.includes('|')&&PINR.includes(x.r);
+function pinClean(a){const seen=new Set();return (Array.isArray(a)?a:[]).filter(x=>pinOk(x)&&!seen.has(pinId(x))&&seen.add(pinId(x))).slice(0,PINMAX).map(({k,s,r})=>({k,s,r}))}
+/* t: last change, s: the sheet's time we last saw, d: 1 = not sent yet, m: this phone has met the sheet. A time in the future is bad data and starts over */
+function pinMine(me){const y=pinAll()[me||meKey()],x=syObj(y)?y:{},ok=!x.t||syMs(x.t);return {t:ok&&x.t||0,pins:pinClean(x.pins),m:ok&&!!x.m,s:syMs(x.s)?x.s:0,d:ok?x.d:0}}
 function pinStore(me,v){const a=pinAll();a[me]=v;try{localStorage.setItem('amc-pins',JSON.stringify(a))}catch(e){}}
 const pinId=x=>x.k+'|'+x.s+'|'+x.r;
 function pinHas(id){return !!meKey()&&pinMine().pins.some(x=>pinId(x)===id)}
@@ -5511,21 +5568,28 @@ function pinBtn(m,p){const id=pinId({k:p.key,s:m.label,r:p.isG?'G':posSel(p)||'S
   return `<button type="button" class="pinb" data-pin="${esc(id)}" aria-pressed="${on}" aria-label="${on?'Unpin':'Pin'} ${esc(m.label)}">📌</button>`}
 function pinToggle(id){const me=meKey();if(!me)return;const v=pinMine(),i=v.pins.findIndex(x=>pinId(x)===id);
   if(i>=0)v.pins.splice(i,1);else{const [k,s,r]=id.split('|');v.pins.push({k,s,r})}
-  v.t=Date.now();pinStore(me,v);pinLater()}
+  v.t=Date.now();v.d=1;pinStore(me,v);pinLater()}
 /* sync. Only a script that answers v:2 is ever posted to, and the post carries pins only:
    the new script keeps the picks and bets already in the sheet, so a phone with none can't wipe them.
    The old script would store empty picks for such a post, so it never gets one. */
 let _pinT=null;
 function pinLater(){clearTimeout(_pinT);_pinT=setTimeout(pinSync,900)}
 function pinSync(){const me=meKey();if(!SYNC.props||!me)return Promise.resolve();
-  return fetch(SYNC.props,{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.ok||!(j.v>=2)||meKey()!==me)return;
-    const srv=(j.players||{})[me]||{},st=Number(srv.pinsT)||0,sp=Array.isArray(srv.pins)?srv.pins:[],v=pinMine(me),before=JSON.stringify(v.pins);
-    /* first time this phone meets the sheet: keep both sets. After that the newest change wins */
-    if(!v.m&&st&&v.pins.length){const have=new Set(sp.map(pinId));v.pins=sp.concat(v.pins.filter(x=>!have.has(pinId(x))));v.t=Math.max(Date.now(),st+1)}
-    else if(st>v.t){v.pins=sp;v.t=st}
-    v.m=true;pinStore(me,v);
-    if(v.t>st)fetch(SYNC.props,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({m:me,pins:v.pins,pinsT:v.t})}).catch(()=>{});
+  return syGet(SYNC.props).then(j=>{if(!j||!j.ok||!(j.v>=2)||!syObj(j.players)||meKey()!==me)return;
+    const srv=syObj(j.players[me])?j.players[me]:{},raw=Array.isArray(srv.pins)?srv.pins:[],sp=pinClean(raw),s0=Number(srv.pinsT)||0,st=syMs(s0)?s0:0,bad=s0!==st||sp.length<raw.length,v=pinMine(me),before=JSON.stringify(v.pins);
+    if(v.d===undefined)v.d=v.t>st?1:0;
+    /* first time this phone meets the sheet, or the sheet holds bad pins or went back in time: keep both sets. After that the newest change wins */
+    if((!v.m||bad||st<v.s)&&v.pins.length){const have=new Set(sp.map(pinId));v.pins=sp.concat(v.pins.filter(x=>!have.has(pinId(x))));if(v.pins.length>sp.length)v.d=1}
+    else if(st>v.t&&st!==v.s){v.pins=sp;v.t=st;v.d=0}
+    else if(st&&st===v.t)v.d=0;
+    if(bad)v.d=1;v.s=st;v.m=true;if(v.d)v.t=Math.max(Date.now(),st+1);pinStore(me,v);
+    if(v.d)fetch(SYNC.props,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({m:me,pins:v.pins,pinsT:v.t})}).then(r=>r.json()).then(q=>{
+      const x=pinMine(me);if(q&&q.ok&&x.t===v.t){x.d=0;x.t=x.s=syMs(q.pinsT)?q.pinsT:v.t;pinStore(me,x)}}).catch(()=>{});
     if(JSON.stringify(v.pins)!==before&&(S.tab==='home'||S.tab==='players'))render(true)}).catch(()=>{})}
+/* a phone that already saved bad pins cleans them up as the page opens */
+{const a=pinAll(),o={};Object.keys(NICK).forEach(k=>{if(a[k])o[k]=pinMine(k)});if(Object.keys(a).length&&JSON.stringify(a)!==JSON.stringify(o))try{localStorage.setItem('amc-pins',JSON.stringify(o))}catch(e){}}
+syOwner();
+Object.assign(window.AST,{bankroll:st=>bankroll(st),syncPull:()=>syncPull(),pinSync:()=>pinSync()});
 setTimeout(pinSync,1800);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pinSync()});
 /* the number for one pin, using the same stat definitions and range as the player page.
@@ -5783,16 +5847,16 @@ document.addEventListener('click',e=>{
     if(p){const now=(pickStore()[b]||{})[id],bx=(betStore().b[b]||{})[id];syncPush({who:first(meKey()),session:'after '+shortDay(b),prop:(p.k==='team'?'Team':first(p.k))+': '+(p.yes?p.txt:(p.pct?'Save % '+p.line.toFixed(1)+'%':p.line+' '+p.txt)),pick:now?(p.yes?(now==='o'?'Yes':'No'):(now==='o'?'Over':'Under')):'(removed)',bet:bx?bx.stake:'',odds:bx?oddsTxt(bx.odds):'',bal:bankroll().bal})}
     render(true);return}
   if(d.stake){S.stake=+d.stake;render(true);return}
-  if(d.refill){const st=betStore();st.refills++;betSave(st);render(true);return}
+  if(d.refill){const st=betStore();st.refills++;st.rl.push(Date.now());betSave(st);syncPush(null);render(true);return}
   if(d.me!=null&&t.matches('[data-me]')){try{d.me?localStorage.setItem('amc-me',d.me):localStorage.removeItem('amc-me');localStorage.removeItem('amc-me-skip')}catch(e){}
-    if(d.me){syncPush(null);const b=blameStore();Object.keys(b).forEach(nk=>votePush(nk,b[nk]))}render(true);return}
+    if(d.me){syOwner();syncPush(null);const b=blameStore();Object.keys(b).forEach(nk=>votePush(nk,b[nk]))}render(true);return}
   if(d.crewadd){const ta=document.getElementById('crewin');const k=addCrew(ta?ta.value:'');t.textContent=k?`Added ${k} ✓`:'No slip code found';setTimeout(()=>render(true),900);return}
   if(d.parleg){const a=S.parsel||[];S.parsel=a.includes(d.parleg)?a.filter(x=>x!==d.parleg):a.concat(d.parleg).slice(-3);render(true);return}
   if(d.parplace){if(!meKey())return;const nx=propSheet(null),my=pickStore()[nx.basis]||{},legs=(S.parsel||[]).map(id=>{const p=nx.find(x=>pickId(x)===id),v=my[id];if(!p||!v)return null;const O=oddsOf(p);return {id,v,odds:v==='o'?O.o:O.u}}).filter(Boolean);
     const stake=S.stake||25;if(legs.length<2)return;if(bankroll().bal<stake){S.broke=true;render(true);return}
-    const st=betStore();(st.par[nx.basis]=st.par[nx.basis]||[]).push({legs,stake,odds:parOdds(legs)});betSave(st);S.parsel=[];
+    const st=betStore();(st.par[nx.basis]=st.par[nx.basis]||[]).push({legs,stake,odds:parOdds(legs),i:Date.now().toString(36)+Math.random().toString(36).slice(2,6)});betSave(st);S.parsel=[];
     syncPush({who:first(meKey()),session:'after '+shortDay(nx.basis),prop:'Parlay, '+legs.length+' legs',pick:'All hit',bet:stake,odds:oddsTxt(parOdds(legs)),bal:bankroll().bal});render(true);return}
-  if(d.pardel!=null&&t.matches('[data-pardel]')){const nx=propSheet(null),st=betStore();(st.par[nx.basis]||[]).splice(+d.pardel,1);betSave(st);syncPush({who:first(meKey()),session:'after '+shortDay(nx.basis),prop:'Parlay',pick:'(removed)',bet:'',odds:'',bal:bankroll().bal});render(true);return}
+  if(d.pardel!=null&&t.matches('[data-pardel]')){const nx=propSheet(null),st=betStore(),gone=(st.par[nx.basis]||[]).splice(+d.pardel,1)[0];if(gone)syStamp(st,nx.basis,'par:'+gone.i);betSave(st);syncPush({who:first(meKey()),session:'after '+shortDay(nx.basis),prop:'Parlay',pick:'(removed)',bet:'',odds:'',bal:bankroll().bal});render(true);return}
   if(d.blame){const [nk,k]=d.blame.split('|'),b=blameStore();if(selfCarry(nk,meKey(),k))return;if(b[nk]===k)delete b[nk];else b[nk]=k;try{localStorage.setItem('amc-blame',JSON.stringify(b))}catch(e){}votePush(nk,b[nk]);S.voteEdit=false;render(true);return}
   if(d.fanshare){const F=fantasy(),W=F.weeks.find(x=>x.wk===d.fanshare);if(!W)return;const lines=W.games.filter(m=>!m.nc).map(m=>{const lead=m.open?m.lead:m.win;return `${first(m.a)} ${m.sa.toFixed(1)} vs ${first(m.b)} ${m.sb.toFixed(1)}${lead?` · ${first(lead)} ${m.open?'leads':'wins'}`:' · tied'}`});
     const txt=`🏒 Astroneers fantasy, week of ${shortDay(W.wk)}${W.open?' (live, closes Sunday night)':' (final)'}\n${lines.join('\n')}\n${location.href.split('#')[0]}`;
@@ -5874,19 +5938,27 @@ document.addEventListener('input',e=>{
 });
 
 /* ---------- load ---------- */
-function load(){
-  const q='?t='+Date.now();
-  return Promise.all([
-    fetch('data.json'+q,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('data.json '+r.status);return r.json()}),
-    fetch('matches.json'+q,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('matches.json '+r.status);return r.json()}),
-    fetch('reports.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-    fetch('season.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-    fetch('shotcharts.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-    fetch('legacy.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-    fetch('careerlog.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-    fetch('wrapped.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
-  ]).then(([d,m,r,se,sc,lg,cl,ws])=>{WSAVED=ws||{};D=d;M=m;R=r;SEA=se;LEGACY=lg;CLOG=cl;_ovc=null;_ovG=null;_ova={};_rd={};_wr={};prep();buildNSC(sc);try{syncReportOvr()}catch(e){console.error(e)}render(true)});
+/* one file, with a time limit. The two main files must arrive; the others can be missing */
+function getJson(f,must){const c=new AbortController(),t=setTimeout(()=>c.abort(),must?LOADMS:LOADMS*.6);
+  return fetch(f+'?t='+Date.now(),{cache:'no-store',signal:c.signal}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()}).catch(e=>{if(must)throw e;return null}).finally(()=>clearTimeout(t))}
+const LOADMS=(()=>{try{return Number(sessionStorage.getItem('amc-load-ms'))||20000}catch(e){return 20000}})();/* amc-load-ms: shorter limit for tests */
+let _loadN=0;
+function load(){const my=++_loadN;
+  return Promise.all([getJson('data.json',true),getJson('matches.json',true),...['reports','season','shotcharts','legacy','careerlog','wrapped'].map(f=>getJson(f+'.json'))]).then(([d,m,r,se,sc,lg,cl,ws])=>{
+    if(my!==_loadN)return;if(!d||!Array.isArray(d.members)||!m||!Array.isArray(m.matches))throw new Error('bad data');
+    /* a side file that didn't arrive keeps the copy we already have */
+    const put=v=>{[WSAVED,D,M,R,SEA,LEGACY,CLOG]=v;_ovc=null;_ovG=null;_ova={};_rd={};_wr={};prep()},was=[WSAVED,D,M,R,SEA,LEGACY,CLOG];
+    try{put([ws||WSAVED||{},d,m,r||R,se||SEA,lg||LEGACY,cl||CLOG])}catch(e){if(was[1])put(was);else D=M=null;throw e}
+    buildNSC(sc||SCSNAP);try{syncReportOvr()}catch(e){console.error(e)}render(true)}).catch(e=>{if(my===_loadN)throw e});/* a newer load has taken over */
 }
+/* load, and say so when it fails: a Retry button on a first load, a short line (page stays) on a refresh */
+function loadUi(){const old=document.getElementById('rfail');if(old)old.remove();
+  if(!D)$('#view').innerHTML='<div class="card"><div class="empty" role="status">Loading club data…</div></div>';
+  return load().catch(()=>{if(D){const s=document.createElement('span');s.id='rfail';s.setAttribute('role','status');s.style.cssText='flex-basis:100%;font-weight:700';s.innerHTML="Couldn't refresh.<br>These are the last stats we loaded.";
+      const o=document.getElementById('rfail');if(o)o.remove();$('#stamp').parentNode.appendChild(s);setTimeout(()=>s.remove(),8000);return}
+    $('#stamp').textContent='Stats not loaded';
+    $('#view').innerHTML='<div class="card" role="alert"><p><b>The stats didn\'t load.</b></p><p>Check your connection, then try again.</p><button type="button" class="chip" id="loadRetry">Retry</button></div>';
+    $('#loadRetry').addEventListener('click',()=>{$('#stamp').textContent='Loading stats…';loadUi()})})}
 /* ---------- MOTION & CELEBRATIONS ----------
    Everything here is skipped when the phone/computer asks for reduced motion. Add ?fx=horn, ?fx=promo or ?fx=potw to the URL to replay a one-time animation. */
 const FX={rm:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,prev:null,io:null,force:(location.search.match(/fx=([a-z,]+)/)||[])[1]||''};
@@ -5978,11 +6050,11 @@ async function checkUpdate(){if(_updBusy||document.getElementById('wrapOv')||S.o
     if(now&&mine&&now-mine>1500&&sessionStorage.getItem('amc-upd')!==lm){sessionStorage.setItem('amc-upd',lm);await fetch(u,{cache:'reload'}).then(x=>x.text());if(!document.getElementById('wrapOv')&&!S.officeOpen)location.reload()}}catch(e){}finally{_updBusy=false}}
 setTimeout(checkUpdate,1200);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});$('#refreshBtn').addEventListener('click',checkUpdate);
 const btn=$('#refreshBtn');
-btn.addEventListener('click',()=>{btn.classList.add('spin');load().catch(()=>{}).finally(()=>setTimeout(()=>btn.classList.remove('spin'),500))});
+btn.addEventListener('click',()=>{btn.classList.add('spin');loadUi().finally(()=>setTimeout(()=>btn.classList.remove('spin'),500))});
 setTimeout(()=>syncPull(),1500);setInterval(()=>{if(document.visibilityState==='visible')syncPull()},120000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncPull()});
 btn.addEventListener('click',()=>syncPull());
-load().catch(err=>{$('#view').innerHTML='<div class="card"><div class="empty">Could not load the club data. Check that data.json and matches.json sit next to this page. ('+esc(err.message)+')</div></div>'});
+loadUi();
 })();
 </script>
 

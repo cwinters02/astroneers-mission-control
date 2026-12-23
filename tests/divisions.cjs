@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=process.argv[2]||'.';const mime={'.html':'text/html','.json':'application/json','.png':'image/png'};
 const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';fs.readFile(path.join(ROOT,p),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':mime[path.extname(p)]||'x'});r.end(d)})}).listen(0,async()=>{
- const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});const pg=await b.newPage();
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--proxy-server=direct://','--host-resolver-rules=MAP script.google.com 127.0.0.1:9']});const pg=await b.newPage();
  await pg.route(/script\.google\.com/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"players":{},"votes":{}}'}));
  await pg.goto('http://127.0.0.1:'+srv.address().port+'/');await pg.waitForFunction(()=>{return !!(window.AST&&window.AST.games&&window.AST.games().length)});
  const bad=await pg.evaluate(()=>{const {gameCtx,games}=window.AST,MS=games(),bad=[],is=(name,g,ud,od)=>{const c=gameCtx(g);if(c.ud!==ud||c.od!==od)bad.push(`${name}: got us Div ${c.ud} vs Div ${c.od}, want ${ud} vs ${od}`)};

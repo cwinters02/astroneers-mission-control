@@ -20,11 +20,14 @@ const snapMembers = D => {
   return o;
 };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// ignore a snapshot that goes backwards (a bad or stale pull), it would make negative differences
+const backwards = (last, m) => Object.keys(m).some(n => last[n] && (m[n].skgp || 0) < (last[n].skgp || 0));
 function record(D, dir, at) {
   const f = path.join(dir, 'careerlog.json');
   const S = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : {note: NOTE, snaps: []};
   const m = snapMembers(D), last = S.snaps[S.snaps.length - 1];
   if (!Object.keys(m).length || (last && same(last.m, m))) return false;
+  if (last && backwards(last.m, m)) { console.log('career log: totals went backwards, snapshot ignored'); return false; }
   S.snaps.push({at: at || D.fetchedAt || new Date().toISOString(), m});
   fs.writeFileSync(f, JSON.stringify(S));
   return true;
@@ -40,8 +43,7 @@ if (require.main === module && process.argv[2] === 'backfill') {
     if (!D.members || D.members.length !== 4) return;
     const m = snapMembers(D), last = S.snaps[S.snaps.length - 1];
     if (last && same(last.m, m)) return;
-    // ignore a snapshot that goes backwards (a bad pull), it would make negative differences
-    if (last && Object.keys(m).some(n => last.m[n] && (m[n].skgp || 0) < (last.m[n].skgp || 0))) return;
+    if (last && backwards(last.m, m)) return;
     S.snaps.push({at: D.fetchedAt || ci, m});
   });
   fs.writeFileSync(f, JSON.stringify(S));
