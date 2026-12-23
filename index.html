@@ -2664,8 +2664,8 @@ function rivalsView(){const by={};chronoGames().forEach(g=>{const k=String(g.m.o
   const villains=[...cg].filter(g=>!g.res.w).sort((a,b)=>(b.th-b.us)-(a.th-a.us)||gameCtx(a).od-gameCtx(b).od).slice(0,5);
   const victims=[...cg].filter(g=>g.res.w&&!g.res.dnf).sort((a,b)=>(b.us-b.th)-(a.us-a.th)).slice(0,5);
   const giants=[...cg].filter(g=>g.res.w&&gameCtx(g).od!=null&&gameCtx(g).ud!=null&&gameCtx(g).od<gameCtx(g).ud).sort((a,b)=>(gameCtx(a).od-gameCtx(a).ud)-(gameCtx(b).od-gameCtx(b).ud)).slice(0,5);
-  /* biggest rivals up top: the teams we've played most; ties go to the closest record, then the closest goal total, then whoever we saw last */
-  const rk=re.map(x=>{const t=tally(x.games);return {...x,t,last:x.games[x.games.length-1]}}).sort((a,b)=>b.games.length-a.games.length||Math.abs(a.t.w-a.t.l-a.t.o)-Math.abs(b.t.w-b.t.l-b.t.o)||Math.abs(a.t.gf-a.t.ga)-Math.abs(b.t.gf-b.t.ga)||(a.last.key<b.last.key?1:-1)).slice(0,3);
+  /* biggest rivals up top: the teams we've played most; ties go to whoever has had our number (worst record for us, then worst goal difference), then whoever we saw last */
+  const rk=re.map(x=>{const t=tally(x.games);return {...x,t,last:x.games[x.games.length-1]}}).sort((a,b)=>b.games.length-a.games.length||(a.t.w-a.t.l-a.t.o)-(b.t.w-b.t.l-b.t.o)||(a.t.gf-a.t.ga)-(b.t.gf-b.t.ga)||(a.last.key<b.last.key?1:-1)).slice(0,3);
   const tag=t=>t.w<t.l+t.o?'😈 Nemesis':t.w>t.l+t.o?'😎 We own them':'⚖️ Dead even';
   const hero=rk.length?`<section class="card s4 rvhero"><div class="eyebrow">Biggest rival</div><div class="rvh1"><b>⚔️ ${esc(rk[0].name)}</b><span class="pill ${rk[0].t.w>rk[0].t.l+rk[0].t.o?'w':rk[0].t.w<rk[0].t.l+rk[0].t.o?'l':''}">${tag(rk[0].t)}</span></div>
     <div class="rvst"><div><b class="num">${recText(rk[0].t)}</b><small>Record</small></div><div><b class="num">${rk[0].games.length}</b><small>Games</small></div><div><b class="num">${rk[0].t.gf}–${rk[0].t.ga}</b><small>Goals</small></div><div><b class="num">${rk[0].last.res.code} ${rk[0].last.us}–${rk[0].last.th}</b><small>Last: ${esc(fmtDay(rk[0].last.key))}</small></div></div>
