@@ -5050,10 +5050,9 @@ function foldPlayer(h,extra,p){const t=document.createElement('template');t.inne
   if(moved.length||extra)host.appendChild(box);return t.innerHTML}
 
 const ALIAS={coach:['games','gview','report'],report:['games','gview','report'],staff:['games','gview','report'],explore:['games','gview','explore'],compare:['players','pmode','h2h'],lineups:['players','pmode','lineups'],sim:['players','pmode','lineups'],ratings:['players','pmode','player'],hof:['club','club','hof'],trophies:['club','club','trophies'],awards:['club','club','trophies'],medals:['club','club','trophies'],stats:['club','club','stats'],profile:['club','club','stats'],rivals:['club','club','rivals'],wraps:['club','club','wraps'],shame:['club','club','shame']};
-/* the cards that matter most on each page get the Last night colors; trophies and awards get the gold version */
+/* the cards that matter most on each page get the Last night colors; gold is only for cards with trophies (trophy shelf, Awards race) */
 const ACC=[['#cNext','acc-red'],['.gsum',''],['.lyh-report','acc-red'],['#cName',''],['#cShelf','acc-gold'],['#cAwards>.grid>section.card:first-child','acc-gold'],['#cTime','acc-red']];
 function accentPass(v){if(!v)return;ACC.forEach(([q,k])=>v.querySelectorAll(q).forEach(e=>{if(!e.classList.contains('card'))return;e.classList.add('accent','acc');if(k)e.classList.add(k)}));
-  const bl=v.querySelector('.card.line');if(bl&&!bl.closest('details'))bl.classList.add('accent','acc','acc-gold');
   const mr=[...v.querySelectorAll('section.card>.h h2')].find(h=>h.textContent.trim()==='Morning report');if(mr)mr.closest('section.card').classList.add('accent','acc','acc-red')}
 function navHtml(){
   $('#rail').innerHTML=TABS.map(([k,l,e])=>`<a class="rbtn" href="#${k}" data-tab="${k}"><span aria-hidden="true">${e}</span>${l}</a>`).join('');
