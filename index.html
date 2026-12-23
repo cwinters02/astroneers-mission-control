@@ -3376,14 +3376,16 @@ const TITLE_PTS={10:8,9:9,8:10,7:11,6:12,5:13,4:13,3:14,2:15,1:16};
 function nhl27TitleCheck(){const ss=stints(),cur=ss.length-1;return ss.map((st,i)=>{const g=st.games.slice(-10),t=tally(g),pts=2*t.w+t.o,need=TITLE_PTS[st.div]||99,lastLen=st.games.length%10,up=!!ss[i+1]&&ss[i+1].div<st.div;
   const early=up&&st.games.length<10,ls=early?st.games.slice(-lastLen):g,lt=tally(ls);
   return {div:st.div,date:g[g.length-1].key,rec:recText(early&&pts<need?lt:t),pts,need,n:g.length,live:i===cur,title:i!==cur&&(pts>=need||early),early}})}
-function nhl27Titles(){if(SEA&&Array.isArray(SEA.titles)&&SEA.titles.length)return SEA.titles.map(t=>({div:t.div,date:t.date||'',rec:t.rec||''}));return nhl27TitleCheck().filter(x=>x.title)}
+function nhl27Titles(){if(SEA&&Array.isArray(SEA.titles)&&SEA.titles.length)return SEA.titles.map(t=>({div:t.div,date:t.date||'',rec:t.rec||''}));
+  /* titlesAdd: titles the crew confirmed that the log can't prove (a missed game left us a point short). No record shown, since the log's is short */
+  const T=nhl27TitleCheck().filter(x=>x.title),add=(SEA&&Array.isArray(SEA.titlesAdd)?SEA.titlesAdd:[]).filter(a=>!T.some(t=>t.div===a.div&&t.date===a.date)).map(a=>({div:a.div,date:a.date||'',rec:a.rec||''}));return T.concat(add)}
 function raftersCard(){const T=nhl27Titles(),cs=D.clubStats||{},ea=n(cs.titlesWon),old=LEG().find(e=>/26/.test(e.title)),o26=old&&(old.clubStats||[]).find(x=>/Division titles/i.test(x[0]));
   if(!T.length&&!o26)return '';
   const yr=d=>d?new Date(d+'T12:00:00Z').getFullYear():'';
   const ban=(big,top,mid,bot,cls='')=>`<div class="rban${cls}"><span class="rbt">${top}</span><b>${big}</b><span class="rbm">${mid}</span><span class="rbb">${bot}</span></div>`;
   const b27=T.slice().sort((a,b)=>(a.date||'')<(b.date||'')?-1:1).map(t=>ban(`DIV ${t.div}`,'🏆 Astroneers','Champions',`NHL 27${t.rec?' · '+esc(t.rec):''}${t.date?`<br>${esc(new Date(t.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}))}`:''}`)).join('');
   const b26=o26?ban(`${esc(o26[1])}×`,'🏆 Astroneers','Division titles','NHL 26',' old'):'';
-  const near=nhl27TitleCheck().filter(x=>!x.title&&!x.live&&x.need-x.pts<=1),gap=ea&&ea>T.length?`<p class="small muted" style="margin:10px 0 0">EA counts ${ea} NHL 27 titles; our game log proves ${T.length}. ${near.length?`One point short in our log: ${near.map(x=>`Div ${x.div} (${x.pts} of ${x.need})`).join(', ')}. A game the tracker missed would make up the difference.`:''}</p>`:'';
+  const near=nhl27TitleCheck().filter(x=>!x.title&&!x.live&&x.need-x.pts<=1&&!T.some(t=>t.div===x.div&&t.date===x.date)),gap=ea&&ea>T.length?`<p class="small muted" style="margin:10px 0 0">EA counts ${ea} NHL 27 titles; our game log proves ${T.length}. ${near.length?`One point short in our log: ${near.map(x=>`Div ${x.div} (${x.pts} of ${x.need})`).join(', ')}. A game the tracker missed would make up the difference.`:''}</p>`:'';
   return `<section class="card s4 rafters"><div class="h"><h2>🏟️ The rafters</h2><span class="pill">${T.length+(o26?n(o26[1]):0)} titles</span></div><div class="rbeam"></div><div class="rrow">${b27}${b26}</div>${gap}</section>`}
 function hofView(){const H=hofData(),{keys,car,aw,held,NL,ng,sig,seas,ss}=H,CUR='NHL 27',tag=t=>` <small class="etag">${esc(t)}</small>`,nm=k=>`${PEM[k]||''} ${esc(NICK[k]||first(k))}${tag(CUR)}`,lnm=q=>`${esc(q.emoji)} ${esc(q.name)}${tag(q.era)}`,who=x=>x.who.map(o=>nm(o.k||o)).join(' & ');
   const eras=LEG(),pending=(typeof LEGACY!=='undefined'&&LEGACY&&LEGACY.eras||[]).filter(e=>!e.loaded);
