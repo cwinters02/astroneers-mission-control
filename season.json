@@ -9,24 +9,5 @@
     "total": 10
   },
   "upcoming": null,
-  "marks": [],
-  "titlesAdd": [
-    {
-      "div": 9,
-      "date": "2026-11-22",
-      "note": "Confirmed by the crew; log shows 8 of 9 pts"
-    },
-    {
-      "div": 5,
-      "date": "2026-12-07",
-      "note": "Confirmed by the crew; log shows 12 of 13 pts"
-    }
-  ],
-  "titlesNot": [
-    {
-      "div": 5,
-      "date": "2026-12-18",
-      "note": "Crew says the December Div 5 run was not a title"
-    }
-  ]
+  "marks": []
 }
