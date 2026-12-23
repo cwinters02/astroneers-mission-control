@@ -5003,7 +5003,7 @@ function vCompareHub(){
 }
 function vClubHub(){
   if(['awards','profile'].includes(S.club))S.club=S.club==='awards'?'trophies':'stats';
-  const seg=`<div class="chips" role="group" aria-label="Club view">${[['hof','🏛️ Hall of Fame'],['trophies','🏅 Trophy case'],['shame','😈 Hall of Shame'],['rivals','⚔️ Rivals'],['finals','🏆 Club Finals'],['wraps','🎁 Wrapped'],['stats','📊 Club stats']].map(([k,l])=>`<button class="chip" data-cl="${k}" aria-pressed="${S.club===k}">${l}</button>`).join('')}</div>`;
+  const seg=`<div class="chips" role="group" aria-label="Club view">${[['hof','🏛️ Hall of Fame'],['finals','🏆 Club Finals'],['trophies','🏅 Trophy case'],['shame','😈 Hall of Shame'],['rivals','⚔️ Rivals'],['wraps','🎁 Wrapped'],['stats','📊 Club stats']].map(([k,l])=>`<button class="chip" data-cl="${k}" aria-pressed="${S.club===k}">${l}</button>`).join('')}</div>`;
   let body;
   if(S.club==='hof')body=hofView();else if(S.club==='shame')body=shameView();else if(S.club==='rivals')body=rivalsView();else if(S.club==='finals')body=finalsView();else if(S.club==='wraps')body=wrapVault();
   else if(S.club==='stats')body=vProfile()+stripHead(vStats());
