@@ -1037,7 +1037,7 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 /* switching tabs: the highlight glides to the new tab and a puck slides along the bar ahead of it */
 .haspill{position:relative}.mnav.haspill{position:fixed;touch-action:none}.haspill a{position:relative;z-index:1;-webkit-tap-highlight-color:transparent}.haspill a[aria-current=page]{background:none!important}
 .navpill{position:absolute;left:0;top:0;z-index:0;background:var(--solid);border-radius:22px;pointer-events:none}
-.navpuck{position:absolute;left:0;top:1px;z-index:2;width:16px;height:7px;border-radius:50%;background:#05070c;box-shadow:0 0 0 1px rgba(255,255,255,.55);pointer-events:none;opacity:0}.rail-inner .navpuck{display:none}
+.navpuck{position:absolute;left:0;top:0;z-index:3;width:18px;height:10px;border-radius:50%;background:#05070c;border:2px solid #eae6ca;box-sizing:border-box;pointer-events:none;opacity:0}.navspark{position:absolute;z-index:2;width:34px;height:34px;border-radius:50%;border:2px solid #f5d76e;pointer-events:none;opacity:0}.rail-inner .navspark{display:none}.rail-inner .navpuck{display:none}
 /* highlighted cards: same treatment as Last night. Gold for trophies and awards, red-first for the "what's next" kind */
 .accent.acc-red{background:linear-gradient(135deg,#c23a40 0%,#7a2f3a 45%,#2c4f7d 100%)!important}
 .accent.acc-gold{background:linear-gradient(135deg,#b8893a 0%,#7a4b2c 42%,#6e2c38 70%,#2c4f7d 100%)!important}
@@ -6184,9 +6184,15 @@ function navPlace(nav,go){const a=nav&&nav.querySelector('a[aria-current=page]')
   p.style.cssText=`transform:translate(${at[0]}px,${at[1]}px);width:${at[2]}px;height:${at[3]}px`;p.getAnimations().forEach(x=>x.cancel());
   if(!go||!was||FX.rm||!p.animate)return;const E='cubic-bezier(.3,1.25,.4,1)';p.style.transformOrigin='0 0';
   p.animate([{transform:`translate(${was[0]}px,${was[1]}px) scale(${was[2]/at[2]},${was[3]/at[3]})`},{transform:`translate(${at[0]}px,${at[1]}px)`}],{duration:340,easing:E});
-  const k=nav.querySelector('.navpuck'),x0=was[0]+was[2]/2-8,x1=at[0]+at[2]/2-8;k.getAnimations().forEach(x=>x.cancel());
-  k.animate([{transform:`translateX(${x0}px)`,opacity:1},{transform:`translateX(${x1}px)`,opacity:1,offset:.7},{transform:`translateX(${x1}px)`,opacity:0}],{duration:460,easing:'cubic-bezier(.1,.7,.2,1)'});
-  const e=a.querySelector('span');if(e)e.animate([{transform:'none'},{transform:'translateY(-3px) scale(1.22)',offset:.45},{transform:'none'}],{duration:360,easing:'ease-out'})}
+  /* the shot: a puck flies in an arc from the old tab's icon to the new one, the icon takes the hit and a spark pops */
+  const k=nav.querySelector('.navpuck'),e=a.querySelector('span'),nb=nav.getBoundingClientRect(),old=nav.querySelector('a[data-tab]:not([aria-current]) span')&&[...nav.querySelectorAll('a[data-tab]')].find(x=>x.offsetLeft===was[0]),
+    c=el=>{const r=el.getBoundingClientRect();return [r.left-nb.left+r.width/2,r.top-nb.top+r.height/2]};
+  const [x1,y1]=e?c(e):[at[0]+at[2]/2,at[1]+at[3]/2],[x0,y0]=old&&old.querySelector('span')?c(old.querySelector('span')):[was[0]+was[2]/2,was[1]+was[3]/2];k.getAnimations().forEach(x=>x.cancel());
+  const T=(x,y)=>`translate(${x-9}px,${y-5}px)`;
+  k.animate([{transform:T(x0,y0+10),opacity:1},{transform:T((x0+x1)/2,Math.max(7,Math.min(y0,y1)-30)),opacity:1,offset:.5},{transform:T(x1,y1),opacity:1,offset:.95},{transform:T(x1,y1),opacity:0}],{duration:300,easing:'ease-in'}).onfinish=()=>{
+    if(e)e.animate([{transform:'none'},{transform:'scale(1.35) rotate(-8deg)',offset:.35},{transform:'scale(.92) rotate(4deg)',offset:.7},{transform:'none'}],{duration:380,easing:'ease-out'});
+    let sp=nav.querySelector('.navspark');if(!sp){sp=document.createElement('i');sp.className='navspark';sp.setAttribute('aria-hidden','true');nav.append(sp)}
+    sp.style.left=(x1-17)+'px';sp.style.top=(y1-17)+'px';sp.animate([{opacity:1,transform:'scale(.3)'},{opacity:0,transform:'scale(1.5)'}],{duration:400,easing:'ease-out'})}}
 const navSync=go=>['mnav','rail'].forEach(id=>navPlace(document.getElementById(id),go));
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-tab]');if(!a||FX.rm||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||a.dataset.tab===S.tab)return;
   const o=TABS.map(t=>t[0]),d=o.indexOf(a.dataset.tab)<o.indexOf(S.tab)?1:-1;NAV.pend=true;
