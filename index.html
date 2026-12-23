@@ -6180,7 +6180,8 @@ function render(keepScroll){
 const NAV={pend:false,n:0,out:null};
 function navPlace(nav,go){const a=nav&&nav.querySelector('a[aria-current=page]');if(!a||!a.offsetWidth)return;let p=nav.querySelector('.navpill');const was=p&&p._at;
   if(!p){p=document.createElement('i');p.className='navpill';p.setAttribute('aria-hidden','true');const k=document.createElement('i');k.className='navpuck';k.setAttribute('aria-hidden','true');nav.append(p,k);nav.classList.add('haspill')}
-  const at=[a.offsetLeft,a.offsetTop,a.offsetWidth,a.offsetHeight];if(was&&was.join()===at.join())return;p._at=at;
+  /* a slide leaves the pill wherever the finger was (_dirty), so a same-spot call still has to put it back */
+  const at=[a.offsetLeft,a.offsetTop,a.offsetWidth,a.offsetHeight];if(was&&was.join()===at.join()&&!p._dirty)return;p._at=at;p._dirty=false;
   p.style.cssText=`transform:translate(${at[0]}px,${at[1]}px);width:${at[2]}px;height:${at[3]}px`;p.getAnimations().forEach(x=>x.cancel());
   if(!go||!was||FX.rm||!p.animate)return;const E='cubic-bezier(.3,1.25,.4,1)';p.style.transformOrigin='0 0';
   p.animate([{transform:`translate(${was[0]}px,${was[1]}px) scale(${was[2]/at[2]},${was[3]/at[3]})`},{transform:`translate(${at[0]}px,${at[1]}px)`}],{duration:340,easing:E});
@@ -6193,7 +6194,9 @@ function navPlace(nav,go){const a=nav&&nav.querySelector('a[aria-current=page]')
     if(e)e.animate([{transform:'none'},{transform:'scale(1.35) rotate(-8deg)',offset:.35},{transform:'scale(.92) rotate(4deg)',offset:.7},{transform:'none'}],{duration:380,easing:'ease-out'});
     let sp=nav.querySelector('.navspark');if(!sp){sp=document.createElement('i');sp.className='navspark';sp.setAttribute('aria-hidden','true');nav.append(sp)}
     sp.style.left=(x1-17)+'px';sp.style.top=(y1-17)+'px';sp.animate([{opacity:1,transform:'scale(.3)'},{opacity:0,transform:'scale(1.5)'}],{duration:400,easing:'ease-out'})}}
-const navSync=go=>['mnav','rail'].forEach(id=>navPlace(document.getElementById(id),go));
+const navSync=go=>{['mnav','rail'].forEach(id=>navPlace(document.getElementById(id),go));
+  /* safety net: once any glide is over, snap the pill onto the current tab in case a layout change or an interrupted slide left it between tabs */
+  clearTimeout(navSync._t);navSync._t=setTimeout(()=>['mnav','rail'].forEach(id=>{const n=document.getElementById(id),p=n&&n.querySelector('.navpill');if(p&&!p.getAnimations().length){p._dirty=true;navPlace(n,false)}}),700)};
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-tab]');if(!a||FX.rm||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||a.dataset.tab===S.tab)return;
   const o=TABS.map(t=>t[0]),d=o.indexOf(a.dataset.tab)<o.indexOf(S.tab)?1:-1;NAV.pend=true;
   document.querySelectorAll('[data-tab]').forEach(x=>{if(x.dataset.tab===a.dataset.tab)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});navSync(true);
@@ -6207,7 +6210,7 @@ window.addEventListener('hashchange',navRender);
   const tabAt=x=>[...nav.querySelectorAll('a[data-tab]')].find(a=>{const r=a.getBoundingClientRect();return x>=r.left&&x<r.right});
   nav.addEventListener('touchstart',e=>{T=null;if(e.touches.length!==1)return;const p=e.touches[0];T={x:p.clientX,moved:false,over:null}},{passive:true});
   nav.addEventListener('touchmove',e=>{if(!T)return;const x=e.touches[0].clientX,pill=nav.querySelector('.navpill');if(!pill)return;
-    if(!T.moved){if(Math.abs(x-T.x)<8)return;T.moved=true;pill.getAnimations().forEach(a=>a.cancel())}
+    if(!T.moved){if(Math.abs(x-T.x)<8)return;T.moved=true;pill.getAnimations().forEach(a=>a.cancel())}pill._dirty=true;
     const r=nav.getBoundingClientRect(),w=pill._at?pill._at[2]:pill.offsetWidth,left=Math.max(0,Math.min(r.width-w,x-r.left-w/2));
     pill.style.transform=`translate(${left}px,${pill._at?pill._at[1]:0}px)`;T.left=left;
     const a=tabAt(x);if(a&&a!==T.over){T.over=a;const em=a.querySelector('span');if(em&&!FX.rm&&em.animate)em.animate([{transform:'none'},{transform:'translateY(-3px) scale(1.18)'},{transform:'none'}],{duration:240,easing:'ease-out'})}},{passive:true});
