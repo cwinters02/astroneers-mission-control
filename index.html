@@ -1035,7 +1035,7 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 /* css slot L ends */
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* switching tabs: the highlight glides to the new tab and a puck slides along the bar ahead of it */
-.haspill{position:relative}.mnav.haspill{position:fixed}.haspill a{position:relative;z-index:1;-webkit-tap-highlight-color:transparent}.haspill a[aria-current=page]{background:none!important}
+.haspill{position:relative}.mnav.haspill{position:fixed;touch-action:none}.haspill a{position:relative;z-index:1;-webkit-tap-highlight-color:transparent}.haspill a[aria-current=page]{background:none!important}
 .navpill{position:absolute;left:0;top:0;z-index:0;background:var(--solid);border-radius:22px;pointer-events:none}
 .navpuck{position:absolute;left:0;top:1px;z-index:2;width:16px;height:7px;border-radius:50%;background:#05070c;box-shadow:0 0 0 1px rgba(255,255,255,.55);pointer-events:none;opacity:0}.rail-inner .navpuck{display:none}
 </style>
@@ -6103,6 +6103,22 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 function navRender(){const k=++NAV.n,go=()=>{if(k!==NAV.n)return;NAV.n++;render(false);if(NAV.out){NAV.out.cancel();NAV.out=null}};
   if(!NAV.pend)return go();NAV.pend=false;/* one frame first, so the bar is already moving */requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,150)}
 window.addEventListener('hashchange',navRender);
+/* slide along the bottom tab bar: the highlight follows your finger, and letting go opens the tab under it. A plain tap works as before.
+   Only the bar listens: swiping on a page does nothing */
+(function slideTabs(){const nav=document.getElementById('mnav');if(!nav||!('ontouchstart' in window))return;let T=null,eat=0;
+  const tabAt=x=>[...nav.querySelectorAll('a[data-tab]')].find(a=>{const r=a.getBoundingClientRect();return x>=r.left&&x<r.right});
+  nav.addEventListener('touchstart',e=>{T=null;if(e.touches.length!==1)return;const p=e.touches[0];T={x:p.clientX,moved:false,over:null}},{passive:true});
+  nav.addEventListener('touchmove',e=>{if(!T)return;const x=e.touches[0].clientX,pill=nav.querySelector('.navpill');if(!pill)return;
+    if(!T.moved){if(Math.abs(x-T.x)<8)return;T.moved=true;pill.getAnimations().forEach(a=>a.cancel())}
+    const r=nav.getBoundingClientRect(),w=pill._at?pill._at[2]:pill.offsetWidth,left=Math.max(0,Math.min(r.width-w,x-r.left-w/2));
+    pill.style.transform=`translate(${left}px,${pill._at?pill._at[1]:0}px)`;T.left=left;
+    const a=tabAt(x);if(a&&a!==T.over){T.over=a;const em=a.querySelector('span');if(em&&!FX.rm&&em.animate)em.animate([{transform:'none'},{transform:'translateY(-3px) scale(1.18)'},{transform:'none'}],{duration:240,easing:'ease-out'})}},{passive:true});
+  nav.addEventListener('touchend',e=>{if(!T||!T.moved){T=null;return}const x=e.changedTouches[0].clientX,a=tabAt(x)||T.over,pill=nav.querySelector('.navpill');eat=performance.now()+500;
+    if(pill&&pill._at)pill._at=[T.left,pill._at[1],pill._at[2],pill._at[3]];/* the glide starts from where your finger left it */T=null;
+    if(a&&a.dataset.tab!==S.tab){try{track('slide: '+a.dataset.tab)}catch(_){}a.click()}else navSync(true)},{passive:true});
+  nav.addEventListener('touchcancel',()=>{if(T&&T.moved)navSync(false);T=null},{passive:true});
+  /* the phone's own click after a slide would open whatever tab the finger started on */
+  nav.addEventListener('click',e=>{if(performance.now()<eat&&e.isTrusted){e.preventDefault();e.stopImmediatePropagation()}},true)})();
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>navSync(false));['mnav','rail'].forEach(id=>{const e=document.getElementById(id);if(e)ro.observe(e)})}
 /* tapping the tab you're already on takes you back to the top */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-tab]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||a.dataset.tab!==S.tab||(location.hash||'#home')!==a.getAttribute('href'))return;e.preventDefault();window.scrollTo({top:0,behavior:FX.rm?'auto':'smooth'})});
