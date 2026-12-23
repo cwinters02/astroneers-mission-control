@@ -6,7 +6,7 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=process.argv[2]||'.';const mime={'.html':'text/html','.json':'application/json','.png':'image/png'};
 const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';fs.readFile(path.join(ROOT,p),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':mime[path.extname(p)]||'x'});r.end(d)})}).listen(0,async()=>{
- const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});const bad=[];
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--proxy-server=direct://','--host-resolver-rules=MAP script.google.com 127.0.0.1:9']});const bad=[];
  const base='http://127.0.0.1:'+srv.address().port+'/';
  const flat=G=>{const o={};G.forEach(x=>['rows','alt'].forEach(t=>Object.entries(x[t]||{}).forEach(([k,r])=>{o[x.night+'|'+t+'|'+k]=r.score;Object.entries(r.byPos||{}).forEach(([ps,v])=>o[x.night+'|'+t+'|'+k+'|'+ps]=v.score)})));return o};
  const load=async(dropIds)=>{const pg=await b.newPage();pg.on('pageerror',e=>bad.push('pageerror '+e.message));

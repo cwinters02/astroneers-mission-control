@@ -11,7 +11,7 @@ if (day <= end && !process.env.FORCE_WRAP) { console.log('wrapped: ' + y + ' is 
 const {chromium} = require('playwright');
 const srv = http.createServer((q, r) => { let p = q.url.split('?')[0]; if (p === '/') p = '/index.html'; fs.readFile(path.join(dir, p), (e, d) => { r.writeHead(e ? 404 : 200, {'content-type': p.endsWith('.json') ? 'application/json' : 'text/html'}); r.end(d); }); });
 srv.listen(0, async () => {
-  const b = await chromium.launch(process.env.CHROMIUM_PATH ? {executablePath: process.env.CHROMIUM_PATH} : {}), pg = await b.newPage();
+  const b = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--proxy-server=direct://', '--host-resolver-rules=MAP script.google.com 127.0.0.1:9']}), pg = await b.newPage();
   await pg.route(/script\.google/, r => r.abort());
   await pg.goto('http://127.0.0.1:' + srv.address().port + '/'); await pg.waitForTimeout(1500);
   const d = await pg.evaluate(() => JSON.stringify(window.AST.wrapDump())), o = JSON.parse(d);
