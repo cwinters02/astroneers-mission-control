@@ -2179,7 +2179,7 @@ function roleBar(p){
   const tile=(pv,on)=>{const g=roleGrade(pv),isG=pv.isG;
     return `<button class="rtile${on?' on':''}" type="button" data-role="${isG?'G':'S'}" aria-pressed="${on}"><span class="rt-h">${isG?'🥅 Goalie':'🏒 Skater'}</span>${g?`<span class="rt-g"><span class="grade ${gcls(letter(g.ov??0))}" style="font-variant-numeric:tabular-nums">${g.ov??'–'}</span><span class="rt-s"><b>${isG?'Goalie':'Skater'} Overall</b><br>${esc(shortDay(g.night))} grade: ${esc(g.row.grade)}</span></span>`:'<span class="rt-s">No graded nights yet</span>'}</button>`};
   const base=P.find(x=>x.key===p.key),skater=base.isG?alt:base,goalie=base.isG?base:alt;
-  return `<section class="card rolebar"><div class="h"><h2>${esc(base.nick.split(' ')[0])} plays both</h2><span class="pill i">Tap to flip</span></div><div class="rtiles">${tile(skater,cur==='S')}${tile(goalie,cur==='G')}</div></section>`}
+  return `<section class="card rolebar"><div class="h"><h2>${esc(base.nick.split(' ')[0])} plays both</h2><span class="pill i">Tap to flip</span></div><div class="rtiles">${base.isG?tile(goalie,cur==='G')+tile(skater,cur==='S'):tile(skater,cur==='S')+tile(goalie,cur==='G')}</div></section>`}
 function posGrades(p){const out={};try{const G=computeGrades();for(let i=0;i<G.length;i++){const r=(p.alt?G[i].alt:G[i].rows)[p.key];if(r&&r.byPos)Object.keys(r.byPos).forEach(k=>{out[k]=Object.assign({night:G[i].night},r.byPos[k])})}}catch(e){}return out}
 function posBar(p){
   if(p.isG)return '';
@@ -2627,16 +2627,18 @@ function careerHighs(key){const out=[],cg=chronoGames();
   hi('Saves',true,r=>n(r.glsaves));hi('Save % (10+ shots)',true,r=>n(r.glsaves)/n(r.glshots)*100,v=>f1(v)+'%',r=>n(r.glshots)>=10);hi('Shots faced',true,r=>n(r.glshots));
   return out}
 function honorsCard(pv){if(!pv)return '';const key=pv.key,H=honorsAll(),hs=careerHighs(key),fn=esc(first(key));
-  const sea=H.season[key]||[],lead=H.seasonLead[key]||[],pw=H.potw[key]||[],st=H.stars[key]||[0,0,0],wks=Object.values(H.potw).reduce((t,a)=>t+a.length,0);
+  /* awards follow the view: goalie view shows the Vezina, skater view the skating awards; the Hart covers both so it shows in either */
+  const AWR=pv.isG?['hart','vezina']:['hart','ross','rocket','play','selke'],okA=x=>AWR.includes(x.a.id);
+  const sea=(H.season[key]||[]).filter(okA),lead=(H.seasonLead[key]||[]).filter(okA),pw=H.potw[key]||[],st=H.stars[key]||[0,0,0],wks=Object.values(H.potw).reduce((t,a)=>t+a.length,0);
   const tiles=[['🏆',sea.length,'Season awards'],['📅',pw.length,'Player of the Week'],['⭐',st[0],'1st star'],['🌟',st[0]+st[1]+st[2],'Three-star nights']];
   const byA={};sea.forEach(x=>{(byA[x.a.id]=byA[x.a.id]||{a:x.a,d:[]}).d.push(x.div)});const cab=sea.length?`<div class="aw-chips" style="margin-top:8px">${Object.values(byA).sort((p,q)=>q.d.length-p.d.length).map(x=>`<span class="stk" title="Div ${x.d.join(', Div ')}">${x.a.ic} ${esc(x.a.name)} ×${x.d.length}</span>`).join('')}</div>`:'';
   const now=[...lead.map(x=>`${x.a.ic} ${x.a.name}`),H.potwLead&&H.potwLead.k===key?'📅 Player of the Week':null].filter(Boolean);
   const hiRow=x=>`<div class="rec"><span class="eyebrow">${esc(x.label)}</span><b class="num">${esc(x.txt)}</b><small>${x.g.res?x.g.res.code+' ':''}vs ${esc(x.g.opp)} · ${esc(gdate(x.g))}${x.times>1?` · ${x.times}× (latest)`:''}</small></div>`;
-  const sk=hs.filter(x=>!x.goalie),gl=hs.filter(x=>x.goalie);
+  const two=!!PALT[key],sk=two&&pv.isG?[]:hs.filter(x=>!x.goalie),gl=two&&!pv.isG?[]:hs.filter(x=>x.goalie);
   return `<section class="card s4"><div class="h"><h2>${fn}'s trophy shelf</h2><span class="pill">Astroneers games</span></div>
    <div class="honors hsm">${tiles.map(([e,v,l])=>`<div class="honor"><span aria-hidden="true">${e}</span><b class="num">${v}</b><small>${l}</small></div>`).join('')}</div>${cab}
    ${now.length?`<p class="small" style="margin:10px 0 0"><b>Leading right now</b><br>${now.map(esc).join(' · ')}</p>`:''}
-   <p class="small muted" style="margin:8px 0 0">Season awards are won when a division stint ends (${Object.values(H.season).reduce((t,a)=>t+a.length,0)} handed out so far). Player of the Week counts finished weeks (${wks} so far). Stars are from ${H.nights} game nights.</p>
+   <p class="small muted" style="margin:8px 0 0">Season awards are won when we leave a division${two?`. Showing his ${pv.isG?'goalie':'skater'} awards; the Hart counts in both`:''}. Player of the Week counts finished weeks (${wks} so far). Stars are from ${H.nights} game nights.</p>
    ${sk.length?`<div class="eyebrow" style="margin:18px 0 6px">Career highs · skating</div><div class="recs hig">${sk.map(hiRow).join('')}</div>`:''}
    ${gl.length?`<div class="eyebrow" style="margin:18px 0 6px">Career highs · in net</div><div class="recs hig">${gl.map(hiRow).join('')}</div>`:''}
    <p class="small muted" style="margin:8px 0 0">Best single game in our tracked games since ${esc(fmtDay((chronoGames()[0]||{}).key||''))}.</p></section>`}
