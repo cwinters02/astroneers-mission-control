@@ -5016,11 +5016,12 @@ function skDivCard(pv){if(!pv||pv.isG)return '';const sel=posSel(pv),L0=((LOG[pv
 /* one medal count for him everywhere: both roles together, the same as the trophy case and his trading card */
 function medalLine(p0){if(!p0)return '';const p=P.find(x=>x.key===p0.key)||p0,a=PALT[p.key],b=ladderBadges(p).concat(a?ladderBadges(a).map(x=>({...x,name:x.name+(a.isG?' (in net)':' (skating)')})):[]),got=b.reduce((a,x)=>a+Math.max(0,x.level),0),nx=[...b].filter(x=>x.togo!=null).sort((a,c)=>a.togo-c.togo)[0];
   return `<section class="card s2 mline"><div class="h"><h2>🏅 Medals</h2><a class="link" href="#trophies">Trophy case →</a></div><div class="mlv"><b class="num">${got}</b><span>medal levels earned${a?'<br>skating and in net':''}</span></div>${nx?`<p class="small" style="margin:8px 0 0">Next up: <b>${esc(nx.nextName)} ${esc(nx.name)}</b>, ${f0(Math.max(0,nx.next-nx.v))} to go (about ${nx.togo} game${nx.togo===1?'':'s'} at this pace).</p>`:''}</section>`}
-const FOLDH=['Skill shape','Versus an average','Where they play','Shot map','Shots against map','Every stat'];
+/* shot maps stay out on the page (the owner asked for them back), everything else here waits behind More on him */
+const FOLDH=['Skill shape','Versus an average','Where they play','Every stat'];
 function foldPlayer(h,extra,p){const t=document.createElement('template');t.innerHTML=h;const moved=[];
   t.content.querySelectorAll('section.card').forEach(sec=>{const h2=sec.querySelector(':scope>.h h2');if(h2&&FOLDH.some(k=>h2.textContent.trim().startsWith(k)))moved.push(sec)});
   const host=t.content.querySelector('.flipwrap')||t.content;const box=document.createElement('section');box.className='card pmore';box.style.marginTop='14px';
-  box.innerHTML=`<details class="fold"><summary><span>More on ${esc(p?first(p.key):'this player')}</span><span class="pill">Style, shots, every stat</span></summary><div class="grid" style="margin-top:12px">${extra||''}</div></details>`;
+  box.innerHTML=`<details class="fold"><summary><span>More on ${esc(p?first(p.key):'this player')}</span><span class="pill">Style, every stat</span></summary><div class="grid" style="margin-top:12px">${extra||''}</div></details>`;
   const g=box.querySelector('.grid');moved.forEach(e=>g.appendChild(e));
   if(moved.length||extra)host.appendChild(box);return t.innerHTML}
 
