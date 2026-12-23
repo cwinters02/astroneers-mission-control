@@ -2579,14 +2579,20 @@ function awardsFor(st){const ids=new Set(st.games.map(g=>g.id)),acc={};
   const minGP=Math.max(3,Math.ceil(st.games.length/3)),E=Object.entries(acc),top=(f,ok,fmt)=>{const L=E.filter(([,a])=>ok(a)).map(([k,a])=>({k,v:f(a)})).sort((x,y)=>y.v-x.v);return L.length?L.filter((x,i)=>i<3||x.v===L[0].v).map(x=>({k:x.k,v:fmt(x.v),co:x.v===L[0].v})):[]};
   return [
    {id:'hart',name:'Hart',ic:'🏆',d:'Best average night grade (3+ games). Uses full nights, so the night we changed division counts all its games',L:Object.entries(hs).filter(([,h])=>h.n>=3).map(([k,h])=>({k,v:h.s/h.n})).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>({k:x.k,v:`${letter(Math.round(x.v))} (${Math.round(x.v)})`}))},
-   /* per game, not totals: a player needs a third of that season's games (3 at least), so a short cameo can't win it */
-   {id:'ross',name:'Art Ross',ic:'⭐',d:`Points a game (${minGP}+ games)`,L:top(a=>(a.g+a.a)/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
-   {id:'rocket',name:'Rocket Richard',ic:'🚨',d:`Goals a game (${minGP}+ games)`,L:top(a=>a.g/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
-   {id:'play',name:'Playmaker',ic:'🎯',d:`Assists a game (${minGP}+ games)`,L:top(a=>a.a/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
-   {id:'selke',name:'Selke',ic:'🧲',d:`Takeaways + interceptions a game (${minGP}+ games)`,L:top(a=>(a.tk+a.ic)/a.gp,a=>a.gp>=minGP,v=>`${f1(v)} a game`)},
+   /* per game, the Vezina way: a short run is pulled toward the crew, and playing more of our games counts (see skAward) */
+   {id:'ross',name:'Art Ross',ic:'⭐',d:`Points a game, with credit for playing more (${minGP}+ games)`,L:skAward(E,a=>a.g+a.a,minGP,st.games.length,2)},
+   {id:'rocket',name:'Rocket Richard',ic:'🚨',d:`Goals a game, with credit for playing more (${minGP}+ games)`,L:skAward(E,a=>a.g,minGP,st.games.length,2)},
+   {id:'play',name:'Playmaker',ic:'🎯',d:`Assists a game, with credit for playing more (${minGP}+ games)`,L:skAward(E,a=>a.a,minGP,st.games.length,2)},
+   {id:'selke',name:'Selke',ic:'🧲',d:`Takeaways + interceptions a game, with credit for playing more (${minGP}+ games)`,L:skAward(E,a=>a.tk+a.ic,minGP,st.games.length,1)},
    {id:'vezina',name:'Vezina',ic:'🧤',d:'Save % plus workload: the guy who plays most of our games in net gets the edge (30+ shots)',L:vezina(E)}]}
 /* Vezina: save % pulled toward the team's save % until a goalie has faced ~100 shots, plus up to ±10 for his share of our games in net.
    50/50 split = no edge; 90/10 = +8 vs −8, so a small-sample save % can't beat the guy carrying the load */
+/* skater awards, built like the Vezina: his per-game rate is pulled toward the crew's as if he'd also played 5 average games
+   (4 games: his own numbers count for less than half; 20: 80%), then up to 15% more for playing every game that season, 15% less for almost none.
+   The card shows his real per-game number and games played */
+function skAward(E,f,minGP,N,dp){const sk=E.filter(([,a])=>a.gp>0),tg=sk.reduce((t,[,a])=>t+a.gp,0);if(!tg)return [];const base=sk.reduce((t,[,a])=>t+f(a),0)/tg,K=5;
+  const L=sk.filter(([,a])=>a.gp>=minGP).map(([k,a])=>{const adj=(f(a)+K*base)/(a.gp+K),share=Math.min(1,a.gp/Math.max(1,N)),sc=adj*(1+.3*(share-.5));return {k,sc,v:`${(f(a)/a.gp).toFixed(dp)} a game · ${a.gp} of ${N} games`}}).sort((x,y)=>y.sc-x.sc);
+  return L.filter((x,i)=>i<3||Math.abs(x.sc-L[0].sc)<1e-9).map(x=>({k:x.k,v:x.v,co:Math.abs(x.sc-L[0].sc)<1e-9}))}
 /* everyone level at the top shares the award */
 const awWin=a=>a.L.filter((x,i)=>!i||x.co).map(x=>x.k);
 function vezina(E){const gs=E.filter(([,a])=>a.ggp>0),tg=gs.reduce((t,[,a])=>t+a.ggp,0),tsv=gs.reduce((t,[,a])=>t+a.sv,0),tsh=gs.reduce((t,[,a])=>t+a.sh,0);if(!tsh)return [];const base=tsv/tsh;
