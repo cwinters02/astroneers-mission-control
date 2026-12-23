@@ -2576,15 +2576,17 @@ function stints(){const cg=chronoGames(),out=[];let curDiv=null;
   cg.forEach(g=>{let d=gameCtx(g).ud;/* gameCtx also puts the first Nov 15-16 games in Div 10, where they belong */if(d==null&&g.m.us&&g.m.us.division)d=Number(g.m.us.division);if(d==null)d=curDiv;if(d==null)return;
     if(!out.length||out[out.length-1].div!==d){if(out.length&&d>out[out.length-1].div&&false){}out.push({div:d,games:[]})}curDiv=d;out[out.length-1].games.push(g)});
   return out}
+/* ties at the top go to whoever played more games that season, but only if he played 2+ more; within 1 game they share it */
+function tieWin(L,x){if(x.v!==L[0].v)return false;const T=L.filter(y=>y.v===L[0].v),mx=Math.max(...T.map(y=>y.gp));return mx-x.gp<=1}
 function awardsFor(st){const ids=new Set(st.games.map(g=>g.id)),acc={};
   st.games.forEach(g=>g.rows.forEach(r=>{if(!NICK[r.name])return;const a=acc[r.name]=acc[r.name]||{g:0,a:0,gp:0,tk:0,ic:0,gv:0,sv:0,sh:0,ggp:0};if(r.position==='goalie'){if(n(r.glshots)>0){a.sv+=n(r.glsaves);a.sh+=n(r.glshots);a.ggp++}}else if(r.skgoals!=null&&isActive(r)){a.gp++;a.g+=n(r.skgoals);a.a+=n(r.skassists);a.tk+=n(r.sktakeaways);a.ic+=n(r.skinterceptions)}}));
   const G=computeGrades(),nights=new Set(st.games.map(g=>g.key)),hs={};G.filter(x=>nights.has(x.night)).forEach(x=>['rows','alt'].forEach(k=>Object.entries(x[k]||{}).forEach(([pk,r])=>{const h=hs[pk]=hs[pk]||{s:0,n:0};h.s+=r.score*r.n;h.n+=r.n})));
   const cg=chronoGames(),last=st.games[st.games.length-1],live=!!last&&cg.length&&cg[cg.length-1].id===last.id,
     /* half the games that season actually had (so far, if it's still going), rounded up: 10 games = 5+, 7 games = 4+ */
-    seasonGP=st.games.length,minGP=Math.max(1,Math.ceil(seasonGP/2)),E=Object.entries(acc),top=(f,ok,fmt)=>{const L=E.filter(([,a])=>ok(a)).map(([k,a])=>({k,v:f(a)})).sort((x,y)=>y.v-x.v);return L.length?L.filter((x,i)=>i<3||x.v===L[0].v).map(x=>({k:x.k,v:fmt(x.v),co:x.v===L[0].v})):[]};
+    seasonGP=st.games.length,minGP=Math.max(1,Math.ceil(seasonGP/2)),E=Object.entries(acc),top=(f,ok,fmt,gp=a=>a.gp)=>{const L=E.filter(([,a])=>ok(a)).map(([k,a])=>({k,v:f(a),gp:gp(a)})).sort((x,y)=>y.v-x.v||y.gp-x.gp);return L.length?L.filter((x,i)=>i<3||x.v===L[0].v).map(x=>({k:x.k,v:fmt(x.v),co:tieWin(L,x)})):[]};
   return [
    /* Hart: average night grade, skater and goalie games together. Same half-season bar as the others, plus up to 1.5 points for playing more of the season (0 at half, +1.5 at every game) */
-   {id:'hart',name:'Hart',ic:'🏆',d:`Best average night grade, plus up to 1.5 for playing more of the season (${minGP}+ games)`,L:Object.entries(hs).filter(([,h])=>h.n>=minGP).map(([k,h])=>{const avg=h.s/h.n,bo=Math.max(0,Math.min(1.5,3*(Math.min(1,h.n/seasonGP)-.5)));return {k,v:avg+bo,avg,bo,n:h.n}}).sort((a,b)=>b.v-a.v).slice(0,3).map((x,i,L)=>({k:x.k,v:`${letter(Math.round(x.avg))} (${Math.round(x.avg)})${x.bo>=.05?` +${f1(x.bo)}`:''}`,co:x.v===L[0].v}))},
+   {id:'hart',name:'Hart',ic:'🏆',d:`Best average night grade, plus up to 1.5 for playing more of the season (${minGP}+ games)`,L:Object.entries(hs).filter(([,h])=>h.n>=minGP).map(([k,h])=>{const avg=h.s/h.n,bo=Math.max(0,Math.min(1.5,3*(Math.min(1,h.n/seasonGP)-.5)));return {k,v:avg+bo,avg,bo,n:h.n}}).map(x=>({...x,gp:x.n})).sort((a,b)=>b.v-a.v||b.gp-a.gp).slice(0,3).map((x,i,L)=>({k:x.k,v:`${letter(Math.round(x.avg))} (${Math.round(x.avg)})${x.bo>=.05?` +${f1(x.bo)}`:''}`,co:tieWin(L,x)}))},
    /* per game, not totals: a skater needs half that season's games as a skater, so a short cameo can't win it. Vezina has its own rule */
    {id:'ross',name:'Art Ross',ic:'⭐',d:`Points a game (${minGP}+ games)`,L:top(a=>(a.g+a.a)/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
    {id:'rocket',name:'Rocket Richard',ic:'🚨',d:`Goals a game (${minGP}+ games)`,L:top(a=>a.g/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
