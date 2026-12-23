@@ -5330,7 +5330,8 @@ function roadTo0(key,pos,night,ck){
   const run=m=>{const c=overallCalc(pv,night,m);return c.x==null?0:c.x-base.x},out=[];
   if(gl){const sv=sum('glsaves')/N,bs=sum('glbrkshots'),bv=sum('glbrksaves'),one=r=>{const u=Math.min(.5,Math.max(0,n(r.glshots)-n(r.glsaves)));return {...r,glsaves:n(r.glsaves)+u,glga:Math.max(0,n(r.glga)-u)}};
     out.push({id:'sv',t:'One more save every other game',from:f1(sv),to:f1(sv+.5),s:'saves a game',mod:one});
-    if(bs>=10&&bv/bs<.5){const up=.5-bv/bs;out.push({id:'brk',t:'Stop half the breakaways',from:Math.round(bv/bs*100)+'%',to:'50%',s:'of breakaways',mod:r=>{const u=Math.min(n(r.glbrkshots)*up,Math.max(0,n(r.glshots)-n(r.glsaves)));return {...r,glsaves:n(r.glsaves)+u,glbrksaves:n(r.glbrksaves)+u,glga:Math.max(0,n(r.glga)-u)}}})}}
+    /* breakaways: 5 points better, same as the other percentages (saving half is a lot to ask) */
+    if(bs>=10&&bv/bs<.95){const up=.05;out.push({id:'brk',t:'Stop a few more breakaways',from:Math.round(bv/bs*100)+'%',to:Math.round(bv/bs*100+5)+'%',s:'of breakaways',mod:r=>{const u=Math.min(n(r.glbrkshots)*up,Math.max(0,n(r.glshots)-n(r.glsaves)));return {...r,glsaves:n(r.glsaves)+u,glbrksaves:n(r.glbrksaves)+u,glga:Math.max(0,n(r.glga)-u)}}})}}
   else RD_SK.filter(x=>!x.pos||x.pos===pos).forEach(x=>{
     if(x.of){const [a,b]=x.of,fo=x.id==='fo',A=sum(a),T=fo?A+sum(b):sum(b);if(T<20||A/T>=.95)return;
       out.push({id:x.id,t:x.t,from:Math.round(A/T*100)+'%',to:Math.round(A/T*100+5)+'%',s:x.s,mod:r=>{const t=fo?n(r[a])+n(r[b]):n(r[b]),u=.05*t;return {...r,[a]:n(r[a])+u,...(fo?{[b]:Math.max(0,n(r[b])-u)}:{})}}})}
