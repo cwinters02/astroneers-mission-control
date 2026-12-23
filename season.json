@@ -31,5 +31,10 @@
   },
   "finalsCups": {
     "1": "Pro"
+  },
+  "nextFinals": {
+    "start": "2027-01-06",
+    "end": "2027-01-13",
+    "estimated": true
   }
 }
