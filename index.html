@@ -1189,7 +1189,7 @@ const gdate=g=>/^\d{4}-/.test(g.key)?shortDay(g.key):/^\d{4}-/.test(g.dk)?shortD
 /* puck share in whatever scope is selected: his puck time over all four skaters' puck time in the same games window */
 const pshare=p=>{const t=SK.reduce((a,q)=>a+n((scopedP(q)||q).poss),0);return t?n(p.poss)/t*100:0};
 const MET=(label,get,type,o)=>{const base=typeof get==='function'?get:(p=>n(p.raw[get]));
-  const m=Object.assign({label,type,lower:false,key:typeof get==='string'?get:null},o||{});
+  const m=Object.assign({label,type,lower:false,key:typeof get==='string'?get:null},o||{});m.base=base;
   m.get=p=>{if(!S||!p||!p.raw||(S.scope==='career'&&!posSel(p)&&!fltOn()))return base(p);if(p.isG&&!m.g&&!GLG.some(x=>x[1].includes(m)))return NaN;/* goalie rows in a skater stat: he didn't skate in this range */const sp=scopedP(p,metNeedsFull(m,p));if(!sp)return NaN;/* a total counts every game; rates use finished games */const q=m.type==='n'&&sp.every&&metAvail(m,sp.every)?sp.every:sp;return metAvail(m,q)?base(q):NaN};
   return m};
 const SKG=[
@@ -2142,8 +2142,11 @@ S={tab:'home',sel:null,zmode:'shots',cmp:[],cgrp:'Overview',pgmode:'pg',gfilter:
 const rkTxt=(rk,peers,p,v,m)=>{const tie=Number.isFinite(v)&&peers.some(q=>q!==p&&m.get(q)===v);const who=peers.every(q=>q.isG)?'goalies':peers.every(q=>!q.isG)?'skaters':'players';return `${tie?'T-':'#'}${rk} of ${peers.length} ${who}`};
 /* a position's career tiles say which games they use: totals count all of them, averages only the finished ones */
 const tileGames=(m,p)=>{if(!posSel(p)||S.scope!=='career'||careerOnly(m))return '';const sp=scopedP(p,metNeedsFull(m,p)),e=sp&&sp.every;if(!e)return '';const all=m.type==='n'&&metAvail(m,e);return `<div class="rk">${all?`all ${e.scopeN} games`:`${sp.scopeN} finished games`}</div>`};
-const mtile=(m,p,peers)=>{const v=m.get(p);let rk=posSel(p)?null:rankOf(m,p,peers);if(rk===1&&(!Number.isFinite(v)||v===0||peers.filter(q=>q!==p&&m.get(q)===v).length))rk=null;/* no 'best' badge for a tie or a zero */
-  return `<div class="stat"><div class="k">${esc(m.label)}</div><div class="v num">${fmtV(m.type,v)}</div>${rk?`<div class="rk">${rk===1?'<b>Best on team</b>':rkTxt(rk,peers,p,v,m)}</div>`:Number.isFinite(v)?tileGames(m,p):''}${tkBtn(m.label)}${tkBody(m.label)}${pinBtn(m,p)}</div>`};
+const mtile=(m,p,peers)=>{let v=m.get(p),eaOnly=false;
+  /* EA never sends some stats game by game (dekes): show his EA career number instead of a blank, and say so */
+  if(!Number.isFinite(v)&&(S.scope!=='career'||posSel(p))&&careerOnly(m)&&m.base){const c=m.base(p);if(Number.isFinite(c)){v=c;eaOnly=true}}
+  let rk=eaOnly||posSel(p)?null:rankOf(m,p,peers);if(rk===1&&(!Number.isFinite(v)||v===0||peers.filter(q=>q!==p&&m.get(q)===v).length))rk=null;/* no 'best' badge for a tie or a zero */
+  return `<div class="stat"><div class="k">${esc(m.label)}</div><div class="v num">${fmtV(m.type,v)}</div>${eaOnly?'<div class="rk">Career (EA), all modes. EA doesn\'t send this game by game</div>':rk?`<div class="rk">${rk===1?'<b>Best on team</b>':rkTxt(rk,peers,p,v,m)}</div>`:Number.isFinite(v)?tileGames(m,p):''}${tkBtn(m.label)}${tkBody(m.label)}${pinBtn(m,p)}</div>`};
 const cmTake=l=>{const t=takeFor(l);if(!t)return '';const S_=STAFF[t.k];return `<div class="cmt"><span class="sbadge sm" style="background:${S_.col}">${S_.ini}</span><span>${esc(t.text)}</span></div>`};
 const chipsOf=(attr,items,cur)=>`<div class="chips" role="group">${items.map(([k,l,c])=>`<button class="chip" data-${attr}="${esc(k)}" aria-pressed="${String(k)===String(cur)}">${c?`<span class="cdot" style="background:${c}"></span>`:''}${esc(l)}</button>`).join('')}</div>`;
 const BENCHKEY={'Goals per game':'goals','Assists per game':'assists','Giveaways per game':'giveaways','Takeaways per game':'takeaways','Blocks per game':'blocks'};
