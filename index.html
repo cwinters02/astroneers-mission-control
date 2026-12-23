@@ -2569,6 +2569,9 @@ function weeklyGoals(){const cg=chronoGames();if(!cg.length)return null;const al
 function goalsCard(){const G=weeklyGoals();if(!G)return '';
   return `<section class="card" id="cGoals"><div class="h"><h2>This week's team goals</h2><span class="pill">Week of ${esc(shortDay(G.wk))}</span></div>${G.goals.map(x=>`<div class="tg"><div class="tgh"><b>${x.ok==null?'⏳':x.ok?'✅':'❌'} ${esc(x.t)}</b><span class="num small">${esc(x.v)}</span></div>${x.sub?`<div class="small muted">${esc(x.sub)}</div>`:''}<div class="bt" title="Target marked"><i style="width:${x.pct.toFixed(0)}%;background:${x.ok?'#5fcf8a':x.ok===false?'#ec443d':'var(--muted)'}"></i><span class="tick" style="left:calc(${x.tick}% - 1px)"></span></div></div>`).join('')}<p class="small muted" style="margin:8px 0 0">${G.n?'':'Resets every Monday. '}The cream line is the target${G.goals.some(x=>x.lower)?' (for giveaways, stay left of it)':''}. Targets come from our own averages, so beating them means we're getting better.</p></section>`}
 /* division stints and awards */
+/* award seasons: EA seasons are 10 games. A run in one division that lasts longer is back-to-back seasons, so it's cut into 10s from the start; only the last one can be short (it ended when we clinched, or it's still going). */
+function awardSeasons(){const out=[];stints().forEach(st=>{for(let i=0,no=1;i<st.games.length;i+=10,no++)out.push({div:st.div,games:st.games.slice(i,i+10),no,of:Math.ceil(st.games.length/10)})});return out}
+const seasonName=st=>`Div ${st.div}${st.of>1?` (season ${st.no})`:''}`;
 function stints(){const cg=chronoGames(),out=[];let curDiv=null;
   cg.forEach(g=>{let d=gameCtx(g).ud;/* gameCtx also puts the first Nov 15-16 games in Div 10, where they belong */if(d==null&&g.m.us&&g.m.us.division)d=Number(g.m.us.division);if(d==null)d=curDiv;if(d==null)return;
     if(!out.length||out[out.length-1].div!==d){if(out.length&&d>out[out.length-1].div&&false){}out.push({div:d,games:[]})}curDiv=d;out[out.length-1].games.push(g)});
@@ -2577,13 +2580,12 @@ function awardsFor(st){const ids=new Set(st.games.map(g=>g.id)),acc={};
   st.games.forEach(g=>g.rows.forEach(r=>{if(!NICK[r.name])return;const a=acc[r.name]=acc[r.name]||{g:0,a:0,gp:0,tk:0,ic:0,gv:0,sv:0,sh:0,ggp:0};if(r.position==='goalie'){if(n(r.glshots)>0){a.sv+=n(r.glsaves);a.sh+=n(r.glshots);a.ggp++}}else if(r.skgoals!=null&&isActive(r)){a.gp++;a.g+=n(r.skgoals);a.a+=n(r.skassists);a.tk+=n(r.sktakeaways);a.ic+=n(r.skinterceptions)}}));
   const G=computeGrades(),nights=new Set(st.games.map(g=>g.key)),hs={};G.filter(x=>nights.has(x.night)).forEach(x=>['rows','alt'].forEach(k=>Object.entries(x[k]||{}).forEach(([pk,r])=>{const h=hs[pk]=hs[pk]||{s:0,n:0};h.s+=r.score*r.n;h.n+=r.n})));
   const cg=chronoGames(),last=st.games[st.games.length-1],live=!!last&&cg.length&&cg[cg.length-1].id===last.id,
-    /* half of the season's games: a season still going counts as its full 10, so it reads 5+ from the start */
-    seasonGP=live?Math.ceil(st.games.length/10)*10:st.games.length,
-    minGP=Math.max(3,Math.ceil(seasonGP/2)),E=Object.entries(acc),top=(f,ok,fmt)=>{const L=E.filter(([,a])=>ok(a)).map(([k,a])=>({k,v:f(a)})).sort((x,y)=>y.v-x.v);return L.length?L.filter((x,i)=>i<3||x.v===L[0].v).map(x=>({k:x.k,v:fmt(x.v),co:x.v===L[0].v})):[]};
+    /* half a full season, always: 5 games, even when a season ends early */
+    seasonGP=10,minGP=5,E=Object.entries(acc),top=(f,ok,fmt)=>{const L=E.filter(([,a])=>ok(a)).map(([k,a])=>({k,v:f(a)})).sort((x,y)=>y.v-x.v);return L.length?L.filter((x,i)=>i<3||x.v===L[0].v).map(x=>({k:x.k,v:fmt(x.v),co:x.v===L[0].v})):[]};
   return [
    /* Hart: average night grade, skater and goalie games together. Same half-season bar as the others, plus up to 1.5 points for playing more of the season (0 at half, +1.5 at every game) */
    {id:'hart',name:'Hart',ic:'🏆',d:`Best average night grade, plus up to 1.5 for playing more of the season (${minGP}+ games)`,L:Object.entries(hs).filter(([,h])=>h.n>=minGP).map(([k,h])=>{const avg=h.s/h.n,bo=Math.max(0,Math.min(1.5,3*(Math.min(1,h.n/seasonGP)-.5)));return {k,v:avg+bo,avg,bo,n:h.n}}).sort((a,b)=>b.v-a.v).slice(0,3).map((x,i,L)=>({k:x.k,v:`${letter(Math.round(x.avg))} (${Math.round(x.avg)})${x.bo>=.05?` +${f1(x.bo)}`:''}`,co:x.v===L[0].v}))},
-   /* per game, not totals: a skater needs half that season's games as a skater (3 at least), so a short cameo can't win it. Vezina has its own rule */
+   /* per game, not totals: a skater needs 5 games as a skater (half a 10-game season), so a short cameo can't win it. Vezina has its own rule */
    {id:'ross',name:'Art Ross',ic:'⭐',d:`Points a game (${minGP}+ games)`,L:top(a=>(a.g+a.a)/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
    {id:'rocket',name:'Rocket Richard',ic:'🚨',d:`Goals a game (${minGP}+ games)`,L:top(a=>a.g/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
    {id:'play',name:'Playmaker',ic:'🎯',d:`Assists a game (${minGP}+ games)`,L:top(a=>a.a/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
@@ -2599,7 +2601,7 @@ function vezina(E){const gs=E.filter(([,a])=>a.ggp>0),tg=gs.reduce((t,[,a])=>t+a
 let _HON=null;
 function honorsAll(){const G=computeGrades();if(_HON&&_HON.n===G.length&&_HON.m===MS.length)return _HON;
   const H={n:G.length,m:MS.length,season:{},seasonLead:{},potw:{},potwLead:null,stars:{},nights:0};
-  const ss=stints();ss.forEach((st,i)=>{const done=i<ss.length-1;awardsFor(st).forEach(a=>{if(!a.L.length)return;const o=done?H.season:H.seasonLead;awWin(a).forEach(k=>(o[k]=o[k]||[]).push({a,div:st.div,v:a.L[0].v}))})});
+  const ss=awardSeasons();ss.forEach((st,i)=>{const done=i<ss.length-1;awardsFor(st).forEach(a=>{if(!a.L.length)return;const o=done?H.season:H.seasonLead;awWin(a).forEach(k=>(o[k]=o[k]||[]).push({a,div:st.div,v:a.L[0].v}))})});
   const weeks=[...new Set(G.map(x=>weekOf(x.night)))],cur=weeks[weeks.length-1];
   weeks.forEach(wk=>{const T=potwTable(wk);if(!T||!T.L.length||!T.L[0].ok)return;const k=T.L[0].pk;if(wk===cur){H.potwLead={k,wk};return}(H.potw[k]=H.potw[k]||[]).push(wk)});
   G.forEach(x=>{let st;try{st=nightStars(x.night)}catch(e){st=[]}if(!st.length)return;H.nights++;st.forEach((o,i)=>{const a=H.stars[o.k]=H.stars[o.k]||[0,0,0];if(i<3)a[i]++})});
@@ -2630,10 +2632,10 @@ function honorsCard(pv){if(!pv)return '';const key=pv.key,H=honorsAll(),hs=caree
 function missNote(cur){const DV=divSeason();if(DV.div!==cur.div)return '';const miss=DV.rows.filter(r=>!r.id);if(!miss.length)return '';
   const one=r=>{const [a,b]=r.score.split('-');return `${r.lab==='wins'?'W':r.lab==='otl'?'OTL':'L'} ${b}–${a}`};
   return `<p class="small gfo">EA has us at <b>${DV.w}–${DV.l}${DV.o?'–'+DV.o:''}</b> in ${DV.gp} games. ${miss.length===1?`The ${one(miss[0])} has no box score, so it can't count here.`:`${miss.length} of them (${miss.map(one).join(', ')}) have no box score, so they can't count here.`}</p>`}
-function awardsView(){const ss=stints();if(!ss.length)return '<section class="card s4"><div class="empty">No games yet.</div></section>';const cur=ss[ss.length-1],past=ss.slice(0,-1).reverse();
+function awardsView(){const ss=awardSeasons();if(!ss.length)return '<section class="card s4"><div class="empty">No games yet.</div></section>';const cur=ss[ss.length-1],past=ss.slice(0,-1).reverse();
   const race=awardsFor(cur).map(a=>`<div class="award"><div class="aw-h"><span class="aw-ic" aria-hidden="true">${a.ic}</span><div><b>${a.name}</b><small>${esc(a.d)}</small></div></div>${a.L.length?`<ol class="aw-l">${a.L.map((x,i)=>`<li class="${i===0||x.co?'lead':''}"><span>${PEM[x.k]||''} ${esc(first(x.k))}</span><b class="num">${esc(x.v)}</b></li>`).join('')}</ol>`:'<div class="small muted">No one qualifies yet</div>'}</div>`).join('');
-  const hist=past.map(st=>{const A=awardsFor(st);return `<div class="aw-past"><b>Div ${st.div} · ${recText(tally(st.games))}</b><div class="aw-chips">${A.filter(a=>a.L.length).map(a=>`<span class="stk">${a.ic} ${a.name}: ${awWin(a).map(k=>esc(first(k))).join(' & ')}</span>`).join('')}</div></div>`}).join('');
-  return `<div class="grid"><section class="card s4"><div class="h"><h2>Awards race · Div ${cur.div}</h2><span class="pill">${cur.games.length} games · ${recText(tally(cur.games))}</span></div><p class="small muted" style="margin:0 0 10px">Each division stint is a season. Whoever leads when we get promoted takes the hardware.</p>${missNote(cur)}<div class="awards">${race}</div></section>
+  const hist=past.map(st=>{const A=awardsFor(st);return `<div class="aw-past"><b>${seasonName(st)} · ${recText(tally(st.games))}</b><div class="aw-chips">${A.filter(a=>a.L.length).map(a=>`<span class="stk">${a.ic} ${a.name}: ${awWin(a).map(k=>esc(first(k))).join(' & ')}</span>`).join('')}</div></div>`}).join('');
+  return `<div class="grid"><section class="card s4"><div class="h"><h2>Awards race · ${seasonName(cur)}</h2><span class="pill">${cur.games.length} games · ${recText(tally(cur.games))}</span></div><p class="small muted" style="margin:0 0 10px">Every 10-game season gets its own awards. You need 5 games to qualify, even if the season ends early.</p>${missNote(cur)}<div class="awards">${race}</div></section>
    ${hist?`<section class="card s4"><div class="h"><h2>Past winners</h2><span class="pill">${past.length} seasons</span></div><details class="fold"><summary><span>Every season's winners</span></summary>${hist}</details></section>`:''}</div>`}
 /* rivals */
 /* tale of the tape against one club (games oldest first) */
@@ -3308,7 +3310,7 @@ function topOf(list,f){let best=-Infinity,who=[];list.forEach(x=>{const v=f(x);i
 function nightLines(){const out=[];nightsAsc().forEach(s=>{const acc={};s.games.forEach(g=>g.rows.forEach(r=>{if(!NICK[r.name])return;const o=acc[r.name]=acc[r.name]||{k:r.name,s,g:0,a:0,sv:0,sh:0,sgp:0};if(r.position==='goalie'){if(n(r.glshots)>0){o.sv+=n(r.glsaves);o.sh+=n(r.glshots)}}else if(isActive(r)){o.g+=n(r.skgoals);o.a+=n(r.skassists);o.sgp++}}));Object.values(acc).forEach(o=>out.push(o))});return out}
 function hofData(){
   const keys=WK_ORDER.filter(k=>P.some(p=>p.key===k)),car={};keys.forEach(k=>car[k]=careerOf(k));
-  const ss=stints(),past=ss.slice(0,-1),aw={};keys.forEach(k=>aw[k]=[]);
+  const ss=awardSeasons(),past=ss.slice(0,-1),aw={};keys.forEach(k=>aw[k]=[]);
   past.forEach(st=>awardsFor(st).forEach(a=>{awWin(a).forEach(k=>{if(aw[k])aw[k].push({a,div:st.div})})}));
   const gr=gameRecords(),held={};keys.forEach(k=>held[k]=gr.filter(r=>r.who.split(' & ').map(x=>x.replace(/ \(\d+×\)$/,'')).some(w=>w===dn(k))).map(r=>r.label));
   const NL=nightLines();
@@ -5121,7 +5123,7 @@ const wrapGames=()=>chronoGames().filter(g=>g.key<=WRAP.end);
 const wrapDone=()=>new Date().toLocaleDateString('en-CA',{timeZone:TZ})>WRAP.end;
 const wrapWhen=()=>{const gs=wrapGames();return gs.length?`${shortDay(gs[0].key)} to ${shortDay(gs[gs.length-1].key)}`:''};
 function wrapStars(k){let one=0,all=0;computeGrades().forEach(x=>{if(x.night>WRAP.end)return;let s=[];try{s=nightStars(x.night)}catch(e){}s.slice(0,3).forEach((o,i)=>{if(o.k===k){all++;if(!i)one++}})});return {one,all}}
-function wrapAwards(k){const ss=stints().slice(0,-1).filter(st=>st.games[st.games.length-1].key<=WRAP.end),o={};ss.forEach(st=>awardsFor(st).forEach(a=>{if(a.L.length&&awWin(a).includes(k)){const e=o[a.id]=o[a.id]||{ic:a.ic,name:a.name,n:0};e.n++}}));return Object.values(o).sort((a,b)=>b.n-a.n)}
+function wrapAwards(k){const ss=awardSeasons().slice(0,-1).filter(st=>st.games[st.games.length-1].key<=WRAP.end),o={};ss.forEach(st=>awardsFor(st).forEach(a=>{if(a.L.length&&awWin(a).includes(k)){const e=o[a.id]=o[a.id]||{ic:a.ic,name:a.name,n:0};e.n++}}));return Object.values(o).sort((a,b)=>b.n-a.n)}
 const wPts=x=>n(x.r.skgoals)+n(x.r.skassists),wCode=g=>g.res.code==='OTW'?'W':g.res.code,wVs=g=>`${wCode(g)} ${g.us}–${g.th} vs ${esc(g.opp)}`,wHash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 /* everyone's numbers once, so each deck can compare him with the crew */
 let _wd=null;
