@@ -28,6 +28,7 @@ build() {
   if [ -n "$bad" ]; then grep -vxF "$bad" "$PEND" > "$PEND.new"; mv "$PEND.new" "$PEND"; return 1; fi
   [ $ok = 1 ] || return 1
   timeout 120 node tools/pull_dtw.cjs . || true
+  node tools/track_finals.cjs . || true
   node tools/gen_report.cjs . || true
   node tools/save_wrapped.cjs . || true
   node tools/save_grades.cjs . || true
