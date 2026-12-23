@@ -3728,7 +3728,7 @@ const ARCH={
    the same one, the next-best mix decides. Recomputed with every new game, so a style can change ("Was: ..."). */
 const TR={
  G:{adj:'Goal-Hungry',noun:'Scorer',e:'🥅',lab:'goals a game',v:x=>x.g,weak:'Not finishing much'},
- EFF:{adj:'Efficient',noun:'Finisher',e:'⚡',lab:'points per 10 min with the puck',v:x=>x.eff,weak:''},
+ EFF:{adj:'Efficient',noun:'Finisher',e:'⚡',lab:'points per minute with the puck',v:x=>x.eff,weak:''},
  SP:{adj:'Lethal',noun:'Sniper',e:'🎯',lab:'shooting',v:x=>x.sp,u:'%',weak:'Snakebit when he shoots'},
  SH:{adj:'Trigger-Happy',noun:'Volume Shooter',e:'🔫',lab:'shots a game',v:x=>x.sh,weak:'Rarely shoots'},
  A:{adj:'Unselfish',noun:'Playmaker',e:'🧠',lab:'assists a game',v:x=>x.a,weak:'Not setting up teammates'},
@@ -3763,14 +3763,14 @@ const COMBO={'G+HOG':['One-Man Show','🎭'],'SH+HOG':['Shoot-First Puck Hog','�
 const DNAME={Scorer:'Rover',Playmaker:'Puck-Moving D','Shot Blocker':'Stay-at-Home D',Hitter:'Physical D','Puck Carrier':'Rushing D',Distributor:'Breakout D'};
 function sigIdx(rs,bench,CB){CB=CB||{};if(finRows(rs).length)rs=finRows(rs);const sum=k=>rs.reduce((a,x)=>a+n(x.r[k]),0),pg=k=>{const c=rs.filter(x=>has(x.r,k)).length;return c?sum(k)/c:NaN},B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles||{})[bench]||{};
   const sh=sum('skshots'),pa=sum('skpassattempts'),hp=rs.filter(x=>n(x.r.skpossession)>0&&x.r.skpassattempts!=null),hpo=hp.reduce((a,x)=>a+n(x.r.skpossession),0),hpa=hp.reduce((a,x)=>a+n(x.r.skpassattempts),0);
-  const raw={g:pg('skgoals'),a:pg('skassists'),sh:pg('skshots'),sp:sh?sum('skgoals')/sh*100:0,hit:pg('skhits'),blk:pg('skbs'),tk:pg('sktakeaways'),gv:pg('skgiveaways'),gvs:(()=>{const h=rs.filter(x=>n(x.r.skpossession)>0),g=h.reduce((a,x)=>a+n(x.r.skgiveaways),0),p=h.reduce((a,x)=>a+n(x.r.skpossession),0);return p>0?(g?p/g:p):null})(),int:pg('skinterceptions'),poss:pg('skpossession'),eff:(()=>{const h=rs.filter(x=>n(x.r.skpossession)>0),p=h.reduce((a,x)=>a+n(x.r.skpossession),0);return p>=300?h.reduce((a,x)=>a+n(x.r.skgoals)+n(x.r.skassists),0)/p*600:NaN})(),deke:pg('skdekes'),pass:pa?sum('skpasses')/pa*100:0,pd:pg('skpenaltiesdrawn'),pim:pg('skpim'),ppm:hpo>=300?hpa/(hpo/60):NaN,act:(()=>{const h=rs.filter(x=>n(x.r.skpossession)>0),p=h.reduce((a,x)=>a+n(x.r.skpossession),0);return p>=300?h.reduce((a,x)=>a+n(x.r.skgoals)+n(x.r.skassists)+n(x.r.skshots),0)/(p/600):NaN})()};
+  const raw={g:pg('skgoals'),a:pg('skassists'),sh:pg('skshots'),sp:sh?sum('skgoals')/sh*100:0,hit:pg('skhits'),blk:pg('skbs'),tk:pg('sktakeaways'),gv:pg('skgiveaways'),gvs:(()=>{const h=rs.filter(x=>n(x.r.skpossession)>0),g=h.reduce((a,x)=>a+n(x.r.skgiveaways),0),p=h.reduce((a,x)=>a+n(x.r.skpossession),0);return p>0?(g?p/g:p):null})(),int:pg('skinterceptions'),poss:pg('skpossession'),eff:(()=>{const h=rs.filter(x=>n(x.r.skpossession)>0),p=h.reduce((a,x)=>a+n(x.r.skpossession),0);return p>=300?h.reduce((a,x)=>a+n(x.r.skgoals)+n(x.r.skassists),0)/p*60:NaN})(),deke:pg('skdekes'),pass:pa?sum('skpasses')/pa*100:0,pd:pg('skpenaltiesdrawn'),pim:pg('skpim'),ppm:hpo>=300?hpa/(hpo/60):NaN,act:(()=>{const h=rs.filter(x=>n(x.r.skpossession)>0),p=h.reduce((a,x)=>a+n(x.r.skpossession),0);return p>=300?h.reduce((a,x)=>a+n(x.r.skgoals)+n(x.r.skassists)+n(x.r.skshots),0)/(p/60):NaN})()};
   const cl=v=>Math.max(.3,Math.min(2.2,Number.isFinite(v)?v:1));
   const c=(k,d)=>CB[k]>0?CB[k]:d;
-  const I={G:cl(raw.g/c('g',B.goals||1.5)),A:cl(raw.a/c('a',B.assists||1.7)),SH:cl(raw.sh/c('sh',4.5)),SP:cl(raw.sp/c('sp',28)),HIT:cl(raw.hit/c('hit',1.8)),BLK:cl(raw.blk/c('blk',B.blocks||.7)),TK:cl(raw.tk/c('tk',B.takeaways||2.9)),GV:cl(raw.gvs!=null&&CB.gvs>0?raw.gvs/CB.gvs:(B.giveaways||6.5)/Math.max(.5,raw.gv)),INT:cl(raw.int/c('int',.5)),POSS:cl(raw.poss/c('poss',360)),EFF:cl(raw.eff/c('eff',4)),DEKE:cl(raw.deke/c('deke',2.5)),PASS:cl(raw.pass/c('pass',74)),PD:cl(raw.pd/c('pd',.3)),PIM:cl(raw.pim/c('pim',.5))};
+  const I={G:cl(raw.g/c('g',B.goals||1.5)),A:cl(raw.a/c('a',B.assists||1.7)),SH:cl(raw.sh/c('sh',4.5)),SP:cl(raw.sp/c('sp',28)),HIT:cl(raw.hit/c('hit',1.8)),BLK:cl(raw.blk/c('blk',B.blocks||.7)),TK:cl(raw.tk/c('tk',B.takeaways||2.9)),GV:cl(raw.gvs!=null&&CB.gvs>0?raw.gvs/CB.gvs:(B.giveaways||6.5)/Math.max(.5,raw.gv)),INT:cl(raw.int/c('int',.5)),POSS:cl(raw.poss/c('poss',360)),EFF:cl(raw.eff/c('eff',.4)),DEKE:cl(raw.deke/c('deke',2.5)),PASS:cl(raw.pass/c('pass',74)),PD:cl(raw.pd/c('pd',.3)),PIM:cl(raw.pim/c('pim',.5))};
   /* only a hog if he has the puck a lot (at least average) and passes less than usual for that puck time */
   if(Number.isFinite(raw.ppm)&&I.POSS>=1)I.HOG=cl(1.9/Math.max(.3,raw.ppm));
-  /* Puck-Carrying only counts when he makes something happen with it: points + shots per 10 min with the puck at or above a typical 11.5 */
-  if(I.POSS>1&&!(raw.act>=11.5))I.POSS=1;
+  /* Puck-Carrying only counts when he makes something happen with it: points + shots per minute with the puck at or above a typical 1.15 */
+  if(I.POSS>1&&!(raw.act>=1.15))I.POSS=1;
   (CB.off||[]).forEach(k=>delete I[k]);/* EA never sent this one */
   if(sh<8)I.SP=1;/* too few shots to judge his aim */
   return {I,raw}}
@@ -5481,7 +5481,7 @@ function buildLabCard(pv){if(!pv)return '';const G=!!pv.isG,L=LOG[pv.key];if(!L)
  /* each rate only uses games that recorded every number it needs */
  const pool=(ents,fs)=>{const rs=ents.filter(({r})=>fs.every(f=>have(r[f]))&&(!fs.includes('skpossession')||n(r.skpossession)>0)),t={gp:rs.length};fs.forEach(f=>t[f]=rs.reduce((a,x)=>a+n(x.r[f]),0));return t};
  const effOf=ents=>{const p=pool(ents,['skpossession','skgoals','skassists']),s=pool(ents,['skpossession','skshots']),f=pool(ents,['skshotattempts','skshots','skgoals']);
-  return {p,s,f,pts:p.gp?(p.skgoals+p.skassists)/p.skpossession*600:null,sh:s.gp?s.skshots/s.skpossession*600:null,on:f.skshotattempts?f.skshots/f.skshotattempts*100:null,fin:f.skshotattempts?f.skgoals/f.skshotattempts*100:null}};
+  return {p,s,f,pts:p.gp?(p.skgoals+p.skassists)/p.skpossession*60:null,sh:s.gp?s.skshots/s.skpossession*60:null,on:f.skshotattempts?f.skshots/f.skshotattempts*100:null,fin:f.skshotattempts?f.skgoals/f.skshotattempts*100:null}};
  const num2=v=>v==null?'–':f2(v),pct=v=>v==null?'–':f1(v)+'%';
  const effCard=p=>{const pos=posSel(p),mine=skEnts(p.key,pos);if(!mine.length)return '';
   const me=effOf(mine),crew=effOf([].concat(...P.map(x=>skEnts(x.key))));
@@ -5489,7 +5489,7 @@ function buildLabCard(pv){if(!pv)return '';const G=!!pv.isG,L=LOG[pv.key];if(!L)
   const tile=(k,v,c,gp)=>`<div class="stat"><div class="k">${k}</div><div class="v num">${num2(v)}</div><div class="rk">Crew avg ${num2(c)}<br>${gp} game${gp===1?'':'s'}</div></div>`;
   const row=(k,v,r,c)=>`<tr><td>${k}</td><td class="num">${v}</td><td class="num">${r}</td><td class="num">${c}</td></tr>`;
   return `<section class="card s4" id="cEff"><div class="h"><h2>Efficiency</h2><span class="pill">${pos?POSNAME[pos]+' · ':''}${rng()}</span></div>
-   <div class="stats">${tile('Points per 10 min with the puck',me.pts,crew.pts,me.p.gp)}${tile('Shots on net per 10 min with the puck',me.sh,crew.sh,me.s.gp)}</div>
+   <div class="stats">${tile('Points per minute with the puck',me.pts,crew.pts,me.p.gp)}${tile('Shots on net per minute with the puck',me.sh,crew.sh,me.s.gp)}</div>
    ${me.f.gp?`<div class="tscroll" style="margin-top:10px"><table class="sdfun"><thead><tr><th>Shot funnel</th><th>Total</th><th>Rate</th><th>Crew</th></tr></thead><tbody>${row('Attempts',me.f.skshotattempts,'','')}${row('On net',me.f.skshots,pct(me.on),pct(crew.on))}${row('Goals',me.f.skgoals,pct(me.fin),pct(crew.fin))}</tbody></table></div>`:''}
    <p class="small muted" style="margin:8px 0 0">On net rate is per attempt.<br>Goal rate is goals per attempt.<br>Funnel covers ${me.f.gp} game${me.f.gp===1?'':'s'}.<br>Crew is all our skaters over the same range.<br>Games that ended early are left out.</p></section>`};
  const STORM=20,OUTSHOT=8,WELL=.10;
