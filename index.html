@@ -340,7 +340,10 @@ svg.chart .dotsel{stroke:#ec443d;stroke-width:2.4;stroke-dasharray:4 3;pointer-e
 }
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;min-height:100vh;
-  background:radial-gradient(700px 520px at 8% 2%,rgba(83,136,183,.42),transparent 62%) fixed,radial-gradient(640px 520px at 96% 38%,rgba(194,58,64,.30),transparent 62%) fixed,radial-gradient(620px 460px at 30% 100%,rgba(234,230,202,.16),transparent 62%) fixed,var(--bg)}
+  background:none}
+/* the glow sits on its own still layer: as a fixed page background it was painted again on every scroll frame */
+html{background:var(--bg)}
+html::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;will-change:transform;background:radial-gradient(700px 520px at 8% 2%,rgba(83,136,183,.42),transparent 62%),radial-gradient(640px 520px at 96% 38%,rgba(194,58,64,.30),transparent 62%),radial-gradient(620px 460px at 30% 100%,rgba(234,230,202,.16),transparent 62%)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit}
@@ -371,7 +374,7 @@ a{color:inherit}
 .stamp{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin:0 0 18px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ice);flex:none}
 .dot.off{background:var(--cream)}
-.mnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(29,37,53,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-top:1px solid var(--line);
+.mnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#171c2a;border-top:1px solid var(--line);
   padding:5px max(4px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));overflow-x:auto;gap:2px;scrollbar-width:none}.mnav::-webkit-scrollbar{display:none}
 .mnav a{flex:1 0 auto;min-width:62px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:9.5px;font-weight:700;color:var(--muted);padding:6px 0;border-radius:14px;min-height:48px;justify-content:center}
 .mnav a span{font-size:18px;line-height:1}
@@ -380,7 +383,7 @@ a{color:inherit}
 /* grid + cards */
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
 .s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}
-.card{background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 55%),rgba(29,37,53,.52);-webkit-backdrop-filter:blur(18px) saturate(1.45);backdrop-filter:blur(18px) saturate(1.45);border:1px solid rgba(234,230,202,.16);border-radius:var(--r);box-shadow:var(--shadow);padding:var(--pad);min-width:0}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 55%),rgba(29,37,53,.52);border:1px solid rgba(234,230,202,.16);border-radius:var(--r);box-shadow:var(--shadow);padding:var(--pad);min-width:0}
 .panel{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}.panel .plab{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}.panel .plab:first-child{margin-top:0}.panel .toolbar{margin:0}.panel .small{margin:2px 0 0}
 .card>.h:last-child{margin-bottom:0}
 .h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
@@ -936,10 +939,10 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 }
 /* phone: bring the cream and red up so it is not all navy */
 @media (max-width:900px){
-  body{background:radial-gradient(520px 380px at 100% 0%,rgba(236,68,61,.30),transparent 62%) fixed,radial-gradient(520px 420px at 0% 100%,rgba(234,230,202,.10),transparent 62%) fixed,radial-gradient(700px 480px at 0% 0%,rgba(83,136,183,.16),transparent 60%) fixed,var(--bg)}
+  html::before{background:radial-gradient(520px 380px at 100% 0%,rgba(236,68,61,.30),transparent 62%),radial-gradient(520px 420px at 0% 100%,rgba(234,230,202,.10),transparent 62%),radial-gradient(700px 480px at 0% 0%,rgba(83,136,183,.16),transparent 60%)}
   .top{padding-bottom:12px;margin-bottom:12px;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--red) 0%,var(--cream) 55%,rgba(234,230,202,0) 100%) 1}
   .hello h1{color:var(--cream)}
-  .mnav{border-top:2px solid var(--red);background:rgba(22,28,43,.72)}
+  .mnav{border-top:2px solid var(--red);background:#171c2a}
   .mnav a{color:#cdc8aa}
   .mnav a[aria-current=page]{background:var(--red);color:#fff}
   .card{border-top:3px solid rgba(236,68,61,.75)}
@@ -1068,9 +1071,11 @@ const NICK={astroneer_moose:'Moose McBroom II',astroneer_flappy:'Flappy Beef',as
 const dn=x=>NICK[x]||(/guest/i.test(x||'')?'Guest skater':x);
 const nickText=t=>String(t==null?'':t).replace(/astroneer_(moose|flappy|gordy|gumbo)/g,m=>NICK[m]);
 const TZ='America/New_York';
-const etKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(d);
-const fmtDay=(k,long)=>new Date(k+'T12:00:00Z').toLocaleDateString('en-US',{weekday:long?'long':'short',month:'short',day:'numeric',timeZone:'UTC'});
-const shortDay=k=>/^\d{4}-/.test(k)?new Date(k+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):'';
+/* date labels are kept after the first time: phones are slow at them and a page asks for the same few thousands of times */
+const memo=f=>{const m=new Map();return (...a)=>{const k=a.join('|');let v=m.get(k);if(v===undefined){if(m.size>4000)m.clear();v=f(...a);m.set(k,v)}return v}};
+const _etF=new Intl.DateTimeFormat('en-CA',{timeZone:TZ}),_etK=memo(t=>_etF.format(t)),etKey=d=>_etK(d==null?Date.now():+d);
+const fmtDay=memo((k,long)=>new Date(k+'T12:00:00Z').toLocaleDateString('en-US',{weekday:long?'long':'short',month:'short',day:'numeric',timeZone:'UTC'}));
+const shortDay=memo(k=>/^\d{4}-/.test(k)?new Date(k+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):'');
 const COL=['#63a6dd','#ec443d','#eae6ca','#d8737c'];
 
 /* ---------- data + derived ---------- */
@@ -1528,7 +1533,10 @@ function gameMark(g){const dm=divSeason().rows.find(r=>r.id&&String(r.id)===Stri
   const mk=(SEA&&SEA.marks||[]).find(x=>String(x.id)===String(g.m&&g.m.id||g.id));return mk?`<span class="gmark ${mk.kind==='title'?'t':'p'}">${mk.kind==='title'?'🏆 Title game':'⬆️ Promotion game'}</span>`:''}
 function gameRow(g,id){
   const r=g.res;
-  return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}${(()=>{const c=gameCtx(g);return c.od!=null?` <span class="odiv ${c.ud!=null&&c.od<c.ud?'up':c.ud!=null&&c.od>c.ud?'dn':''}" title="Their division (Div 1 is the best)${c.ud!=null?', ours that night: Div '+c.ud:''}">Div ${c.od}</span>`:''})()}</b><small>${gdate(g)?gdate(g)+' · ':''}${g.shOk===false?'<span class="muted">Shots unavailable</span>':`Shots ${g.sf}–${g.sa}`}${g.m&&g.m.dtw!=null&&!r.dnf?`<span class="dtw ${n(g.m.dtw)>=55?'hi':n(g.m.dtw)<45?'lo':''}" title="From ChelHead: how well we played, ignoring goals and saves. 50% is even.">Deserved to win ${f0(n(g.m.dtw))}%</span>`:''}${r.dnf?` · <span class="dnfl" title="Ended early. EA gives the loss to the team that leaves.">${quitTxt(g)}</span>`:''}</small>${gameMark(g)}</span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden>${playerLines(g)}</div></div>`}
+  return `<div class="game"><button class="gbtn" type="button" aria-expanded="false" aria-controls="${id}"><span class="rp ${r.cls}">${r.code}</span><span class="gname"><b>${esc(g.opp)}${(()=>{const c=gameCtx(g);return c.od!=null?` <span class="odiv ${c.ud!=null&&c.od<c.ud?'up':c.ud!=null&&c.od>c.ud?'dn':''}" title="Their division (Div 1 is the best)${c.ud!=null?', ours that night: Div '+c.ud:''}">Div ${c.od}</span>`:''})()}</b><small>${gdate(g)?gdate(g)+' · ':''}${g.shOk===false?'<span class="muted">Shots unavailable</span>':`Shots ${g.sf}–${g.sa}`}${g.m&&g.m.dtw!=null&&!r.dnf?`<span class="dtw ${n(g.m.dtw)>=55?'hi':n(g.m.dtw)<45?'lo':''}" title="From ChelHead: how well we played, ignoring goals and saves. 50% is even.">Deserved to win ${f0(n(g.m.dtw))}%</span>`:''}${r.dnf?` · <span class="dnfl" title="Ended early. EA gives the loss to the team that leaves.">${quitTxt(g)}</span>`:''}</small>${gameMark(g)}</span><span class="gscore num">${g.us}–${g.th}</span></button><div class="gmore" id="${id}" hidden></div></div>`}
+/* a box score is drawn the first time it opens, however it was opened. Drawing all of them up front made Games slow on phones */
+new MutationObserver(L=>L.forEach(x=>{const d=x.target;if(d.hidden||!d.classList.contains('gmore')||!d.dataset.gid||d.dataset.on)return;const g=MS.find(z=>String(z.id)===d.dataset.gid);if(!g)return;
+  d.dataset.on=1;const t=document.createElement('div');t.innerHTML=singular(playerLines(g));d.insertBefore(t,d.firstChild);try{stackText(t)}catch(e){console.error(e)}t.replaceWith(...t.childNodes)})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
 function sessionBox(games){
   const agg={};let withStats=0,partial=false;
   games.forEach(g=>{if(g.rows.length)withStats++;g.rows.forEach(p=>{
@@ -4853,7 +4861,9 @@ function vCoachHub(){
 
 /* ---------- 4-tab layout helpers ---------- */
 /* Home builds every card; the ones that moved off Home are picked up from there */
-function homeParts(){if(S.tab!=='home'||!HP){const keep=S.trend;try{VIEWS.home()}catch(e){console.error(e)}S.trend=keep}
+/* the cards other tabs borrow from Home are kept until the data, a setting or the hour changes */
+let _hpK=null;function hpKey(){try{const {tab,gview,gq,gfilter,club,pmode,trend,...o}=S;return JSON.stringify(o)+'|'+meKey()+'|'+Math.floor(Date.now()/36e5)}catch(e){return null}}
+function homeParts(){const k=hpKey();if(!HP||!_hpK||k==null||_hpK.ms!==MS||_hpK.k!==k){const keep=S.trend;try{VIEWS.home()}catch(e){console.error(e)}S.trend=keep;_hpK={ms:MS,k:hpKey()}}
   const o={};Object.keys(HP||{}).forEach(k=>{o[k]=(HP[k]||'').replace(/^<section class="card(?![^"]*\bs4\b)/,'<section class="card s4')});return o}
 function trendsCard(H){H=H||homeParts();const parts=[['streaks','🔥 Streaks',H.stk],['goals','🎯 Team goals',H.gl],['stand','📊 Standings',H.snap],['div','⚔️ By division',H.bd],['odds','🎲 Next-game odds',H.odds],['keys','🔑 Key numbers',H.keys]].filter(x=>x[2]);
   if(!parts.length)return '';const cur=parts.some(x=>x[0]===S.trend)?S.trend:parts[0][0];
@@ -4942,7 +4952,7 @@ function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;
     const rn=res&&res.querySelector('.hstars'),rk=rn&&rn.dataset.night,rpt=coach.querySelector('.coachhead');
     if(more){const a=document.createElement('a');a.className='chip replink';const nn=withAutoReports()[0];if(nn){a.href='#report-'+nn.night;a.textContent='Open the full report →';more.parentNode.insertBefore(a,more)}}}
   /* the pieces that moved off Home: Games, Players and Club pick them up from here */
-  HP={};[['strip',strip],['keys',keys],['hot',hot],['odds',odds],['bd',bd],['pw',pw],['pl',pl],['mil',mil],['stk',stk],['gl',gl],['snap',snap],['rd',rd],['coach',coach]].forEach(([k,e])=>{HP[k]=e?e.outerHTML:''});
+  _hpK=null;HP={};[['strip',strip],['keys',keys],['hot',hot],['odds',odds],['bd',bd],['pw',pw],['pl',pl],['mil',mil],['stk',stk],['gl',gl],['snap',snap],['rd',rd],['coach',coach]].forEach(([k,e])=>{HP[k]=e?e.outerHTML:''});
   z.innerHTML='';const zone=(cls,...els)=>{const d=document.createElement('div');d.className=cls;els.filter(Boolean).forEach(e=>d.appendChild(e));if(d.children.length)z.appendChild(d)};
   /* Home is a "today" page: last night, the props, what's next. Everything else lives on its own tab. */
   if(up)z.appendChild(up);
