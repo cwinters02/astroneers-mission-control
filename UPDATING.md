@@ -32,7 +32,7 @@ A scheduled task runs the pull, merge, report and smoke test, then pushes to `ma
 ## Automatic updates (GitHub Actions)
 `.github/workflows/update.yml` runs `tools/watch.sh`: one full update (`tools/update_once.sh`), then another every 10 minutes while the newest game is under 75 minutes old. The feed only shows the **5 newest games of each type** and we can play 6 in an hour, so hourly checks are not enough.
 - **Starts:** twice an hour from about 7 PM to 3 AM Eastern, plus late morning and midday. GitHub skips many scheduled runs, so `career-snap.yml` starts it too when the last update is 40+ minutes old, and a Claude scheduled task does the same. Start it by hand from the Actions tab, or push any change to `.github/nudge`.
-- **Missed games:** `update.cjs` compares EA's own count of regular club games (`clubStats.totalGames`) with ours and stores the result in `matches.json` > `health`. `base: 1` is the gap that already existed on Dec 21, 2026. Home shows a note for 3 days (`healthNote`).
+- **Missed games:** `update.cjs` compares EA's own count of regular club games (`clubStats.totalGames`) with ours and stores the result in `matches.json` > `health`. `base: 1` is the gap that already existed on Dec 21, 2026. Home shows a note for 3 days (`healthNote`). The count comes from the ChelHead club page, which has refused GitHub since Dec 20, so the check isn't running and career totals are from that day (`data.json` > `fetchedAt`). Home doesn't say so: the owner took that note off.
 - **Career totals** come from the ChelHead club page (or EA direct), games from the ChelHead feed. The club page has refused GitHub with HTTP 403 since Dec 20, 2026. Home says so when totals are over 48 hours old, or when the missed-game check hasn't run for 48 hours (`health.eaAt`). To refresh totals by hand, run `pull_feed.js` in a browser on the club page, then `update.cjs`.
 - **Same game or a rematch?** Two different EA match IDs are always two games. Club and score only decide when one side has no real ID. A real game replaces its `eapage-` backup copy.
 - **Someone pushes mid-run:** `update_once.sh` starts over from GitHub's copy, merges the pulled feeds again and retries up to 4 times. Feeds that still didn't get out go with the next pass. On your own computer it stops if there is other unsaved or unpushed work.
@@ -41,6 +41,9 @@ A scheduled task runs the pull, merge, report and smoke test, then pushes to `ma
 - **Raw feeds** are kept 30 days as a run artifact, so a bad merge can be redone.
 - **Ratings that don't match** never block an update (`RATINGS_WARN`); they show as a note on Home. Run without that variable, the smoke test still fails on them.
 - EA's server answers GitHub with HTTP 403, so ChelHead is the working source. The ea.com page is the last resort (basic stats).
+
+## Grades, locked
+`tools/save_grades.cjs` runs with every update. From 10 AM Eastern the next day it saves that night's grades and game stars to `grades.json`, and the site shows the saved copy from then on. A saved night never changes, with two exceptions: `GRADE_METHOD` in `index.html` changes (only when the owner changes the grading criteria; the next update grades and saves every night again), or a missing game turns up for that night (that night only). Don't edit `grades.json` by hand, and never change grading formulas without the owner asking and a new `GRADE_METHOD`.
 
 ## Wrapped, saved for good
 `tools/save_wrapped.cjs` runs with every update. From 10 AM Eastern on Jan 1 it saves every deck to `wrapped.json` as it looked, once per year, and never overwrites a saved year. Club > Wrapped (`#wraps`) lists all years. For a new year, change `WRAP` in `index.html` (and give `wrapGames` a start date) in December.

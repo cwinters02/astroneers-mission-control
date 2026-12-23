@@ -14,7 +14,7 @@ setup() { # $1 = how many times someone else pushes matches.json during our run
   guard; git checkout -q -B main
   mkdir -p tools tests; cp "$SRC"/tools/{update_once.sh,watch.sh,update.cjs,careerlog.cjs,shotcharts.cjs} tools/
   echo 'process.exit(1)' > tools/pull_feed_ea.cjs; cp tools/pull_feed_ea.cjs tools/pull_feed_eapage.cjs
-  for f in pull_dtw gen_report save_wrapped; do echo '' > tools/$f.cjs; done
+  for f in pull_dtw gen_report save_wrapped save_grades; do echo '' > tools/$f.cjs; done
   # the stand-in feed has one new game per pass
   cat > tools/pull_feed_node.cjs <<'JS'
 const fs=require('fs'),p=(process.argv[2].match(/feed-(\d+)/)||[])[1];
@@ -28,7 +28,7 @@ M.matches.unshift({id:'70'+n,ts:1797500000+n,type:'public',us:{score:1},opp:{nam
 cp.execSync('git commit -qam other && git push -q origin HEAD:main',{cwd:o})}
 JS
   echo '{"matches":[{"id":"1","ts":1797400000,"type":"public","us":{"score":2},"opp":{"name":"Old","score":1}}]}' > matches.json; echo '{"members":[]}' > data.json
-  for f in reports shotcharts careerlog wrapped; do echo '{}' > $f.json; done
+  for f in reports shotcharts careerlog wrapped grades; do echo '{}' > $f.json; done
   git add -A; git commit -qm start; git push -q origin HEAD:main
 }
 ids() { git --git-dir="$W/remote.git" show main:matches.json | node -p 'JSON.parse(require("fs").readFileSync(0)).matches.map(m=>m.id).sort().join()' 2>&1 | tail -1; }

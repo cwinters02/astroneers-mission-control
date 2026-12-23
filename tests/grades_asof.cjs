@@ -11,6 +11,7 @@ const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/ind
  const flat=G=>{const o={};G.forEach(x=>['rows','alt'].forEach(t=>Object.entries(x[t]||{}).forEach(([k,r])=>{o[x.night+'|'+t+'|'+k]=r.score;Object.entries(r.byPos||{}).forEach(([ps,v])=>o[x.night+'|'+t+'|'+k+'|'+ps]=v.score)})));return o};
  const load=async(dropIds)=>{const pg=await b.newPage();pg.on('pageerror',e=>bad.push('pageerror '+e.message));
   await pg.route(/script\.google\.com/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"players":{},"votes":{}}'}));
+  await pg.route(/\/grades\.json/,r=>r.fulfill({status:404,body:''}));/* this checks the calculation itself, so no locked grades (tests/grades_lock.cjs checks those) */
   if(dropIds){const M=JSON.parse(fs.readFileSync(path.join(ROOT,'matches.json'),'utf8'));const drop=new Set(dropIds);M.matches=M.matches.filter(m=>!drop.has(m.id));
    await pg.route(/\/matches\.json/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(M)}))}
   await pg.goto(base+'#home');await pg.waitForFunction(()=>window.AST&&window.AST.gradesAllGames&&window.AST.games&&window.AST.games().length>0&&window.AST.computeGrades().length>0,null,{timeout:30000});

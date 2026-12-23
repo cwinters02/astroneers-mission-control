@@ -1489,6 +1489,7 @@ function gameScores(g){
     else if(isActive(r)){const role=rkey(r.position),b=B[role];if(!b)return;
       const sig=skaterSignal([{r,b,role,f:gameCtx(g).f*gameEnv(g),lv:gameCtx(g).lv,lvGv:gameCtx(g).lvGv,cov:statCover(g),sw:slotMult(r.name),iv:involve(r,g),w:winOf(g),tf:touchF(r,g,role),gm:g}]);
       if(sig!=null)out.push({r,name:r.name,goalie:false,score:clamp(Math.round(78+25*sig),0,99)})}});
+  {const L=_GASOFOFF?null:gradeLock(g.key);if(L&&L.gs)out.forEach(o=>{const x=L.gs[g.m.id+'|'+o.name];if(x!=null)o.score=x})}/* a finished night's stars are locked with its grades */
   out.sort((x,y)=>y.score-x.score||(n(y.r.skgoals)+n(y.r.skassists))-(n(x.r.skgoals)+n(x.r.skassists)));
   out.forEach((o,i)=>{o.star=i<3?i+1:0;o.grade=letter(o.score)});
   _gsc.set(g,out);return out}
@@ -3936,7 +3937,7 @@ function goalieSignal(items,B,out,loc,full=GK_FULL.night){
   if(out)W.forEach(([v,x,l])=>{if(v!=null)out.push({l,v,w:x/tw})});return ts/tw}
 /* every night's grades, worked out once per data load. Treat the result as read-only */
 let _cg=null;
-function computeGrades(){if(_GASOFOFF)return computeGrades0();if(!_cg||_cg.ms!==MS)_cg={ms:MS,v:computeGrades0()};return _cg.v}
+function computeGrades(){if(_GASOFOFF)return computeGrades0();if(!_cg||_cg.ms!==MS)_cg={ms:MS,v:computeGrades0().map(x=>{const L=gradeLock(x.night);return L?L.e:x})};return _cg.v}
 function computeGrades0(){
   const rowF=new Map(),rowG=new Map();
   const B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles)||{};
@@ -4648,18 +4649,13 @@ window.AST.buildReport=night=>buildReport(night);
 window.AST.potw=()=>potwTable();
 Object.assign(window.AST,{gameCtx:g=>gameCtx(g),games:()=>MS,fantasy:()=>fantasy(),bingoWeek:w=>bingoWeek(w),gradeProps:k=>gradeProps(k),propSheet:k=>propSheet(k),propRecord:()=>propRecord(),fpOf:(r,g)=>fpOf(r,g),rcpts:()=>{const o=[];P.forEach(p=>[p,PALT[p.key]].filter(Boolean).forEach(pp=>LADD.filter(L=>pp.isG?L.g:!L.g).forEach(L=>medalReceipts(pp,L).forEach(r=>o.push([pp.key,L.id,n(L.f(pp)),r.step,r.g.key,r.g.opp])))));return o},games:()=>chronoGames(),hotTakes:()=>hotTakes(),vzRaw:()=>{const st=stints().slice(-1)[0],acc={};st.games.forEach(g=>g.rows.forEach(r=>{if(NICK[r.name]&&r.position==="goalie"&&n(r.glshots)>0){const a=acc[r.name]=acc[r.name]||{sv:0,sh:0,ggp:0};a.sv+=n(r.glsaves);a.sh+=n(r.glshots);a.ggp++}}));return acc}});
 
-/* last time the updater checked for games. Career totals are saved separately and can be older: healthNote says so */
+/* last time the updater checked for games. Career totals are saved separately and can be older (data.json fetchedAt). Home doesn't mention that: the owner took the note off */
 const lastCheck=()=>new Date(+new Date((M&&M.updatedAt)||(D&&D.fetchedAt)||0)||0);
 /* a note on Home when the updater has gone quiet, may have missed games, or two ratings disagree. Shows nothing when all is well */
 function healthNote(){const H=(M&&M.health)||{},t=lastCheck(),hrs=(Date.now()-t)/36e5,et=+new Date().toLocaleString('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}),out=[];
   if(hrs>20||(hrs>3&&(et>=23||et<3)))out.push(`Stats haven't updated since ${t.toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. New games may not be here yet.`);
   if(H.missing>0&&Date.now()-new Date(H.missAt||0)<3*864e5)out.push(`We're missing ${H.missing} game${H.missing===1?'':'s'}. EA's club record has more games than we saved.`);
   else if(H.maybe&&Date.now()-new Date(H.maybe)<3*864e5)out.push('We may have missed a game or two on the last night. Check the game list.');
-  /* career totals and EA's game count come from the club page, which can stop while games still arrive */
-  const ca=+new Date((D&&D.fetchedAt)||0)||0,ea=+new Date(H.eaAt||(H.ea&&ca)||0)||0,old=Date.now()-ca>48*36e5;
-  if(old)out.push(ca?`Career totals are from ${new Date(ca).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric'})}.`:'Career totals are missing.');
-  if(Date.now()-ea>48*36e5)out.push("We can't check for missed games right now.");
-  if(old&&hrs<=20)out.push('New games still come in.');
   if(H.ratings&&H.ratings.length)out.push('Two ratings on the site don\'t match: '+H.ratings.map(x=>esc(x.replace('Rating differs for ',''))).join(', ')+'.');
   return out.length?`<div class="hnote" id="cHealth" role="status"><span aria-hidden="true">⚠️</span><div>${out.map(x=>`<p>${x}</p>`).join('')}</div></div>`:''}
 function withAutoReports(){
@@ -5839,8 +5835,17 @@ window.addEventListener('hashchange',tmStop);
    crew giveaway pace (gvBase). EA's career-only numbers (shot locations for shot quality and slot weight, penalty-shot make rate)
    come from the first career snapshot saved after that night (careerlog.json / shotcharts.json), so they are frozen too.
    Everything outside grading (odds, sim, coach notes, tables, Overall) keeps using all games: the as-of window is only switched on
-   inside computeGrades() and the per-game stars (gameScores). Bump GRADE_METHOD when the criteria changes. */
+   inside computeGrades() and the per-game stars (gameScores). Bump GRADE_METHOD when the criteria changes, and only then. */
 var GRADE_METHOD='v4';
+/* THE LOCK: grades.json holds every finished night's grades and game stars exactly as they stood (tools/save_grades.cjs adds a night the morning after).
+   A locked night is shown from there, never worked out again, so nothing that updates later can move it. Only two things open a lock:
+   a new GRADE_METHOD (every night is graded again), or a missing game turning up for that night (only that night). */
+var GLOCK=null;
+function gradeLock(night){const L=GLOCK&&GLOCK.method===GRADE_METHOD&&GLOCK.nights&&GLOCK.nights[night];if(!L||!L.e||!L.e.rows||!Array.isArray(L.ids))return null;
+  return L.ids.join()===nightIds(night).join()?L:null}
+function nightIds(k){return MS.filter(g=>g.key===k).map(g=>String(g.m.id)).sort()}
+/* what save_grades.cjs writes for each night: the locked copy when there is one, otherwise today's */
+function gradeDump(){const o={method:GRADE_METHOD,nights:{}};computeGrades().forEach(x=>{if(!/^\d{4}/.test(x.night))return;const gs={};MS.filter(g=>g.key===x.night).forEach(g=>gameScores(g).forEach(s=>{gs[g.m.id+'|'+s.name]=s.score}));o.nights[x.night]={ids:nightIds(x.night),e:x,gs}});return o}
 var GASOF=null,_GASOFC=null,_GASOFOFF=false,SCSNAP=null;
 function asofC(){return GASOF?GASOF.c:null}
 function gSESS(){return GASOF?GASOF.sess:SESS}
@@ -5866,7 +5871,7 @@ function rawOf(p){const A=GASOF;if(!p||!p.raw||!A)return p&&p.raw;if(A.raws[p.ke
   return A.raws[p.key]=o}
 /* the old way (every average from all games), for comparisons only */
 function gradesAllGames(){const was=_GASOFOFF;_GASOFOFF=true;try{return computeGrades()}finally{_GASOFOFF=was}}
-window.AST=window.AST||{};Object.assign(window.AST,{gradeMethod:()=>GRADE_METHOD,gradesAllGames,
+window.AST=window.AST||{};Object.assign(window.AST,{gradeMethod:()=>GRADE_METHOD,gradeDump,gradesAllGames,
   gameScoresAll:()=>{const o={};MS.forEach(g=>gameScores(g).forEach(s=>o[g.id+'|'+s.name]=s.score));return o},
   nightMatchIds:k=>MS.filter(g=>g.key===k).map(g=>g.m.id),
   overall:(k,sel,night)=>ovrOf(k,sel||'',night),reportTop3:t=>priorities(parseReport(t)),medals:k=>[P.find(p=>p.key===k),PALT[k]].filter(Boolean).reduce((t,p)=>t+ladderBadges(p).reduce((a,x)=>a+Math.max(0,x.level),0),0)});
@@ -6191,7 +6196,8 @@ function getJson(f,must){const c=new AbortController(),t=setTimeout(()=>c.abort(
 const LOADMS=(()=>{try{return Number(sessionStorage.getItem('amc-load-ms'))||20000}catch(e){return 20000}})();/* amc-load-ms: shorter limit for tests */
 let _loadN=0;
 function load(){const my=++_loadN;
-  return Promise.all([getJson('data.json',true),getJson('matches.json',true),...['reports','season','shotcharts','legacy','careerlog','wrapped'].map(f=>getJson(f+'.json'))]).then(([d,m,r,se,sc,lg,cl,ws])=>{
+  return Promise.all([getJson('data.json',true),getJson('matches.json',true),...['reports','season','shotcharts','legacy','careerlog','wrapped','grades'].map(f=>getJson(f+'.json'))]).then(([d,m,r,se,sc,lg,cl,ws,gl])=>{
+    if(gl)GLOCK=gl;
     if(my!==_loadN)return;if(!d||!Array.isArray(d.members)||!m||!Array.isArray(m.matches))throw new Error('bad data');
     /* a side file that didn't arrive keeps the copy we already have */
     const put=v=>{[WSAVED,D,M,R,SEA,LEGACY,CLOG]=v;_wr={};prep()},was=[WSAVED,D,M,R,SEA,LEGACY,CLOG];

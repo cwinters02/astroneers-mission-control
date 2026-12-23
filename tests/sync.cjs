@@ -125,8 +125,8 @@ async function main(){scripts();await new Promise(r=>srv.listen(PORT,'127.0.0.1'
   console.log('\nhealth note');
   {const D=JSON.parse(fs.readFileSync(ROOT+'/data.json')),M=JSON.parse(fs.readFileSync(ROOT+'/matches.json')),now=Date.now(),iso=h=>new Date(now-h*36e5).toISOString();
    const home=async(career,games,health)=>{const pg=await phone({'amc-me':MO},{raw:true});await pg.route(/\/data\.json/,r=>r.fulfill({json:{...D,fetchedAt:iso(career)}}));await pg.route(/\/matches\.json/,r=>r.fulfill({json:{...M,updatedAt:iso(games),health}}));await pg.reload();await until(async()=>(await txt(pg)).length>500);const t=await pg.evaluate(()=>(document.querySelector('#cHealth')||{}).innerText||'');if(process.env.SHOTS&&career>48)await pg.screenshot({path:process.env.SHOTS+'/health.png'});await done(pg);return t};
-   let t=await home(70,.1,{base:1});ok('old career totals are pointed out',/Career totals are from [A-Z][a-z]{2} \d+\./.test(t)&&/New games still come in\./.test(t)&&/can't check for missed games/.test(t),t);
+   let t=await home(70,.1,{base:1});ok('old career totals show no warning on Home',!t,t);
    t=await home(.1,.1,{base:1,ea:99,eaAt:iso(.1)});ok('no note when all is well',t==='',t);
-   t=await home(.1,.1,{base:1,ea:99,eaAt:iso(90)});ok('a missed-game check that stopped running is pointed out',/can't check for missed games/.test(t)&&!/Career/.test(t),t)}
+   t=await home(.1,.1,{base:1,ea:99,eaAt:iso(90)});ok('a stopped missed-game check shows no warning on Home',!t,t)}
   await b.close();srv.close();console.log('\n'+(bad.length?`FAIL ${bad.length} of ${count}\n`+bad.join('\n'):'SYNC OK '+count));process.exit(bad.length?1:0)}
 main().catch(e=>{console.error('FAIL',e);process.exit(1)});

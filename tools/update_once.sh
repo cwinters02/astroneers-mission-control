@@ -6,7 +6,7 @@
 PASS=${1:-1}; T=${RUNNER_TEMP:-/tmp}; mkdir -p "$T/feeds"; FEED="$T/feeds/feed-$PASS.json"; SUM=${GITHUB_STEP_SUMMARY:-/dev/null}; TRIES=${TRIES:-4}
 PEND="$T/feeds-to-push.txt" # feeds not pushed yet, oldest first. A failed pass leaves its feed here for the next one
 [ "$PASS" = 1 ] && rm -f "$PEND"
-FILES="data.json matches.json reports.json shotcharts.json careerlog.json wrapped.json"
+FILES="data.json matches.json reports.json shotcharts.json careerlog.json wrapped.json grades.json"
 MSG="Nightly update (GitHub Actions)"
 export NODE_PATH="$PWD/node_modules"
 
@@ -30,6 +30,7 @@ build() {
   timeout 120 node tools/pull_dtw.cjs . || true
   node tools/gen_report.cjs . || true
   node tools/save_wrapped.cjs . || true
+  node tools/save_grades.cjs . || true
   # a rating mismatch is saved as a note for Home, it never blocks new games
   rm -f "$T/ratings.json"; RATINGS_WARN="$T/ratings.json" node tests/smoke.cjs . || { echo "Pass $PASS: smoke test failed, not pushed" >> "$SUM"; return 1; }
   node -e 'const fs=require("fs"),M=JSON.parse(fs.readFileSync("matches.json"));M.health=M.health||{base:1};let r=[];try{r=JSON.parse(fs.readFileSync(process.argv[1]))}catch(e){}if(r.length)M.health.ratings=r;else delete M.health.ratings;fs.writeFileSync("matches.json",JSON.stringify(M))' "$T/ratings.json"
@@ -60,7 +61,7 @@ for try in $(seq 1 "$TRIES"); do
   if [ "$PASS" -gt 1 ]; then
     N=$(node -p 'JSON.parse(require("fs").readFileSync("matches.json")).matches.length')
     O=$(git show HEAD:matches.json | node -p 'JSON.parse(require("fs").readFileSync(0)).matches.length')
-    if [ "$N" = "$O" ] && git diff --quiet -- reports.json careerlog.json shotcharts.json wrapped.json; then echo "nothing new"; rm -f "$PEND"; exit 0; fi
+    if [ "$N" = "$O" ] && git diff --quiet -- reports.json careerlog.json shotcharts.json wrapped.json grades.json; then echo "nothing new"; rm -f "$PEND"; exit 0; fi
   fi
   git add $FILES; git commit -qm "$MSG" || { echo "nothing changed"; rm -f "$PEND"; exit 0; }
   if send; then
