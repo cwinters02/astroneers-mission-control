@@ -4927,7 +4927,7 @@ function vRatings(){
 }
 
 /* ---------- CLUB PROFILE + wrappers (consolidated tabs) ---------- */
-S.cmode='players';S.club='trophies';try{const c=sessionStorage.getItem('amc-club');if(['trophies','hof','shame','rivals','wraps','stats'].includes(c))S.club=c}catch(_){}
+S.cmode='players';S.club='hof';try{const c=sessionStorage.getItem('amc-club');if(['trophies','hof','shame','rivals','wraps','stats'].includes(c))S.club=c}catch(_){}
 const NICKTXT=t=>String(t==null?'':t).replace(/astroneer_(\w+)/g,(m,k)=>{const p=P.find(q=>q.key===m);return p?p.nick:k});
 /* ChelHead's headline value can come from a different window than its own text; show the number its facts back up, everywhere */
 function chFix(i){if(i&&i.metric)i={...i,metric:String(i.metric).replace(/ \/ (game|GP)\b/g,' per game')};const fk=x=>String(x||'').toLowerCase().replace(/[^a-z%]/g,''),fact=(i.facts||[]).find(f=>fk(f[0])===fk(i.metric));return fact&&fact[1]!=null?{...i,value:fact[1]}:i}
@@ -4951,7 +4951,7 @@ function vCompareHub(){
 }
 function vClubHub(){
   if(['awards','profile'].includes(S.club))S.club=S.club==='awards'?'trophies':'stats';
-  const seg=`<div class="chips" role="group" aria-label="Club view">${[['trophies','🏅 Trophy case'],['hof','🏛️ Hall of Fame'],['shame','😈 Hall of Shame'],['rivals','⚔️ Rivals'],['wraps','🎁 Wrapped'],['stats','📊 Club stats']].map(([k,l])=>`<button class="chip" data-cl="${k}" aria-pressed="${S.club===k}">${l}</button>`).join('')}</div>`;
+  const seg=`<div class="chips" role="group" aria-label="Club view">${[['hof','🏛️ Hall of Fame'],['trophies','🏅 Trophy case'],['shame','😈 Hall of Shame'],['rivals','⚔️ Rivals'],['wraps','🎁 Wrapped'],['stats','📊 Club stats']].map(([k,l])=>`<button class="chip" data-cl="${k}" aria-pressed="${S.club===k}">${l}</button>`).join('')}</div>`;
   let body;
   if(S.club==='hof')body=hofView();else if(S.club==='shame')body=shameView();else if(S.club==='rivals')body=rivalsView();else if(S.club==='wraps')body=wrapVault();
   else if(S.club==='stats')body=vProfile()+stripHead(vStats());
