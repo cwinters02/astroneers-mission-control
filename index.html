@@ -2588,16 +2588,16 @@ function awardsFor(st){const ids=new Set(st.games.map(g=>g.id)),acc={};
   const G=computeGrades(),nights=new Set(st.games.map(g=>g.key)),hs={};G.filter(x=>nights.has(x.night)).forEach(x=>['rows','alt'].forEach(k=>Object.entries(x[k]||{}).forEach(([pk,r])=>{const w=Math.min(r.n,dc[x.night+'|'+pk+'|'+r.role]||0);if(!w)return;const h=hs[pk]=hs[pk]||{s:0,n:0};h.s+=r.score*w;h.n+=w})));
   const cg=chronoGames(),last=st.games[st.games.length-1],live=!!last&&cg.length&&cg[cg.length-1].id===last.id,
     /* half the games that season actually had (so far, if it's still going), rounded up: 10 games = 5+, 7 games = 4+ */
-    seasonGP=st.games.length,minGP=Math.max(1,Math.ceil(seasonGP/2)),E=Object.entries(acc),top=(f,ok,fmt,gp=a=>a.gp)=>{const L=E.filter(([,a])=>ok(a)).map(([k,a])=>({k,v:f(a),gp:gp(a)})).sort((x,y)=>y.v-x.v||y.gp-x.gp);const R=L.length?L.filter((x,i)=>i<3||x.v===L[0].v).map(x=>({k:x.k,v:fmt(x.v),co:tieWin(L,x)})):[];R.X=E.filter(([,a])=>a.gp>0&&!ok(a)).map(([k,a])=>({k,s:f(a),v:fmt(f(a)),why:`${a.gp} game${a.gp===1?'':'s'}`})).sort((x,y)=>y.s-x.s);return R};
+    seasonGP=st.games.length,minGP=Math.max(1,Math.ceil(seasonGP/2)),E=Object.entries(acc),top=(f,ok,fmt,gp=a=>a.gp)=>{const L=E.filter(([,a])=>ok(a)).map(([k,a])=>({k,v:f(a),gp:gp(a)})).sort((x,y)=>y.v-x.v||y.gp-x.gp);const R=L.length?L.filter((x,i)=>i<3||x.v===L[0].v).map(x=>({k:x.k,v:fmt(x.v),co:tieWin(L,x)})):[];R.X=E.filter(([,a])=>a.gp>0&&!ok(a)).map(([k,a])=>({k,s:f(a),v:fmt(f(a)),why:`${a.gp} skating`})).sort((x,y)=>y.s-x.s);return R};
   return [
    /* Hart: average night grade, skater and goalie games together. Same half-season bar as the others, plus up to 1.5 points for playing more of the season (0 at half, +1.5 at every game) */
    {id:'hart',ic:'🏆',X:Object.entries(hs).filter(([,h])=>h.n>0&&h.n<minGP).map(([k,h])=>({k,s:h.s/h.n,v:`${letter(Math.round(h.s/h.n))} (${Math.round(h.s/h.n)})`,why:`${h.n} game${h.n===1?'':'s'}`})).sort((x,y)=>y.s-x.s),name:'Hart',d:`Best average night grade, plus up to 1.5 for playing more of the season (${minGP}+ games)`,L:Object.entries(hs).filter(([,h])=>h.n>=minGP).map(([k,h])=>{const avg=h.s/h.n,bo=Math.max(0,Math.min(1.5,3*(Math.min(1,h.n/seasonGP)-.5)));return {k,v:avg+bo,avg,bo,n:h.n}}).map(x=>({...x,gp:x.n})).sort((a,b)=>b.v-a.v||b.gp-a.gp).slice(0,3).map((x,i,L)=>({k:x.k,v:`${letter(Math.round(x.avg))} (${Math.round(x.avg)})${x.bo>=.05?` +${f1(x.bo)}`:''}`,co:tieWin(L,x)})),need:`${minGP} games`},
    /* per game, not totals: a skater needs half that season's games as a skater, so a short cameo can't win it. Vezina has its own rule */
-   {id:'ross',name:'Art Ross',ic:'⭐',d:`Points a game (${minGP}+ games)`,need:`${minGP} games`,L:top(a=>(a.g+a.a)/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
-   {id:'rocket',name:'Rocket Richard',ic:'🚨',d:`Goals a game (${minGP}+ games)`,need:`${minGP} games`,L:top(a=>a.g/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
-   {id:'play',name:'Playmaker',ic:'🎯',d:`Assists a game (${minGP}+ games)`,need:`${minGP} games`,L:top(a=>a.a/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
-   {id:'selke',name:'Selke',ic:'🧲',d:`Takeaways + interceptions a game (${minGP}+ games)`,need:`${minGP} games`,L:top(a=>(a.tk+a.ic)/a.gp,a=>a.gp>=minGP,v=>`${f1(v)} a game`)},
-   {id:'vezina',name:'Vezina',ic:'🧤',d:'Save % plus workload: the guy who plays most of our games in net gets the edge (30+ shots)',need:'30 shots',L:vezina(E)}]}
+   {id:'ross',name:'Art Ross',ic:'⭐',d:`Points a game (${minGP}+ games skating)`,need:`${minGP} games skating`,L:top(a=>(a.g+a.a)/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
+   {id:'rocket',name:'Rocket Richard',ic:'🚨',d:`Goals a game (${minGP}+ games skating)`,need:`${minGP} games skating`,L:top(a=>a.g/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
+   {id:'play',name:'Playmaker',ic:'🎯',d:`Assists a game (${minGP}+ games skating)`,need:`${minGP} games skating`,L:top(a=>a.a/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
+   {id:'selke',name:'Selke',ic:'🧲',d:`Takeaways + interceptions a game (${minGP}+ games skating)`,need:`${minGP} games skating`,L:top(a=>(a.tk+a.ic)/a.gp,a=>a.gp>=minGP,v=>`${f1(v)} a game`)},
+   (()=>{const L=vezina(E);return {id:'vezina',name:'Vezina',ic:'🧤',d:`Save % plus workload: the guy who plays most of our games in net gets the edge (${L.need||1}+ games in net)`,need:`${L.need||1} games in net`,L}})()]}
 /* Vezina: save % pulled toward the team's save % until a goalie has faced ~100 shots, plus up to ±10 for his share of our games in net.
    50/50 split = no edge; 90/10 = +8 vs −8, so a small-sample save % can't beat the guy carrying the load */
 /* everyone level at the top shares the award */
@@ -2605,8 +2605,10 @@ const awWin=a=>a.L.filter((x,i)=>!i||x.co).map(x=>x.k);
 /* leaderboard: qualifiers first (leader in gold), then anyone short of the bar, faded, with a note */
 function awList(a,cls=''){const X=a.X||(a.L&&a.L.X)||[];return `${a.L.length?`<ol class="${cls}">${a.L.map((x,i)=>`<li class="${!i||x.co?'lead':''}"><span>${PEM[x.k]||''} ${esc(first(x.k))}</span><b class="num">${esc(x.v)}</b></li>`).join('')}</ol>`:'<div class="small muted">No one qualifies yet</div>'}${X.length?`<ol class="${cls} awx">${X.map(x=>`<li><span>${PEM[x.k]||''} ${esc(first(x.k))} <small>${esc(x.why)}</small></span><b class="num">${esc(x.v)}</b></li>`).join('')}</ol><div class="small muted awxn">Faded: under ${esc(a.need||'the bar')} in this division, so he can't win it.</div>`:''}`}
 function vezina(E){const gs=E.filter(([,a])=>a.ggp>0),tg=gs.reduce((t,[,a])=>t+a.ggp,0),tsv=gs.reduce((t,[,a])=>t+a.sv,0),tsh=gs.reduce((t,[,a])=>t+a.sh,0);if(!tsh)return [];const base=tsv/tsh;
-  const out=gs.filter(([,a])=>a.sh>=30).map(([k,a])=>{const adj=(a.sv+100*base)/(a.sh+100),share=a.ggp/tg,sc=adj*100+20*(share-.5);return {k,sc,v:`${f1(a.sv/a.sh*100)}% saves · ${a.ggp} of ${tg} games`}}).sort((x,y)=>y.sc-x.sc).slice(0,3).map(x=>({k:x.k,v:x.v}));
-  const R=out;R.X=gs.filter(([,a])=>a.sh<30).map(([k,a])=>({k,v:`${f1(a.sv/a.sh*100)}% saves`,why:`${a.sh} shots`}));return R}
+  /* only games in net count: half of the games one of us played goalie in this division, rounded up */
+  const need=Math.max(1,Math.ceil(tg/2));
+  const out=gs.filter(([,a])=>a.ggp>=need).map(([k,a])=>{const adj=(a.sv+100*base)/(a.sh+100),share=a.ggp/tg,sc=adj*100+20*(share-.5);return {k,sc,v:`${f1(a.sv/a.sh*100)}% saves · ${a.ggp} of ${tg} games`}}).sort((x,y)=>y.sc-x.sc).slice(0,3).map(x=>({k:x.k,v:x.v}));
+  const R=out;R.X=gs.filter(([,a])=>a.ggp<need).map(([k,a])=>({k,v:`${f1(a.sv/a.sh*100)}% saves`,why:`${a.ggp} in net`}));R.need=need;return R}
 /* ---------- PLAYER HONORS: awards won and single-game career highs (tracked Astroneers games) ---------- */
 let _HON=null;
 function honorsAll(){const G=computeGrades();if(_HON&&_HON.n===G.length&&_HON.m===MS.length)return _HON;
