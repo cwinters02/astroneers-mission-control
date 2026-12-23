@@ -974,6 +974,61 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
   .kpi{background:linear-gradient(135deg,rgba(63,123,181,.45),rgba(122,47,58,.65));border:1px solid rgba(234,230,202,.2)}
   .tkb{box-shadow:0 0 0 2px rgba(234,230,202,.25)}
 }
+/* css slot L: layout pass */
+@media (max-width:900px){.app{overflow-x:clip}}
+/* folds: the label sits beside its +, only a trailing count goes to the edge */
+.fold>summary,.crew>summary,.graded>summary.h2l{justify-content:flex-start;gap:10px;flex-wrap:nowrap}
+.fold>summary>:is(span,h2):not(.pill){min-width:0}.fold>summary>.pill,.crew>summary>:last-child:not(:first-child),.graded>summary>.pill{margin-left:auto;flex:none}
+.fold>summary h2{margin:0;font:inherit}.fold>summary{font-size:15.5px;font-weight:700}.card.lyc .fold.lyf>summary h2{color:var(--cream)}.graded summary b::after,.graded[open] summary b::after{content:none}
+.crew>summary,.parlay>summary{padding:0;min-height:44px}
+.nfold>summary::before{content:'+';color:var(--ink);transition:none}.nfold[open]>summary::before{content:'–';transform:none}
+.card.lyc{padding-block:6px}.lyb{padding:8px 0 12px}.lyb>.h:first-child{margin-top:0}.lyb>p:first-child{margin-top:0}
+.lym{margin-top:8px}.lym>summary{font-size:14px;color:var(--goodText)}
+.card.pmore{padding:6px var(--pad);font-size:inherit;line-height:inherit;color:inherit}.card:has(>details.fold:only-child){padding-block:6px}
+.card .h h2,.card .fold>summary h2{overflow-wrap:anywhere}
+/* cards never touch */
+#view .grid+.grid,#view .grid+.card,#view .flipwrap+.grid,#view .panel+.grid,#view .panel+.flipwrap{margin-top:var(--gap)}#view .panel{margin-bottom:0}#view .pfolds+.card{margin-top:var(--gap)!important}
+/* header */
+.top .officeBtn{position:static;width:44px;height:44px;font-size:18px!important;opacity:1;flex:none}
+@media (max-width:899px){.top .officeBtn{width:36px;height:36px;font-size:16px!important}}
+.pfoot{display:none}
+@media (max-width:600px){.top{gap:8px}.top a.round,#fsBtn{display:none}.hello h1{font-size:17px!important}.stamp{flex-wrap:nowrap;line-height:1.35}.mday{flex:none;margin-left:auto;font-size:10px;letter-spacing:0;padding:3px 8px}
+ .pfoot{display:flex;gap:8px;justify-content:center;margin-top:-48px;padding-bottom:16px}.pfoot .chip{font-size:12px;color:var(--muted);text-decoration:none}
+ .hero-score{flex-wrap:nowrap;gap:12px}.hero-score .bigrec{flex:none}.hero-meta{min-width:0}.hero-meta .dtw{margin:3px 0 0}}
+/* bigger tap areas, same look */
+.chip,.round,.linkbtn{position:relative}.chip::before,.round::before,.linkbtn::before{content:'';position:absolute;inset:-3px 0}.stakes .chip::before,.ou .chip::before,.jumps .chip::before{inset:-4px 0}.linkbtn::before{inset:-9px -4px}
+.stat .tkb::after{inset:-11px}
+.pinb{opacity:.85;filter:none;width:26px;height:26px;border-radius:50%;background:rgba(234,230,202,.14);bottom:6px;right:6px}.pinb::after{content:'';position:absolute;inset:-7px}.pinb[aria-pressed=true]{background:var(--cream);box-shadow:0 0 0 2px rgba(234,230,202,.35)}.stats .stat .rk{padding-right:28px}
+.chip[aria-pressed=true] .cdot{box-shadow:0 0 0 1.5px #1a2338}
+/* game rows */
+.gbtn .dtw{margin:0;padding:1px 8px;font-size:11.5px;white-space:nowrap}.gname small{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;opacity:1;color:var(--body);line-height:1.45;margin-top:2px}.gname .odiv{margin-left:0;white-space:nowrap}
+.nightlist .gd,#cRes .gd{display:none}.gname .gq{line-height:1.35}
+.dtw{background:rgba(14,20,36,.6);color:#b9dcf7}.dtw.hi{background:rgba(14,20,36,.6);color:#9fe3b0}.dtw.lo{background:rgba(14,20,36,.6);color:#ffb3ad}
+.odiv{background:rgba(14,20,36,.6)}.odiv.up{background:rgba(14,20,36,.6);color:#ffb3ad}.odiv.dn{background:rgba(14,20,36,.6);color:#9fe3b0}
+@media (max-width:600px){.gbtn{grid-template-columns:34px minmax(0,1fr) auto 10px;gap:8px;padding:10px 12px}.gbtn .gscore{font-size:20px}.dtw .dl{display:none}.nightlist .games{gap:6px}
+ .gsum .snaprow{gap:12px}.gsum .ring{width:64px;height:64px}.gsum .stats{grid-template-columns:1fr 1fr;gap:6px}.gsum .stat{padding:7px 10px}.gsum .stat .v{font-size:15px}.gsum .stat .k{padding-right:24px}.gsum .stat:last-child:nth-child(odd){grid-column:1/-1}#cGameList{padding-block:12px}
+ .snote .sn:not([open]) .sn-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .brow{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:5px 0}.brow .btrack{grid-column:1/-1;grid-row:2;height:8px}.brow .bmark{height:14px}}
+.brow .nm span:last-child{white-space:normal;overflow:visible}
+.lrank .brow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 0}.lrank .btrack{grid-column:1/-1;grid-row:2;height:8px}.lrank .nm>.cdot{display:none}.lrank .nm span:last-child{display:grid;grid-template-columns:auto auto;gap:0 14px}@media (min-width:901px){.lrank .nm span:last-child{display:flex;gap:18px}}
+/* report notes */
+.insd{background:var(--chip);border-radius:14px;padding:0 14px;box-shadow:inset 4px 0 0 var(--tone,var(--ice));align-self:start}.insd>summary{gap:10px;padding:8px 0;min-height:52px}.insb{flex:1;min-width:0}.insb b{display:block;font-size:14px;line-height:1.3}.insb .muted{font-weight:400;font-size:12px}.insd .v{font-size:18px;font-weight:700}.insd p{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--body)}#view .col2:has(>.insd){gap:8px 14px}
+/* name card */
+.stat:has(.pinb){min-height:78px}
+.pfaces{gap:10px}.pfaces .frange{margin:0}
+.pname1>.h{margin-bottom:10px}.pname1 .rtiles{gap:8px;margin:0 0 10px}.pname1 .rtile{padding:8px 10px;gap:4px}.pname1 .rtile .grade{width:32px;height:32px;font-size:15px;border-radius:9px}.pname1 .rt-g{gap:8px}.pname1 .rt-s{font-size:11.5px}
+.pname1 .posbar{margin:0 0 12px}.pname1 .posbar p{margin:6px 0 0!important}.pname1 .posg{margin:12px 0 0!important}.pname1 .wrapbtn{margin-top:12px}
+@media (max-width:600px){.pfaces .frange>.muted,.pname1>.h .cdot{display:none}.pname1>.h h2{font-size:18px!important}.pname1>.h{flex-wrap:nowrap;align-items:flex-start}.pname1>.h>span:last-child{flex-direction:column;align-items:flex-end}.pname1>.h .pill{font-size:12.5px!important;padding:4px 9px}.pname1 .posbar .chip{padding:7px 11px;font-size:12px}}
+#view .card,#view h2{scroll-margin-top:12px}
+.pfolds{align-items:start}.lstack{display:flex;flex-direction:column;gap:var(--gap);min-width:0;align-self:start}
+.cmt1{margin:0 0 6px}.lym .cmt{padding:8px 0;margin:0;border-top:1px solid var(--line)}
+.line .lp{padding:6px 12px}.line .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.line .stat{padding:8px 10px}.lrate.top{padding:0;margin:0!important;border:0}.lrate.top::before{content:none}
+.seeall>summary{font-size:12.5px;min-height:40px;padding:0;color:var(--goodText)}.seeall ol{margin:0!important}
+@media (min-width:901px){.awards{grid-template-columns:repeat(3,minmax(0,1fr))}.pfaces{flex-direction:row;align-items:center;flex-wrap:wrap}.pfaces .faces{flex:1 1 420px}
+ .arch:has(.archpos~.archpos){display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}.arch:has(.archpos~.archpos)>:not(.archpos){grid-column:1/-1}.arch .archpos~.archpos{border-top:0;margin-top:0;padding-top:0}
+ .zA.hrow,.zB.hrow{gap:var(--gap)}.zB>.jumps{margin:0}}
+@media (max-width:900px){.lstack>.card:nth-child(even){background:linear-gradient(225deg,rgba(194,58,64,.42) 0%,rgba(110,44,56,.58) 40%,rgba(44,79,125,.62) 100%),rgba(20,26,40,.30)}}
+/* css slot L ends */
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head><body>
@@ -1941,7 +1996,7 @@ function askTrend(p){const L=skLog(p.key);if(L.length<8)return `${p.nick} doesn'
 const WHERE=[
  [/medal|achievement|badge/,'Medals live on the Club page under Trophies. Milestone watch on Home shows who is closest to the next one.','Medals','trophies','Milestone medals'],
  [/record(s)? (book|for)|single.?game record|team record|most goals in a game|club record/,'Single-game and team records are on the Club page under Trophies.','Records','trophies','Single-game records'],
- [/road|div(ision)? 1|promotion|ladder/,'Road to Div 1 is on Home, next to Player of the Week.','Road to Div 1','home','cRoad'],
+ [/road|div(ision)? 1|promotion|ladder/,'Road to Div 1 is on Home, next to Player of the Week.','Road to Div 1','home','cNext'],
  [/rating|overall|ovr/,'Every guy\'s Overall and night grades are on the Players page, Ratings view.','Ratings','ratings',''],
  [/sim|what.?if/,'The What-if simulator is on the Compare page.','What-if sim','sim',''],
  [/lineup|line chemistry|pairs/,'Lineups and line chemistry are on the Compare page, Lineups view.','Lineups','lineups',''],
@@ -2034,9 +2089,7 @@ function officeDraw(focus){const p=document.getElementById('officePanel'),b=docu
   p.hidden=!S.officeOpen;b.hidden=!!S.officeOpen;if(S.officeOpen){p.innerHTML=officeBody();const l=p.querySelector('.askLog');if(l)l.scrollTop=l.scrollHeight;if(focus&&!matchMedia('(pointer:coarse)').matches){const i=document.getElementById('askq');if(i)i.focus()}}}
 function officeInit(){
   if(document.getElementById('officeBtn'))return;
-  const b=document.createElement('button');b.id='officeBtn';b.className='officeBtn';b.dataset.office='1';b.innerHTML='<span aria-hidden="true">🎙️</span>';b.setAttribute('aria-label',"Coach's Office");b.title="Coach's Office";document.body.appendChild(b);
-  /* stays out of the way: fades while you scroll, and shrinks to a small dot once you're past the first screen */
-  let st=null;addEventListener('scroll',()=>{b.classList.add('ofscroll');b.classList.toggle('ofmini',scrollY>innerHeight*.8);clearTimeout(st);st=setTimeout(()=>b.classList.remove('ofscroll'),700)},{passive:true});
+  const b=document.createElement('button');b.id='officeBtn';b.className='officeBtn';b.type='button';b.dataset.office='1';b.innerHTML='<span aria-hidden="true">🎙️</span>';b.setAttribute('aria-label',"Coach's Office");b.title="Coach's Office";$('.top').insertBefore(b,$('.top .round'));/* in the header, so it never covers a stat */
   const p=document.createElement('section');p.id='officePanel';p.className='officePanel';p.hidden=true;p.setAttribute('role','dialog');p.setAttribute('aria-label',"Coach's Office");document.body.appendChild(p)}
 function askSubmit(q){q=String(q||'').trim();if(!q||S.askTyping)return;S.askLog=(S.askLog||[]).concat([{who:'u',t:q}]).slice(-14);S.askTyping=true;officeDraw(true);
   const ans=singular(coachSay(q));setTimeout(()=>{S.askTyping=false;S.askLog=(S.askLog||[]).concat([{who:'c',t:ans}]).slice(-14);officeDraw(true)},550+Math.min(900,ans.length*3))}
@@ -2269,13 +2322,13 @@ function vGames(){
   const c5=sess.length>1?`<section class="card s4"><div class="h"><h2>Results by night</h2><span class="pill">${sess.length} sessions</span></div>${legend([{name:'Wins',color:'#63a6dd'},{name:'Losses',color:'#ec443d'},{name:'OT losses',color:'#eae6ca'}])}${stackedBars({labels:sess.map(s=>shortDay(s.key)),stacks:[{name:'Wins',vals:sess.map(s=>tally(s.games).w),color:'#63a6dd'},{name:'Losses',vals:sess.map(s=>tally(s.games).l),color:'#ec443d'},{name:'OT losses',vals:sess.map(s=>tally(s.games).o),color:'#eae6ca'}],tipTitle:i=>fmtDay(sess[i].key,true),extra:i=>{const x=tally(sess[i].games);return `Goals ${x.gf}–${x.ga}`},aria:'Wins and losses by night',w:1240,h:250})}</section>`:'';
   /* every night folds: the newest one starts open, the rest open on tap (all open while a filter or search is on) */
   const fopen=(S.gfilter&&S.gfilter!=='all')||!!(S.gq||'').trim();
-  const list=fl.length?`<section class="card s4 nightlist"><div class="h"><h2>Every night</h2><span class="pill">${fl.length} night${fl.length===1?'':'s'}</span></div>${fl.map(({s,games},si)=>{const l=slabel(s),tt2=tally(games);return `<details class="nfold"${fopen||si===0?' open':''}><summary><span class="nft"><b>${esc(l.title)}</b><small class="muted">${esc(l.sub)}</small></span><span class="pill num">${recText(tt2)}<br>${tt2.gf}–${tt2.ga}</span></summary><div class="games">${games.map((g,i)=>gameRow(g,`gm${si}-${i}`)).join('')}</div></details>`}).join('')}</section>`:'<section class="card s4"><div class="empty">No games match that filter.</div></section>';
+  const list=fl.length?`<section class="card s4 nightlist"><div class="h"><h2>Every night</h2><span class="pill">${fl.length} night${fl.length===1?'':'s'}</span></div>${fl.map(({s,games},si)=>{const l=slabel(s),tt2=tally(games);return `<details class="nfold" data-fk="n${esc(s.key+(fopen?'|'+S.gfilter+'|'+q:''))}"${fopen||si===0?' open':''}><summary><span class="nft"><b>${esc(l.title)}</b><small class="muted">${esc(l.sub)}</small></span><span class="pill num">${recText(tt2)}<br>${tt2.gf}–${tt2.ga}</span></summary><div class="games">${games.map((g,i)=>gameRow(g,`gm${si}-${i}`)).join('')}</div></details>`}).join('')}</section>`:'<section class="card s4"><div class="empty">No games match that filter.</div></section>';
   if(S.gview==='charts')S.gview='explore';
   const gvw=S.gview||'list',vt=`<section class="card s4 gseg" style="padding:10px 16px">${chipsOf('gview',[['list','📋 Games'],['explore','🔎 Explore'],['report','🎙️ Report']],gvw)}</section>`;
   if(gvw==='explore')return `<div class="ph"><h2>Games</h2><p>Every stat, every night. Tap anything to filter.</p></div><div class="grid">${vt}${vExplore()}${splitsCard()}</div>`;
   if(gvw==='report')return `<div class="ph"><h2>Games</h2><p>Coach Finklestein's report on each night, with grades and the hot take.</p></div><div class="grid">${vt}</div>${reportView()}`;
   const H=homeParts();
-  return `<div class="ph"><h2>Games</h2><p>Every tracked 3v3 game. Tap a game for the player lines.</p></div><div class="grid">${vt.replace('</section>','<button class="chip" data-gjump="1">↓ All games</button></section>')}${sum}${H.strip||''}${trendsCard(H)}${gvw==='list'?`
+  return `<div class="ph"><h2>Games</h2><p>Every tracked 3v3 game. Tap a game for the player lines.</p></div><div class="grid">${vt}${sum}${H.strip||''}${trendsCard(H)}${gvw==='list'?`
    ${quitCard()}<section class="card s4" id="cGameList"><div class="toolbar" style="margin:0">${chipsOf('gf',[['all','All'],['W','Wins'],['L','Losses'],...Object.entries(QB).map(([k,x])=>[k,`${x.ic} ${x.t}`])],S.gfilter)}<label class="search" style="flex:1;min-width:180px;max-width:320px"><span style="position:absolute;left:-9999px">Search opponents</span><input id="gq" type="search" placeholder="Search opponents" value="${esc(S.gq)}" autocomplete="off"></label></div></section>${list}`:`${rangeChips}${c1}${c2}${c3}${c4}${c6}${c7}${dotBox}${sessionStrip()}${c5}${roadToDiv1().replace('class="card s4" id="cRoad"','class="card s2" id="cRoad"')}${splitsCard().replace('class="card s4" id="cSplits"','class="card s2" id="cSplits"')}`}</div>`;
 }
 
@@ -4019,9 +4072,10 @@ function scopeChips(){
   return `<div class="chips" role="group" aria-label="Stat range">${['l5','l10','career'].map(k=>`<button class="chip" data-sc="${k}" aria-pressed="${S.scope===k}">${SCOPE_LBL[k]}</button>`).join('')}</div>`;
 }
 function scopeNote(peers){
-  if(S.scope==='career')return `<p class="small muted" style="margin:8px 0 0">Career totals from the club report. These can include other game modes.</p>`;
-  const bits=(peers||P).map(p=>{const sp=scopedP(p),f=scopedP(p,true);return sp?`${p.nick}: ${sp.scopeN}${!p.isG&&f&&f.scopeN!==sp.scopeN?' ('+f.scopeN+' with full EA detail)':''}`:null}).filter(Boolean).join(' · ');
-  return `<p class="small muted" style="margin:8px 0 0">${SCOPE_LBL[S.scope]} · tracked 3v3 games (${esc(bits)}).<br>Early quits are left out of averages.<br>${(peers||[]).map(p=>{const q=scopedP(p);return q&&q!==p&&q.scopeN<5?`${esc(first(p.key))}: ${q.scopeN} game${q.scopeN===1?'':'s'}${nTag(q.scopeN)}<br>`:''}).join('')}A dash means not recorded. Radar, league bars and shot maps always show career.</p>`;
+  if(S.scope==='career')return `<p class="small muted scn" style="margin:8px 0 0">Career totals from EA.<br>Can include other game modes.</p>`;
+  /* only name a player when his sample is not the full range */
+  const N=scopeN(),odd=(peers||P).map(p=>{const sp=scopedP(p),f=scopedP(p,true);if(!sp||sp===p)return '';const few=sp.scopeN<N,part=!p.isG&&f&&f.scopeN!==sp.scopeN;return few||part?`<br>${esc(first(p.key))}: ${sp.scopeN} game${sp.scopeN===1?'':'s'}${part?`, ${f.scopeN} with full EA detail`:''}${few&&sp.scopeN<5?nTag(sp.scopeN):''}`:''}).join('');
+  return `<p class="small muted scn" style="margin:8px 0 0">Tracked 3v3 games only.<br>Averages skip early quits.${odd}</p>`;
 }
 window.AST.avail=()=>{const out={};['l5','l10'].forEach(sc=>{S.scope=sc;SCACHE={};P.forEach(p=>{const cats=p.isG?GLG:SKG;let t=0,a=0;const miss=[];cats.forEach(([,ms])=>ms.forEach(m=>{t++;if(Number.isFinite(m.get(p)))a++;else miss.push(m.label)}));out[sc+' '+p.nick]={n:scopedP(p)?scopedP(p).scopeN:0,avail:a+'/'+t,miss:miss.join(', ')}})});S.scope='l5';SCACHE={};return out};
 
@@ -4868,12 +4922,14 @@ VIEWS.home=withNotes(VIEWS.home,h=>{
   return homeLayout(h)});
 /* Home order (what a teammate needs first): next game + division, last session, Player of the Week + coach,
    milestones + streaks, report cards, team goals + where we stand, then everything else folded under "More". */
-const JUMPS=[['🔎','Explore','explore',''],['🛣️','Road to Div 1','home','cRoad'],['🏅','Medals','trophies','Milestone medals'],['📈','Ratings','ratings',''],['🔮','What-if sim','sim',''],['🏛️','Hall of Fame','hof',''],['📜','Record book','hof','📖 Record book'],['🎲','Weekly games','home','cWeekly'],['😈','Hall of Shame','shame',''],['⚔️','Rivals','rivals',''],['🥅','Goalie corner','players','cGCorner|astroneer_gumbo']];
+const JUMPS=[['🔎','Explore','explore',''],['🛣️','Road to Div 1','home','cNext'],['🏅','Medals','trophies','Milestone medals'],['📈','Ratings','ratings',''],['🔮','What-if sim','sim',''],['🏛️','Hall of Fame','hof',''],['📜','Record book','hof','📖 Record book'],['🎲','Weekly games','home','cWeekly'],['😈','Hall of Shame','shame',''],['⚔️','Rivals','rivals',''],['🥅','Goalie corner','players','cGCorner|astroneer_gumbo']];
+/* a jump target can sit inside a fold, or be a card that folds itself: open every one of them */
+function openFolds(el){if(!el)return;for(let d=el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;const own=el.querySelector(':scope>details.lyf');if(own)own.open=true}
 /* go to a tab, then scroll to a card (by id) or a heading (by its text) */
 function goTo(route,to){let sel=null;to=to||'';const [tgt,psel]=to.split('|');if(psel){S.sel=psel;S.pmode='player'}
   if(route==='games'&&tgt)S.gview='list';/* jump targets on Games live on the game list */
   const find=()=>{if(!tgt)return null;const byId=document.getElementById(tgt);if(byId)return byId;return [...document.querySelectorAll('#view h2')].find(h=>h.textContent.trim().startsWith(tgt))};
-  const go=()=>{const el=find();if(el){const det=el.closest('details:not([open])');if(det)det.open=true;el.scrollIntoView({behavior:FX.rm?'auto':'smooth',block:'start'});const c=el.closest('.card')||el;c.classList.remove('jumpflash');void c.offsetWidth;c.classList.add('jumpflash')}else window.scrollTo(0,0)};
+  const go=()=>{const el=find();if(el){openFolds(el);el.scrollIntoView({behavior:FX.rm?'auto':'smooth',block:'start'});const c=el.closest('.card')||el;c.classList.remove('jumpflash');void c.offsetWidth;c.classList.add('jumpflash')}else window.scrollTo(0,0)};
   if(('#'+route)===location.hash||(route==='home'&&curTab()==='home'&&(!location.hash||location.hash==='#home'))){if(psel)render(true);setTimeout(go,60);return}
   location.hash='#'+route;setTimeout(go,450)}
 let HP=null;
@@ -4935,7 +4991,7 @@ S.pmode='player';
 /* turn a card into a closed drop-down with its title as the summary (less on screen, same content) */
 function foldSecs(h,titles){const t=document.createElement('template');t.innerHTML=h;
   t.content.querySelectorAll('section.card').forEach(sec=>{const hd=sec.querySelector(':scope>.h'),h2=hd&&hd.querySelector('h2');if(!h2||!titles.some(k=>h2.textContent.trim().startsWith(k)))return;
-    const d=document.createElement('details');d.className='fold';const sm=document.createElement('summary');sm.innerHTML=`<span>${h2.innerHTML}</span>`;const pill=hd.querySelector('.pill');if(pill)sm.appendChild(pill);d.appendChild(sm);
+    const d=document.createElement('details');d.className='fold';const sm=document.createElement('summary');sm.innerHTML=`<h2>${h2.innerHTML}</h2>`;const pill=hd.querySelector('.pill');if(pill)sm.appendChild(pill);d.appendChild(sm);
     const inner=document.createElement('div');inner.style.marginTop='12px';[...sec.childNodes].filter(n=>n!==hd).forEach(n=>inner.appendChild(n));hd.remove();d.appendChild(inner);sec.appendChild(d)});
   return t.innerHTML}
 /* skaters: how he does against each tier of opponent (same split the goalie corner has) */
@@ -5468,7 +5524,7 @@ function sfVal0(key,st,career){const vs=sfViews(key),v=vs.find(x=>x.isG===st.g)|
 function sfNav(route,state,after){Object.assign(S,state||{});
   if(location.hash==='#'+route)render(false);else location.hash='#'+route;
   if(after)setTimeout(after,220)}
-function sfFlash(el){if(!el)return;let d=el.closest('details:not([open])');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details:not([open])')}
+function sfFlash(el){if(!el)return;openFolds(el);
   el.scrollIntoView({behavior:FX.rm?'auto':'smooth',block:'center'});el.classList.add('sfflash');setTimeout(()=>el.classList.remove('sfflash'),2600);
   /* cards above can still be growing; look again and correct once or twice */
   [800,1500].forEach(ms=>setTimeout(()=>{const r=el.getBoundingClientRect();if(el.isConnected&&(r.top<60||r.bottom>innerHeight-90))el.scrollIntoView({block:'center'})},ms))}
@@ -5602,8 +5658,9 @@ function sfDraw(){const ov=document.getElementById('sfov'),q=ov.querySelector('i
   box.scrollTop=0;sfMark(false)}
 function sfMark(scroll){document.querySelectorAll('#sfov .sfit').forEach((e,i)=>{e.classList.toggle('on',i===SF_ON);e.setAttribute('aria-selected',String(i===SF_ON));if(scroll&&i===SF_ON)e.scrollIntoView({block:'nearest'})})}
 function sfPick(i){const it=SF_HITS[i];if(!it)return;sfClose();track('search: picked '+it.type);try{it.go()}catch(e){console.error(e)}}
-function sfClose(){const ov=document.getElementById('sfov');if(!ov||ov.hidden)return;ov.hidden=true;if(ov.contains(document.activeElement))document.activeElement.blur();document.documentElement.style.overflow=''}
-function sfOpen(){if(!D||!M)return;let ov=document.getElementById('sfov');
+function sfClose(){const ov=document.getElementById('sfov');if(!ov||ov.hidden)return;ov.hidden=true;if(ov.contains(document.activeElement))document.activeElement.blur();document.documentElement.style.overflow='';const b=SF_BACK&&SF_BACK.isConnected&&SF_BACK!==document.body?SF_BACK:document.getElementById('searchBtn');SF_BACK=null;if(b)b.focus({preventScroll:true})}
+let SF_BACK=null;
+function sfOpen(){if(!D||!M)return;SF_BACK=document.activeElement;let ov=document.getElementById('sfov');
   if(!ov){ov=document.createElement('div');ov.id='sfov';ov.className='sfov';ov.hidden=true;
     ov.innerHTML='<div class="sfbox" role="dialog" aria-modal="true" aria-label="Search"><div class="sftop"><input type="search" placeholder="Search players, teams, stats" aria-label="Search the site" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="round" data-sfx="1" aria-label="Close search">✕</button></div><div class="sfres" role="listbox" aria-label="Results"></div></div>';
     document.body.appendChild(ov);const inp=ov.querySelector('input');
@@ -5817,10 +5874,12 @@ window.AST=window.AST||{};Object.assign(window.AST,{gradeMethod:()=>GRADE_METHOD
 /* site-wide: lists of facts ("a · b · c") and multi-sentence notes read as stacked lines, not one long run-on line.
    Labels stay on one line: pills, chips, buttons, headings, table cells, legends, quotes and the coach's report prose. */
 const STACK_SKIP='blockquote,.hot,.pill,.chip,button,summary,h1,h2,h3,th,td,svg,.legend,option,label,select,.hquote,.prose,.nostack,a,.grade,.tc,.mebar';
+/* split on re, but never inside parentheses */
+function splitOut(t,re){const out=[],g=new RegExp(re.source,'g');let m,at=0;while((m=g.exec(t))){const b=t.slice(0,m.index);if((b.match(/\(/g)||[]).length>(b.match(/\)/g)||[]).length)continue;out.push(t.slice(at,m.index));at=m.index+m[0].length}out.push(t.slice(at));return out}
 function stackText(root){if(!root)return;const DOT=/\s+·\s+/,SENT=/(?<=[.!?])\s+(?=[A-Z“"(])/;
   root.querySelectorAll('small,.small,.muted,p,.sub,.rk').forEach(el=>{if(el.closest(STACK_SKIP))return;const isP=el.tagName==='P'||/\b(small|muted)\b/.test(el.className);
     const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(STACK_SKIP)&&n.parentElement.closest(STACK_SKIP)!==el.closest(STACK_SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),ns=[];while(w.nextNode())ns.push(w.currentNode);
-    ns.forEach(tn=>{if(tn.parentElement.closest(STACK_SKIP))return;let parts=tn.nodeValue.split(DOT);if(isP)parts=parts.flatMap(x=>x.split(SENT));if(parts.length<2)return;
+    ns.forEach(tn=>{if(tn.parentElement.closest(STACK_SKIP))return;let parts=splitOut(tn.nodeValue,DOT);if(isP)parts=parts.flatMap(x=>splitOut(x,SENT));if(parts.length<2)return;
       const f=document.createDocumentFragment();parts.forEach((x,i)=>{if(i)f.appendChild(document.createElement('br'));f.appendChild(document.createTextNode(x))});tn.replaceWith(f)})})}
 /* simpler Home: one copy of each stat, fewer sentences, the extras of last night folded away */
 {const _H=VIEWS.home;VIEWS.home=()=>{const h=_H(),t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.zgrid');if(!z)return h;
@@ -5856,6 +5915,125 @@ function stackText(root){if(!root)return;const DOT=/\s+·\s+/,SENT=/(?<=[.!?])\s
   rm('#cNext .nxlad p.small','#cRecipe > p.small','#cWrap > p.small','#cWeekly .bank small.muted','#cWeekly .crewl');
   z.querySelectorAll('#cWeekly .accbox').forEach(e=>{if(/Make some picks/.test(e.textContent))e.remove()});
   return t.innerHTML}}
+/* ===== layout pass: page order, folds and full names. Nothing here changes a number ===== */
+const lyDom=(h,f)=>{try{const t=document.createElement('template');t.innerHTML=h;f(t.content);return t.innerHTML}catch(e){console.error(e);return h}};
+const lyEl=h=>{const t=document.createElement('template');t.innerHTML=h;return t.content.firstElementChild};
+const lyH=(root,txt)=>{const h=[...root.querySelectorAll('section.card>.h h2')].find(x=>x.textContent.trim().startsWith(txt));return h&&h.closest('section.card')};
+/* fold a card under its own title. fk keeps it open when a button re-draws the page; openFolds() opens it for a jump */
+function lyFold(sec,fk,o){if(!sec||sec.querySelector(':scope>details.lyf'))return sec;o=o||{};const hd=sec.querySelector(':scope>.h'),h2=hd&&hd.querySelector('h2');if(!h2)return sec;
+  const d=lyEl(`<details class="fold lyf" data-fk="${esc(fk)}"><summary></summary><div class="lyb"></div></details>`),sm=d.firstElementChild,b=d.lastElementChild;
+  sm.appendChild(h2);if(o.title)h2.textContent=o.title;const pill=[...hd.children].find(x=>x.matches('.pill'));if(o.pill!=null){if(pill)pill.remove();if(o.pill)sm.appendChild(lyEl(`<span class="pill num">${o.pill}</span>`))}else if(pill)sm.appendChild(pill);
+  if(!hd.textContent.trim()&&!hd.querySelector('button,a'))hd.remove();
+  [...sec.childNodes].forEach(n=>b.appendChild(n));sec.appendChild(d);sec.classList.add('lyc');return sec}
+/* short cards stacked beside a tall one on a wide screen */
+const lyStack=els=>{const d=lyEl('<div class="s2 lstack"></div>');d.append(...els.filter(Boolean));return d};
+/* a loose bit of a card (notes, a list) behind one line */
+const lyMore=(els,label,fk)=>{els=els.filter(Boolean);if(!els.length)return null;const d=lyEl(`<details class="fold lym" data-fk="${esc(fk)}"><summary><span>${label}</span></summary><div class="lyb"></div></details>`);els[0].before(d);els.forEach(e=>d.lastElementChild.appendChild(e));return d};
+
+/* Games: summary, search, every night. Everything else folds underneath */
+{const _G=VIEWS.games;VIEWS.games=()=>{const h=_G(),v=S.gview||'list';if(v==='explore')return h;
+  return lyDom(h,c=>{
+    if(v==='list'){const g=c.querySelector('.grid'),seg=g.querySelector('.gseg'),sum=lyH(c,'Tracked games'),fl=c.querySelector('#cGameList');sum.classList.add('gsum');
+      const list=fl.nextElementSibling;seg.after(sum,fl);if(list)fl.after(list);
+      [['cFilm','film'],['cColl','coll'],['cCal','cal'],['cTrends','trends'],['cQuits','quits']].forEach(([id,k])=>{const e=c.querySelector('#'+id);if(e)g.appendChild(lyFold(e,'g-'+k,k==='film'?{pill:esc(((e.querySelector('.h .pill')||{}).textContent||'').replace(/^\w+, /,''))}:null))});return}
+    /* the report: each career note is a headline and a number, the why opens on tap */
+    c.querySelectorAll('.ins').forEach((x,i)=>{const bar=x.querySelector(':scope>i'),b=x.querySelector('b'),m=x.querySelector('.muted'),p=x.querySelector('p'),val=x.querySelector('.v');if(!b||!p||!val)return;
+      const d=lyEl(`<details class="insd" data-fk="ins${i}"><summary><span class="insb"></span></summary></details>`),sm=d.firstElementChild;if(bar)d.style.setProperty('--tone',bar.style.background);sm.firstElementChild.append(b);if(m)sm.firstElementChild.append(m);sm.append(val);d.append(p);x.replaceWith(d)});
+    c.querySelectorAll('.fold>summary>.pill').forEach(x=>{if(x.textContent==='Assistant coaches on every stat')x.remove()})})}}
+
+/* Players */
+{const _P=VIEWS.players;VIEWS.players=()=>{const h=_P(),hint=(c,t)=>[...c.querySelectorAll('.fold>summary>.pill')].forEach(x=>{if(x.textContent===t)x.remove()});
+  if(S.pmode==='player')return lyDom(h,c=>lyPlayer(c,hint));
+  if(S.pmode==='h2h')return lyDom(h,lyH2h);
+  return lyDom(h,c=>{lyLines(c);hint(c,'Try a lineup against any division')})}}
+const p_isG=e=>e.id==='cGsup';
+function lyPlayer(c,hint){const pf=c.querySelector('.pfaces'),fw=c.querySelector('.flipwrap'),g=fw&&fw.querySelector(':scope>.grid'),head=g&&g.firstElementChild;if(!head)return;
+  const ph=c.querySelector('.ph p');if(ph)ph.remove();
+  /* one name card: who, which role, which position, then the numbers those pick */
+  head.id='cName';head.classList.add('pname1');const hd=head.querySelector(':scope>.h'),rb=fw.querySelector(':scope>.rolebar'),pb=fw.querySelector(':scope>.posbar'),st=head.querySelector(':scope>.stats');let at=hd;
+  if(rb){const t=rb.querySelector('.rtiles');at.after(t);at=t;rb.remove()}
+  if(pb){const w=document.createElement('div');w.className='posbar';const ch=pb.querySelector('.chips'),pg=pb.querySelector('.posg'),note=pb.querySelector('p');w.append(ch);
+    if(pg){/* games at each spot sit with its grade, so the buttons stay short */
+      const by={};pg.querySelectorAll('.pg').forEach(x=>by[x.querySelector('.pgp').textContent]=x);
+      ch.querySelectorAll('.chip').forEach(b=>{const m=b.textContent.match(/^(.+?) · (\d+ games?) · (.+)$/),x=m&&by[m[1]];if(!x)return;b.textContent=m[1]+' · '+m[3];const s=x.querySelector('small');if(s)s.textContent=m[2]+' · '+s.textContent})}
+    at.after(w);if(st&&pg)st.after(pg);if(note&&S.pos&&S.pos[S.sel])w.append(note);pb.remove()}
+  const wb=pf&&pf.querySelector('.wrapbtn');if(wb)head.append(wb);
+  const pw=c.querySelector('#cPotw');if(pw){const box=pw.parentElement;head.after(pw);if(!box.children.length)box.remove()}
+  const ar=c.querySelector('.arch');if(ar)lyMore([[...ar.querySelectorAll(':scope>p.small')].pop()],'How styles work','p-arch');
+  g.querySelectorAll(':scope>.card').forEach(x=>{if(x.querySelector(':scope>.exbars'))x.classList.replace('s4','s2')});
+  const g2=c.querySelector('#cRoad90')?c.querySelector('#cRoad90').parentElement:null,med=c.querySelector('.mline');
+  const eff=c.querySelector('#cEff')||c.querySelector('#cGsup'),shelf=lyH2(c,/trophy shelf$/),div=lyH(c,'By opponent division'),card=c.querySelector('#cCard'),lab=c.querySelector('#cBuildLab');
+  if(shelf)shelf.id='cShelf';if(div)div.id='cSkDiv';
+  const host=g2||(med||card||shelf).parentElement,rd=c.querySelector('#cRoad90');host.classList.add('pfolds');if(rd)rd.classList.replace('s4','s2');if(med)(rd?rd.after(med):host.prepend(med));
+  [[eff,'p-eff'],[shelf,'p-shelf'],[div,'p-div'],[card,'p-card'],[lab,'p-lab']].forEach(([e,k])=>{if(!e)return;const was=e.parentElement;lyFold(e,k,k==='p-eff'&&p_isG(e)?{pill:esc(e.querySelector('.h .pill').textContent.split(' · ')[0])}:null);e.classList.remove('s4');e.classList.add('s2');host.appendChild(e);if(was!==host&&!was.children.length)was.remove()});
+  if(rd){const st=lyStack([med,eff,shelf,div]);rd.after(st)}
+  const more=c.querySelector('.card.pmore>details');if(more){more.dataset.fk='p-more';host.after(more.parentElement)}
+  hint(c,'Style, shots, every stat');hint(c,'Grades + Astroneers Overall');lyRadar(c)}
+const lyH2=(c,re)=>{const h=[...c.querySelectorAll('section.card>.h h2')].find(x=>re.test(x.textContent.trim()));return h&&h.closest('section.card')};
+/* radar labels wrap instead of running off the edge */
+function lyRadar(c){c.querySelectorAll('svg.radar text.axt').forEach(t=>{const m=t.textContent.match(/^(.+) (per game)$/);if(!m)return;const x=t.getAttribute('x'),y=+t.getAttribute('y');t.innerHTML=`<tspan x="${x}" y="${y-6}">${esc(m[1])}</tspan><tspan x="${x}" y="${y+6}">${m[2]}</tspan>`})}
+/* one coach line per card; the rest open together */
+function lyCoach(sec,fk){const all=[...sec.querySelectorAll('.cm .cmt')];if(all.length<2)return;const rows=all.map(e=>({e,l:(e.closest('.cm').querySelector('.ml>span').firstChild||{}).textContent||''}));
+  const d=lyEl(`<details class="fold lym" data-fk="${fk}"><summary><span>Coach on every stat</span></summary><div class="lyb"></div></details>`),b=d.lastElementChild;
+  rows.forEach(({e,l},i)=>{const x=i?e:e.cloneNode(true);const t=x.lastElementChild;t.innerHTML=`<b>${esc(l.trim())}</b><br>${t.innerHTML}`;b.append(x)});
+  rows[0].e.classList.add('cmt1');const hd=sec.querySelector(':scope>.h');hd.after(rows[0].e);sec.append(d)}
+function lyH2h(c){const panel=c.querySelector('section.panel'),note=panel&&panel.querySelector('.scn');if(note)panel.append(note);/* under the buttons, so a longer note never moves them */
+  const hn=c.querySelector('.hgrid');if(hn){lyCoach(hn.parentElement,'h-coach');const x=[...hn.children].slice(6);if(x.length>1){const d=lyMore(x,`${x.length} more numbers`,'h-more');hn.after(d);d.lastElementChild.className='lyb hgrid'}}else{const s=c.querySelector('.cm');if(s)lyCoach(s.parentElement,'h-coach-'+S.cgrp)}
+  const maps=lyH(c,'Shot');if(maps&&/maps$/.test(maps.querySelector('h2').textContent)){maps.id='cMaps';lyFold(maps,'h-maps')}
+  const ed=c.querySelector('.edges');if(ed){const n=ed.nextElementSibling,e=ed.previousElementSibling,d=lyMore([ed,n],'Where each guy has the edge','h-edges');if(d&&e)e.remove();if(d&&innerWidth>900)d.open=true}
+  lyRadar(c)}
+function lyLines(c){const g=c.querySelector('.grid'),ks=[...g.children],book=ks[0],how=lyH(c,'How the rating works'),part=lyH(c,'Partial lineups'),pairs=lyH(c,'Pairs'),trio=c.querySelector('#cTrios'),rank=lyH(c,'Lineups ranked');
+  /* say each lineup's names in full, over its bar */
+  if(rank){rank.classList.add('lrank');const L=lineups().rows;rank.querySelectorAll('.brow').forEach((b,i)=>{const s=b.querySelector('.nm span:last-child'),r=L[i];if(s&&r)s.innerHTML=r.players.map(p=>`<span>${esc(dn(p.name))}</span>`).join(' ')})}
+  const lines=ks.filter(x=>x.classList.contains('line'));
+  lines.forEach((x,i)=>{const p=x.querySelector(':scope>p.small');if(p){const w=p.querySelector('.smallss');if(w){p.innerHTML='';p.append(w)}else p.remove()}
+    if(!i)return;const h2=x.querySelector('.h h2'),b=x.querySelector('.lrate b'),sub=h2.nextElementSibling;const rec=sub?sub.textContent.split(' · ').pop():'';lyFold(x,'l-'+i,{pill:`${esc(b.textContent)} · ${esc(rec)}`})});
+  const rest=lines.slice(1);if(lines.length)rank?rank.after(lines[0]):g.prepend(lines[0]);if(rest.length){const st=lyStack(rest);lines[0].after(st)}
+  if(trio)g.append(trio);if(pairs)g.append(pairs);
+  if(part)g.append(lyFold(part,'l-part'));
+  if(how){const b=book.querySelector(':scope>.stats');if(b&&book!==how){b.style.marginTop='12px';how.append(b);book.remove()}g.append(lyFold(how,'l-how'))}}
+
+/* Club */
+{const _C=VIEWS.club;VIEWS.club=()=>{const h=_C();return S.club==='hof'?lyDom(h,lyHof):h}}
+function lyHof(c){const head=c.querySelector('.hofhead'),src=[];
+  /* where each plaque's totals come from: once, not on every plaque */
+  head.querySelectorAll('.plaque').forEach(p=>{const s=p.lastElementChild;if(s&&s.matches('small.muted')){src.push(`<b>${esc(p.querySelector('.plq-top b').textContent)}</b><br>${s.innerHTML}`);s.remove()}});
+  const out=head.querySelector('.hofout');if(out){const b=out.querySelector(':scope>b'),k=out.querySelectorAll('.hofo').length;if(b)b.remove();lyMore([out],`Not in yet (${k})`,'hof-out')}
+  const rb=lyH(c,'📖 Record book');if(rb){const p=rb.querySelector(':scope>p'),long=p?p.innerHTML:'';if(p){p.innerHTML='NHL 26 from the club screen and stat book.<br>NHL 27 from our tracked games.';
+      rb.append(lyEl(`<details class="fold lym" data-fk="hof-src"><summary><span>Where the numbers come from</span></summary><div class="lyb small">${[long,...src].map(x=>`<p class="small muted">${x}</p>`).join('')}</div></details>`))}
+    rb.querySelectorAll('.rbk ol').forEach((ol,i)=>{const li=[...ol.children];if(li.length<=3)return;const d=lyEl(`<details class="fold seeall" data-fk="rb-${i}"><summary><span>See all ${li.length}</span></summary><ol></ol></details>`);li.slice(3).forEach(x=>d.lastElementChild.append(x));ol.after(d)})}
+  [['Single game','game'],['Single night','night'],['Single season','season'],['Team','team'],['🗓️ Club history','hist']].forEach(([t,k])=>{const s=lyH(c,t);if(s)lyFold(s,'hof-'+k,{pill:k==='hist'?null:String(s.querySelectorAll('.rbk').length)})})}
+
+/* Home: same cards, same order. The Player of the Week shortcut has to say whose page it is on */
+{const _H=VIEWS.home;VIEWS.home=()=>{const h=_H(),w=potw();return w?h.replace('data-to="cPotw"',`data-to="cPotw|${esc(w.pk)}"`):h}}
+/* two columns on a wide screen: the weekly report sits in whichever one keeps the bottoms closest. Phones read the same order either way */
+function homeBalance(){const a=document.querySelector('#view .zA.nx'),b=document.querySelector('#view .zA.nx~.zB');if(!a||!b||S.tab!=='home')return;const wk=document.getElementById('cWeek'),nav=document.querySelector('#view .hjumps');if(!wk)return;
+  b.prepend(wk);if(nav&&nav.parentElement!==b.parentElement)b.after(nav);if(innerWidth<=1100)return;
+  const low=e=>{const l=e.lastElementChild;return l?l.getBoundingClientRect().bottom:0},gap=()=>low(a)-low(b);const g0=gap();a.append(wk);const g1=gap();if(Math.abs(g1)>=Math.abs(g0))b.prepend(wk);
+  if(nav&&gap()>nav.offsetHeight*2)b.append(nav)}
+{let t=null;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(homeBalance,150)})}
+
+let FOLDS={};document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.fk&&d.isConnected)FOLDS[d.dataset.fk]=d.open},true);
+/* a button that re-draws the page keeps the keyboard focus */
+const focusSel=el=>{if(!el||!el.closest||!el.closest('#view'))return null;const d=el.closest('details[data-fk]');if(el.id)return '#'+CSS.escape(el.id);if(el.tagName==='SUMMARY')return d?`details[data-fk="${CSS.escape(d.dataset.fk)}"]>summary`:null;
+  const a=[...el.attributes].filter(x=>/^data-/.test(x.name)&&x.name!=='data-emove');return a.length?el.tagName.toLowerCase()+a.map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join(''):null};
+{const _R=render;render=keep=>{const el=document.activeElement,q=keep&&focusSel(el),i=q?[...document.querySelectorAll('#view '+q)].indexOf(el):-1;if(!keep)FOLDS={};_R(keep);
+  /* a fold that was away for a moment (a card only one role has) comes back the way you left it */
+  document.querySelectorAll('#view details[data-fk]').forEach(d=>{if(d.dataset.fk in FOLDS)d.open=FOLDS[d.dataset.fk]});
+  if(i>=0&&!el.isConnected){const L=document.querySelectorAll('#view '+q),x=L[i]||L[0];if(x)x.focus({preventScroll:true})}
+  homeBalance()}}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!S.officeOpen)return;const o=document.getElementById('sfov');if(o&&!o.hidden)return;e.preventDefault();S.officeOpen=false;officeDraw();const b=document.getElementById('officeBtn');if(b&&!b.classList.contains('ofhide'))b.focus({preventScroll:true})});
+/* the calendar can only scroll to the newest week once its fold is open */
+document.addEventListener('toggle',e=>{const s=e.target.open&&e.target.querySelector&&e.target.querySelector('.calscroll');if(s)s.scrollLeft=s.scrollWidth},true);
+/* phones: the two buttons that rarely matter move from the header to the bottom of the page */
+{const f=lyEl('<div class="pfoot"><a class="chip" href="https://chelhead.com/view-club/common-gen5/69789" target="_blank" rel="noopener">🔗 ChelHead</a><button class="chip" type="button" data-pfs="1">⛶ Full screen</button></div>');document.querySelector('.main').append(f);
+ f.querySelector('button').addEventListener('click',()=>document.getElementById('fsBtn').click());
+ setTimeout(()=>{if(document.getElementById('fsBtn').hidden)f.querySelector('button').remove()},0)}
+/* nights already say the date: the quit gets its own line, and the pill reads short on a phone */
+{const _GR=gameRow;gameRow=(g,id)=>{let h=_GR(g,id);const i=h.indexOf('<small>'),j=h.indexOf('</small>',i);if(i<0||j<0)return h;let s=h.slice(i+7,j);const d=gdate(g);if(d&&s.startsWith(d+' · '))s=`<span class="gd">${d} · </span>`+s.slice(d.length+3);
+  s=s.replace('Deserved to win ','Deserved <span class="dl">to win </span>');const q=s.indexOf(' · <span class="dnfl"');if(q>=0)s=s.slice(0,q)+'</small><small class="gq">'+s.slice(q+3).replace(new RegExp(`\\((?:up|down) ${g.us}–${g.th}, `),'(');/* the score is already on the row */
+  return h.slice(0,i+7)+s+h.slice(j)}}
+/* ===== layout pass ends ===== */
 function curTab(){const h=(location.hash||'').slice(1);{const m=h.match(/^wrapped(?:-(\d{4}))?(?:-([a-z]+))?$/);if(m){const k=WK_ORDER.find(x=>first(x).toLowerCase()===m[2])||(m[2]==='quiz'?'quiz':'club');try{history.replaceState(null,'','#home')}catch(_){}setTimeout(()=>openWrap(k,m[1]&&wSaved(m[1])?m[1]:WRAP.y),60);return 'home'}}{const m=h.match(/^explore-(.+)$/);if(m){try{S.ex=JSON.parse(unb64u(m[1]))}catch(_){}S.gview='explore';try{history.replaceState(null,'','#games')}catch(_){}return 'games'}}{const m=h.match(/^report-(\d{4}-\d{2}-\d{2})$/);if(m){const i=withAutoReports().findIndex(r=>r.night===m[1]);if(i>=0)repSel=i;S.gview='report';try{history.replaceState(null,'','#games')}catch(_){}return 'games'}}if(ALIAS[h]){const A=ALIAS[h];for(let i=1;i<A.length;i+=2)S[A[i]]=A[i+1];try{history.replaceState(null,'','#'+ALIAS[h][0])}catch(_){}return ALIAS[h][0]}return VIEWS[h]?h:'home'}
 /* "1 games" -> "1 game" in generated text (skips decimals and "of 1 games") */
 const SING={games:'game',giveaways:'giveaway',takeaways:'takeaway',hits:'hit',shots:'shot',saves:'save',assists:'assist',goals:'goal',points:'point',wins:'win',losses:'loss',blocks:'block',nights:'night',levels:'level',penalties:'penalty',interceptions:'interception',dangles:'dangle',pokechecks:'pokecheck'};
@@ -5865,7 +6043,7 @@ function render(keepScroll){
   const y=window.scrollY,prevTab=S.tab;S.tab=curTab();CH={};chSeq=0;
   {const vk=S.tab+(S.tab==='games'?' › '+(S.gview||'list'):S.tab==='players'?' › '+(S.pmode||'player'):S.tab==='club'?' › '+(S.club||'trophies'):'');if(vk!==_uLast){_uLast=vk;track('view: '+vk)}_uMute=true;setTimeout(()=>{_uMute=false},80)}
   /* keep every open/closed drop-down the way you left it when a button re-draws the same page */
-  const dkey=d=>{const sec=d.closest('[id]');const sm=d.querySelector('summary');return (sec?sec.id:'')+'|'+(d.id||'')+'|'+(d.className||'')+'|'+(sm?sm.textContent.trim().replace(/\d+/g,'#').slice(0,40):'')};
+  const dkey=d=>{if(d.dataset.fk)return 'fk|'+d.dataset.fk;const sec=d.closest('[id]');const sm=d.querySelector('summary');return (sec?sec.id:'')+'|'+(d.id||'')+'|'+(d.className||'')+'|'+(sm?sm.textContent.trim().replace(/\d+/g,'#').slice(0,40):'')};
   const dstate=keepScroll&&prevTab===S.tab?new Map([...document.querySelectorAll('#view details')].map(d=>[dkey(d),d.open])):null;
   try{$('#view').innerHTML=singular(VIEWS[S.tab]())}catch(err){console.error(err);$('#view').innerHTML='<div class="card"><div class="empty">Something went wrong drawing this page. ('+esc(err.message)+')</div></div>'}
   if(dstate)document.querySelectorAll('#view details').forEach(d=>{const k=dkey(d);if(dstate.has(k))d.open=dstate.get(k)});
@@ -5904,11 +6082,10 @@ document.addEventListener('click',e=>{
   if(d.co){S.coachmode=d.co;render(true);return}
   if(d.cm){S.cmode=d.cm;render(true);return}
   if(d.go){if(t.classList.contains('asklink')){S.officeOpen=false;officeDraw()}goTo(d.go,d.to);return}
-  if(d.gjump){const x=document.getElementById('cGameList');if(x)x.scrollIntoView({behavior:FX.rm?'auto':'smooth',block:'start'});return}
   if(d.cl){S.club=d.cl;try{sessionStorage.setItem('amc-club',d.cl)}catch(_){}render(true);return}
   if(d.starsreplay){const hs=t.closest('.hstars');if(hs){hs.classList.remove('reveal');void hs.offsetWidth;hs.classList.add('reveal')}return}
   if(d.frn){S.frN=d.frn;S.frI=null;render(true);return}
-  if(d.film){e.preventDefault();e.stopPropagation();const [k,i]=d.film.split('|');S.frN=k;S.frI=+i;if(curTab()==='home')render(true);goTo('home','cFilm');return}
+  if(d.film){e.preventDefault();e.stopPropagation();const [k,i]=d.film.split('|');S.frN=k;S.frI=+i;S.gview='list';if(curTab()==='games')render(true);goTo('games','cFilm');return}
   if(d.sharemedal){const txt=d.sharemedal+' '+location.href.split('#')[0];if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{try{navigator.clipboard.writeText(txt);t.textContent='✓'}catch(e){}}return}
   if(d.frg!=null){frSet(+d.frg);return}
   if(d.wk){S.wk=d.wk;render(true);return}
@@ -6136,9 +6313,10 @@ loadUi();
  const de=document.documentElement,can=!!(de.requestFullscreen||de.webkitRequestFullscreen),isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
  const sync=()=>{const on=isFs();b.querySelector('span').textContent=on?'✕':'⛶';b.title=b.ariaLabel=on?'Exit full screen':'Full screen'};
  b.addEventListener('click',e=>{e.stopPropagation();
-  if(!can){sh.hidden=false;return}
+  if(!can){sh.hidden=false;document.getElementById('fsClose').focus();return}
   if(isFs())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
   else{const p=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(p&&p.catch)p.catch(()=>{sh.hidden=false})}});
  document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
- document.getElementById('fsClose').addEventListener('click',()=>{sh.hidden=true});sh.addEventListener('click',e=>{if(e.target===sh)sh.hidden=true});})();</script>
+ const shut=()=>{if(sh.hidden)return;sh.hidden=true;(b.offsetParent?b:document.querySelector('[data-pfs]')||b).focus({preventScroll:true})};
+ document.getElementById('fsClose').addEventListener('click',shut);sh.addEventListener('click',e=>{if(e.target===sh)shut()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden){e.preventDefault();shut()}});})();</script>
 </body></html>

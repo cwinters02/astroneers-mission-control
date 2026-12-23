@@ -13,7 +13,7 @@ const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/ind
   await pg.route(/script\.google\.com/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"players":{},"votes":{}}'}));
   if(dropIds){const M=JSON.parse(fs.readFileSync(path.join(ROOT,'matches.json'),'utf8'));const drop=new Set(dropIds);M.matches=M.matches.filter(m=>!drop.has(m.id));
    await pg.route(/\/matches\.json/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(M)}))}
-  await pg.goto(base+'#home');await pg.waitForFunction(()=>window.AST&&window.AST.gradesAllGames&&window.AST.computeGrades().length>0,null,{timeout:30000});
+  await pg.goto(base+'#home');await pg.waitForFunction(()=>window.AST&&window.AST.gradesAllGames&&window.AST.games&&window.AST.games().length>0&&window.AST.computeGrades().length>0,null,{timeout:30000});
   const out=await pg.evaluate(()=>{const G=window.AST.computeGrades();const last=G[G.length-1].night;
    return {G,old:window.AST.gradesAllGames(),st:window.AST.gameScoresAll(),last,ids:window.AST.nightMatchIds(last),method:window.AST.gradeMethod()}});
   await pg.close();return out};
