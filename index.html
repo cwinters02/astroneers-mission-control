@@ -2576,14 +2576,24 @@ function stints(){const cg=chronoGames(),out=[];let curDiv=null;
 function awardsFor(st){const ids=new Set(st.games.map(g=>g.id)),acc={};
   st.games.forEach(g=>g.rows.forEach(r=>{if(!NICK[r.name])return;const a=acc[r.name]=acc[r.name]||{g:0,a:0,gp:0,tk:0,ic:0,gv:0,sv:0,sh:0,ggp:0};if(r.position==='goalie'){if(n(r.glshots)>0){a.sv+=n(r.glsaves);a.sh+=n(r.glshots);a.ggp++}}else if(r.skgoals!=null&&isActive(r)){a.gp++;a.g+=n(r.skgoals);a.a+=n(r.skassists);a.tk+=n(r.sktakeaways);a.ic+=n(r.skinterceptions)}}));
   const G=computeGrades(),nights=new Set(st.games.map(g=>g.key)),hs={};G.filter(x=>nights.has(x.night)).forEach(x=>['rows','alt'].forEach(k=>Object.entries(x[k]||{}).forEach(([pk,r])=>{const h=hs[pk]=hs[pk]||{s:0,n:0};h.s+=r.score*r.n;h.n+=r.n})));
-  const minGP=Math.max(3,Math.ceil(st.games.length/2)),E=Object.entries(acc),top=(f,ok,fmt)=>{const L=E.filter(([,a])=>ok(a)).map(([k,a])=>({k,v:f(a)})).sort((x,y)=>y.v-x.v);return L.length?L.filter((x,i)=>i<3||x.v===L[0].v).map(x=>({k:x.k,v:fmt(x.v),co:x.v===L[0].v})):[]};
+  const cg=chronoGames(),last=st.games[st.games.length-1],live=!!last&&cg.length&&cg[cg.length-1].id===last.id,
+    /* seasons finished before Dec 23, 2026 keep the winners they had (most points etc.); newer ones use per-game rates */
+    old=!live&&last.key<'2026-12-23',
+    /* half of the season's games: a season still going counts as its full 10, so it reads 5+ from the start */
+    seasonGP=live?Math.ceil(st.games.length/10)*10:st.games.length,
+    minGP=Math.max(3,Math.ceil(seasonGP/2)),E=Object.entries(acc),top=(f,ok,fmt)=>{const L=E.filter(([,a])=>ok(a)).map(([k,a])=>({k,v:f(a)})).sort((x,y)=>y.v-x.v);return L.length?L.filter((x,i)=>i<3||x.v===L[0].v).map(x=>({k:x.k,v:fmt(x.v),co:x.v===L[0].v})):[]};
   return [
    {id:'hart',name:'Hart',ic:'🏆',d:'Best average night grade (3+ games). Uses full nights, so the night we changed division counts all its games',L:Object.entries(hs).filter(([,h])=>h.n>=3).map(([k,h])=>({k,v:h.s/h.n})).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>({k:x.k,v:`${letter(Math.round(x.v))} (${Math.round(x.v)})`}))},
    /* per game, not totals: a skater needs half that season's games as a skater (3 at least), so a short cameo can't win it. Vezina has its own rule */
+   ...(old?[
+   {id:'ross',name:'Art Ross',ic:'⭐',d:'Most points',L:top(a=>a.g+a.a,a=>a.gp>0,v=>`${v} pts`)},
+   {id:'rocket',name:'Rocket Richard',ic:'🚨',d:'Most goals',L:top(a=>a.g,a=>a.gp>0,v=>`${v} G`)},
+   {id:'play',name:'Playmaker',ic:'🎯',d:'Most assists',L:top(a=>a.a,a=>a.gp>0,v=>`${v} A`)},
+   {id:'selke',name:'Selke',ic:'🧲',d:'Takeaways + interceptions a game (3+ GP)',L:top(a=>(a.tk+a.ic)/a.gp,a=>a.gp>=3,v=>`${f1(v)} a game`)}]:[
    {id:'ross',name:'Art Ross',ic:'⭐',d:`Points a game (${minGP}+ games)`,L:top(a=>(a.g+a.a)/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
    {id:'rocket',name:'Rocket Richard',ic:'🚨',d:`Goals a game (${minGP}+ games)`,L:top(a=>a.g/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
    {id:'play',name:'Playmaker',ic:'🎯',d:`Assists a game (${minGP}+ games)`,L:top(a=>a.a/a.gp,a=>a.gp>=minGP,v=>`${f2(v)} a game`)},
-   {id:'selke',name:'Selke',ic:'🧲',d:`Takeaways + interceptions a game (${minGP}+ games)`,L:top(a=>(a.tk+a.ic)/a.gp,a=>a.gp>=minGP,v=>`${f1(v)} a game`)},
+   {id:'selke',name:'Selke',ic:'🧲',d:`Takeaways + interceptions a game (${minGP}+ games)`,L:top(a=>(a.tk+a.ic)/a.gp,a=>a.gp>=minGP,v=>`${f1(v)} a game`)}]),
    {id:'vezina',name:'Vezina',ic:'🧤',d:'Save % plus workload: the guy who plays most of our games in net gets the edge (30+ shots)',L:vezina(E)}]}
 /* Vezina: save % pulled toward the team's save % until a goalie has faced ~100 shots, plus up to ±10 for his share of our games in net.
    50/50 split = no edge; 90/10 = +8 vs −8, so a small-sample save % can't beat the guy carrying the load */
