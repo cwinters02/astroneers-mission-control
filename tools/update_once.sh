@@ -48,6 +48,7 @@ send() {
 fresh || echo "could not reach GitHub, trying again after the pull"
 if node tools/pull_feed_ea.cjs "$FEED"; then echo "Pass $PASS: EA direct" >> "$SUM"
 elif node tools/pull_feed_node.cjs "$FEED"; then echo "Pass $PASS: ChelHead (EA refused)" >> "$SUM"
+elif node tools/pull_feed_chelstats.cjs "$FEED"; then echo "Pass $PASS: chelstats (ChelHead down)" >> "$SUM"
 elif node tools/pull_feed_eapage.cjs "$FEED" .; then echo "Pass $PASS: ea.com page (basic stats only)" >> "$SUM"
 else echo "Pass $PASS: every source failed" >> "$SUM"; exit 1; fi
 if node -e 'if(!Array.isArray(JSON.parse(require("fs").readFileSync(process.argv[1])).games))process.exit(1)' "$FEED"; then echo "$FEED" >> "$PEND"

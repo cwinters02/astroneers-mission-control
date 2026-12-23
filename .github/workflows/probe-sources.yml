@@ -7,4 +7,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: node tools/probe_sources.cjs
+      - name: chelstats backup puller
+        run: |
+          node tools/pull_feed_chelstats.cjs "$RUNNER_TEMP/cs.json"
+          node tools/pull_feed_node.cjs "$RUNNER_TEMP/ch.json" || true
+          node -e '
+            const fs=require("fs"),a=JSON.parse(fs.readFileSync(process.argv[1])),b=fs.existsSync(process.argv[2])?JSON.parse(fs.readFileSync(process.argv[2])):null;
+            const s=g=>g.id+" "+g.type+" "+g.us+"-"+g.th+" vs "+g.opp+" rows="+g.rows.length;
+            console.log("chelstats:",a.games.length,"games");a.games.slice(0,6).forEach(g=>console.log("  "+s(g)));
+            console.log("first row:",JSON.stringify(a.keys.slice(0,12)),JSON.stringify(a.games[0].rows[0].slice(0,12)));
+            if(b){const ids=new Set(b.games.map(g=>g.id));console.log("chelhead:",b.games.length,"games; overlap",a.games.filter(g=>ids.has(g.id)).length);
+              const g=a.games.find(x=>ids.has(x.id));if(g){const h=b.games.find(x=>x.id===g.id);const ka=a.keys,kb=b.keys;let diff=0;g.rows.forEach(r=>{const hr=h.rows.find(z=>z[0]===r[0]);if(!hr)return;kb.forEach((k,i)=>{const j=ka.indexOf(k);if(j>=0&&String(r[j])!==String(hr[i]))diff++})});console.log("same game, differing cells:",diff)}}
+          ' "$RUNNER_TEMP/cs.json" "$RUNNER_TEMP/ch.json"
