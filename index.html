@@ -5641,7 +5641,7 @@ function finalsHomeTop(){const w=finalsWin(),now=Date.now(),cur=(stints().slice(
       ${LG.length?`<div class="fhleg">${LG.map((a,i)=>`<span>${['🥇','🥈','🥉'][i]} ${PEM[a.k]||''} ${esc(first(a.k))} <b>${f1(a.pts)}</b></span>`).join('')}</div>`:''}
       <button type="button" class="link" data-gocup="1" style="position:relative;margin-top:10px">Runs, legends and records →</button></section>`}
   if(!w.st||w.st<=now||w.st-now>60*864e5)return '';
-  return `<section class="card s4 fcount"><div class="fcl"><span class="fci">🏆</span><div><b>Club Finals in <span data-cd="${w.st}">${cdTxt(w.st-now)}</span></b><small>${new Date(w.st).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}${w.est?' · estimated':''} · best of 7, 4 rounds to the cup${cur?` · we're in Div ${cur} now`:''}</small></div></div><button type="button" class="link" data-gocup="1">Past runs →</button></section>`}
+  return `<section class="card s4 fcount"><div class="fcl"><span class="fci">🏆</span><div><b>Club Finals in <span data-cd="${w.st}">${cdTxt(w.st-now)}</span></b><small>${new Date(w.st).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}${w.est?' · estimated':''}</small></div></div><button type="button" class="link" data-gocup="1">Past runs →</button></section>`}
 setInterval(()=>{document.querySelectorAll('[data-cd]').forEach(el=>{el.textContent=cdTxt(+el.dataset.cd-Date.now())})},30000);
 /* Home during a run: the playoff card takes the top spot until 3 days after the last cup game */
 function finalsLiveCard(){const R=cupRuns(),r=R[R.length-1];if(!r||inFinals())return '';const cg=chronoGames(),age=(Date.now()-Date.parse(r.end+'T12:00:00'))/864e5;if(cg[cg.length-1]!==r.games[r.games.length-1]&&age>1||age>3)return '';
