@@ -2196,9 +2196,9 @@ function vPlayers(){
   /* playing style: one per position he plays (from our tracked games there), career style for goalies */
   const archBlock=(ar,lab)=>`<div class="archpos">${lab?`<div class="eyebrow" style="margin:0 0 6px">${esc(lab)}</div>`:''}<div class="archn"><span class="arche" aria-hidden="true">${ar.e}</span><div><b>${esc(ar.name)}${ar.alt?` <span class="muted" style="font-weight:600">/ ${ar.alt.e} ${esc(ar.alt.name)}</span>`:''}</b><div class="small muted">${esc(ar.t)}</div></div></div>${ar.why.length?`<ul class="blt sub0" style="margin-top:8px">${ar.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</div>`;
   const pa=posArchetypes(p),ar=archetype(p);
-  const sigBlock=({lab,x})=>{const tx=sigText(x),I=x.I,chips=x.sig.keys.map(k=>`<span class="sigc up">${TR[k].e} ${esc(sigFmt(k,x))} <b>${k==='GV'?(I[k]>=1?`${Math.round((I[k]-1)*100)}% cleaner than the crew`:`${Math.round((1-I[k])*100)}% looser than the crew`):['SV','WIN','BRK','PEN'].includes(k)?'above avg':k==='GAA'?f1(I[k])+'× stingier than avg':TR[k].low?f1(I[k])+'× cleaner than avg':f1(I[k])+'× avg'}</b></span>`).join('')+(tx.weakK?`<span class="sigc dn">${esc(sigFmt(tx.weakK,x))}</span>`:'');
-    return `<div class="archpos"><div class="eyebrow" style="margin:0 0 6px">${esc(lab)} · last ${x.win} of ${x.n} games</div><div class="archn"><span class="arche" aria-hidden="true">${x.sig.e}</span><div><b>${esc(x.sig.name)}</b><div class="small muted">${esc(tx.t)}</div></div></div><div class="sigcs">${chips}</div>${x.was?`<div class="small" style="margin-top:6px">↻ Was <b>${esc(x.was)}</b> over the 20 games before. His game has changed.</div>`:''}</div>`};
-  const archCard=pa.length?`<section class="card s4 arch"><div class="h" style="margin-bottom:6px"><h2>Playing style</h2><span class="pill i">His own signature</span></div>${pa.map(sigBlock).join('')}<p class="small muted" style="margin:8px 0 0">${p.isG?'Built from his whole mix of goalie numbers over his last 20 tracked games in net, compared with an average 3v3 goalie (save %) and the crew (everything else).':'Built from his whole mix of numbers at each position compared with an average 3v3 player there, over his last 20 tracked games at that spot.'} No two guys share a style, and it updates after every game.${p.isG||posSel(p)?'':' Pick a position above to see just one.'}</p></section>`
+  const sigBlock=({lab,x})=>{const tx=sigText(x),I=x.I,chips=x.sig.keys.map(k=>`<span class="sigc up">${TR[k].e} ${esc(sigFmt(k,x))} <b>${k==='GV'?(I[k]>=1?`${Math.round((I[k]-1)*100)}% cleaner than the crew`:`${Math.round((1-I[k])*100)}% looser than the crew`):['SV','WIN','BRK','PEN'].includes(k)?'above avg':k==='GAA'?f1(I[k])+'× stingier than avg':TR[k].low?f1(I[k])+'× cleaner than avg':I[k]>=1?f1(I[k])+'× the crew':'crew best'}</b></span>`).join('')+(tx.weakK?`<span class="sigc dn">${esc(sigFmt(tx.weakK,x))}</span>`:'');
+    return `<div class="archpos"><div class="eyebrow" style="margin:0 0 6px">${esc(lab)} · ${x.n} games</div><div class="archn"><span class="arche" aria-hidden="true">${x.sig.e}</span><div><b>${esc(x.sig.name)}</b><div class="small muted">${esc(tx.t)}</div></div></div><div class="sigcs">${chips}</div>${x.was?`<div class="small" style="margin-top:6px">↻ Was <b>${esc(x.was)}</b> over the 20 games before. His game has changed.</div>`:''}</div>`};
+  const archCard=pa.length?`<section class="card s4 arch"><div class="h" style="margin-bottom:6px"><h2>Playing style</h2><span class="pill i">What he does best</span></div>${pa.map(sigBlock).join('')}<p class="small muted" style="margin:8px 0 0">${p.isG?'Named for what he does best in net, from every tracked game there. Save % is against an average 3v3 goalie.':'Named for what he does best at each spot, from every tracked game there. Compared with the rest of the crew: forwards with our forwards, D with our D.'}</p></section>`
     :ar?`<section class="card s4 arch"><div class="h" style="margin-bottom:6px"><h2>Playing style</h2><span class="pill i">${p.isG?'Goalie':'Skater'} archetype</span></div>${archBlock(ar)}<p class="small muted" style="margin:8px 0 0">${!p.isG&&posSel(p)?`Fewer than 5 tracked games at ${esc(POSNAME[posSel(p)]||'this spot')} so far, so this is his career style. `:''}Based on career per-game numbers against an average 3v3 ${p.isG?'goalie':p.bench==='defender'?'defenseman':p.bench}.</p></section>`:'';
   /* radar */
   let radarCard='';
@@ -2651,7 +2651,7 @@ const voteCount=v=>{const o={};v.forEach(x=>o[x.k]=(o[x.k]||0)+1);return Object.
 const voteOpen=(night,key)=>!!(meKey()&&blameStore()[key])||new Date().toLocaleDateString('en-CA',{timeZone:TZ})>=addDays(night,2);
 const voteTop=v=>{const c=voteCount(v);return c.length?c.filter(x=>x[1]===c[0][1]).map(([k])=>`${PEM[k]||''} ${esc(first(k))}`).join(' & ')+` (${c[0][1]})`:'no votes'};
 function voteQs(s){const t=tally(s.games);return [t.w?{id:'carry',key:carryKey(s.key),ic:'💪',q:'Who carried us?',done:'Carried us'}:null,t.l+t.o?{id:'cost',key:s.key,ic:'🔗',q:'Who cost us?',done:'Cost us'}:null].filter(Boolean)}
-function voteInner(s){const me=meKey(),mine=blameStore(),Q=voteQs(s),ks=WK_ORDER.filter(k=>NICK[k]),all=me&&Q.every(x=>mine[x.key]);
+function voteInner(s,only){const me=meKey(),mine=blameStore(),Q=voteQs(s).filter(x=>!only||x.id===only),ks=WK_ORDER.filter(k=>NICK[k]),all=me&&Q.every(x=>mine[x.key]);
   const row=x=>{const v=nightVotes(x.key),open=voteOpen(s.key,x.key),c=Object.fromEntries(voteCount(v));
     return `<div class="vq ${x.id}"><div class="vqh"><b>${x.ic} ${x.q}</b><small>${v.length} of ${ks.length} voted${open||!v.length?'':' · vote to see'}</small></div><div class="chips vrow${me?'':' bwait'}"${me?'':' aria-disabled="true"'}${me&&x.id==='carry'?' style="grid-template-columns:repeat(3,1fr)"':''}>${ks.filter(k=>x.id!=='carry'||k!==me).map(k=>`<button class="chip" ${me?`data-blame="${x.key}|${k}"`:'disabled'} aria-pressed="${mine[x.key]===k}"><span aria-hidden="true">${PEM[k]||''}</span>${first(k)}${open&&c[k]?`<i class="num">${c[k]}</i>`:''}</button>`).join('')}</div></div>`};
   const who=!me?`<div class="bwho"><b>First, whose phone is this?</b><small>Pick your name so your votes count as yours.</small><div class="chips">${ks.map(k=>`<button class="chip" data-me="${k}">${PEM[k]||''} ${first(k)}</button>`).join('')}</div></div>`:'';
@@ -2661,10 +2661,12 @@ function voteBox(s){const me=meKey(),mine=blameStore(),left=voteQs(s).filter(x=>
   return `<div class="resblame votes ${!me||left?'todo':'in'}" id="cBlame"><div class="rbt"><div><b>${ttl==='Last night'?"Last night's vote":ttl+"'s vote"}</b></div>${me&&!left?'<span class="rbdone">Voted ✓</span>':'<span class="rbnew">Vote</span>'}</div>${voteInner(s)}</div>`}
 /* Hall of Shame version: the same vote plus the running tallies */
 function blameCard(){const ns=nightsAsc(),s=ns[ns.length-1];if(!s)return '';const Q=voteQs(s),sum=(f,list)=>voteCount(list.filter(x=>voteOpen(x.key,f(x.key))).flatMap(x=>nightVotes(f(x.key))));
-  const wk=ns.filter(x=>weekOf(x.key)===weekOf(s.key)),goat=sum(k=>k,wk)[0],hero=sum(carryKey,wk)[0],tb=sum(k=>k,ns),tc=sum(carryKey,ns),ln=c=>c.map(([k,v])=>`${esc(first(k))} ${v}`).join(' · ');
-  return `<section class="card s4 blame" id="cBlame" data-bnight="${s.key}"><div class="h"><h2>🗳️ The vote</h2><span class="pill">${fmtDay(s.key,true)} · ${recText(tally(s.games))}</span></div>${voteInner(s)}
-    ${goat||hero?`<p style="margin:12px 0 4px">${[hero?`<b>Carried us this week:</b> ${PEM[hero[0]]||''} ${esc(first(hero[0]))} (${hero[1]})`:'',goat?`<b>Weak link of the week:</b> ${PEM[goat[0]]||''} ${esc(first(goat[0]))} (${goat[1]})`:''].filter(Boolean).join('<br>')}</p>`:''}
-    ${tc.length?`<div class="small muted">Most credited all-time: ${ln(tc)}</div>`:''}${tb.length?`<div class="small muted">Most blamed all-time: ${ln(tb)}</div>`:''}</section>`}
+  /* the Hall of Shame keeps only the blame side: "Who carried us?" lives on Home */
+  const wk=ns.filter(x=>weekOf(x.key)===weekOf(s.key)),goat=sum(k=>k,wk)[0],tb=sum(k=>k,ns),ln=c=>c.map(([k,v])=>`${esc(first(k))} ${v}`).join(' · '),cost=Q.some(x=>x.id==='cost');
+  if(!cost&&!goat&&!tb.length)return '';
+  return `<section class="card s4 blame" id="cBlame" data-bnight="${s.key}"><div class="h"><h2>🗳️ The blame vote</h2><span class="pill">${fmtDay(s.key,true)} · ${recText(tally(s.games))}</span></div>${cost?voteInner(s,'cost'):'<p class="small muted" style="margin:0">No losses that night, so nobody to blame.</p>'}
+    ${goat?`<p style="margin:12px 0 4px"><b>Weak link of the week:</b> ${PEM[goat[0]]||''} ${esc(first(goat[0]))} (${goat[1]})</p>`:''}
+    ${tb.length?`<div class="small muted">Most blamed all-time: ${ln(tb)}</div>`:''}</section>`}
 /* how games that ended early ended */
 function quitCard(){const q=quitCount(MS),N=q.them.length+q.us.length+q.conn.length;if(!N)return '';
   return `<section class="card s4" id="cQuits"><div class="h"><h2>How quit games ended</h2><span class="pill">${N} of ${MS.length} games</span></div><div class="qgrid">${Object.entries(QB).map(([k,x])=>`<button class="qb ${k}" data-gf="${k}" data-gfgo="1"><span aria-hidden="true">${x.ic}</span><b class="num">${q[k].length}</b><strong>${x.t}</strong><small>${x.d}</small></button>`).join('')}</div><p class="small muted" style="margin:10px 0 0">EA doesn't say why a game ended, so we read it from who left, the score and the shots. Up or down 3 or more counts as big. Tap one to see the games.</p></section>`}
@@ -3675,11 +3677,12 @@ const ARCH={
   defensive:{e:'🛡️',f:'Defensive Forward',d:'Stay-at-Home D',t:'Protects the slot: blocks, interceptions and takeaways lead his game.'}
 };
 /* ===================== Signature styles =====================
-   Built from the whole mix of a player's numbers at a position (not just his biggest stat), measured against the
-   average 3v3 player there, from his last 20 tracked games there. Every player gets his own name: if two guys land on
+   Built around what he does best: his numbers at a position measured against the rest of the crew (forwards against our forwards,
+   D against our D; goalies against the league), with scoring and setting up weighing most. The name always starts from his best skill, from his last 20 tracked games there. Every player gets his own name: if two guys land on
    the same one, the next-best mix decides. Recomputed with every new game, so a style can change ("Was: ..."). */
 const TR={
  G:{adj:'Goal-Hungry',noun:'Scorer',e:'🥅',lab:'goals a game',v:x=>x.g,weak:'Not finishing much'},
+ EFF:{adj:'Efficient',noun:'Finisher',e:'⚡',lab:'points per 10 min with the puck',v:x=>x.eff,weak:''},
  SP:{adj:'Lethal',noun:'Sniper',e:'🎯',lab:'shooting',v:x=>x.sp,u:'%',weak:'Snakebit when he shoots'},
  SH:{adj:'Trigger-Happy',noun:'Volume Shooter',e:'🔫',lab:'shots a game',v:x=>x.sh,weak:'Rarely shoots'},
  A:{adj:'Unselfish',noun:'Playmaker',e:'🧠',lab:'assists a game',v:x=>x.a,weak:'Not setting up teammates'},
@@ -3704,7 +3707,7 @@ const TR={
  WIN:{adj:'Clutch',noun:'Game Stealer',e:'🏆',lab:'win rate',v:x=>x.win,u:'%',weak:'Losing more than winning in net'},
  GAA:{adj:'Stingy',noun:'Net Miser',e:'🧁',lab:'goals against a game',v:x=>x.gaa,weak:'Letting the muffins in',low:1}};
 /* pairs that mean something together get their own name */
-const COMBO={'G+HIT':['Power Forward','💪'],'G+DEKE':['Highlight Reel','🎬'],'G+A':['Dual Threat','⚔️'],'G+POSS':['One-Man Show','🎭'],'G+SP':['Pure Finisher','🎯'],'G+TK':['Turnover Punisher','🦈'],'G+SH':['Shoot-First Gunner','🔫'],
+const COMBO={'G+HIT':['Power Forward','💪'],'G+DEKE':['Highlight Reel','🎬'],'G+A':['Dual Threat','⚔️'],'G+POSS':['One-Man Show','🎭'],'G+SP':['Pure Finisher','🎯'],'EFF+SP':['Sniper','🎯'],'EFF+G':['Pure Finisher','🎯'],'EFF+A':['Playmaker','🎁'],'G+TK':['Turnover Punisher','🦈'],'G+SH':['Shoot-First Gunner','🔫'],
  'A+POSS':['Quarterback','🏈'],'A+PASS':['Setup Man','🎁'],'A+DEKE':['Magician','🎩'],'A+INT':['Transition Engine','🚂'],'PASS+GV':['Metronome','⏱️'],'PASS+INT':['Outlet King','📤'],
  'TK+INT':['Ball Hawk','🦅'],'TK+HIT':['Forechecker','🐺'],'HIT+BLK':['Brick Wall','🧱'],'BLK+INT':["Goalie's Best Friend",'🛡️'],'HIT+PIM':['Enforcer','🥊'],'DEKE+POSS':['Dangler','🪄'],
  'HIT+DEKE':['Wrecking Ball','🏗️'],
@@ -3712,10 +3715,10 @@ const COMBO={'G+HIT':['Power Forward','💪'],'G+DEKE':['Highlight Reel','🎬']
 const DNAME={Scorer:'Rover',Playmaker:'Puck-Moving D','Shot Blocker':'Stay-at-Home D',Hitter:'Physical D','Puck Carrier':'Rushing D',Distributor:'Breakout D'};
 function sigIdx(rs,bench,CB){CB=CB||{};if(finRows(rs).length)rs=finRows(rs);const sum=k=>rs.reduce((a,x)=>a+n(x.r[k]),0),pg=k=>{const c=rs.filter(x=>has(x.r,k)).length;return c?sum(k)/c:NaN},B=(M.gradingBenchmarks&&M.gradingBenchmarks.roles||{})[bench]||{};
   const sh=sum('skshots'),pa=sum('skpassattempts');
-  const raw={g:pg('skgoals'),a:pg('skassists'),sh:pg('skshots'),sp:sh?sum('skgoals')/sh*100:0,hit:pg('skhits'),blk:pg('skbs'),tk:pg('sktakeaways'),gv:pg('skgiveaways'),gvs:(()=>{const h=rs.filter(x=>n(x.r.skpossession)>0),g=h.reduce((a,x)=>a+n(x.r.skgiveaways),0),p=h.reduce((a,x)=>a+n(x.r.skpossession),0);return p>0?(g?p/g:p):null})(),int:pg('skinterceptions'),poss:pg('skpossession'),deke:pg('skdekes'),pass:pa?sum('skpasses')/pa*100:0,pd:pg('skpenaltiesdrawn'),pim:pg('skpim')};
+  const raw={g:pg('skgoals'),a:pg('skassists'),sh:pg('skshots'),sp:sh?sum('skgoals')/sh*100:0,hit:pg('skhits'),blk:pg('skbs'),tk:pg('sktakeaways'),gv:pg('skgiveaways'),gvs:(()=>{const h=rs.filter(x=>n(x.r.skpossession)>0),g=h.reduce((a,x)=>a+n(x.r.skgiveaways),0),p=h.reduce((a,x)=>a+n(x.r.skpossession),0);return p>0?(g?p/g:p):null})(),int:pg('skinterceptions'),poss:pg('skpossession'),eff:(()=>{const h=rs.filter(x=>n(x.r.skpossession)>0),p=h.reduce((a,x)=>a+n(x.r.skpossession),0);return p>=300?h.reduce((a,x)=>a+n(x.r.skgoals)+n(x.r.skassists),0)/p*600:NaN})(),deke:pg('skdekes'),pass:pa?sum('skpasses')/pa*100:0,pd:pg('skpenaltiesdrawn'),pim:pg('skpim')};
   const cl=v=>Math.max(.3,Math.min(2.2,Number.isFinite(v)?v:1));
   const c=(k,d)=>CB[k]>0?CB[k]:d;
-  const I={G:cl(raw.g/(B.goals||1.5)),A:cl(raw.a/(B.assists||1.7)),SH:cl(raw.sh/c('sh',4.5)),SP:cl(raw.sp/c('sp',28)),HIT:cl(raw.hit/c('hit',1.8)),BLK:cl(raw.blk/(B.blocks||.7)),TK:cl(raw.tk/(B.takeaways||2.9)),GV:cl(raw.gvs!=null&&CB.gvs>0?raw.gvs/CB.gvs:(B.giveaways||6.5)/Math.max(.5,raw.gv)),INT:cl(raw.int/c('int',.5)),POSS:cl(raw.poss/c('poss',360)),DEKE:cl(raw.deke/c('deke',2.5)),PASS:cl(raw.pass/c('pass',74)),PD:cl(raw.pd/c('pd',.3)),PIM:cl(raw.pim/c('pim',.5))};
+  const I={G:cl(raw.g/c('g',B.goals||1.5)),A:cl(raw.a/c('a',B.assists||1.7)),SH:cl(raw.sh/c('sh',4.5)),SP:cl(raw.sp/c('sp',28)),HIT:cl(raw.hit/c('hit',1.8)),BLK:cl(raw.blk/c('blk',B.blocks||.7)),TK:cl(raw.tk/c('tk',B.takeaways||2.9)),GV:cl(raw.gvs!=null&&CB.gvs>0?raw.gvs/CB.gvs:(B.giveaways||6.5)/Math.max(.5,raw.gv)),INT:cl(raw.int/c('int',.5)),POSS:cl(raw.poss/c('poss',360)),EFF:cl(raw.eff/c('eff',4)),DEKE:cl(raw.deke/c('deke',2.5)),PASS:cl(raw.pass/c('pass',74)),PD:cl(raw.pd/c('pd',.3)),PIM:cl(raw.pim/c('pim',.5))};
   (CB.off||[]).forEach(k=>delete I[k]);/* EA never sent this one */
   if(sh<8)I.SP=1;/* too few shots to judge his aim */
   return {I,raw}}
@@ -3723,17 +3726,17 @@ function sigIdxG(rs,CB){CB=CB||{};const gp=rs.length,sum=k=>rs.reduce((a,x)=>a+n
   const raw={sv:sh?sum('glsaves')/sh*100:0,vol:sh/gp,des:pg('gldsaves'),brk:bs?sum('glbrksaves')/bs*100:0,pen:ps?sum('glpensaves')/ps*100:0,poke:pg('glpokechecks'),sop:pg('glsoperiods'),win:rs.filter(x=>x.g.res.w).length/gp*100,gaa:(sh-sum('glsaves'))/gp};
   const cl=v=>Math.max(.3,Math.min(2.2,Number.isFinite(v)?v:1)),c=(k,d)=>CB[k]>0?CB[k]:d,bsv=(goalieBench().sv||.7)*100;
   const I={SV:cl(1+(raw.sv-bsv)/6),VOL:cl(raw.vol/c('vol',14)),DES:cl(raw.des/c('des',.6)),POKE:cl(raw.poke/c('poke',.3)),SOP:cl(raw.sop/c('sop',.6)),WIN:cl(1+(raw.win-50)/25),GAA:cl(c('gaa',4.5)/Math.max(.5,raw.gaa))};
-  if(bs>=5)I.BRK=cl(1+(raw.brk-c('brk',40))/30);if(ps>=6)I.PEN=cl(1+(raw.pen-50)/35);
+  if(bs>=15)I.BRK=cl(1+(raw.brk-c('brk',40))/30);if(ps>=15)I.PEN=cl(1+(raw.pen-50)/35);
   (CB.off||[]).forEach(k=>delete I[k]);return {I,raw}}
-const SIGW={SV:1.3,GAA:1.1,WIN:1,VOL:.9,DES:1,BRK:.9,PEN:.5,POKE:.7,SOP:.9,G:1.25,A:1.2,SP:.9,SH:.9,HIT:1,TK:1,INT:.9,BLK:.9,GV:.9,POSS:.9,PASS:.8,DEKE:.8,PD:.5,PIM:.5};
+const SIGW={SV:1.4,GAA:1.1,WIN:1,VOL:.9,DES:1,BRK:.6,PEN:.3,POKE:.6,SOP:.9,G:1.4,A:1.3,EFF:1.3,SP:1.1,SH:.9,HIT:.9,TK:1,INT:.8,BLK:.8,GV:.9,POSS:.9,PASS:.8,DEKE:.8,PD:.4,PIM:.4};
 /* every name this mix could carry, best fit first */
 function sigCands(I,D){if('SV' in I)return sigCandsG(I);const sc=k=>(I[k]-1)*SIGW[k],rk=Object.keys(I).filter(k=>!['PIM','PD'].includes(k)).sort((a,b)=>sc(b)-sc(a)),top=rk.slice(0,4),out=[];
-  const spice=['PIM','PD'].filter(k=>I[k]>=1.6).sort((a,b)=>I[b]-I[a])[0];
+  const spice=null;/* penalties never name a style */
   const nn=k=>D&&DNAME[TR[k].noun]?DNAME[TR[k].noun]:TR[k].noun,cmb=(a,b)=>COMBO[a+'+'+b]||COMBO[b+'+'+a];
   for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){const c=cmb(top[i],top[j]);if(c&&I[top[j]]>=1.05){const third=top.find(k=>k!==top[i]&&k!==top[j]&&I[k]>=1.1);
     if(third)out.push({name:`${TR[third].adj} ${c[0]}${D&&!/D$/.test(c[0])?' D':''}`,e:c[1],keys:[top[i],top[j],third]});out.push({name:`${c[0]}${D&&!/D$/.test(c[0])?' D':''}`,e:c[1],keys:[top[i],top[j]]})}}
   if(spice){const c=cmb(top[0],top[1]);out.unshift(c&&I[top[1]]>=1.05?{name:`${TR[spice].adj} ${c[0]}${D&&!/D$/.test(c[0])?' D':''}`,e:c[1],keys:[top[0],top[1],spice]}:{name:`${TR[spice].adj} ${nn(top[0])}`,e:TR[top[0]].e,keys:[top[0],spice]})}
-  if(I.HIT>=1.5&&I.PIM>=1.5)out.unshift({name:`${TR[top[0]==='HIT'?top[1]:top[0]].adj} Enforcer${D?' D':''}`,e:'🥊',keys:['HIT','PIM',top[0]==='HIT'?top[1]:top[0]]});
+  if(false)out.unshift({name:`${TR[top[0]==='HIT'?top[1]:top[0]].adj} Enforcer${D?' D':''}`,e:'🥊',keys:['HIT','PIM',top[0]==='HIT'?top[1]:top[0]]});
   for(let i=0;i<top.length;i++)for(let j=0;j<top.length;j++)if(i!==j)out.push({name:`${TR[top[j]].adj} ${nn(top[i])}`,e:TR[top[i]].e,keys:[top[i],top[j]]});
   if(I[rk[0]]<1.08)out.unshift({name:'SV' in I?'Steady Tender':D?'Steady Two-Way D':'Swiss Army Knife',e:'🧩',keys:rk.slice(0,2)});
   return out}
@@ -3744,19 +3747,21 @@ function sigCandsG(I){const sc=k=>(I[k]-1)*SIGW[k],rk=Object.keys(I).sort((a,b)=
   return out}
 let _SIG=null;
 function sigAll(){const cg=chronoGames();if(_SIG&&_SIG.n===cg.length)return _SIG.m;
-  const ents=[],rowsBy={};P.forEach(p=>((LOG[p.key]||{}).sk||[]).filter(x=>isActive(x.r)&&x.r.skpasses!=null).forEach(x=>{const b=POSBENCH[x.r.position];if(b)(rowsBy[b]=rowsBy[b]||[]).push(x)}));
+  /* the crew is the yardstick: forwards against our forwards, D against our D, so a name says what he does best for us */
+  const ents=[],rowsBy={},grp=b=>b==='defender'?'D':'F';P.forEach(p=>((LOG[p.key]||{}).sk||[]).filter(x=>isActive(x.r)&&x.r.skpasses!=null).forEach(x=>{const b=POSBENCH[x.r.position];if(b)(rowsBy[grp(b)]=rowsBy[grp(b)]||[]).push(x)}));
   const allRows=[].concat(...Object.values(rowsBy)),off=Object.entries({DEKE:'skdekes',PD:'skpenaltiesdrawn',PIM:'skpim',INT:'skinterceptions'}).filter(([,f])=>!allRows.some(x=>n(x.r[f])>0)).map(([k])=>k);
-  const CBs={};Object.keys(rowsBy).forEach(b=>{const a=sigIdx(rowsBy[b],b).raw;CBs[b]={...a,off}});
+  const CBs={};Object.keys(rowsBy).forEach(g=>{const a=sigIdx(rowsBy[g],g==='D'?'defender':'center').raw;CBs[g]={...a,off}});
   P.forEach(p=>{const L=((LOG[p.key]||{}).sk||[]).filter(x=>isActive(x.r)&&x.r.skpasses!=null);
     ['center','leftWing','rightWing','defenseMen'].forEach(pos=>{const rs=L.filter(x=>x.r.position===pos);if(rs.length<5)return;const D=pos==='defenseMen',bench=POSBENCH[pos];
-      const now=rs.slice(-20),was=rs.length>=now.length+10?rs.slice(-40,-20):null,a=sigIdx(now,bench,CBs[bench]);
-      ents.push({k:p.key,pos,n:rs.length,win:now.length,D,bench,...a,cands:sigCands(a.I,D),prevC:was?sigCands(sigIdx(was,bench,CBs[bench]).I,D):null})})});
+      const now=rs,was=null,a=sigIdx(now,bench,CBs[grp(bench)]);
+      ents.push({k:p.key,pos,n:rs.length,win:now.length,D,bench,...a,cands:sigCands(a.I,D),prevC:was?sigCands(sigIdx(was,bench,CBs[grp(bench)]).I,D):null})})});
   {const GR=[];P.forEach(p=>((LOG[p.key]||{}).gl||[]).filter(x=>n(x.r.glshots)>0).forEach(x=>GR.push(x)));
    const goff=Object.entries({DES:'gldsaves',POKE:'glpokechecks',SOP:'glsoperiods'}).filter(([,f])=>!GR.some(x=>n(x.r[f])>0)).map(([k])=>k);const GCB=GR.length?{...sigIdxG(GR).raw,off:goff}:{off:goff};
-   P.forEach(p=>{const rs=((LOG[p.key]||{}).gl||[]).filter(x=>n(x.r.glshots)>0);if(rs.length<5)return;const now=rs.slice(-20),was=rs.length>=now.length+10?rs.slice(-40,-20):null,a=sigIdxG(now,GCB);
+   P.forEach(p=>{const rs=((LOG[p.key]||{}).gl||[]).filter(x=>n(x.r.glshots)>0);if(rs.length<5)return;const now=rs,was=null,a=sigIdxG(now,GCB);
      ents.push({k:p.key,pos:'goalie',n:rs.length,win:now.length,D:false,G:true,...a,cands:sigCands(a.I,false),prevC:was?sigCands(sigIdxG(was,GCB).I,false):null})})}
   /* most games first get first pick; a name stays with one player */
-  const owner={},pick=(e,cs)=>{for(const c of cs){if(!owner[c.name]||owner[c.name]===e.k){owner[c.name]=e.k;return c}}return cs[0]};
+  const owner={},pick=(e,cs0)=>{const best=e.bestK,cs=best?cs0.filter(c=>c.keys[0]===best||c.keys.includes(best)).concat(cs0.filter(c=>!c.keys.includes(best))):cs0;for(const c of cs){if(!owner[c.name]||owner[c.name]===e.k){owner[c.name]=e.k;return c}}return cs[0]};
+  ents.forEach(e=>{const sc=k=>(e.I[k]-1)*SIGW[k];e.bestK=Object.keys(e.I).filter(k=>!['PIM','PD'].includes(k)).sort((a,b)=>sc(b)-sc(a))[0]});
   ents.sort((a,b)=>b.n-a.n).forEach(e=>{e.sig=pick(e,e.cands)});
   ents.forEach(e=>{if(e.prevC){const c=e.prevC.find(c=>!owner[c.name]||owner[c.name]===e.k)||e.prevC[0];if(c.name!==e.sig.name)e.was=c.name}});
   const m={};ents.forEach(e=>{(m[e.k]=m[e.k]||[]).push(e)});_SIG={n:cg.length,m};return m}
@@ -3764,9 +3769,9 @@ window.GRDBG=(night,key)=>{const g=computeGrades().find(x=>x.night===night);cons
 window.SIGDBG=(()=>{const all=[];for(const k in LOG)(LOG[k].sk||[]).forEach(x=>all.push(x.r));const z={};['skdekes','skpenaltiesdrawn','skpim','skinterceptions','skpossession','skbs','skpasses'].forEach(f=>z[f]=all.filter(r=>n(r[f])>0).length+'/'+all.length);const m=sigAll(),o=[JSON.stringify(z)];for(const k in m)m[k].forEach(x=>o.push(k.slice(10)+' '+x.pos+' '+x.sig.name+' | '+Object.entries(x.I).map(([a,v])=>a+':'+v.toFixed(2)).join(' ')));return o.join('\n')});
 function sigFmt(k,x){const T=TR[k],v=T.v(x.raw);return T.u==='pm'?`${pmT(v)} ${T.lab}`:T.u==='%'?`${Math.round(v)}% ${T.lab}`:T.u==='t'?`${fmtV('sec',v)} ${T.lab}`:`${f1(v)} ${T.lab}`}
 function sigText(x){const ks=x.sig.keys,I=x.I,lead=ks.map(k=>TR[k].noun.toLowerCase());
-  const weakK=Object.keys(I).filter(k=>TR[k].weak&&I[k]<=.75).sort((a,b)=>I[a]-I[b])[0];
+  const weakK=null;/* the style is about what he does best */
   return {t:`Leads with ${ks.slice(0,-1).map(k=>sigWord(k)).join(', ')}${ks.length>1?' and ':''}${sigWord(ks[ks.length-1])}.${weakK?` Weak spot: ${TR[weakK].weak.toLowerCase()}.`:''}`,weakK}}
-const sigWord=k=>({SV:'stoning shooters',VOL:'getting peppered',DES:'flashing the leather',BRK:'robbing breakaways',PEN:'stopping penalty shots',POKE:'poke-checking',SOP:'slamming the door on periods',WIN:'stealing wins',GAA:'keeping the muffins out',G:'scoring',SP:'shooting accuracy',SH:'shot volume',A:'setting up teammates',PASS:'clean passing',POSS:'carrying the puck',DEKE:'dekes',HIT:'hitting',TK:'stealing pucks',INT:'reading lanes',BLK:'blocking shots',GV:'protecting the puck',PD:'drawing penalties',PIM:'getting under skin'})[k];
+const sigWord=k=>({SV:'stoning shooters',VOL:'getting peppered',DES:'flashing the leather',BRK:'robbing breakaways',PEN:'stopping penalty shots',POKE:'poke-checking',SOP:'slamming the door on periods',WIN:'stealing wins',GAA:'keeping the muffins out',G:'scoring',SP:'shooting accuracy',EFF:'making every touch count',SH:'shot volume',A:'setting up teammates',PASS:'clean passing',POSS:'carrying the puck',DEKE:'dekes',HIT:'hitting',TK:'stealing pucks',INT:'reading lanes',BLK:'blocking shots',GV:'protecting the puck',PD:'drawing penalties',PIM:'getting under skin'})[k];
 /* the main style for a skater (his most-played position), shaped like archetype() for the cards and compare */
 function sigMain(p){if(!p)return null;const L=(sigAll()[p.key]||[]).filter(x=>p.isG?x.pos==='goalie':x.pos!=='goalie');if(!L.length)return null;const x=L.slice().sort((a,b)=>b.n-a.n)[0],tx=sigText(x);
   return {name:x.sig.name,e:x.sig.e,t:tx.t,alt:null,why:x.sig.keys.map(k=>sigFmt(k,x))}}
