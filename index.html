@@ -6836,7 +6836,7 @@ function getJson(f,must){const c=new AbortController(),t=setTimeout(()=>c.abort(
 const LOADMS=(()=>{try{return Number(sessionStorage.getItem('amc-load-ms'))||20000}catch(e){return 20000}})();/* amc-load-ms: shorter limit for tests */
 let _loadN=0;
 function load(){const my=++_loadN;
-  getJson('cards.json').then(c=>{if(c&&Array.isArray(c.cards)&&c.cards.length){const fresh=!CARDS.length;CARDS=c.cards;cardsSync();if(fresh&&S.tab==='players'&&S.pmode==='cards')render(true)}});
+  getJson('cards.json').then(c=>{if(c&&Array.isArray(c.cards)&&c.cards.length){const fresh=!CARDS.length;CARDS=c.cards.map(x=>x.u?{...x,img:x.img+'?u='+x.u,hd:x.hd&&x.hd+'?u='+x.u}:x);cardsSync();if(fresh&&S.tab==='players'&&S.pmode==='cards')render(true)}});
   return Promise.all([getJson('data.json',true),getJson('matches.json',true),...['reports','season','shotcharts','legacy','careerlog','wrapped','grades'].map(f=>getJson(f+'.json'))]).then(([d,m,r,se,sc,lg,cl,ws,gl])=>{
     if(gl)GLOCK=gl;
     if(my!==_loadN)return;if(!d||!Array.isArray(d.members)||!m||!Array.isArray(m.matches))throw new Error('bad data');

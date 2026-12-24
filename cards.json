@@ -1,5 +1,5 @@
 {
- "_help": "Card sets. Add a player by adding his images to cards/<name>/ and entries here: id, no, k (player key), series, r (base, rare, epic, legendary, cosmic, signature), img. Packs pull from every card here. hd = the big version (960x1280) used for the close-up view, the trading card and share images.",
+ "_help": "Card sets. Add a player by adding his images to cards/<name>/ and entries here: id, no, k (player key), series, r (base, rare, epic, legendary, cosmic, signature), img. Packs pull from every card here. hd = the big version (960x1280) used for the close-up view, the trading card and share images. u = bump this number when a card's picture is replaced so phones load the new one.",
  "v": 1,
  "cards": [
   {
@@ -693,7 +693,9 @@
    "series": "Gold Series",
    "r": "legendary",
    "img": "cards/moose/AST42-077.jpg",
-   "hd": "cards/moose/hd/AST42-077.jpg"
+   "hd": "cards/moose/hd/AST42-077.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-078",
@@ -702,7 +704,9 @@
    "series": "Gold Series",
    "r": "legendary",
    "img": "cards/moose/AST42-078.jpg",
-   "hd": "cards/moose/hd/AST42-078.jpg"
+   "hd": "cards/moose/hd/AST42-078.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-079",
@@ -711,7 +715,9 @@
    "series": "Gold Series",
    "r": "legendary",
    "img": "cards/moose/AST42-079.jpg",
-   "hd": "cards/moose/hd/AST42-079.jpg"
+   "hd": "cards/moose/hd/AST42-079.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-080",
@@ -720,7 +726,9 @@
    "series": "Gold Series",
    "r": "legendary",
    "img": "cards/moose/AST42-080.jpg",
-   "hd": "cards/moose/hd/AST42-080.jpg"
+   "hd": "cards/moose/hd/AST42-080.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-081",
@@ -729,7 +737,9 @@
    "series": "Gold Series",
    "r": "legendary",
    "img": "cards/moose/AST42-081.jpg",
-   "hd": "cards/moose/hd/AST42-081.jpg"
+   "hd": "cards/moose/hd/AST42-081.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-082",
@@ -738,7 +748,9 @@
    "series": "Gold Series",
    "r": "legendary",
    "img": "cards/moose/AST42-082.jpg",
-   "hd": "cards/moose/hd/AST42-082.jpg"
+   "hd": "cards/moose/hd/AST42-082.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-083",
@@ -747,7 +759,9 @@
    "series": "Gold Series",
    "r": "legendary",
    "img": "cards/moose/AST42-083.jpg",
-   "hd": "cards/moose/hd/AST42-083.jpg"
+   "hd": "cards/moose/hd/AST42-083.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-084",
@@ -756,7 +770,9 @@
    "series": "Gold Series",
    "r": "legendary",
    "img": "cards/moose/AST42-084.jpg",
-   "hd": "cards/moose/hd/AST42-084.jpg"
+   "hd": "cards/moose/hd/AST42-084.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-085",
