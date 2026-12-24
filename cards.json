@@ -1486,19 +1486,6 @@
    "name": "Mask Portrait"
   },
   {
-   "id": "AST42-G-029",
-   "no": 29,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Portraits",
-   "r": "base",
-   "img": "cards/moose/AST42-G-029.jpg",
-   "hd": "cards/moose/hd/AST42-G-029.jpg",
-   "hdReal": true,
-   "u": 3,
-   "name": "Back Turn Glance"
-  },
-  {
    "id": "AST42-G-030",
    "no": 30,
    "k": "astroneer_moose",
@@ -1818,18 +1805,6 @@
    "r": "legendary",
    "img": "cards/moose/AST42-G-079.jpg",
    "hd": "cards/moose/hd/AST42-G-079.jpg",
-   "hdReal": true
-  },
-  {
-   "id": "AST42-G-080",
-   "no": 80,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Gold Series",
-   "name": "Golden Orbit",
-   "r": "legendary",
-   "img": "cards/moose/AST42-G-080.jpg",
-   "hd": "cards/moose/hd/AST42-G-080.jpg",
    "hdReal": true
   },
   {
