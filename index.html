@@ -1329,7 +1329,7 @@ body{background:radial-gradient(1.5px 1.5px at 7% 12%,rgba(255,255,255,.9),trans
 .kpi .v,.bigrec,.gscore,.stat .v.num{color:#f3eed2!important;-webkit-text-stroke:1.2px #0b1230;paint-order:stroke fill;text-shadow:2px 2px 0 #e0313f,3px 3px 0 #0b1230}
 .card:not(.pfaces):not(.psubbar):is(.card.hc-gold,.card.cupboard,.card.cuplive,.card.hofhead,.card.awn,.card.rafters,.card.arch) .kpi .v,.card:not(.pfaces):not(.psubbar):is(.card.hc-gold,.card.cupboard,.card.cuplive,.card.hofhead,.card.awn,.card.rafters,.card.arch) .bigrec,.card:not(.pfaces):not(.psubbar):is(.card.hc-gold,.card.cupboard,.card.cuplive,.card.hofhead,.card.awn,.card.rafters,.card.arch) .stat .v.num{color:#f6d77d!important}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart .scene .h3d{opacity:0!important}.phart .r3d{z-index:0}.phart img{z-index:1}.m3d{position:relative;display:inline-block}.shw-card.pend{visibility:hidden!important}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}.pswreplay{align-self:center;font-size:12px;padding:5px 10px;margin-left:6px;opacity:.85}@media (max-width:560px){.pov .prow{gap:40px 8px;padding-bottom:10px}.pov .pcard{width:min(28vw,118px)}.pov .pstage{padding:16px 8px 20px;gap:10px}}@media (max-height:600px) and (max-width:560px){.pov .pcard{width:min(25vw,100px)}.pov .prow{gap:34px 6px}}.pack.big .pk3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.pack.big:has(.pk3d.live){background:none!important;box-shadow:none!important;animation:none!important}.pack.big:has(.pk3d.live)>:not(.pk3d){visibility:hidden}.fx3d{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:249}#flytop{position:fixed;inset:0;pointer-events:none;z-index:260}.psw-layer .flyc{z-index:260}body.psw-lock{overflow:hidden!important;touch-action:none}html.psw-lock{overflow:hidden!important}</style>
+<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart .scene .h3d{opacity:0!important}.phart .r3d{z-index:0}.phart img{z-index:1}.m3d{position:relative;display:inline-block}.shw-card.pend{visibility:hidden!important}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}.offscr,.offscr *{animation-play-state:paused!important}.pswreplay{align-self:center;font-size:12px;padding:5px 10px;margin-left:6px;opacity:.85}@media (max-width:560px){.pov .prow{gap:40px 8px;padding-bottom:10px}.pov .pcard{width:min(28vw,118px)}.pov .pstage{padding:16px 8px 20px;gap:10px}}@media (max-height:600px) and (max-width:560px){.pov .pcard{width:min(25vw,100px)}.pov .prow{gap:34px 6px}}.pack.big .pk3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.pack.big:has(.pk3d.live){background:none!important;box-shadow:none!important;animation:none!important}.pack.big:has(.pk3d.live)>:not(.pk3d){visibility:hidden}.fx3d{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:249}#flytop{position:fixed;inset:0;pointer-events:none;z-index:260}.psw-layer .flyc{z-index:260}body.psw-lock{overflow:hidden!important;touch-action:none}html.psw-lock{overflow:hidden!important}</style>
 <script type="module">
 /* 3D models built in Blender (tools/blender/*.py -> models/*.glb), drawn comic-style:
    flat toon shading in 3 steps plus a thick navy outline. Each one sits where its flat drawing was,
@@ -1343,7 +1343,7 @@ function load(n){return SRC[n]||(SRC[n]=new Promise(res=>loader.load('models/'+n
     o.material=em?new THREE.MeshBasicMaterial({color:m.color}):new THREE.MeshToonMaterial({color:m.color,gradientMap:grad});
     if(!NO_OL.test(o.name)){const ol=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.BackSide}));ol.scale.setScalar(1.07);o.add(ol)}});
   res(gl.scene)},undefined,e=>{console.warn('3d',n,e);res(null)})))}
-['rocket','ufo','vrocket','blackhole'].forEach(load);
+
 /* switch animations (UFO, delivery rocket, black hole) all draw into ONE full-screen canvas that stays alive,
    so shaders are built once at page load and nothing stutters when the animation starts */
 const FXC=document.createElement('canvas');FXC.className='fx3d';let FXR=null;
@@ -1458,7 +1458,7 @@ Promise.all(['ufo','vrocket','foilpack'].map(load)).then(ms=>{if(!FXR)return;con
   FXC.style.zIndex=[...FXI].some(o=>o.n==='foilpack')?'301':'';if(!FXC.isConnected)document.body.appendChild(FXC);FXR.render(FXS,FXCAM)})();
 /* page headers: ONE canvas over the whole scene; every flat piece marked data-m3 (planets, sun, station,
    asteroids, trophy) and the flat rocket get their Blender model in the same spot, in comic style */
-['ringplanet','moon','mars','earth','sun','station','asteroid','trophy'].forEach(load);
+
 const MOT={
   rocket:(m,t,k)=>{m.rotation.set(0,t*.9,35*Math.PI/180);m.position.y=m.userData.y+Math.sin(t*1.25)*3;m.position.x=m.userData.x+Math.sin(t*1.25)*2;flick({parts:m.userData.parts},t)},
   ringplanet:(m,t)=>{m.position.y=m.userData.y+Math.sin(t*.9)*1.2;m.rotation.y=Math.sin(t*.4)*.12},
@@ -6892,6 +6892,9 @@ function render(keepScroll){
   try{trimText($('#view'))}catch(e){console.error(e)}
   try{phArt($('#view'))}catch(e){console.error(e)}
   try{if(curTab()==='players'&&!_pEntry)pswEntry()}catch(e){}
+  /* looping animations pause when their panel is off screen (saves a lot of phone CPU) */
+  try{if(!window._offIO&&'IntersectionObserver' in window)window._offIO=new IntersectionObserver(es=>es.forEach(x=>x.target.classList.toggle('offscr',!x.isIntersecting)),{rootMargin:'120px'});
+    if(window._offIO)document.querySelectorAll('#view .card,#view .phart').forEach(el=>{if(!el._offW){el._offW=1;window._offIO.observe(el)}})}catch(e){}
   try{const pk=document.querySelector('[data-psel]');const box=pk&&pk.parentElement;if(box&&curTab()==='players'&&S.pmode==='player'&&!document.querySelector('[data-pswreplay]')&&!(FX&&FX.rm)){const rb=document.createElement('button');rb.type='button';rb.className='chip pswreplay';rb.dataset.pswreplay='1';rb.textContent='🚀 Replay';rb.title='Play the card delivery again';box.appendChild(rb)}}catch(e){}
   try{statGlow($('#view'))}catch(e){console.error(e)}
   try{secTabs($('#view'))}catch(e){console.error(e)}
@@ -7162,7 +7165,9 @@ function cardsSync(){const me=meKey();if(!SYNC.props)return Promise.resolve();
       if(k===me&&j.v>=4&&(merged.length>srv.pulls.length||show!==srv.show||showG!==srv.showG||JSON.stringify(deck||[])!==JSON.stringify(srv.deck||[])||JSON.stringify(deckG||[])!==JSON.stringify(srv.deckG||[])||(team||null)!==(srv.team||null)||JSON.stringify(offers||[])!==JSON.stringify(srv.offers||[])||JSON.stringify(acc||[])!==JSON.stringify(srv.acc||[])))fetch(SYNC.props,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({m:me,cards:{pulls:merged,show,showG,deck:deck||[],deckG:deckG||[],team:team||null,offers:offers||[],acc:acc||[]}})}).catch(()=>{})});
     if(changed&&S.tab==='players'&&S.pmode==='cards')render(true)}).catch(()=>{})}
 /* a card as it shows in a binder or a pack */
-function cardEl(c,o){o=o||{};const R=RL(c.r);return `<div class="cc r-${c.r}${o.anim?' anim':''}${o.big?' big':''}" style="--rc:${R.c}"><img src="${esc(o.big&&c.hd||c.img)}" alt="${esc(first(c.k))} card ${c.no}, ${esc(c.series)}" loading="lazy" draggable="false"></div>`}
+/* small cards get a 180px picture (much lighter on phones), bigger ones the 360px one */
+function cardSrcset(c){const sm=String(c.img).replace(/\/([^\/]+)$/,"/sm/$1");return ` srcset="${esc(sm)} 180w, ${esc(c.img)} 360w" sizes="(max-width:760px) 20vw, 110px"`}
+function cardEl(c,o){o=o||{};const R=RL(c.r);return `<div class="cc r-${c.r}${o.anim?' anim':''}${o.big?' big':''}" style="--rc:${R.c}"><img src="${esc(o.big&&c.hd||c.img)}"${o.big||o.anim?"":cardSrcset(c)} alt="${esc(first(c.k))} card ${c.no}, ${esc(c.series)}" loading="lazy" decoding="async" draggable="false"></div>`}
 function lockedEl(c){return `<div class="cc locked"><img src="${esc(c.img)}" alt="" loading="lazy" draggable="false"><span class="clock">🔒<b>#${cardNo(c)}</b></span></div>`}
 function cardsView(){
   if(!CARDS.length)return `<section class="card s4"><div class="empty">Loading cards…</div></section>`;
@@ -7211,7 +7216,8 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   for(let i=0;i<n;i++){const a=base+i*2*Math.PI/n,x=Math.sin(a)*R,z=Math.cos(a),sc=.62+.38*(z+1)/2,el=C[i];el.style.transform=`translateX(${x.toFixed(1)}px) perspective(700px) rotateY(${(a*180/Math.PI).toFixed(1)}deg) scale(${sc.toFixed(3)})`;el.style.zIndex=String(Math.round(z*100)+100);el.style.opacity=z<-.2?String(Math.max(0,.15+(z+1)*.5).toFixed(2)):'1';el.style.pointerEvents=z>.6?'auto':'none'}});requestAnimationFrame(ringLoop)})();
 
 /* less reading on phones: page intros and long explainer lines hide behind an ⓘ button on their card (computers still show everything) */
-function trimText(root){const phone=innerWidth<760;if(phone)root.querySelectorAll('.ph p').forEach(p=>p.classList.add('tx-hide'));
+const _mqPhone=matchMedia('(max-width:759px)');
+function trimText(root){const phone=_mqPhone.matches;if(phone)root.querySelectorAll('.ph p').forEach(p=>p.classList.add('tx-hide'));
   /* disclaimers and fine print (how a number is worked out, what counts, caveats) sit behind an ⓘ on every screen; long explainers too on phones */
   const NOTE=/^(based on|counts?|only|note|heads up|from |uses |using |tracked|ea |estimated|approx|not |doesn|does not|we |this |these |numbers|stats|ratings?|grades?|games? with|all |each |every |per |shown|updated|why|how )/i;
   root.querySelectorAll('section').forEach(sec=>{if(sec.parentElement&&sec.parentElement.closest('section'))return;
