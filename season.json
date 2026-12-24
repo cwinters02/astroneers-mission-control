@@ -12,6 +12,11 @@
   "marks": [],
   "retired": [
     {
+      "name": "Moose McBroom",
+      "num": 48,
+      "era": "NHL 26"
+    },
+    {
       "name": "Beef Flap",
       "num": 67,
       "era": "NHL 26"
@@ -33,8 +38,14 @@
     "1": "Pro"
   },
   "nextFinals": {
-    "start": "2027-01-06",
+    "start": "2026-12-31",
     "end": "2027-01-13",
-    "estimated": true
-  }
+    "startEstimated": false,
+    "endEstimated": true
+  },
+  "numbers": {
+    "astroneer_moose": 42,
+    "astroneer_flappy": 80
+  },
+  "eliteMaxDiv": 5
 }
