@@ -1687,9 +1687,9 @@ function coachBlock(rep,withLate){
 
 /* three stars for a night, by night grade, with the stat line that earned it */
 /* one look for a player everywhere: his emoji on a dark disc, ringed in his color */
-/* in-game portraits from season.json "portraits"; players without one keep their emoji */
+/* in-game portraits from season.json "portraits": shown on the player card only; the emoji stays everywhere else */
 const portrait=(k,kind)=>{const q=typeof SEA!=='undefined'&&SEA&&SEA.portraits&&SEA.portraits[k];return q&&q[kind]?q[kind]:null};
-const avatar=(k,sz)=>{const p=P.find(x=>x.key===k),c=p?p.color:'var(--muted)',f=portrait(k,'face');return `<span class="av${f?' avimg':''}" style="--c:${c};--s:${sz||36}px">${f?`<img src="${esc(f)}" alt="" loading="lazy">`:`<span class="pemo">${PEM[k]||'🏒'}</span>`}</span>`};
+const avatar=(k,sz)=>{const p=P.find(x=>x.key===k),c=p?p.color:'var(--muted)';return `<span class="av" style="--c:${c};--s:${sz||36}px"><span class="pemo">${PEM[k]||'🏒'}</span></span>`};
 function nightStars(key){const G=computeGrades(),gn=G.find(x=>x.night===key),s=SESS.find(x=>x.key===key);if(!gn||!s)return [];const out=[];
   P.forEach(p=>{[gn.rows[p.key],gn.alt&&gn.alt[p.key]].filter(Boolean).forEach(a=>out.push({k:p.key,a}))});out.sort((x,y)=>y.a.score-x.a.score);
   if(!_RST[key]){try{buildReport(key,true)}catch(e){}}
