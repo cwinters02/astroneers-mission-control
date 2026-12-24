@@ -1688,7 +1688,7 @@ function coachBlock(rep,withLate){
 /* three stars for a night, by night grade, with the stat line that earned it */
 /* one look for a player everywhere: his emoji on a dark disc, ringed in his color */
 /* in-game portraits from season.json "portraits": the headshot fills the avatar and his emoji sits on it as a badge */
-const portrait=(k,kind)=>{const q=typeof SEA!=='undefined'&&SEA&&SEA.portraits&&SEA.portraits[k];return q&&q[kind]?q[kind]:null};
+const portrait=(k,kind)=>{const q=typeof SEA!=='undefined'&&SEA&&SEA.portraits&&SEA.portraits[k];return q&&q[kind]?q[kind]+'?v='+(SEA.portraitsV||1):null};
 /* photos or emoji: one switch for the whole site, saved on this phone */
 const picsOn=()=>{try{return localStorage.getItem('amc-pics')!=='emoji'}catch(e){return true}};
 const avatar=(k,sz)=>{const p=P.find(x=>x.key===k),c=p?p.color:'var(--muted)',f=picsOn()?portrait(k,'face'):null;return `<span class="av${f?' avimg':''}" style="--c:${c};--s:${sz||36}px">${f?`<img src="${esc(f)}" alt="" loading="lazy"><span class="avemo">${PEM[k]||'🏒'}</span>`:`<span class="pemo">${PEM[k]||'🏒'}</span>`}</span>`};
