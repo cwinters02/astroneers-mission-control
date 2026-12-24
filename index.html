@@ -7297,7 +7297,7 @@ function pswLock(on){document.body.classList.toggle('psw-lock',on);document.docu
 /* first time you open the Players page: the rocket comes down and drops off the player's cards */
 let _pEntry='';
 function pswEntry(){if(_psw||curTab()!=='players'||S.pmode!=='player'||(FX&&FX.rm))return;const key=S.sel+'|'+location.hash;if(_pEntry===key)return;_pEntry=key;
-  setTimeout(()=>{if(_psw||curTab()!=='players')return;const t=pswTarget();if(!t)return;const r=t.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight+40)return;
+  setTimeout(()=>{if(_psw||curTab()!=='players')return;const t=pswTarget();if(!t)return;const r=t.getBoundingClientRect();if(r.bottom<60||r.top>innerHeight-80)return;
     _psw=true;document.body.classList.add('psw-run');pswLock(true);rocketDeliver(t,[t],()=>{_psw=false;document.body.classList.remove('psw-run');pswLock(false)})},450)}
 addEventListener('hashchange',()=>{if(curTab()!=='players')_pEntry=''});
 function pswTarget(){return document.querySelector('#cName .hring,#cName .pflip,#cName .pport,#cName .phemo')||document.querySelector('#cName>.h')}
