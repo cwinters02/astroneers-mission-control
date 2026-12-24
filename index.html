@@ -7344,6 +7344,14 @@ function rocketDeliver(target,els,done,from){const W=110,H=176,q=target.getBound
   const GAP=ring.length?420:160,T0=1550,last=T0+GAP*(pieces.length-1)+900;
   setTimeout(()=>{rk.classList.add('open')},1250);
   /* the hatch swings open, then each card slides out of the dark cargo bay, small at first, and grows as it flies to its spot */
+  /* showcase-ring cards: each copy chases its card's live spot on the spinning ring every frame, so it lands right into the formation */
+  const chase=(el,i)=>{if(!el.isConnected)return;const hx=cx,hy=land+H*.5,f=flyCopy(el,rl),c=f.c,w0=parseFloat(c.style.width),h0=parseFloat(c.style.height);c.style.left='0px';c.style.top='0px';c.style.transformOrigin='0 0';c.style.transition='none';
+    const T0=performance.now(),D=850,ease3=x=>1-Math.pow(1-x,3);
+    (function step(){const p=Math.min(1,(performance.now()-T0)/D),e=ease3(p),q=el.getBoundingClientRect(),tw=Math.max(8,q.width),th=Math.max(8,q.height),
+      x=hx+(q.left+tw/2-hx)*e,y=hy+(q.top+th/2-hy)*e-Math.sin(p*Math.PI)*40,w=w0*.08+(tw-w0*.08)*e,h=h0*.08+(th-h0*.08)*e;
+      c.style.width=w+'px';c.style.height=h+'px';c.style.transform=`translate(${x-w/2}px,${y-h/2}px)`;c.style.opacity=String(Math.min(1,p*6));
+      if(p<1&&el.isConnected)requestAnimationFrame(step);else{el.classList.remove('pend');c.remove()}})()};
+  if(ring.length){pieces.forEach((el,i)=>setTimeout(()=>chase(el,i),T0+i*GAP))}else
   pieces.forEach((el,i)=>setTimeout(()=>{if(!el.isConnected)return;const hx=cx,hy=land+H*.5,t0=ring.length?'none':getComputedStyle(el).transform,f=flyCopy(el,rl);
     f.c.classList.remove('pend');f.c.style.transformOrigin='50% 50%';f.c.style.transform=`translate(${hx-f.cx}px,${hy-f.cy}px) scale(.08)`;f.c.style.opacity='0';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{f.c.style.transition='transform .75s cubic-bezier(.2,1.2,.4,1),opacity .12s';f.c.style.transform=t0&&t0!=='none'?t0:'none';f.c.style.opacity='1'}));
