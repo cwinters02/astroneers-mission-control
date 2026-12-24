@@ -1322,19 +1322,19 @@ import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GL
 const W=150,H=150,cv=document.createElement('canvas');cv.className='r3d';cv.width=W*2;cv.height=H*2;cv.style.width=W+'px';cv.style.height=H+'px';
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});R.setPixelRatio(1);R.setSize(W*2,H*2,false)}catch(e){R=null}
 if(R){
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,0,9);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,0,8.2);
 scene.add(new THREE.AmbientLight(0xffffff,1.1));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-3,4,5);scene.add(sun);
 const g=new Uint8Array([90,170,255]),grad=new THREE.DataTexture(g,3,1,THREE.RedFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
 const tilt=new THREE.Group();tilt.rotation.z=35*Math.PI/180;scene.add(tilt);const spin=new THREE.Group();tilt.add(spin);let flames=[],ready=false;
 new GLTFLoader().load('models/rocket.glb?v=1',gl=>{const ms=[];gl.scene.traverse(o=>{if(o.isMesh)ms.push(o)});ms.forEach(o=>{const m=o.material,em=m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0;
   o.material=em?new THREE.MeshBasicMaterial({color:m.color}):new THREE.MeshToonMaterial({color:m.color,gradientMap:grad});
   if(/flame/.test(o.name))flames.push(o);
-  const ol=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.BackSide}));ol.scale.setScalar(1.06);if(/glass|shine|rim/.test(o.name))ol.visible=false;o.add(ol)});
+  const ol=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.BackSide}));ol.scale.setScalar(1.085);if(/glass|shine|rim/.test(o.name))ol.visible=false;o.add(ol)});
   spin.add(gl.scene);ready=true;mount()},undefined,e=>console.warn('3d rocket',e));
 let host=null;
 function mount(){if(!ready)return;const ph=document.querySelector('.phart');if(!ph){host=null;return}const r=ph.querySelector('.scene g.fly');if(!r){ph.classList.remove('has3d');cv.remove();host=null;return}
   const pr=ph.getBoundingClientRect(),k=pr.width/ph.offsetWidth||1,q=r.getBoundingClientRect();if(!q.width)return;
-  const cx=(q.left+q.width/2-pr.left)/k,cy=(q.top+q.height/2-pr.top)/k,sz=Math.max(q.width,q.height)/k*1.25;
+  const cx=(q.left+q.width/2-pr.left)/k,cy=(q.top+q.height/2-pr.top)/k,sz=Math.max(q.width,q.height)/k*1.7;
   cv.style.left=(cx-sz/2)+'px';cv.style.top=(cy-sz/2)+'px';cv.style.width=cv.style.height=sz+'px';if(cv.parentNode!==ph)ph.appendChild(cv);ph.classList.add('has3d');host=ph}
 new MutationObserver(()=>{if(!host||!host.isConnected||!host.contains(cv))mount()}).observe(document.getElementById('view')||document.body,{childList:true,subtree:true});
 addEventListener('resize',mount);
