@@ -6704,26 +6704,29 @@ function cSave(k,v){const a=cStore();a[k]=v;try{localStorage.setItem(CKEY,JSON.s
 function packsEarned(k){const out=[],add=(why,d,n,ic)=>out.push({why,d,n:n||1,ic:ic||'🎴'});
   const G=chronoGames().filter(g=>g.rows.some(r=>r.name===k&&(r.position==='goalie'?n(r.glshots)>0:isActive(r))));let aw=0;
   if(G.length)add('Welcome pack',G[0].key,1,'👋');
-  G.forEach((g,i)=>{if((i+1)%20===0)add(`${i+1} games played`,g.key,1,'🏒')});
+  G.forEach((g,i)=>{if((i+1)%30===0)add(`${i+1} games played`,g.key,1,'🏒')});
   G.forEach(g=>g.rows.forEach(r=>{if(r.name!==k)return;
     if(r.position!=='goalie'&&n(r.skgoals)>=7)add(`${n(r.skgoals)}-goal game${g.oppName?' vs '+g.oppName:''}`,g.key,1,'🎩');
     if(r.position==='goalie'&&n(r.glshots)>=5&&n(r.glga)===0)add('Shutout',g.key,1,'🧱')}));
-  try{awardSeasons().slice(0,-1).filter(st=>!st.paused).forEach(st=>{const d=st.games[st.games.length-1].key;awardsFor(st).forEach(a=>{if(awWin(a).includes(k)){aw++;if(aw%2===0)add(`${aw} awards won (latest: ${a.name})`,d,1,'🏆')}})})}catch(e){}
-  try{titlesFor(k).forEach(t=>add(`Div ${t.div} title`,t.date,1,'🏳️'))}catch(e){}
-  try{cupRuns().forEach(r=>{r.rounds.forEach(x=>{if(x.res==='won'&&playedIn(k,x.games))add(`Club Finals: won ${x.name}`,x.games[x.games.length-1].key,1,'🥅')});if(r.won&&playedIn(k,r.games))add('Club Finals cup',r.end,3,'🏆')})}catch(e){}
+  try{awardSeasons().slice(0,-1).filter(st=>!st.paused).forEach(st=>{const d=st.games[st.games.length-1].key;awardsFor(st).forEach(a=>{if(awWin(a).includes(k)){aw++;if(aw%10===0)add(`${aw} awards won (latest: ${a.name})`,d,1,'🏆')}})})}catch(e){}
+  try{titlesFor(k).forEach((t,i)=>{if(i%2===1)add(`${i+1} division titles (latest: Div ${t.div})`,t.date,1,'🏳️')})}catch(e){}
+  try{cupRuns().forEach(r=>{if(r.won&&playedIn(k,r.games))add('Club Finals cup',r.end,2,'🏆')})}catch(e){}
   return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 const packsTotal=k=>packsEarned(k).reduce((a,x)=>a+x.n,0);
 function packsLeft(k){return Math.max(0,packsTotal(k)-cMine(k).pulls.length)}
-function nextPackIn(k){const g=chronoGames().filter(x=>x.rows.some(r=>r.name===k&&(r.position==='goalie'?n(r.glshots)>0:isActive(r)))).length;return 20-(g%20)}
+function nextPackIn(k){const g=chronoGames().filter(x=>x.rows.some(r=>r.name===k&&(r.position==='goalie'?n(r.glshots)>0:isActive(r)))).length;return 30-(g%30)}
 /* one card: odds by rarity, then any card of that rarity. A rarity with no cards falls back to the next one down */
 function rnd(){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}}
-function rollTier(minIx){const T=RAR.filter((x,i)=>i>=minIx&&CARDS.some(c=>c.r===x.r)),sum=T.reduce((a,x)=>a+x.p,0);let v=rnd()*sum;for(const x of T){if((v-=x.p)<0)return x.r}return T[T.length-1].r}
-function rollCard(minIx){const t=rollTier(minIx||0),L=CARDS.filter(c=>c.r===t);return L[Math.floor(rnd()*L.length)].id}
-/* five cards, at least one Rare or better */
-function rollPack(){const ids=[];for(let i=0;i<PACK_N;i++)ids.push(rollCard(0));
-  if(!ids.some(id=>RIX[cardById(id).r]>=1))ids[PACK_N-1]=rollCard(1);
+/* no repeats: a card you own (or already in this pack) can't come out again. Odds are shared among the rarities you still have cards left in */
+function rollTier(minIx,left){const T=RAR.filter((x,i)=>i>=minIx&&left.some(c=>c.r===x.r)),sum=T.reduce((a,x)=>a+x.p,0);if(!T.length)return null;let v=rnd()*sum;for(const x of T){if((v-=x.p)<0)return x.r}return T[T.length-1].r}
+function rollCard(minIx,left){const t=rollTier(minIx||0,left);if(!t)return null;const L=left.filter(c=>c.r===t);return L[Math.floor(rnd()*L.length)].id}
+/* up to five new cards, at least one Rare or better while any are left */
+function cardsLeft(k){const o=owned(k);return CARDS.filter(c=>!o[c.id])}
+function rollPack(k){const ids=[];let left=cardsLeft(k);const take=id=>{ids.push(id);left=left.filter(c=>c.id!==id)};
+  for(let i=0;i<PACK_N&&left.length;i++)take(rollCard(0,left));
+  if(!ids.some(id=>RIX[cardById(id).r]>=1)&&left.some(c=>RIX[c.r]>=1)){left.push(cardById(ids.pop()));take(rollCard(1,left.filter(c=>!ids.includes(c.id))))}
   return ids.sort((a,b)=>RIX[cardById(a).r]-RIX[cardById(b).r])}
-function openPackNow(k){if(meKey()!==k||!CARDS.length||packsLeft(k)<1)return null;const v=cMine(k),p=(v.pulls.reduce((a,x)=>Math.max(a,x.p),0))+1,ids=rollPack();
+function openPackNow(k){if(meKey()!==k||!CARDS.length||packsLeft(k)<1||!cardsLeft(k).length)return null;const v=cMine(k),p=(v.pulls.reduce((a,x)=>Math.max(a,x.p),0))+1,ids=rollPack(k);
   v.pulls.push({p,ids,t:Date.now()});cSave(k,v);cardsSyncLater();return {p,ids}}
 /* what a player owns: id -> {n, first, p} */
 function owned(k){const o={};cMine(k).pulls.forEach(x=>x.ids.forEach(id=>{const c=o[id]||(o[id]={n:0,first:x.t,p:x.p});c.n++;if(x.t<c.first){c.first=x.t;c.p=x.p}}));return o}
@@ -6748,11 +6751,11 @@ function cardsView(){
   const nx=nextPackIn(k),E=packsEarned(k);
   const hero=`<section class="card s4 chero"><div class="cspot"></div><div class="ceye">Astroneers</div><h2 class="ctitle" style="font-size:28px!important">Card Collection</h2>
     <p class="csub">${esc(first(k))}'s binder · ${uniq} of ${tot} cards${dup?` · ${dup} duplicate${dup===1?'':'s'}`:''}</p>
-    <div class="cpackrow">${left?`<button type="button" class="pack${mine?'':' dim'}" data-popen="${esc(k)}" aria-label="Open a pack"><span class="pk-top"></span><img src="logo.png" alt=""><b>SERIES 1</b><small>${PACK_N} cards</small><span class="pk-n">×${left}</span></button>`:`<div class="pack empty"><img src="logo.png" alt=""><b>No packs</b><small>Next one in ${nx} game${nx===1?'':'s'}</small></div>`}
-      <div class="cpackt">${left?(mine?`<b>${left} pack${left===1?'':'s'} ready</b><small>Tap the pack to rip it open</small>`:`<b>${left} unopened</b><small>${me?`Only ${esc(first(k))} can open his packs, on his phone`:`Set "whose phone is this" on Home to open your packs`}</small>`):`<b>All caught up</b><small>${nx} more game${nx===1?'':'s'} to the next pack</small>`}</div></div>
+    <div class="cpackrow">${uniq>=tot?`<div class="pack empty"><img src="logo.png" alt=""><b>COMPLETE</b><small>All ${tot} cards</small></div>`:left?`<button type="button" class="pack${mine?'':' dim'}" data-popen="${esc(k)}" aria-label="Open a pack"><span class="pk-top"></span><img src="logo.png" alt=""><b>SERIES 1</b><small>${PACK_N} cards</small><span class="pk-n">×${left}</span></button>`:`<div class="pack empty"><img src="logo.png" alt=""><b>No packs</b><small>Next one in ${nx} game${nx===1?'':'s'}</small></div>`}
+      <div class="cpackt">${uniq>=tot?`<b>Set complete 🏆</b><small>${left?`${left} pack${left===1?'':'s'} saved for new cards`:'Every card collected'}</small>`:left?(mine?`<b>${left} pack${left===1?'':'s'} ready</b><small>Tap the pack to rip it open</small>`:`<b>${left} unopened</b><small>${me?`Only ${esc(first(k))} can open his packs, on his phone`:`Set "whose phone is this" on Home to open your packs`}</small>`):`<b>All caught up</b><small>${nx} more game${nx===1?'':'s'} to the next pack</small>`}</div></div>
     <div class="cbars">${bars}</div></section>`;
   const earn=`<section class="card s4"><details class="fold"><summary><span>🎴 How ${esc(first(k))} earned ${packsTotal(k)} packs</span><span class="pill">${cMine(k).pulls.length} opened</span></summary>
-    <p class="small muted" style="margin:10px 0">1 pack every 20 games · 7-goal game or shutout +1 · every 2 awards +1 · division title +1 · Club Finals series win +1 · cup +3. Every pack: ${PACK_N} cards, at least one Rare or better.</p>
+    <p class="small muted" style="margin:10px 0">1 pack every 30 games · 7-goal game or shutout +1 · every 10 awards +1 · every 2 division titles +1 · Club Finals cup +2. Every pack: ${PACK_N} cards you don't have yet, at least one Rare or better. No repeats.</p>
     <div class="cearn">${E.slice().reverse().slice(0,40).map(x=>`<div><span>${x.ic} ${esc(x.why)}</span><small>${esc(shortDay(x.d))} · +${x.n}</small></div>`).join('')}</div></details></section>`;
   const F=S.cf||(S.cf={r:'all',s:'all',k:'all',own:'all'}),series=[...new Set(CARDS.map(c=>c.series))],players=[...new Set(CARDS.map(c=>c.k))];
   const L=CARDS.filter(c=>(F.r==='all'||c.r===F.r)&&(F.s==='all'||c.series===F.s)&&(F.k==='all'||c.k===F.k)&&(F.own==='all'||(F.own==='own'?O[c.id]:!O[c.id])));
