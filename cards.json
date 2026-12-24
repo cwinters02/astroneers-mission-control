@@ -1061,15 +1061,15 @@
    "hdReal": true
   },
   {
-   "id": "AST42-G-037",
-   "no": 37,
+   "id": "AST42-G-034",
+   "no": 34,
    "k": "astroneer_moose",
    "pos": "goalie",
-   "series": "Goalie Red Series",
-   "name": "Over the Shoulder",
-   "r": "rare",
-   "img": "cards/moose/AST42-G-037.jpg",
-   "hd": "cards/moose/hd/AST42-G-037.jpg",
+   "series": "Goalie Portraits",
+   "name": "McBroom II",
+   "r": "base",
+   "img": "cards/moose/AST42-G-034.jpg",
+   "hd": "cards/moose/hd/AST42-G-034.jpg",
    "hdReal": true
   },
   {
