@@ -1202,10 +1202,10 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 .bh{position:fixed;transform:scale(0) rotate(0);opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s}.bhl.on .bh{transform:scale(1);opacity:1}.bhl.off .bh{transform:scale(0) rotate(200deg);opacity:0;transition:transform .45s ease-in,opacity .45s}
 .bh .bhs{animation:scspin 1.2s linear infinite;transform-box:fill-box;transform-origin:center}
 .phart .scene *{animation-delay:calc(var(--el,0) * -1s)!important}
-.vrk{position:fixed;top:-120px;animation:vrkdown 1.2s cubic-bezier(.25,.8,.35,1) forwards}.vrk.up{animation:vrkup .9s cubic-bezier(.6,0,.9,.4) forwards}
+.vrk{position:fixed;top:-200px;animation:vrkdown 1.3s cubic-bezier(.25,.8,.35,1) forwards}.vrk.up{animation:vrkup .9s cubic-bezier(.6,0,.9,.4) forwards}
 .vrk .flame{animation:scflame .18s steps(2) infinite;transform-box:fill-box;transform-origin:top}.vrk .hatch{transform-box:fill-box;transform-origin:left center;transition:transform .25s}.vrk.open .hatch{transform:rotateY(80deg) scaleX(.2)}
-@keyframes vrkdown{0%{transform:translateY(0)}100%{transform:translateY(calc(var(--land) + 120px))}}
-@keyframes vrkup{0%{transform:translateY(calc(var(--land) + 120px))}100%{transform:translateY(-40px)}}
+@keyframes vrkdown{0%{transform:translateY(0)}100%{transform:translateY(calc(var(--land) + 200px))}}
+@keyframes vrkup{0%{transform:translateY(calc(var(--land) + 200px))}100%{transform:translateY(-60px)}}
 .trow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(243,238,210,.12)}.trow .tbtn{grid-column:1/-1;display:flex;gap:8px;justify-content:center}
 .tside{display:grid;justify-items:center;gap:4px;text-align:center}.tside b{font-size:12.5px}.tarr{font-size:26px;color:#f2c14e;font-weight:900}
 .tmini{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;display:grid;justify-items:center;gap:4px;width:100%}.tmini .cc{width:96px}.tmini small{font-size:11.5px;text-align:center;line-height:1.2}
@@ -7174,42 +7174,48 @@ function useBadges(k,c){const u=cardUses(k,c);return u.length?`<span class="cuse
 
 /* the same beam-up and rocket drop for the fanned cards in the page header */
 const BH_SVG=`<svg viewBox="-60 -60 120 120" width="120" height="120"><g class="bhs"><ellipse rx="56" ry="20" fill="none" stroke="#f2c14e" stroke-width="8" stroke-dasharray="18 9"/><ellipse rx="44" ry="15" fill="none" stroke="#8a5cff" stroke-width="5" stroke-dasharray="12 8"/></g><circle r="24" fill="#000" stroke="#0b1230" stroke-width="3"/><circle r="27" fill="none" stroke="#ff8a3d" stroke-width="2.5" opacity=".8"/></svg>`;
-function openHole(cx,cy){const lay=document.createElement('div');lay.className='psw bhl';lay.dataset.cx=cx;lay.dataset.cy=cy;lay.innerHTML=`<div class="bh" style="left:${cx-60}px;top:${cy-60}px"><div class="m3d" data-m="blackhole" data-w="120" data-h="120">${BH_SVG}</div></div>`;document.body.appendChild(lay);requestAnimationFrame(()=>lay.classList.add('on'));return lay}
+function openHole(cx,cy){const lay=document.createElement('div');lay.className='psw bhl';lay.dataset.cx=cx;lay.dataset.cy=cy;lay.innerHTML=`<div class="bh" style="left:${cx-110}px;top:${cy-110}px"><div class="m3d" data-m="blackhole" data-w="220" data-h="220">${BH_SVG.replace('width="120" height="120"','width="220" height="220"')}</div></div>`;document.body.appendChild(lay);requestAnimationFrame(()=>lay.classList.add('on'));return lay}
 function closeHole(lay){if(!lay)return;lay.classList.add('off');setTimeout(()=>lay.remove(),600)}
+/* a flying copy of a card, drawn above the black hole / rocket so it visibly comes out of (or goes into) it */
+function flyCopy(el,lay){const q=el.getBoundingClientRect(),c=el.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+  c.style.cssText=`position:fixed;left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;margin:0;transform:none;opacity:1;transition:none;z-index:5;pointer-events:none`;lay.appendChild(c);return {c,q,cx:q.left+q.width/2,cy:q.top+q.height/2}}
 function pswHdrUp(){const a=document.querySelector('.ph .phart');if(!a)return null;const r=a.getBoundingClientRect();if(r.bottom<10)return null;
-  /* header cards get pulled into a black hole that opens over them, then it closes */
-  const cx=r.left+r.width*.55,cy=r.top+r.height*.5;
+  /* the black hole opens over the header cards and pulls them in, spiralling, then it stays open for the new ones */
+  const cx=r.left+r.width*.55,cy=r.top+r.height*.45;
   const lay=openHole(cx,cy);
-  a.querySelectorAll('img').forEach((im,i)=>{const q=im.getBoundingClientRect(),dx=cx-(q.left+q.width/2),dy=cy-(q.top+q.height/2),t0=getComputedStyle(im).transform;
-    im.style.transition=`transform .8s ${.15+i*.07}s cubic-bezier(.55,0,.85,.35),opacity .7s ${.2+i*.07}s`;im.style.transform=`translate(${dx}px,${dy}px) rotate(${540+i*90}deg) scale(.05) `+(t0&&t0!=='none'?t0:'');im.style.opacity='0'});return lay}
+  a.querySelectorAll('img').forEach((im,i)=>{const t0=getComputedStyle(im).transform,f=flyCopy(im,lay);f.c.style.transform=t0&&t0!=='none'?t0:'';im.style.transition='none';im.style.opacity='0';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{f.c.style.transition=`transform .75s ${.2+i*.08}s cubic-bezier(.55,0,.85,.35),opacity .25s ${.75+i*.08}s`;f.c.style.transform=`translate(${cx-f.cx}px,${cy-f.cy}px) rotate(${540+i*90}deg) scale(.04)`;f.c.style.opacity='0'}));
+    setTimeout(()=>f.c.remove(),1300)});return lay}
 function pswHdrDown(lay){const a=document.querySelector('.ph .phart');if(!a||a.getBoundingClientRect().bottom<10||!lay){closeHole(lay);return}const hx=+lay.dataset.cx,hy=+lay.dataset.cy;
-  /* the header's own move: the black hole spits the new cards back out, spinning, into their fan */
-  [...a.querySelectorAll('img')].forEach((im,i)=>{const q=im.getBoundingClientRect(),dx=hx-(q.left+q.width/2),dy=hy-(q.top+q.height/2),t0=getComputedStyle(im).transform,base=im.style.transform;
-    im.style.transition='none';im.style.opacity='0';im.style.transform=`translate(${dx}px,${dy}px) rotate(${-540-i*90}deg) scale(.05) `+(t0&&t0!=='none'?t0:'');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{im.style.transition=`transform .8s ${.1+i*.14}s cubic-bezier(.2,1.2,.4,1),opacity .3s ${.1+i*.14}s`;im.style.transform=base;im.style.opacity='1'}))});
-  setTimeout(()=>closeHole(lay),1000)}
-
-/* delivery rocket: stands upright, drifts slowly down on its flame, pops its hatch, the cards fly out of it into place, then it lifts back off */
-function vRocket(){return `<div class="m3d" data-m="vrocket" data-w="64" data-h="102"><svg viewBox="-30 -46 60 96" width="64" height="102"><path d="M0 -42C14 -28 16 2 12 24H-12C-16 2 -14 -28 0 -42Z" fill="#f3eed2" stroke="#0b1230" stroke-width="3.5"/><path d="M-12 8L-24 30L-12 24ZM12 8L24 30L12 24Z" fill="#e0313f" stroke="#0b1230" stroke-width="3"/><circle cx="0" cy="-14" r="7" fill="#2f6fe4" stroke="#0b1230" stroke-width="3"/><g class="hatch"><rect x="-8" y="2" width="16" height="12" rx="2" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/></g><path d="M-5 -38L5 -38" stroke="#e0313f" stroke-width="4"/><path class="flame" d="M-8 25Q0 52 8 25Z" fill="#f2c14e" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 25Q0 40 4 25Z" fill="#fff6cf"/></svg></div>`}
-function rocketDeliver(target,els,done,from){const q=target.getBoundingClientRect(),cx=q.left+q.width/2,land=Math.max(8,q.top-96);
-  const rl=document.createElement('div');rl.className='psw-layer';const rk=document.createElement('div');rk.className='vrk'+(from?' fromhole':'');rk.style.left=(cx-32)+'px';rk.style.setProperty('--land',land+'px');rk.innerHTML=vRocket();rl.appendChild(rk);document.body.appendChild(rl);
-  /* out of a black hole: it starts tiny and spinning in the hole, then grows as it flies down to its landing spot */
-  if(from&&rk.animate){rk.style.top=land+'px';rk.animate([{transform:`translate(${from.x-cx}px,${from.y-(land+51)}px) scale(.08) rotate(540deg)`,opacity:0},{offset:.2,opacity:1},{transform:'none',opacity:1}],{duration:1150,easing:'cubic-bezier(.25,.8,.35,1)',fill:'both'})}
+  /* the new cards shoot out of the middle of the hole, spinning, and land in their fan */
+  [...a.querySelectorAll('img')].forEach((im,i)=>{const t0=getComputedStyle(im).transform;im.style.transition='none';im.style.opacity='0';
+    const show=()=>{const f=flyCopy(im,lay);const fin=t0&&t0!=='none'?t0:'';f.c.style.transform=`translate(${hx-f.cx}px,${hy-f.cy}px) rotate(${-540-i*90}deg) scale(.04)`;f.c.style.opacity='0';
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{f.c.style.transition='transform .85s cubic-bezier(.2,1.15,.4,1),opacity .15s';f.c.style.transform=fin;f.c.style.opacity='1'}));
+      setTimeout(()=>{im.style.opacity='1';f.c.remove()},900)};
+    setTimeout(show,150+i*220)});
+  setTimeout(()=>closeHole(lay),150+3*220+950)}
+function vRocket(){return `<div class="m3d" data-m="vrocket" data-w="110" data-h="176"><svg viewBox="-30 -46 60 96" width="110" height="176"><path d="M0 -42C14 -28 16 2 12 24H-12C-16 2 -14 -28 0 -42Z" fill="#f3eed2" stroke="#0b1230" stroke-width="3.5"/><path d="M-12 8L-24 30L-12 24ZM12 8L24 30L12 24Z" fill="#e0313f" stroke="#0b1230" stroke-width="3"/><circle cx="0" cy="-14" r="7" fill="#2f6fe4" stroke="#0b1230" stroke-width="3"/><g class="hatch"><rect x="-8" y="2" width="16" height="12" rx="2" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/></g><path d="M-5 -38L5 -38" stroke="#e0313f" stroke-width="4"/><path class="flame" d="M-8 25Q0 52 8 25Z" fill="#f2c14e" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 25Q0 40 4 25Z" fill="#fff6cf"/></svg></div>`}
+function rocketDeliver(target,els,done,from){const W=110,H=176,q=target.getBoundingClientRect(),cx=q.left+q.width/2,land=Math.max(8,q.top-H*.78);
+  const rl=document.createElement('div');rl.className='psw-layer';const rk=document.createElement('div');rk.className='vrk'+(from?' fromhole':'');rk.style.left=(cx-W/2)+'px';rk.style.setProperty('--land',land+'px');rk.innerHTML=vRocket();rl.appendChild(rk);document.body.appendChild(rl);
+  if(from&&rk.animate){rk.style.top=land+'px';rk.animate([{transform:`translate(${from.x-cx}px,${from.y-(land+H/2)}px) scale(.08) rotate(540deg)`,opacity:0},{offset:.2,opacity:1},{transform:'none',opacity:1}],{duration:1150,easing:'cubic-bezier(.25,.8,.35,1)',fill:'both'})}
   els.forEach(el=>{el.style.transition='none';el.style.opacity='0'});
-  setTimeout(()=>{rk.classList.add('open');const ry=land+60;
-    els.forEach((el,i)=>{const r=el.getBoundingClientRect(),dx=cx-(r.left+r.width/2),dy=ry-(r.top+r.height/2),t0=getComputedStyle(el).transform,base=el.style.transform;
-      el.style.transform=`translate(${dx}px,${dy}px) scale(.12) `+(t0&&t0!=='none'?t0:'');
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition=`transform .7s ${i*.12}s cubic-bezier(.2,1.25,.4,1),opacity .25s ${i*.12}s`;el.style.transform=base;el.style.opacity='1'}))})},1250);
-  setTimeout(()=>{if(from&&rk.animate){rk.animate([{transform:'none'},{transform:`translateY(${-(land+160)}px)`}],{duration:900,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'})}else rk.classList.add('up')},2150);setTimeout(()=>{rl.remove();els.forEach(el=>el.style.transition='');done&&done()},3100)}
+  /* the hatch swings open, then each card slides out of the dark cargo bay, small at first, and grows as it flies to its spot */
+  setTimeout(()=>{rk.classList.add('open')},1250);
+  setTimeout(()=>{const hx=cx,hy=land+H*.5;
+    els.forEach((el,i)=>{const t0=getComputedStyle(el).transform,f=flyCopy(el,rl);f.c.style.transformOrigin='50% 50%';f.c.style.transform=`translate(${hx-f.cx}px,${hy-f.cy}px) scale(.08)`;f.c.style.opacity='0';
+      setTimeout(()=>{f.c.style.transition='transform .8s cubic-bezier(.2,1.2,.4,1),opacity .12s';f.c.style.transform=t0&&t0!=='none'?t0:'none';f.c.style.opacity='1'},40+i*160);
+      setTimeout(()=>{el.style.opacity='1';f.c.remove()},900+i*160)})},1550);
+  setTimeout(()=>{rk.classList.remove('open')},2500);
+  setTimeout(()=>{if(from&&rk.animate){rk.animate([{transform:'none'},{transform:`translateY(${-(land+H+60)}px)`}],{duration:900,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'})}else rk.classList.add('up')},2750);setTimeout(()=>{rl.remove();els.forEach(el=>el.style.transition='');done&&done()},3700)}
 let _psw=false;
 function pswTarget(){return document.querySelector('#cName .hring,#cName .pflip,#cName .pport,#cName .phemo')||document.querySelector('#cName>.h')}
-function pswUfo(){return `<div class="m3d" data-m="ufo" data-w="96" data-h="96"><svg viewBox="-30 -14 60 60" width="96" height="96"><ellipse cx="0" cy="0" rx="22" ry="7" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/><path d="M-11 -2A11 10 0 0 1 11 -2Z" fill="#9fd3ff" stroke="#0b1230" stroke-width="2.5"/><circle cx="-12" cy="1" r="1.8" fill="#f2c14e"/><circle cx="0" cy="3" r="1.8" fill="#f2c14e"/><circle cx="12" cy="1" r="1.8" fill="#f2c14e"/></svg></div>`}
+function pswUfo(){return `<div class="m3d" data-m="ufo" data-w="150" data-h="150"><svg viewBox="-30 -14 60 60" width="150" height="150"><ellipse cx="0" cy="0" rx="22" ry="7" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/><path d="M-11 -2A11 10 0 0 1 11 -2Z" fill="#9fd3ff" stroke="#0b1230" stroke-width="2.5"/><circle cx="-12" cy="1" r="1.8" fill="#f2c14e"/><circle cx="0" cy="3" r="1.8" fill="#f2c14e"/><circle cx="12" cy="1" r="1.8" fill="#f2c14e"/></svg></div>`}
 function pswRocket(){return `<svg viewBox="-24 -26 48 52" width="70" height="76"><g transform="rotate(90)"><path d="M0 -20C8 -12 9 4 6 14H-6C-9 4 -8 -12 0 -20Z" fill="#f3eed2" stroke="#0b1230" stroke-width="2.5"/><circle cx="0" cy="-4" r="3.6" fill="#2f6fe4" stroke="#0b1230" stroke-width="2"/><path d="M-6 6L-12 16L-6 14ZM6 6L12 16L6 14Z" fill="#e0313f" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 15Q0 32 4 15Z" fill="#f2c14e" stroke="#0b1230" stroke-width="1.5"/></g></svg>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-psel]');if(!b||_psw||b.dataset.pswGo)return;if(b.dataset.psel===S.sel||(FX&&FX.rm)||S.pmode!=='player')return;
   let old=pswTarget();if(!old)return;{const r0=old.getBoundingClientRect();if(r0.bottom<60||r0.top>innerHeight-60)return}e.preventDefault();e.stopImmediatePropagation();_psw=true;
   const hl=pswHdrUp(),r=old.getBoundingClientRect(),cx=r.left+r.width/2,top=r.top;
-  const ov=document.createElement('div');ov.className='psw';ov.innerHTML=`<div class="psw-ufo" style="left:${cx-48}px;top:${Math.max(4,top-70)}px">${pswUfo()}</div><div class="psw-beam" style="left:${cx-50}px;top:${Math.max(4,top-70)+52}px;height:${r.height+60}px"></div>`;document.body.appendChild(ov);
-  requestAnimationFrame(()=>{ov.classList.add('on');old.style.transition='transform .75s cubic-bezier(.5,0,.8,.4),opacity .75s';old.style.transformOrigin='50% 0';old.style.transform=`translateY(${-Math.min(140,r.top-Math.max(4,top-70)+10)}px) scale(.15)`;old.style.opacity='0'});
+  const ov=document.createElement('div');ov.className='psw';ov.innerHTML=`<div class="psw-ufo" style="left:${cx-75}px;top:${Math.max(4,top-110)}px">${pswUfo()}</div><div class="psw-beam" style="left:${cx-60}px;top:${Math.max(4,top-110)+70}px;height:${r.height+80}px;width:120px"></div>`;document.body.appendChild(ov);
+  requestAnimationFrame(()=>{ov.classList.add('on');old.style.transition='transform .75s cubic-bezier(.5,0,.8,.4),opacity .75s';old.style.transformOrigin='50% 0';old.style.transform=`translateY(${-Math.min(170,r.top-Math.max(4,top-110)+30)}px) scale(.1)`;old.style.opacity='0'});
   document.body.classList.add('psw-run');const y0=scrollY;setTimeout(()=>{b.dataset.pswGo='1';b.click();delete b.dataset.pswGo;if(Math.abs(scrollY-y0)>2)scrollTo(0,y0);
     setTimeout(()=>{try{pswHdrDown(hl)}catch(e){}},400);
     const nw=pswTarget();if(nw)nw.style.opacity='0';
