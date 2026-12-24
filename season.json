@@ -51,7 +51,9 @@
   "portraits": {
     "astroneer_moose": {
       "face": "img/players/astroneer_moose_face.jpg",
-      "full": "img/players/astroneer_moose.jpg"
+      "full": "img/players/astroneer_moose.jpg",
+      "gface": "img/players/astroneer_moose_goalie_face.jpg",
+      "gfull": "img/players/astroneer_moose_goalie.jpg"
     }
   }
 }
