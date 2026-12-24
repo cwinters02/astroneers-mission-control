@@ -6725,6 +6725,7 @@ const cardById=id=>CARDS.find(c=>c.id===id);
 /* the card a player picked for his profile picture and trading card (only one of his own cards that he owns) */
 /* cards.json pos: 'goalie' marks a goalie card. Skater and goalie picks are kept apart (show / showG), so the goalie tab and goalie trading card only ever show goalie cards */
 const isGCard=c=>!!c&&c.pos==='goalie';
+const cardNo=c=>(isGCard(c)?'G-':'')+String(c.no).padStart(3,'0');
 function showCard(k,g){const v=cMine(k),id=g?v.showG:v.show,c=id&&cardById(id);return c&&c.k===k&&isGCard(c)===!!g&&owned(k)[id]?c:null}
 function cStore(){try{const o=JSON.parse(localStorage.getItem(CKEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
 function cMine(k){const a=cStore()[k];return a&&Array.isArray(a.pulls)?a:{pulls:[],show:null,showG:null}}
@@ -6773,7 +6774,7 @@ function cardsSync(){const me=meKey();if(!SYNC.props)return Promise.resolve();
     if(changed&&S.tab==='players'&&S.pmode==='cards')render(true)}).catch(()=>{})}
 /* a card as it shows in a binder or a pack */
 function cardEl(c,o){o=o||{};const R=RL(c.r);return `<div class="cc r-${c.r}${o.anim?' anim':''}${o.big?' big':''}" style="--rc:${R.c}"><img src="${esc(o.big&&c.hd||c.img)}" alt="${esc(first(c.k))} card ${c.no}, ${esc(c.series)}" loading="lazy" draggable="false"></div>`}
-function lockedEl(c){return `<div class="cc locked"><img src="${esc(c.img)}" alt="" loading="lazy" draggable="false"><span class="clock">🔒<b>#${String(c.no).padStart(3,'0')}</b></span></div>`}
+function lockedEl(c){return `<div class="cc locked"><img src="${esc(c.img)}" alt="" loading="lazy" draggable="false"><span class="clock">🔒<b>#${cardNo(c)}</b></span></div>`}
 function cardsView(){
   if(!CARDS.length)return `<section class="card s4"><div class="empty">Loading cards…</div></section>`;
   const keys=WK_ORDER.filter(k=>P.some(p=>p.key===k)),me=meKey();S.ccol=keys.includes(S.ccol)?S.ccol:(me&&keys.includes(me)?me:keys[0]);const k=S.ccol,SET=cardSet(k),O=owned(k),uniq=SET.filter(c=>O[c.id]).length,tot=SET.length,dup=Object.values(O).reduce((a,x)=>a+x.n-1,0),left=packsLeft(k),mine=me===k;
@@ -6795,12 +6796,12 @@ function cardsView(){
     ${players.length>1?`<select data-cfk aria-label="Player on the card"><option value="all">Every player</option>${players.map(p=>`<option value="${esc(p)}"${F.k===p?' selected':''}>${esc(first(p))}</option>`).join('')}</select>`:''}
     <select data-cfo aria-label="Show"><option value="all"${F.own==='all'?' selected':''}>All cards</option><option value="own"${F.own==='own'?' selected':''}>Collected</option><option value="miss"${F.own==='miss'?' selected':''}>Missing</option></select></div></div>`;
   const recent=(cMine(k).pulls.slice(-1)[0]||{}).ids||[];
-  const grid=`<div class="cgrid">${L.map(c=>{const o=O[c.id];return `<button type="button" class="cgi" data-cinsp="${c.id}" ${o?'':'aria-disabled="true"'} aria-label="${o?esc(c.series)+' #'+c.no:'Locked card'}">${o?cardEl(c):lockedEl(c)}${o&&o.n>1?`<span class="cdup">×${o.n}</span>`:''}${o&&recent.includes(c.id)&&Date.now()-o.first<864e5?'<span class="cnew">NEW</span>':''}<small class="cno">#${String(c.no).padStart(3,'0')}<i style="color:${RL(c.r).c}">●</i></small></button>`}).join('')||'<p class="empty">No cards match.</p>'}</div>`;
+  const grid=`<div class="cgrid">${L.map(c=>{const o=O[c.id];return `<button type="button" class="cgi" data-cinsp="${c.id}" ${o?'':'aria-disabled="true"'} aria-label="${o?esc(c.series)+' #'+c.no:'Locked card'}">${o?cardEl(c):lockedEl(c)}${o&&o.n>1?`<span class="cdup">×${o.n}</span>`:''}${o&&recent.includes(c.id)&&Date.now()-o.first<864e5?'<span class="cnew">NEW</span>':''}<small class="cno">#${cardNo(c)}<i style="color:${RL(c.r).c}">●</i></small></button>`}).join('')||'<p class="empty">No cards match.</p>'}</div>`;
   return `<div class="grid">${hero}<section class="card s4">${pick}</section>${earn}<section class="card s4"><div class="h"><h2>📒 Binder</h2><span class="pill">${L.filter(c=>O[c.id]).length}/${L.length} shown</span></div>${filt}${grid}</section></div>`}
 /* close look at one card: tilt it with a finger or the mouse */
 function inspectCard(id){const c=cardById(id),k=S.ccol,o=owned(k)[id];if(!c||!o)return;const R=RL(c.r),me=meKey(),can=me===k&&c.k===k,fld=isGCard(c)?'showG':'show',shown=cMine(k)[fld]===id;
   const ov=document.createElement('div');ov.className='cov';ov.innerHTML=`<div class="cinsp" role="dialog" aria-label="Card ${c.no}"><div class="ctilt">${cardEl(c,{anim:1,big:1})}</div>
-    <div class="cinfo"><b style="color:${R.c}">${R.l.toUpperCase()}</b><h3>${esc(c.series)} · #${String(c.no).padStart(3,'0')}</h3><small>${esc(first(c.k))}${isGCard(c)?' · 🥅 Goalie card':''} · 1 of ${CARDS.filter(x=>x.r===c.r).length} ${R.l} cards · ${R.p}% odds per slot</small>
+    <div class="cinfo"><b style="color:${R.c}">${R.l.toUpperCase()}</b><h3>${esc(c.series)} · #${cardNo(c)}</h3>${c.name?`<small>${esc(c.name)}</small>`:''}<small>${esc(first(c.k))}${isGCard(c)?' · 🥅 Goalie card':''} · 1 of ${CARDS.filter(x=>x.r===c.r).length} ${R.l} cards · ${R.p}% odds per slot</small>
     <div class="cinr"><span>Copies<b>${o.n}</b></span><span>First pulled<b>${esc(new Date(o.first).toLocaleDateString('en-US',{month:'short',day:'numeric'}))}</b></span><span>Pack<b>#${o.p}</b></span></div>
     ${can?`<button type="button" class="chip" data-cshow="${shown?'':id}">${isGCard(c)?(shown?'✓ Your goalie picture &amp; goalie card (tap to remove)':'🥅 Use as my goalie picture &amp; goalie card'):(shown?'✓ Your profile picture &amp; trading card (tap to remove)':'⭐ Use as my profile picture &amp; trading card')}</button>`:''}<button type="button" class="chip" data-cclose="1">Close</button></div></div>`;
   document.body.appendChild(ov);const t=ov.querySelector('.ctilt');

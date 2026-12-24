@@ -1,5 +1,5 @@
 {
- "_help": "Card sets. Add a player by adding his images to cards/<name>/ and entries here: id, no, k (player key), series, r (base, rare, epic, legendary, cosmic, signature), img. Packs pull from every card here. hd = the big version (960x1280) used for the close-up view, the trading card and share images. u = bump this number when a card's picture is replaced so phones load the new one.",
+ "_help": "Card sets. Add a player by adding his images to cards/<name>/ and entries here: id, no, k (player key), series, r (base, rare, epic, legendary, cosmic, signature), img. Packs pull from every card here. hd = the big version (960x1280) used for the close-up view, the trading card and share images. u = bump this number when a card's picture is replaced so phones load the new one. pos = 'goalie' for goalie cards (shown only on the goalie side); name = the card's design name.",
  "v": 1,
  "cards": [
   {
@@ -933,6 +933,102 @@
    "r": "signature",
    "img": "cards/moose/AST42-100.jpg",
    "hd": "cards/moose/hd/AST42-100.jpg"
+  },
+  {
+   "id": "AST42-G-077",
+   "no": 77,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Gold Series",
+   "name": "Blocker Starburst",
+   "r": "legendary",
+   "img": "cards/moose/AST42-G-077.jpg",
+   "hd": "cards/moose/hd/AST42-G-077.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-078",
+   "no": 78,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Gold Series",
+   "name": "Championship Trophy",
+   "r": "legendary",
+   "img": "cards/moose/AST42-G-078.jpg",
+   "hd": "cards/moose/hd/AST42-G-078.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-079",
+   "no": 79,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Gold Series",
+   "name": "Earthrise",
+   "r": "legendary",
+   "img": "cards/moose/AST42-G-079.jpg",
+   "hd": "cards/moose/hd/AST42-G-079.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-080",
+   "no": 80,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Gold Series",
+   "name": "Golden Orbit",
+   "r": "legendary",
+   "img": "cards/moose/AST42-G-080.jpg",
+   "hd": "cards/moose/hd/AST42-G-080.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-081",
+   "no": 81,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Gold Series",
+   "name": "Constellation Portrait",
+   "r": "legendary",
+   "img": "cards/moose/AST42-G-081.jpg",
+   "hd": "cards/moose/hd/AST42-G-081.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-082",
+   "no": 82,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Gold Series",
+   "name": "Spotlight",
+   "r": "legendary",
+   "img": "cards/moose/AST42-G-082.jpg",
+   "hd": "cards/moose/hd/AST42-G-082.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-083",
+   "no": 83,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Gold Series",
+   "name": "Golden Meteor",
+   "r": "legendary",
+   "img": "cards/moose/AST42-G-083.jpg",
+   "hd": "cards/moose/hd/AST42-G-083.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-084",
+   "no": 84,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Gold Series",
+   "name": "Supernova Victory",
+   "r": "legendary",
+   "img": "cards/moose/AST42-G-084.jpg",
+   "hd": "cards/moose/hd/AST42-G-084.jpg",
+   "hdReal": true
   }
  ]
 }
