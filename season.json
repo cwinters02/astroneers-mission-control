@@ -47,5 +47,11 @@
     "astroneer_moose": 42,
     "astroneer_flappy": 80
   },
-  "eliteMaxDiv": 5
+  "eliteMaxDiv": 5,
+  "portraits": {
+    "astroneer_moose": {
+      "face": "img/players/astroneer_moose_face.jpg",
+      "full": "img/players/astroneer_moose.jpg"
+    }
+  }
 }
