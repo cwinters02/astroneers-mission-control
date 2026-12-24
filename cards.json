@@ -9,7 +9,9 @@
    "series": "Game Action",
    "r": "base",
    "img": "cards/moose/AST42-001.jpg",
-   "hd": "cards/moose/hd/AST42-001.jpg"
+   "hd": "cards/moose/hd/AST42-001.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-002",
@@ -18,7 +20,9 @@
    "series": "Game Action",
    "r": "base",
    "img": "cards/moose/AST42-002.jpg",
-   "hd": "cards/moose/hd/AST42-002.jpg"
+   "hd": "cards/moose/hd/AST42-002.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-003",
@@ -27,7 +31,9 @@
    "series": "Game Action",
    "r": "base",
    "img": "cards/moose/AST42-003.jpg",
-   "hd": "cards/moose/hd/AST42-003.jpg"
+   "hd": "cards/moose/hd/AST42-003.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-004",
@@ -36,7 +42,9 @@
    "series": "Game Action",
    "r": "base",
    "img": "cards/moose/AST42-004.jpg",
-   "hd": "cards/moose/hd/AST42-004.jpg"
+   "hd": "cards/moose/hd/AST42-004.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-005",
@@ -45,7 +53,9 @@
    "series": "Game Action",
    "r": "base",
    "img": "cards/moose/AST42-005.jpg",
-   "hd": "cards/moose/hd/AST42-005.jpg"
+   "hd": "cards/moose/hd/AST42-005.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-006",
@@ -54,7 +64,9 @@
    "series": "Game Action",
    "r": "base",
    "img": "cards/moose/AST42-006.jpg",
-   "hd": "cards/moose/hd/AST42-006.jpg"
+   "hd": "cards/moose/hd/AST42-006.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-007",
@@ -63,7 +75,9 @@
    "series": "Game Action",
    "r": "base",
    "img": "cards/moose/AST42-007.jpg",
-   "hd": "cards/moose/hd/AST42-007.jpg"
+   "hd": "cards/moose/hd/AST42-007.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-008",
@@ -72,7 +86,9 @@
    "series": "Game Action",
    "r": "base",
    "img": "cards/moose/AST42-008.jpg",
-   "hd": "cards/moose/hd/AST42-008.jpg"
+   "hd": "cards/moose/hd/AST42-008.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-009",
@@ -81,7 +97,9 @@
    "series": "Game Action",
    "r": "base",
    "img": "cards/moose/AST42-009.jpg",
-   "hd": "cards/moose/hd/AST42-009.jpg"
+   "hd": "cards/moose/hd/AST42-009.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-010",
@@ -90,7 +108,9 @@
    "series": "Skating",
    "r": "base",
    "img": "cards/moose/AST42-010.jpg",
-   "hd": "cards/moose/hd/AST42-010.jpg"
+   "hd": "cards/moose/hd/AST42-010.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-011",
@@ -99,7 +119,9 @@
    "series": "Skating",
    "r": "base",
    "img": "cards/moose/AST42-011.jpg",
-   "hd": "cards/moose/hd/AST42-011.jpg"
+   "hd": "cards/moose/hd/AST42-011.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-012",
@@ -108,7 +130,9 @@
    "series": "Skating",
    "r": "base",
    "img": "cards/moose/AST42-012.jpg",
-   "hd": "cards/moose/hd/AST42-012.jpg"
+   "hd": "cards/moose/hd/AST42-012.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-013",
@@ -117,7 +141,9 @@
    "series": "Skating",
    "r": "base",
    "img": "cards/moose/AST42-013.jpg",
-   "hd": "cards/moose/hd/AST42-013.jpg"
+   "hd": "cards/moose/hd/AST42-013.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-014",
@@ -126,7 +152,9 @@
    "series": "Skating",
    "r": "base",
    "img": "cards/moose/AST42-014.jpg",
-   "hd": "cards/moose/hd/AST42-014.jpg"
+   "hd": "cards/moose/hd/AST42-014.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-015",
@@ -135,7 +163,9 @@
    "series": "Skating",
    "r": "base",
    "img": "cards/moose/AST42-015.jpg",
-   "hd": "cards/moose/hd/AST42-015.jpg"
+   "hd": "cards/moose/hd/AST42-015.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-016",
@@ -144,7 +174,9 @@
    "series": "Skating",
    "r": "base",
    "img": "cards/moose/AST42-016.jpg",
-   "hd": "cards/moose/hd/AST42-016.jpg"
+   "hd": "cards/moose/hd/AST42-016.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-017",
@@ -153,7 +185,9 @@
    "series": "Skating",
    "r": "base",
    "img": "cards/moose/AST42-017.jpg",
-   "hd": "cards/moose/hd/AST42-017.jpg"
+   "hd": "cards/moose/hd/AST42-017.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-018",
@@ -162,7 +196,9 @@
    "series": "Skating",
    "r": "base",
    "img": "cards/moose/AST42-018.jpg",
-   "hd": "cards/moose/hd/AST42-018.jpg"
+   "hd": "cards/moose/hd/AST42-018.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-019",
@@ -171,7 +207,9 @@
    "series": "Competition",
    "r": "base",
    "img": "cards/moose/AST42-019.jpg",
-   "hd": "cards/moose/hd/AST42-019.jpg"
+   "hd": "cards/moose/hd/AST42-019.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-020",
@@ -180,7 +218,9 @@
    "series": "Competition",
    "r": "base",
    "img": "cards/moose/AST42-020.jpg",
-   "hd": "cards/moose/hd/AST42-020.jpg"
+   "hd": "cards/moose/hd/AST42-020.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-021",
@@ -189,7 +229,9 @@
    "series": "Competition",
    "r": "base",
    "img": "cards/moose/AST42-021.jpg",
-   "hd": "cards/moose/hd/AST42-021.jpg"
+   "hd": "cards/moose/hd/AST42-021.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-022",
@@ -198,7 +240,9 @@
    "series": "Competition",
    "r": "base",
    "img": "cards/moose/AST42-022.jpg",
-   "hd": "cards/moose/hd/AST42-022.jpg"
+   "hd": "cards/moose/hd/AST42-022.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-023",
@@ -207,7 +251,9 @@
    "series": "Competition",
    "r": "base",
    "img": "cards/moose/AST42-023.jpg",
-   "hd": "cards/moose/hd/AST42-023.jpg"
+   "hd": "cards/moose/hd/AST42-023.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-024",
@@ -216,7 +262,9 @@
    "series": "Competition",
    "r": "base",
    "img": "cards/moose/AST42-024.jpg",
-   "hd": "cards/moose/hd/AST42-024.jpg"
+   "hd": "cards/moose/hd/AST42-024.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-025",
@@ -225,7 +273,9 @@
    "series": "Competition",
    "r": "base",
    "img": "cards/moose/AST42-025.jpg",
-   "hd": "cards/moose/hd/AST42-025.jpg"
+   "hd": "cards/moose/hd/AST42-025.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-026",
@@ -234,7 +284,9 @@
    "series": "Competition",
    "r": "base",
    "img": "cards/moose/AST42-026.jpg",
-   "hd": "cards/moose/hd/AST42-026.jpg"
+   "hd": "cards/moose/hd/AST42-026.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-027",
@@ -243,7 +295,9 @@
    "series": "Portraits",
    "r": "base",
    "img": "cards/moose/AST42-027.jpg",
-   "hd": "cards/moose/hd/AST42-027.jpg"
+   "hd": "cards/moose/hd/AST42-027.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-028",
@@ -252,7 +306,9 @@
    "series": "Portraits",
    "r": "base",
    "img": "cards/moose/AST42-028.jpg",
-   "hd": "cards/moose/hd/AST42-028.jpg"
+   "hd": "cards/moose/hd/AST42-028.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-029",
@@ -261,7 +317,9 @@
    "series": "Portraits",
    "r": "base",
    "img": "cards/moose/AST42-029.jpg",
-   "hd": "cards/moose/hd/AST42-029.jpg"
+   "hd": "cards/moose/hd/AST42-029.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-030",
@@ -270,7 +328,9 @@
    "series": "Portraits",
    "r": "base",
    "img": "cards/moose/AST42-030.jpg",
-   "hd": "cards/moose/hd/AST42-030.jpg"
+   "hd": "cards/moose/hd/AST42-030.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-031",
@@ -279,7 +339,9 @@
    "series": "Portraits",
    "r": "base",
    "img": "cards/moose/AST42-031.jpg",
-   "hd": "cards/moose/hd/AST42-031.jpg"
+   "hd": "cards/moose/hd/AST42-031.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-032",
@@ -288,7 +350,9 @@
    "series": "Portraits",
    "r": "base",
    "img": "cards/moose/AST42-032.jpg",
-   "hd": "cards/moose/hd/AST42-032.jpg"
+   "hd": "cards/moose/hd/AST42-032.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-033",
@@ -297,7 +361,9 @@
    "series": "Portraits",
    "r": "base",
    "img": "cards/moose/AST42-033.jpg",
-   "hd": "cards/moose/hd/AST42-033.jpg"
+   "hd": "cards/moose/hd/AST42-033.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-034",
@@ -306,7 +372,9 @@
    "series": "Portraits",
    "r": "base",
    "img": "cards/moose/AST42-034.jpg",
-   "hd": "cards/moose/hd/AST42-034.jpg"
+   "hd": "cards/moose/hd/AST42-034.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-035",
@@ -315,7 +383,9 @@
    "series": "Portraits",
    "r": "base",
    "img": "cards/moose/AST42-035.jpg",
-   "hd": "cards/moose/hd/AST42-035.jpg"
+   "hd": "cards/moose/hd/AST42-035.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-036",
@@ -324,7 +394,9 @@
    "series": "Red Series",
    "r": "rare",
    "img": "cards/moose/AST42-036.jpg",
-   "hd": "cards/moose/hd/AST42-036.jpg"
+   "hd": "cards/moose/hd/AST42-036.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-037",
@@ -333,7 +405,9 @@
    "series": "Red Series",
    "r": "rare",
    "img": "cards/moose/AST42-037.jpg",
-   "hd": "cards/moose/hd/AST42-037.jpg"
+   "hd": "cards/moose/hd/AST42-037.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-038",
@@ -342,7 +416,9 @@
    "series": "Red Series",
    "r": "rare",
    "img": "cards/moose/AST42-038.jpg",
-   "hd": "cards/moose/hd/AST42-038.jpg"
+   "hd": "cards/moose/hd/AST42-038.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-039",
@@ -351,7 +427,9 @@
    "series": "Red Series",
    "r": "rare",
    "img": "cards/moose/AST42-039.jpg",
-   "hd": "cards/moose/hd/AST42-039.jpg"
+   "hd": "cards/moose/hd/AST42-039.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-040",
@@ -361,7 +439,7 @@
    "r": "rare",
    "img": "cards/moose/AST42-040.jpg",
    "hd": "cards/moose/hd/AST42-040.jpg",
-   "u": 2,
+   "u": 3,
    "hdReal": true
   },
   {
@@ -380,7 +458,9 @@
    "series": "Red Series",
    "r": "rare",
    "img": "cards/moose/AST42-042.jpg",
-   "hd": "cards/moose/hd/AST42-042.jpg"
+   "hd": "cards/moose/hd/AST42-042.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-043",
@@ -417,7 +497,7 @@
    "r": "rare",
    "img": "cards/moose/AST42-046.jpg",
    "hd": "cards/moose/hd/AST42-046.jpg",
-   "u": 2,
+   "u": 3,
    "hdReal": true
   },
   {
@@ -428,7 +508,7 @@
    "r": "rare",
    "img": "cards/moose/AST42-047.jpg",
    "hd": "cards/moose/hd/AST42-047.jpg",
-   "u": 2,
+   "u": 3,
    "hdReal": true
   },
   {
@@ -439,7 +519,7 @@
    "r": "rare",
    "img": "cards/moose/AST42-048.jpg",
    "hd": "cards/moose/hd/AST42-048.jpg",
-   "u": 2,
+   "u": 3,
    "hdReal": true
   },
   {
@@ -459,7 +539,7 @@
    "r": "rare",
    "img": "cards/moose/AST42-050.jpg",
    "hd": "cards/moose/hd/AST42-050.jpg",
-   "u": 2,
+   "u": 3,
    "hdReal": true
   },
   {
@@ -470,7 +550,7 @@
    "r": "rare",
    "img": "cards/moose/AST42-051.jpg",
    "hd": "cards/moose/hd/AST42-051.jpg",
-   "u": 2,
+   "u": 3,
    "hdReal": true
   },
   {
@@ -481,7 +561,7 @@
    "r": "rare",
    "img": "cards/moose/AST42-052.jpg",
    "hd": "cards/moose/hd/AST42-052.jpg",
-   "u": 2,
+   "u": 3,
    "hdReal": true
   },
   {
@@ -492,7 +572,7 @@
    "r": "rare",
    "img": "cards/moose/AST42-053.jpg",
    "hd": "cards/moose/hd/AST42-053.jpg",
-   "u": 2,
+   "u": 3,
    "hdReal": true
   },
   {
@@ -502,7 +582,9 @@
    "series": "Navy Series",
    "r": "rare",
    "img": "cards/moose/AST42-054.jpg",
-   "hd": "cards/moose/hd/AST42-054.jpg"
+   "hd": "cards/moose/hd/AST42-054.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-055",
@@ -512,7 +594,7 @@
    "r": "rare",
    "img": "cards/moose/AST42-055.jpg",
    "hd": "cards/moose/hd/AST42-055.jpg",
-   "u": 2,
+   "u": 3,
    "hdReal": true
   },
   {
@@ -953,6 +1035,618 @@
    "hd": "cards/moose/hd/AST42-100.jpg"
   },
   {
+   "id": "AST42-G-001",
+   "no": 1,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-G-001.jpg",
+   "hd": "cards/moose/hd/AST42-G-001.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-002",
+   "no": 2,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-G-002.jpg",
+   "hd": "cards/moose/hd/AST42-G-002.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-003",
+   "no": 3,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-G-003.jpg",
+   "hd": "cards/moose/hd/AST42-G-003.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-004",
+   "no": 4,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-G-004.jpg",
+   "hd": "cards/moose/hd/AST42-G-004.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-005",
+   "no": 5,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-G-005.jpg",
+   "hd": "cards/moose/hd/AST42-G-005.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-006",
+   "no": 6,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-G-006.jpg",
+   "hd": "cards/moose/hd/AST42-G-006.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-007",
+   "no": 7,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-G-007.jpg",
+   "hd": "cards/moose/hd/AST42-G-007.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-008",
+   "no": 8,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-G-008.jpg",
+   "hd": "cards/moose/hd/AST42-G-008.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-009",
+   "no": 9,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-G-009.jpg",
+   "hd": "cards/moose/hd/AST42-G-009.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-010",
+   "no": 10,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-G-010.jpg",
+   "hd": "cards/moose/hd/AST42-G-010.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-011",
+   "no": 11,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-G-011.jpg",
+   "hd": "cards/moose/hd/AST42-G-011.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-012",
+   "no": 12,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-G-012.jpg",
+   "hd": "cards/moose/hd/AST42-G-012.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-013",
+   "no": 13,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-G-013.jpg",
+   "hd": "cards/moose/hd/AST42-G-013.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-014",
+   "no": 14,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-G-014.jpg",
+   "hd": "cards/moose/hd/AST42-G-014.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-015",
+   "no": 15,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-G-015.jpg",
+   "hd": "cards/moose/hd/AST42-G-015.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-016",
+   "no": 16,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-G-016.jpg",
+   "hd": "cards/moose/hd/AST42-G-016.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-017",
+   "no": 17,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-G-017.jpg",
+   "hd": "cards/moose/hd/AST42-G-017.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-018",
+   "no": 18,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-G-018.jpg",
+   "hd": "cards/moose/hd/AST42-G-018.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-019",
+   "no": 19,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-G-019.jpg",
+   "hd": "cards/moose/hd/AST42-G-019.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-020",
+   "no": 20,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-G-020.jpg",
+   "hd": "cards/moose/hd/AST42-G-020.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-021",
+   "no": 21,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-G-021.jpg",
+   "hd": "cards/moose/hd/AST42-G-021.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-022",
+   "no": 22,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-G-022.jpg",
+   "hd": "cards/moose/hd/AST42-G-022.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-023",
+   "no": 23,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-G-023.jpg",
+   "hd": "cards/moose/hd/AST42-G-023.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-024",
+   "no": 24,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-G-024.jpg",
+   "hd": "cards/moose/hd/AST42-G-024.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-025",
+   "no": 25,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-G-025.jpg",
+   "hd": "cards/moose/hd/AST42-G-025.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-026",
+   "no": 26,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-G-026.jpg",
+   "hd": "cards/moose/hd/AST42-G-026.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-027",
+   "no": 27,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-G-027.jpg",
+   "hd": "cards/moose/hd/AST42-G-027.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-029",
+   "no": 29,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-G-029.jpg",
+   "hd": "cards/moose/hd/AST42-G-029.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-030",
+   "no": 30,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-G-030.jpg",
+   "hd": "cards/moose/hd/AST42-G-030.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-031",
+   "no": 31,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-G-031.jpg",
+   "hd": "cards/moose/hd/AST42-G-031.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-032",
+   "no": 32,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-G-032.jpg",
+   "hd": "cards/moose/hd/AST42-G-032.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-033",
+   "no": 33,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-G-033.jpg",
+   "hd": "cards/moose/hd/AST42-G-033.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-034",
+   "no": 34,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-G-034.jpg",
+   "hd": "cards/moose/hd/AST42-G-034.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-035",
+   "no": 35,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-G-035.jpg",
+   "hd": "cards/moose/hd/AST42-G-035.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-036",
+   "no": 36,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-036.jpg",
+   "hd": "cards/moose/hd/AST42-G-036.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-038",
+   "no": 38,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-038.jpg",
+   "hd": "cards/moose/hd/AST42-G-038.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-040",
+   "no": 40,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-040.jpg",
+   "hd": "cards/moose/hd/AST42-G-040.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-041",
+   "no": 41,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-041.jpg",
+   "hd": "cards/moose/hd/AST42-G-041.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-042",
+   "no": 42,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-042.jpg",
+   "hd": "cards/moose/hd/AST42-G-042.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-043",
+   "no": 43,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-043.jpg",
+   "hd": "cards/moose/hd/AST42-G-043.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-044",
+   "no": 44,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-044.jpg",
+   "hd": "cards/moose/hd/AST42-G-044.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-045",
+   "no": 45,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-045.jpg",
+   "hd": "cards/moose/hd/AST42-G-045.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-046",
+   "no": 46,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-046.jpg",
+   "hd": "cards/moose/hd/AST42-G-046.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-047",
+   "no": 47,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-047.jpg",
+   "hd": "cards/moose/hd/AST42-G-047.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-048",
+   "no": 48,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-048.jpg",
+   "hd": "cards/moose/hd/AST42-G-048.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-049",
+   "no": 49,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-049.jpg",
+   "hd": "cards/moose/hd/AST42-G-049.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-050",
+   "no": 50,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-050.jpg",
+   "hd": "cards/moose/hd/AST42-G-050.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-051",
+   "no": 51,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-051.jpg",
+   "hd": "cards/moose/hd/AST42-G-051.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-052",
+   "no": 52,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Navy Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-052.jpg",
+   "hd": "cards/moose/hd/AST42-G-052.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-053",
+   "no": 53,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Navy Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-053.jpg",
+   "hd": "cards/moose/hd/AST42-G-053.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
+   "id": "AST42-G-054",
+   "no": 54,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Navy Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-054.jpg",
+   "hd": "cards/moose/hd/AST42-G-054.jpg",
+   "hdReal": true,
+   "u": 3
+  },
+  {
    "id": "AST42-G-077",
    "no": 77,
    "k": "astroneer_moose",
@@ -1046,126 +1740,6 @@
    "r": "legendary",
    "img": "cards/moose/AST42-G-084.jpg",
    "hd": "cards/moose/hd/AST42-G-084.jpg",
-   "hdReal": true
-  },
-  {
-   "id": "AST42-G-036",
-   "no": 36,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Red Series",
-   "name": "Mars Dive",
-   "r": "rare",
-   "img": "cards/moose/AST42-G-036.jpg",
-   "hd": "cards/moose/hd/AST42-G-036.jpg",
-   "hdReal": true
-  },
-  {
-   "id": "AST42-G-034",
-   "no": 34,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Portraits",
-   "name": "McBroom II",
-   "r": "base",
-   "img": "cards/moose/AST42-G-034.jpg",
-   "hd": "cards/moose/hd/AST42-G-034.jpg",
-   "hdReal": true
-  },
-  {
-   "id": "AST42-G-044",
-   "no": 44,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Ice Series",
-   "name": "Moonlit Butterfly",
-   "r": "rare",
-   "img": "cards/moose/AST42-G-044.jpg",
-   "hd": "cards/moose/hd/AST42-G-044.jpg",
-   "hdReal": true
-  },
-  {
-   "id": "AST42-G-045",
-   "no": 45,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Ice Series",
-   "name": "Ice Fortress",
-   "r": "rare",
-   "img": "cards/moose/AST42-G-045.jpg",
-   "hd": "cards/moose/hd/AST42-G-045.jpg",
-   "hdReal": true
-  },
-  {
-   "id": "AST42-G-046",
-   "no": 46,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Ice Series",
-   "name": "Glacier Push",
-   "r": "rare",
-   "img": "cards/moose/AST42-G-046.jpg",
-   "hd": "cards/moose/hd/AST42-G-046.jpg",
-   "hdReal": true
-  },
-  {
-   "id": "AST42-G-047",
-   "no": 47,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Ice Series",
-   "name": "Saturn Splits",
-   "r": "rare",
-   "img": "cards/moose/AST42-G-047.jpg",
-   "hd": "cards/moose/hd/AST42-G-047.jpg",
-   "hdReal": true
-  },
-  {
-   "id": "AST42-G-048",
-   "no": 48,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Ice Series",
-   "name": "Glove Snag",
-   "r": "rare",
-   "img": "cards/moose/AST42-G-048.jpg",
-   "hd": "cards/moose/hd/AST42-G-048.jpg",
-   "hdReal": true
-  },
-  {
-   "id": "AST42-G-049",
-   "no": 49,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Ice Series",
-   "name": "Blizzard Save",
-   "r": "rare",
-   "img": "cards/moose/AST42-G-049.jpg",
-   "hd": "cards/moose/hd/AST42-G-049.jpg",
-   "hdReal": true
-  },
-  {
-   "id": "AST42-G-052",
-   "no": 52,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Navy Series",
-   "name": "Crescent Stance",
-   "r": "rare",
-   "img": "cards/moose/AST42-G-052.jpg",
-   "hd": "cards/moose/hd/AST42-G-052.jpg",
-   "hdReal": true
-  },
-  {
-   "id": "AST42-G-053",
-   "no": 53,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Navy Series",
-   "name": "Moon Catch",
-   "r": "rare",
-   "img": "cards/moose/AST42-G-053.jpg",
-   "hd": "cards/moose/hd/AST42-G-053.jpg",
    "hdReal": true
   }
  ],
