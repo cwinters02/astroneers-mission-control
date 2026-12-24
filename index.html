@@ -1314,32 +1314,54 @@ body{background:radial-gradient(1.5px 1.5px at 7% 12%,rgba(255,255,255,.9),trans
 @media (max-width:420px){.ph{min-height:146px}.ph.phhome{min-height:146px}}
 @media (max-width:420px){.phart{width:170px;height:158px;right:-14px}.phart img{width:52px}.phart img:nth-of-type(2){width:58px}.phart .pl{width:76px;height:76px}.ph h2{font-size:34px!important}}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart.has3d .scene g.fly{opacity:0}</style>
+<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart.has3d .scene g.fly{opacity:0}.m3d{position:relative;display:inline-block}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}</style>
 <script type="module">
-/* 3D rocket built in Blender (tools/blender/rocket.py -> models/rocket.glb), drawn comic-style:
-   flat toon shading in 3 steps plus a thick navy outline, sitting exactly where the flat rocket was */
+/* 3D models built in Blender (tools/blender/*.py -> models/*.glb), drawn comic-style:
+   flat toon shading in 3 steps plus a thick navy outline. Each one sits where its flat drawing was,
+   and the flat drawing stays as the fallback if 3D can't load. */
 import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-const W=150,H=150,cv=document.createElement('canvas');cv.className='r3d';cv.width=W*2;cv.height=H*2;cv.style.width=W+'px';cv.style.height=H+'px';
-let R;try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});R.setPixelRatio(1);R.setSize(W*2,H*2,false)}catch(e){R=null}
-if(R){
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,0,8.2);
-scene.add(new THREE.AmbientLight(0xffffff,1.1));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-3,4,5);scene.add(sun);
-const g=new Uint8Array([90,170,255]),grad=new THREE.DataTexture(g,3,1,THREE.RedFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
-const tilt=new THREE.Group();tilt.rotation.z=35*Math.PI/180;scene.add(tilt);const spin=new THREE.Group();tilt.add(spin);let flames=[],ready=false;
-new GLTFLoader().load('models/rocket.glb?v=1',gl=>{const ms=[];gl.scene.traverse(o=>{if(o.isMesh)ms.push(o)});ms.forEach(o=>{const m=o.material,em=m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0;
-  o.material=em?new THREE.MeshBasicMaterial({color:m.color}):new THREE.MeshToonMaterial({color:m.color,gradientMap:grad});
-  if(/flame/.test(o.name))flames.push(o);
-  const ol=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.BackSide}));ol.scale.setScalar(1.085);if(/glass|shine|rim/.test(o.name))ol.visible=false;o.add(ol)});
-  spin.add(gl.scene);ready=true;mount()},undefined,e=>console.warn('3d rocket',e));
-let host=null;
-function mount(){if(!ready)return;const ph=document.querySelector('.phart');if(!ph){host=null;return}const r=ph.querySelector('.scene g.fly');if(!r){ph.classList.remove('has3d');cv.remove();host=null;return}
-  const pr=ph.getBoundingClientRect(),k=pr.width/ph.offsetWidth||1,q=r.getBoundingClientRect();if(!q.width)return;
-  const cx=(q.left+q.width/2-pr.left)/k,cy=(q.top+q.height/2-pr.top)/k,sz=Math.max(q.width,q.height)/k*1.7;
-  cv.style.left=(cx-sz/2)+'px';cv.style.top=(cy-sz/2)+'px';cv.style.width=cv.style.height=sz+'px';if(cv.parentNode!==ph)ph.appendChild(cv);ph.classList.add('has3d');host=ph}
-new MutationObserver(()=>{if(!host||!host.isConnected||!host.contains(cv))mount()}).observe(document.getElementById('view')||document.body,{childList:true,subtree:true});
-addEventListener('resize',mount);
-const t0=performance.now();(function loop(){requestAnimationFrame(loop);if(!host||!host.isConnected||document.hidden)return;const t=(performance.now()-t0)/1000;
-  spin.rotation.y=t*0.9;tilt.position.set(Math.sin(t*1.25)*.18,Math.sin(t*1.25)*.14+.15,0);flames.forEach((f,i)=>{const s=1+Math.sin(t*28+i*2)*.12;f.scale.set(1,s,1)});R.render(scene,cam)})()}
+const grad=new THREE.DataTexture(new Uint8Array([90,170,255]),3,1,THREE.RedFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
+const NO_OL=/glass|shine|rim|disk|streak|ring|flame|light|glow|beamring|handle|bay/;
+const SRC={},loader=new GLTFLoader();
+function load(n){return SRC[n]||(SRC[n]=new Promise(res=>loader.load('models/'+n+'.glb?v=2',gl=>{const ms=[];gl.scene.traverse(o=>{if(o.isMesh)ms.push(o)});
+  ms.forEach(o=>{const m=o.material,em=m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0;
+    o.material=em?new THREE.MeshBasicMaterial({color:m.color}):new THREE.MeshToonMaterial({color:m.color,gradientMap:grad});
+    if(!NO_OL.test(o.name)){const ol=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.BackSide}));ol.scale.setScalar(1.07);o.add(ol)}});
+  res(gl.scene)},undefined,e=>{console.warn('3d',n,e);res(null)})))}
+['rocket','ufo','vrocket','blackhole'].forEach(load);
+/* per-model framing and motion */
+const CFG={
+  rocket:{fov:30,dist:8.2,tilt:35,setup(o){},tick(o,t){o.spin.rotation.y=t*.9;o.tilt.position.set(Math.sin(t*1.25)*.18,Math.sin(t*1.25)*.14+.15,0);flick(o,t)}},
+  ufo:{fov:30,dist:7.2,camY:2.2,setup(o){},tick(o,t){o.spin.rotation.y=t*2.2;o.tilt.rotation.z=Math.sin(t*3)*.08;o.tilt.position.y=Math.sin(t*2.4)*.08;
+    o.parts.filter(p=>/light/.test(p.name)).forEach((p,i)=>p.visible=((Math.floor(t*8)+i)%3)!==0)}},
+  vrocket:{fov:30,dist:9.6,camY:.6,setup(o){o.hatch=o.parts.find(p=>p.name==='hatch')},tick(o,t){o.spin.rotation.y=Math.sin(t*.8)*.35;flick(o,t);
+    if(o.hatch){const open=!!o.el.closest('.vrk.open');o.hv=(o.hv||0)+((open?1:0)-(o.hv||0))*.18;o.hatch.rotation.y=-o.hv*1.9}}},
+  blackhole:{fov:30,dist:9.5,setup(o){},tick(o,t){o.parts.forEach(p=>{if(/disk|streak/.test(p.name))p.rotation.y=-t*(/disk3/.test(p.name)?1.6:/disk2/.test(p.name)?2.4:3.4)});o.tilt.scale.setScalar(1+Math.sin(t*5)*.03)}}
+};
+function flick(o,t){o.parts.forEach((p,i)=>{if(/flame/.test(p.name))p.scale.set(1,1+Math.sin(t*28+i*2)*.12,1)})}
+const live=new Set();
+async function make(el,n,w,h){const src=await load(n);if(!src||!el.isConnected)return null;const c=CFG[n];const cv=document.createElement('canvas');cv.className='r3dc';
+  let R;try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){return null}const pr=Math.min(2,devicePixelRatio||1);R.setPixelRatio(pr);R.setSize(w,h,false);cv.style.width=w+'px';cv.style.height=h+'px';
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(c.fov,w/h,.1,60);cam.position.set(0,c.camY||0,c.dist);cam.lookAt(0,0,0);
+  scene.add(new THREE.AmbientLight(0xffffff,1.1));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-3,4,5);scene.add(sun);
+  const tilt=new THREE.Group();tilt.rotation.z=(c.tilt||0)*Math.PI/180;scene.add(tilt);const spin=new THREE.Group();tilt.add(spin);const m=src.clone(true);spin.add(m);
+  const parts=[];m.traverse(p=>{if(p.isMesh||p.isObject3D)parts.push(p)});
+  const o={el,cv,R,scene,cam,tilt,spin,parts,c,t0:performance.now()};c.setup(o);live.add(o);return o}
+function drop(o){live.delete(o);try{o.R.dispose();o.R.forceContextLoss()}catch(e){}o.cv.remove()}
+(function loop(){requestAnimationFrame(loop);const now=performance.now();for(const o of live){if(!o.el.isConnected){drop(o);continue}if(document.hidden)continue;o.c.tick(o,(now-o.t0)/1000);o.R.render(o.scene,o.cam);if(!o.shown){o.shown=1;o.el.classList.add('live')}}})();
+/* flat drawings marked .m3d (UFO, delivery rocket, black hole) get swapped for their 3D model */
+function hydrate(){document.querySelectorAll('.m3d:not([data-h3])').forEach(el=>{el.dataset.h3='1';const w=+el.dataset.w||96,h=+el.dataset.h||96;
+  make(el,el.dataset.m,w,h).then(o=>{if(o)el.appendChild(o.cv)})})}
+/* the header rocket: a 3D rocket placed over the flat one in whatever header is showing */
+let hdr=null;
+async function mountHdr(){const ph=document.querySelector('.phart'),r=ph&&ph.querySelector('.scene g.fly');
+  if(hdr&&(hdr.ph!==ph||!r)){drop(hdr.o);hdr.ph.classList.remove('has3d');hdr=null}
+  if(!ph||!r||hdr)return;const pr=ph.getBoundingClientRect(),k=pr.width/ph.offsetWidth||1,q=r.getBoundingClientRect();if(!q.width)return;
+  const sz=Math.round(Math.max(q.width,q.height)/k*1.7),cx=(q.left+q.width/2-pr.left)/k,cy=(q.top+q.height/2-pr.top)/k;
+  const holder=document.createElement('div');holder.className='r3d';holder.style.cssText=`left:${cx-sz/2}px;top:${cy-sz/2}px;width:${sz}px;height:${sz}px`;ph.appendChild(holder);hdr={ph,o:null};
+  const o=await make(holder,'rocket',sz,sz);if(!o||!hdr||hdr.ph!==ph){holder.remove();if(o)drop(o);return}holder.appendChild(o.cv);hdr.o=o;ph.classList.add('has3d')}
+let qd=0;new MutationObserver(()=>{if(qd)return;qd=requestAnimationFrame(()=>{qd=0;hydrate();mountHdr()})}).observe(document.body,{childList:true,subtree:true});
+hydrate();mountHdr();
 </script></head><body>
 
 <div class="app">
@@ -7152,7 +7174,7 @@ function useBadges(k,c){const u=cardUses(k,c);return u.length?`<span class="cuse
 
 /* the same beam-up and rocket drop for the fanned cards in the page header */
 const BH_SVG=`<svg viewBox="-60 -60 120 120" width="120" height="120"><g class="bhs"><ellipse rx="56" ry="20" fill="none" stroke="#f2c14e" stroke-width="8" stroke-dasharray="18 9"/><ellipse rx="44" ry="15" fill="none" stroke="#8a5cff" stroke-width="5" stroke-dasharray="12 8"/></g><circle r="24" fill="#000" stroke="#0b1230" stroke-width="3"/><circle r="27" fill="none" stroke="#ff8a3d" stroke-width="2.5" opacity=".8"/></svg>`;
-function openHole(cx,cy){const lay=document.createElement('div');lay.className='psw bhl';lay.dataset.cx=cx;lay.dataset.cy=cy;lay.innerHTML=`<div class="bh" style="left:${cx-60}px;top:${cy-60}px">${BH_SVG}</div>`;document.body.appendChild(lay);requestAnimationFrame(()=>lay.classList.add('on'));return lay}
+function openHole(cx,cy){const lay=document.createElement('div');lay.className='psw bhl';lay.dataset.cx=cx;lay.dataset.cy=cy;lay.innerHTML=`<div class="bh" style="left:${cx-60}px;top:${cy-60}px"><div class="m3d" data-m="blackhole" data-w="120" data-h="120">${BH_SVG}</div></div>`;document.body.appendChild(lay);requestAnimationFrame(()=>lay.classList.add('on'));return lay}
 function closeHole(lay){if(!lay)return;lay.classList.add('off');setTimeout(()=>lay.remove(),600)}
 function pswHdrUp(){const a=document.querySelector('.ph .phart');if(!a)return null;const r=a.getBoundingClientRect();if(r.bottom<10)return null;
   /* header cards get pulled into a black hole that opens over them, then it closes */
@@ -7168,7 +7190,7 @@ function pswHdrDown(lay){const a=document.querySelector('.ph .phart');if(!a||a.g
   setTimeout(()=>closeHole(lay),1000)}
 
 /* delivery rocket: stands upright, drifts slowly down on its flame, pops its hatch, the cards fly out of it into place, then it lifts back off */
-function vRocket(){return `<svg viewBox="-30 -46 60 96" width="64" height="102"><path d="M0 -42C14 -28 16 2 12 24H-12C-16 2 -14 -28 0 -42Z" fill="#f3eed2" stroke="#0b1230" stroke-width="3.5"/><path d="M-12 8L-24 30L-12 24ZM12 8L24 30L12 24Z" fill="#e0313f" stroke="#0b1230" stroke-width="3"/><circle cx="0" cy="-14" r="7" fill="#2f6fe4" stroke="#0b1230" stroke-width="3"/><g class="hatch"><rect x="-8" y="2" width="16" height="12" rx="2" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/></g><path d="M-5 -38L5 -38" stroke="#e0313f" stroke-width="4"/><path class="flame" d="M-8 25Q0 52 8 25Z" fill="#f2c14e" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 25Q0 40 4 25Z" fill="#fff6cf"/></svg>`}
+function vRocket(){return `<div class="m3d" data-m="vrocket" data-w="64" data-h="102"><svg viewBox="-30 -46 60 96" width="64" height="102"><path d="M0 -42C14 -28 16 2 12 24H-12C-16 2 -14 -28 0 -42Z" fill="#f3eed2" stroke="#0b1230" stroke-width="3.5"/><path d="M-12 8L-24 30L-12 24ZM12 8L24 30L12 24Z" fill="#e0313f" stroke="#0b1230" stroke-width="3"/><circle cx="0" cy="-14" r="7" fill="#2f6fe4" stroke="#0b1230" stroke-width="3"/><g class="hatch"><rect x="-8" y="2" width="16" height="12" rx="2" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/></g><path d="M-5 -38L5 -38" stroke="#e0313f" stroke-width="4"/><path class="flame" d="M-8 25Q0 52 8 25Z" fill="#f2c14e" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 25Q0 40 4 25Z" fill="#fff6cf"/></svg></div>`}
 function rocketDeliver(target,els,done,from){const q=target.getBoundingClientRect(),cx=q.left+q.width/2,land=Math.max(8,q.top-96);
   const rl=document.createElement('div');rl.className='psw-layer';const rk=document.createElement('div');rk.className='vrk'+(from?' fromhole':'');rk.style.left=(cx-32)+'px';rk.style.setProperty('--land',land+'px');rk.innerHTML=vRocket();rl.appendChild(rk);document.body.appendChild(rl);
   /* out of a black hole: it starts tiny and spinning in the hole, then grows as it flies down to its landing spot */
@@ -7181,7 +7203,7 @@ function rocketDeliver(target,els,done,from){const q=target.getBoundingClientRec
   setTimeout(()=>{if(from&&rk.animate){rk.animate([{transform:'none'},{transform:`translateY(${-(land+160)}px)`}],{duration:900,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'})}else rk.classList.add('up')},2150);setTimeout(()=>{rl.remove();els.forEach(el=>el.style.transition='');done&&done()},3100)}
 let _psw=false;
 function pswTarget(){return document.querySelector('#cName .hring,#cName .pflip,#cName .pport,#cName .phemo')||document.querySelector('#cName>.h')}
-function pswUfo(){return `<svg viewBox="-30 -14 60 60" width="96" height="96"><ellipse cx="0" cy="0" rx="22" ry="7" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/><path d="M-11 -2A11 10 0 0 1 11 -2Z" fill="#9fd3ff" stroke="#0b1230" stroke-width="2.5"/><circle cx="-12" cy="1" r="1.8" fill="#f2c14e"/><circle cx="0" cy="3" r="1.8" fill="#f2c14e"/><circle cx="12" cy="1" r="1.8" fill="#f2c14e"/></svg>`}
+function pswUfo(){return `<div class="m3d" data-m="ufo" data-w="96" data-h="96"><svg viewBox="-30 -14 60 60" width="96" height="96"><ellipse cx="0" cy="0" rx="22" ry="7" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/><path d="M-11 -2A11 10 0 0 1 11 -2Z" fill="#9fd3ff" stroke="#0b1230" stroke-width="2.5"/><circle cx="-12" cy="1" r="1.8" fill="#f2c14e"/><circle cx="0" cy="3" r="1.8" fill="#f2c14e"/><circle cx="12" cy="1" r="1.8" fill="#f2c14e"/></svg></div>`}
 function pswRocket(){return `<svg viewBox="-24 -26 48 52" width="70" height="76"><g transform="rotate(90)"><path d="M0 -20C8 -12 9 4 6 14H-6C-9 4 -8 -12 0 -20Z" fill="#f3eed2" stroke="#0b1230" stroke-width="2.5"/><circle cx="0" cy="-4" r="3.6" fill="#2f6fe4" stroke="#0b1230" stroke-width="2"/><path d="M-6 6L-12 16L-6 14ZM6 6L12 16L6 14Z" fill="#e0313f" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 15Q0 32 4 15Z" fill="#f2c14e" stroke="#0b1230" stroke-width="1.5"/></g></svg>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-psel]');if(!b||_psw||b.dataset.pswGo)return;if(b.dataset.psel===S.sel||(FX&&FX.rm)||S.pmode!=='player')return;
   let old=pswTarget();if(!old)return;{const r0=old.getBoundingClientRect();if(r0.bottom<60||r0.top>innerHeight-60)return}e.preventDefault();e.stopImmediatePropagation();_psw=true;
