@@ -7383,20 +7383,20 @@ addEventListener('keydown',e=>{if(document.body.classList.contains('psw-lock')&&
 function pswLock(on){document.body.classList.toggle('psw-lock',on);document.documentElement.classList.toggle('psw-lock',on);if(!on)clearTimeout(pswLock._t);else pswLock._t=setTimeout(()=>pswLock(false),16000)}
 /* first time you open the Players page: the rocket comes down and drops off the player's cards */
 let _pEntry='';
-function pswEntry(){if(_psw||curTab()!=='players'||S.pmode!=='player'||(FX&&FX.rm))return;const key=S.sel+'|'+location.hash;if(_pEntry===key)return;_pEntry=key;
+function pswEntry(){if(_psw||curTab()!=='players'||S.pmode!=='player'||(FX&&FX.rm)||_pswSeen.has(S.sel))return;const key=S.sel+'|'+location.hash;if(_pEntry===key)return;_pEntry=key;
   setTimeout(()=>{if(_psw||curTab()!=='players')return;const t=pswTarget();if(!t)return;const r=t.getBoundingClientRect();if(r.top>innerHeight*1.6)return;
-    _psw=true;_pswSeen.add(S.sel);pswFrame(t);document.body.classList.add('psw-run');pswLock(true);rocketDeliver(t,[t],()=>{_psw=false;document.body.classList.remove('psw-run');pswLock(false)})},450)}
-addEventListener('hashchange',()=>{if(curTab()!=='players'){_pEntry='';_pswSeen.clear()}});
+    _psw=true;_pswSeen.add(S.sel);_pswSave();pswFrame(t);document.body.classList.add('psw-run');pswLock(true);rocketDeliver(t,[t],()=>{_psw=false;document.body.classList.remove('psw-run');pswLock(false)})},450)}
+addEventListener('hashchange',()=>{if(curTab()!=='players'){_pEntry=''}});
 function pswTarget(){return document.querySelector('#cName .hring,#cName .pflip,#cName .pport,#cName .phemo')||document.querySelector('#cName>.h')}
 function pswUfo(){return `<div class="m3d" data-m="ufo" data-w="150" data-h="150"><svg viewBox="-30 -14 60 60" width="150" height="150"><ellipse cx="0" cy="0" rx="22" ry="7" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/><path d="M-11 -2A11 10 0 0 1 11 -2Z" fill="#9fd3ff" stroke="#0b1230" stroke-width="2.5"/><circle cx="-12" cy="1" r="1.8" fill="#f2c14e"/><circle cx="0" cy="3" r="1.8" fill="#f2c14e"/><circle cx="12" cy="1" r="1.8" fill="#f2c14e"/></svg></div>`}
 function pswRocket(){return `<svg viewBox="-24 -26 48 52" width="70" height="76"><g transform="rotate(90)"><path d="M0 -20C8 -12 9 4 6 14H-6C-9 4 -8 -12 0 -20Z" fill="#f3eed2" stroke="#0b1230" stroke-width="2.5"/><circle cx="0" cy="-4" r="3.6" fill="#2f6fe4" stroke="#0b1230" stroke-width="2"/><path d="M-6 6L-12 16L-6 14ZM6 6L12 16L6 14Z" fill="#e0313f" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 15Q0 32 4 15Z" fill="#f2c14e" stroke="#0b1230" stroke-width="1.5"/></g></svg>`}
-/* the black hole + UFO + rocket show plays once for each player's page per visit to the Players tab;
+/* the black hole + UFO + rocket show plays once for each player's page per browser session (leaving and coming back doesn't replay it);
    going back to a player you've already seen is instant, and the Replay button plays it again on demand */
-const _pswSeen=new Set();
+const _pswSeen=new Set((()=>{try{return JSON.parse(sessionStorage.getItem('amc-psw')||'[]')}catch(e){return []}})());const _pswSave=()=>{try{sessionStorage.setItem('amc-psw',JSON.stringify([..._pswSeen]))}catch(e){}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-psel]');if(!b||_psw||b.dataset.pswGo)return;if(b.dataset.psel===S.sel||(FX&&FX.rm)||S.pmode!=='player'||_pswSeen.has(b.dataset.psel))return;
   if(!pswTarget())return;e.preventDefault();e.stopImmediatePropagation();pswRun(b)},true);
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-pswreplay]');if(!r||_psw||(FX&&FX.rm))return;e.preventDefault();if(pswTarget())pswRun(null)});
-function pswRun(b){let old=pswTarget();if(!old)return;_psw=true;_pswSeen.add(b?b.dataset.psel:S.sel);
+function pswRun(b){let old=pswTarget();if(!old)return;_psw=true;_pswSeen.add(b?b.dataset.psel:S.sel);_pswSave();
   pswFrame(old);document.body.classList.add('psw-run');pswLock(true);
   const sp=holeSpot(),hl=pswHdrUp(sp),r=old.getBoundingClientRect(),cx=r.left+r.width/2,top=r.top,uy=Math.max(4,top-110);
   const ov=document.createElement('div');ov.className='psw';ov.innerHTML=`<div class="psw-ufo" style="left:${cx-75}px;top:${uy}px">${pswUfo()}</div><div class="psw-beam" style="left:${cx-60}px;top:${uy+70}px;height:${r.height+80}px;width:120px"></div>`;document.body.appendChild(ov);
