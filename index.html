@@ -1198,7 +1198,8 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 .accent.acc .muted{color:rgba(255,255,255,.9)}
 .accent.acc .stat,.accent.acc .honor,.accent.acc .rtile,.accent.acc .aw-row,.accent.acc .tms,.accent.acc .rec{background:rgba(10,14,24,.28)}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet"><style id="cardtheme">.bh{position:fixed;transform:scale(0) rotate(0);opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s}.bhl.on .bh{transform:scale(1);opacity:1}.bhl.off .bh{transform:scale(0) rotate(200deg);opacity:0;transition:transform .45s ease-in,opacity .45s}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet"><style id="cardtheme">.phart .scene .sufo{transition:transform .6s cubic-bezier(.5,0,.8,.4),opacity .5s;transform-box:fill-box;transform-origin:center}body.psw-run .phart .scene .sufo{transform:translate(160px,-90px) rotate(-25deg) scale(.2);opacity:0}
+.bh{position:fixed;transform:scale(0) rotate(0);opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s}.bhl.on .bh{transform:scale(1);opacity:1}.bhl.off .bh{transform:scale(0) rotate(200deg);opacity:0;transition:transform .45s ease-in,opacity .45s}
 .bh .bhs{animation:scspin 1.2s linear infinite;transform-box:fill-box;transform-origin:center}
 .phart .scene *{animation-delay:calc(var(--el,0) * -1s)!important}
 .vrk{position:fixed;top:-120px;animation:vrkdown 1.2s cubic-bezier(.25,.8,.35,1) forwards}.vrk.up{animation:vrkup .9s cubic-bezier(.6,0,.9,.4) forwards}
@@ -7087,13 +7088,13 @@ const galaxy=()=>`<g class="spin"><ellipse rx="40" ry="15" fill="${Z.PU}" opacit
 const SCENES={
  ring:()=>`${planet(150,52,34,Z.GD,`<ellipse cx="150" cy="54" rx="62" ry="13" fill="none" stroke="${Z.SK}" stroke-width="7" transform="rotate(-14 150 54)"/><ellipse cx="150" cy="54" rx="62" ry="13" fill="none" stroke="${Z.CR}" stroke-width="3.5" transform="rotate(-14 150 54)"/>`)}<g transform="translate(46 40)">${rocket()}</g>${star(20,14,6)}${star(205,112,5,Z.GD)}${shoot('1.2s')}`,
  moon:()=>`${planet(152,50,34,'#cfd4e2',`<circle cx="140" cy="44" r="7" fill="#9aa3b5" stroke="${Z.SK}" stroke-width="2"/><circle cx="164" cy="62" r="5" fill="#9aa3b5" stroke="${Z.SK}" stroke-width="2"/><circle cx="158" cy="34" r="4" fill="#9aa3b5" stroke="${Z.SK}" stroke-width="2"/>`)}<g transform="translate(58 44)">${astro()}</g>${star(24,18,6)}${star(110,10,4,Z.GD)}${shoot('2s')}`,
- mars:()=>`${planet(154,50,34,'#e0603a',`<path d="M124 46q30 -8 62 2" fill="none" stroke="#9e2f1c" stroke-width="5" stroke-linecap="round"/><path d="M128 62q26 6 52 -2" fill="none" stroke="#9e2f1c" stroke-width="4" stroke-linecap="round"/>`)}<g transform="translate(64 30)">${ufo()}</g>${star(22,16,6)}${star(200,104,5,Z.GD)}`,
+ mars:()=>`${planet(154,50,34,'#e0603a',`<path d="M124 46q30 -8 62 2" fill="none" stroke="#9e2f1c" stroke-width="5" stroke-linecap="round"/><path d="M128 62q26 6 52 -2" fill="none" stroke="#9e2f1c" stroke-width="4" stroke-linecap="round"/>`)}<g transform="translate(64 30)"><g class="sufo">${ufo()}</g></g>${star(22,16,6)}${star(200,104,5,Z.GD)}`,
  sun:()=>`<g class="spin slow" style="transform-origin:154px 50px">${Array.from({length:12},(_,i)=>`<path d="M${154+Math.cos(i*Math.PI/6)*38} ${50+Math.sin(i*Math.PI/6)*38}L${154+Math.cos(i*Math.PI/6)*52} ${50+Math.sin(i*Math.PI/6)*52}" stroke="${Z.GD}" stroke-width="7" stroke-linecap="round"/>`).join('')}</g>${planet(154,50,32,Z.GD,`<circle cx="154" cy="50" r="22" fill="#ffd970" opacity=".6"/>`)}<g transform="translate(154 50)">${sat()}</g>${star(26,16,6)}${star(96,100,4)}`,
  nebula:()=>`<g transform="translate(150 54)">${galaxy()}</g><g transform="translate(60 26)" class="bob">${star(0,0,9,Z.PK)}</g>${star(206,16,6,Z.GD)}${star(34,96,5)}${shoot('.6s')}`,
  comet:()=>`<g class="cometg"><path d="M180 30L60 76" stroke="#c9f0ff" stroke-width="14" stroke-linecap="round" opacity=".4"/><path d="M180 30L84 66" stroke="${Z.CR}" stroke-width="6" stroke-linecap="round"/><circle cx="182" cy="29" r="13" fill="#c9f0ff" stroke="${Z.SK}" stroke-width="3"/></g>${star(30,20,6)}${star(120,10,4,Z.GD)}${shoot('1.5s')}`,
  earth:()=>`${planet(152,52,34,Z.BL,`<path d="M132 36q10 -6 18 4t-6 14q-14 2 -12 -18Z" fill="#4fb36b" stroke="${Z.SK}" stroke-width="2"/><path d="M158 60q12 -4 16 6t-10 8q-10 -2 -6 -14Z" fill="#4fb36b" stroke="${Z.SK}" stroke-width="2"/>`)}<g transform="translate(152 52)">${sat()}</g><g transform="translate(46 44)">${rocket()}</g>${star(22,14,5)}`,
  twin:()=>`${planet(120,56,26,Z.RD,'')}${planet(182,40,24,Z.BL,'')}<g transform="translate(150 96)" class="bob">${star(0,0,8,Z.GD)}</g><g transform="translate(46 30)">${rocket()}</g>${star(24,90,5)}`,
- blackhole:()=>`<g class="spin" style="transform-origin:154px 52px"><ellipse cx="154" cy="52" rx="64" ry="18" fill="none" stroke="${Z.GD}" stroke-width="9" stroke-dasharray="20 10"/><ellipse cx="154" cy="52" rx="64" ry="18" fill="none" stroke="${Z.SK}" stroke-width="2"/></g><circle cx="154" cy="52" r="26" fill="#000" stroke="${Z.PU}" stroke-width="4"/><g transform="translate(62 36)">${ufo()}</g>${star(26,16,6)}${shoot('2.4s')}`};
+ blackhole:()=>`<g class="spin" style="transform-origin:154px 52px"><ellipse cx="154" cy="52" rx="64" ry="18" fill="none" stroke="${Z.GD}" stroke-width="9" stroke-dasharray="20 10"/><ellipse cx="154" cy="52" rx="64" ry="18" fill="none" stroke="${Z.SK}" stroke-width="2"/></g><circle cx="154" cy="52" r="26" fill="#000" stroke="${Z.PU}" stroke-width="4"/><g transform="translate(62 36)"><g class="sufo">${ufo()}</g></g>${star(26,16,6)}${shoot('2.4s')}`};
 function sceneSVG(bk){const f=SCENES[bk]||SCENES.ring;return `<svg class="scene" viewBox="0 0 220 130" aria-hidden="true">${sDefs}${f()}</svg>`}
 
 let _phCache=null;
@@ -7122,7 +7123,12 @@ function pswHdrUp(){const a=document.querySelector('.ph .phart');if(!a)return nu
   const lay=openHole(cx,cy);
   a.querySelectorAll('img').forEach((im,i)=>{const q=im.getBoundingClientRect(),dx=cx-(q.left+q.width/2),dy=cy-(q.top+q.height/2),t0=getComputedStyle(im).transform;
     im.style.transition=`transform .8s ${.15+i*.07}s cubic-bezier(.55,0,.85,.35),opacity .7s ${.2+i*.07}s`;im.style.transform=`translate(${dx}px,${dy}px) rotate(${540+i*90}deg) scale(.05) `+(t0&&t0!=='none'?t0:'');im.style.opacity='0'});return lay}
-function pswHdrDown(lay){const a=document.querySelector('.ph .phart');if(!a||a.getBoundingClientRect().bottom<10){closeHole(lay);return}const from=lay?{x:+lay.dataset.cx,y:+lay.dataset.cy}:null;rocketDeliver(a,[...a.querySelectorAll('img')],null,from);setTimeout(()=>closeHole(lay),900)}
+function pswHdrDown(lay){const a=document.querySelector('.ph .phart');if(!a||a.getBoundingClientRect().bottom<10||!lay){closeHole(lay);return}const hx=+lay.dataset.cx,hy=+lay.dataset.cy;
+  /* the header's own move: the black hole spits the new cards back out, spinning, into their fan */
+  [...a.querySelectorAll('img')].forEach((im,i)=>{const q=im.getBoundingClientRect(),dx=hx-(q.left+q.width/2),dy=hy-(q.top+q.height/2),t0=getComputedStyle(im).transform,base=im.style.transform;
+    im.style.transition='none';im.style.opacity='0';im.style.transform=`translate(${dx}px,${dy}px) rotate(${-540-i*90}deg) scale(.05) `+(t0&&t0!=='none'?t0:'');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{im.style.transition=`transform .8s ${.1+i*.14}s cubic-bezier(.2,1.2,.4,1),opacity .3s ${.1+i*.14}s`;im.style.transform=base;im.style.opacity='1'}))});
+  setTimeout(()=>closeHole(lay),1000)}
 
 /* delivery rocket: stands upright, drifts slowly down on its flame, pops its hatch, the cards fly out of it into place, then it lifts back off */
 function vRocket(){return `<svg viewBox="-30 -46 60 96" width="64" height="102"><path d="M0 -42C14 -28 16 2 12 24H-12C-16 2 -14 -28 0 -42Z" fill="#f3eed2" stroke="#0b1230" stroke-width="3.5"/><path d="M-12 8L-24 30L-12 24ZM12 8L24 30L12 24Z" fill="#e0313f" stroke="#0b1230" stroke-width="3"/><circle cx="0" cy="-14" r="7" fill="#2f6fe4" stroke="#0b1230" stroke-width="3"/><g class="hatch"><rect x="-8" y="2" width="16" height="12" rx="2" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/></g><path d="M-5 -38L5 -38" stroke="#e0313f" stroke-width="4"/><path class="flame" d="M-8 25Q0 52 8 25Z" fill="#f2c14e" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 25Q0 40 4 25Z" fill="#fff6cf"/></svg>`}
@@ -7145,16 +7151,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const hl=pswHdrUp(),r=old.getBoundingClientRect(),cx=r.left+r.width/2,top=r.top;
   const ov=document.createElement('div');ov.className='psw';ov.innerHTML=`<div class="psw-ufo" style="left:${cx-48}px;top:${Math.max(4,top-70)}px">${pswUfo()}</div><div class="psw-beam" style="left:${cx-50}px;top:${Math.max(4,top-70)+52}px;height:${r.height+60}px"></div>`;document.body.appendChild(ov);
   requestAnimationFrame(()=>{ov.classList.add('on');old.style.transition='transform .75s cubic-bezier(.5,0,.8,.4),opacity .75s';old.style.transformOrigin='50% 0';old.style.transform=`translateY(${-Math.min(140,r.top-Math.max(4,top-70)+10)}px) scale(.15)`;old.style.opacity='0'});
-  const y0=scrollY;setTimeout(()=>{b.dataset.pswGo='1';b.click();delete b.dataset.pswGo;if(Math.abs(scrollY-y0)>2)scrollTo(0,y0);
+  document.body.classList.add('psw-run');const y0=scrollY;setTimeout(()=>{b.dataset.pswGo='1';b.click();delete b.dataset.pswGo;if(Math.abs(scrollY-y0)>2)scrollTo(0,y0);
+    setTimeout(()=>{try{pswHdrDown(hl)}catch(e){}},400);
     const nw=pswTarget();if(nw)nw.style.opacity='0';
-    /* a black hole opens next to the UFO and swallows it */
-    const u=ov.querySelector('.psw-ufo'),ur=u.getBoundingClientRect(),hx=Math.min(innerWidth-64,ur.left+ur.width/2+70),hy=ur.top+ur.height/2,hole=openHole(hx,hy);
-    ov.querySelector('.psw-beam').style.opacity='0';
-    u.style.transition='transform .7s cubic-bezier(.55,0,.85,.35),opacity .6s .1s';u.style.transformOrigin='50% 30%';requestAnimationFrame(()=>{u.style.transform=`translate(${hx-(ur.left+ur.width/2)}px,${hy-(ur.top+ur.height/2)}px) rotate(720deg) scale(.05)`;u.style.opacity='0'});
-    setTimeout(()=>{try{pswHdrDown(hl)}catch(e){}
-      if(!nw){closeHole(hole);ov.remove();_psw=false;return}
-      /* the new rocket comes out of the same hole */
-      rocketDeliver(nw,[nw],()=>{ov.remove();_psw=false},{x:hx,y:hy});setTimeout(()=>closeHole(hole),900)},750)},800)},true);
+    /* the UFO flies off with the old card, then the upright rocket drifts down with the new one */
+    ov.classList.add('off');
+    setTimeout(()=>{if(!nw){ov.remove();_psw=false;document.body.classList.remove('psw-run');return}
+      rocketDeliver(nw,[nw],()=>{ov.remove();_psw=false;document.body.classList.remove('psw-run')})},450)},800)},true);
 
 /* stat glows */
 function statGlow(root){root.querySelectorAll('.stat').forEach(t=>{const x=t.textContent;if(/new best|career high|record|personal best/i.test(x))t.classList.add('glow-l');else if(/best on team/i.test(x))t.classList.add('glow-r')})}
