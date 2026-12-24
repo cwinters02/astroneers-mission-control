@@ -360,7 +360,9 @@
    "series": "Red Series",
    "r": "rare",
    "img": "cards/moose/AST42-040.jpg",
-   "hd": "cards/moose/hd/AST42-040.jpg"
+   "hd": "cards/moose/hd/AST42-040.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-041",
@@ -414,7 +416,9 @@
    "series": "Ice Series",
    "r": "rare",
    "img": "cards/moose/AST42-046.jpg",
-   "hd": "cards/moose/hd/AST42-046.jpg"
+   "hd": "cards/moose/hd/AST42-046.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-047",
@@ -423,7 +427,9 @@
    "series": "Ice Series",
    "r": "rare",
    "img": "cards/moose/AST42-047.jpg",
-   "hd": "cards/moose/hd/AST42-047.jpg"
+   "hd": "cards/moose/hd/AST42-047.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-048",
@@ -432,7 +438,9 @@
    "series": "Ice Series",
    "r": "rare",
    "img": "cards/moose/AST42-048.jpg",
-   "hd": "cards/moose/hd/AST42-048.jpg"
+   "hd": "cards/moose/hd/AST42-048.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-049",
@@ -450,7 +458,9 @@
    "series": "Ice Series",
    "r": "rare",
    "img": "cards/moose/AST42-050.jpg",
-   "hd": "cards/moose/hd/AST42-050.jpg"
+   "hd": "cards/moose/hd/AST42-050.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-051",
@@ -459,7 +469,9 @@
    "series": "Ice Series",
    "r": "rare",
    "img": "cards/moose/AST42-051.jpg",
-   "hd": "cards/moose/hd/AST42-051.jpg"
+   "hd": "cards/moose/hd/AST42-051.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-052",
@@ -468,7 +480,9 @@
    "series": "Navy Series",
    "r": "rare",
    "img": "cards/moose/AST42-052.jpg",
-   "hd": "cards/moose/hd/AST42-052.jpg"
+   "hd": "cards/moose/hd/AST42-052.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-053",
@@ -477,7 +491,9 @@
    "series": "Navy Series",
    "r": "rare",
    "img": "cards/moose/AST42-053.jpg",
-   "hd": "cards/moose/hd/AST42-053.jpg"
+   "hd": "cards/moose/hd/AST42-053.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-054",
@@ -495,7 +511,9 @@
    "series": "Navy Series",
    "r": "rare",
    "img": "cards/moose/AST42-055.jpg",
-   "hd": "cards/moose/hd/AST42-055.jpg"
+   "hd": "cards/moose/hd/AST42-055.jpg",
+   "u": 2,
+   "hdReal": true
   },
   {
    "id": "AST42-056",
@@ -1028,6 +1046,126 @@
    "r": "legendary",
    "img": "cards/moose/AST42-G-084.jpg",
    "hd": "cards/moose/hd/AST42-G-084.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-036",
+   "no": 36,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Red Series",
+   "name": "Mars Dive",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-036.jpg",
+   "hd": "cards/moose/hd/AST42-G-036.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-037",
+   "no": 37,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Red Series",
+   "name": "Over the Shoulder",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-037.jpg",
+   "hd": "cards/moose/hd/AST42-G-037.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-044",
+   "no": 44,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "name": "Moonlit Butterfly",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-044.jpg",
+   "hd": "cards/moose/hd/AST42-G-044.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-045",
+   "no": 45,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "name": "Ice Fortress",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-045.jpg",
+   "hd": "cards/moose/hd/AST42-G-045.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-046",
+   "no": 46,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "name": "Glacier Push",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-046.jpg",
+   "hd": "cards/moose/hd/AST42-G-046.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-047",
+   "no": 47,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "name": "Saturn Splits",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-047.jpg",
+   "hd": "cards/moose/hd/AST42-G-047.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-048",
+   "no": 48,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "name": "Glove Snag",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-048.jpg",
+   "hd": "cards/moose/hd/AST42-G-048.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-049",
+   "no": 49,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Ice Series",
+   "name": "Blizzard Save",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-049.jpg",
+   "hd": "cards/moose/hd/AST42-G-049.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-052",
+   "no": 52,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Navy Series",
+   "name": "Crescent Stance",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-052.jpg",
+   "hd": "cards/moose/hd/AST42-G-052.jpg",
+   "hdReal": true
+  },
+  {
+   "id": "AST42-G-053",
+   "no": 53,
+   "k": "astroneer_moose",
+   "pos": "goalie",
+   "series": "Goalie Navy Series",
+   "name": "Moon Catch",
+   "r": "rare",
+   "img": "cards/moose/AST42-G-053.jpg",
+   "hd": "cards/moose/hd/AST42-G-053.jpg",
    "hdReal": true
   }
  ],
