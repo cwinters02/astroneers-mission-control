@@ -1350,7 +1350,7 @@ async function make(el,n,w,h){const src=await load(n);if(!src||!el.isConnected)r
 function drop(o){live.delete(o);try{o.R.dispose();o.R.forceContextLoss()}catch(e){}o.cv.remove()}
 (function loop(){requestAnimationFrame(loop);const now=performance.now();for(const o of live){if(!o.el.isConnected){drop(o);continue}if(document.hidden)continue;o.c.tick(o,(now-o.t0)/1000);o.R.render(o.scene,o.cam);if(!o.shown){o.shown=1;o.el.classList.add('live')}}})();
 /* flat drawings marked .m3d (UFO, delivery rocket, black hole) get swapped for their 3D model */
-function hydrate(){document.querySelectorAll('.m3d:not([data-h3])').forEach(el=>{el.dataset.h3='1';const w=+el.dataset.w||96,h=+el.dataset.h||96;
+function hydrate(){document.querySelectorAll('.m3d:not([data-h3])').forEach(el=>{el.dataset.h3='1';const w=+el.dataset.w||96,h=+el.dataset.h||96;el.style.width=w+'px';el.style.height=h+'px';
   make(el,el.dataset.m,w,h).then(o=>{if(o)el.appendChild(o.cv)})})}
 /* the header rocket: a 3D rocket placed over the flat one in whatever header is showing */
 let hdr=null;

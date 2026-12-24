@@ -176,6 +176,6 @@ for k in range(10):   # streaks riding on the disk
 # tilt the whole thing so the disk is seen at an angle
 for o in list(bpy.context.collection.objects):
     if o.name != 'core':
-        o.rotation_euler = (math.radians(72), 0, 0)
+        o.rotation_euler = (math.radians(22), 0, 0)
 export('blackhole.glb')
 print('ASTRO ALL DONE')
