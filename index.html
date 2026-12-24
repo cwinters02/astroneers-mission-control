@@ -1198,7 +1198,9 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 .accent.acc .muted{color:rgba(255,255,255,.9)}
 .accent.acc .stat,.accent.acc .honor,.accent.acc .rtile,.accent.acc .aw-row,.accent.acc .tms,.accent.acc .rec{background:rgba(10,14,24,.28)}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet"><style id="cardtheme">.phart .scene *{animation-delay:calc(var(--el,0) * -1s)!important}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet"><style id="cardtheme">.bh{position:fixed;transform:scale(0) rotate(0);opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s}.bhl.on .bh{transform:scale(1);opacity:1}.bhl.off .bh{transform:scale(0) rotate(200deg);opacity:0;transition:transform .45s ease-in,opacity .45s}
+.bh .bhs{animation:scspin 1.2s linear infinite;transform-box:fill-box;transform-origin:center}
+.phart .scene *{animation-delay:calc(var(--el,0) * -1s)!important}
 .vrk{position:fixed;top:-120px;animation:vrkdown 1.2s cubic-bezier(.25,.8,.35,1) forwards}.vrk.up{animation:vrkup .9s cubic-bezier(.6,0,.9,.4) forwards}
 .vrk .flame{animation:scflame .18s steps(2) infinite;transform-box:fill-box;transform-origin:top}.vrk .hatch{transform-box:fill-box;transform-origin:left center;transition:transform .25s}.vrk.open .hatch{transform:rotateY(80deg) scaleX(.2)}
 @keyframes vrkdown{0%{transform:translateY(0)}100%{transform:translateY(calc(var(--land) + 120px))}}
@@ -7112,9 +7114,12 @@ function useBadges(k,c){const u=cardUses(k,c);return u.length?`<span class="cuse
 
 /* the same beam-up and rocket drop for the fanned cards in the page header */
 function pswHdrUp(){const a=document.querySelector('.ph .phart');if(!a)return null;const r=a.getBoundingClientRect();if(r.bottom<10)return null;
-  const lay=document.createElement('div');lay.className='psw on';lay.innerHTML=`<div class="psw-ufo" style="left:${r.left+r.width/2-48}px;top:${Math.max(2,r.top-40)}px">${pswUfo()}</div><div class="psw-beam" style="left:${r.left+r.width/2-50}px;top:${Math.max(2,r.top-40)+52}px;height:${r.height}px"></div>`;
-  lay.classList.remove('on');document.body.appendChild(lay);requestAnimationFrame(()=>lay.classList.add('on'));
-  a.querySelectorAll('img').forEach((im,i)=>{im.style.transition=`transform .7s ${i*.06}s cubic-bezier(.5,0,.8,.4),opacity .7s ${i*.06}s`;{const t0=getComputedStyle(im).transform;im.style.transform=(t0&&t0!=='none'?t0:'')+' translateY(-70px) scale(.2)'}im.style.opacity='0'});return lay}
+  /* header cards get pulled into a black hole that opens over them, then it closes */
+  const cx=r.left+r.width*.55,cy=r.top+r.height*.5;
+  const lay=document.createElement('div');lay.className='psw bhl';lay.innerHTML=`<div class="bh" style="left:${cx-60}px;top:${cy-60}px"><svg viewBox="-60 -60 120 120" width="120" height="120"><g class="bhs"><ellipse rx="56" ry="20" fill="none" stroke="#f2c14e" stroke-width="8" stroke-dasharray="18 9"/><ellipse rx="44" ry="15" fill="none" stroke="#8a5cff" stroke-width="5" stroke-dasharray="12 8"/></g><circle r="24" fill="#000" stroke="#0b1230" stroke-width="3"/><circle r="27" fill="none" stroke="#ff8a3d" stroke-width="2.5" opacity=".8"/></svg></div>`;
+  document.body.appendChild(lay);requestAnimationFrame(()=>lay.classList.add('on'));
+  a.querySelectorAll('img').forEach((im,i)=>{const q=im.getBoundingClientRect(),dx=cx-(q.left+q.width/2),dy=cy-(q.top+q.height/2),t0=getComputedStyle(im).transform;
+    im.style.transition=`transform .8s ${.15+i*.07}s cubic-bezier(.55,0,.85,.35),opacity .7s ${.2+i*.07}s`;im.style.transform=`translate(${dx}px,${dy}px) rotate(${540+i*90}deg) scale(.05) `+(t0&&t0!=='none'?t0:'');im.style.opacity='0'});return lay}
 function pswHdrDown(lay){if(lay){lay.classList.add('off');setTimeout(()=>lay.remove(),600)}const a=document.querySelector('.ph .phart');if(!a)return;const r=a.getBoundingClientRect();if(r.bottom<10)return;rocketDeliver(a,[...a.querySelectorAll('img')])}
 
 /* delivery rocket: stands upright, drifts slowly down on its flame, pops its hatch, the cards fly out of it into place, then it lifts back off */
