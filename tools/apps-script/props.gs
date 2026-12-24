@@ -61,19 +61,19 @@ function pinsT_(d) {
   const a = Array.isArray(d.pins) ? d.pins : [];
   return num_(d.pinsT) && d.pinsT > 0 && d.pinsT <= Date.now() + 6e4 && cleanPins_(a).length === a.length ? d.pinsT : 0;
 }
-// cards: { pulls: [{ p: pack number, ids: [card ids], t: time }], show: skater card id or null, showG: goalie card id or null, deck / deckG: up to 5 skater / goalie card ids for the showcases }
+// cards: { pulls: [{ p: pack number, ids: [card ids], t: time }], show: skater card id or null, showG: goalie card id or null, deck / deckG: up to 5 skater / goalie card ids for the showcases, team: his card for the team banner }
 const cid_ = x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,24}$/.test(x);
 const pull_ = x => obj_(x) && num_(x.p) && x.p >= 1 && x.p <= 100000 && Array.isArray(x.ids) && x.ids.length >= 1 && x.ids.length <= 10 && x.ids.every(cid_) && num_(x.t);
 function cleanCards_(c) {
   const pulls = (obj_(c) && Array.isArray(c.pulls) ? c.pulls : []).filter(pull_).map(x => ({ p: x.p, ids: x.ids.slice(), t: x.t }));
-  return { pulls: pulls, show: obj_(c) && cid_(c.show) ? c.show : null, showG: obj_(c) && cid_(c.showG) ? c.showG : null, deck: obj_(c) && Array.isArray(c.deck) ? c.deck.filter(cid_).slice(0, 5) : [], deckG: obj_(c) && Array.isArray(c.deckG) ? c.deckG.filter(cid_).slice(0, 5) : [] };
+  return { pulls: pulls, show: obj_(c) && cid_(c.show) ? c.show : null, showG: obj_(c) && cid_(c.showG) ? c.showG : null, deck: obj_(c) && Array.isArray(c.deck) ? c.deck.filter(cid_).slice(0, 5) : [], deckG: obj_(c) && Array.isArray(c.deckG) ? c.deckG.filter(cid_).slice(0, 5) : [], team: obj_(c) && cid_(c.team) ? c.team : null };
 }
 // a pack already saved stays as it was; new pack numbers are added
 function mergeCards_(old, add) {
   const o = cleanCards_(old), a = cleanCards_(add), have = {};
   o.pulls.forEach(x => { have[x.p] = true; });
   const pulls = o.pulls.concat(a.pulls.filter(x => !have[x.p])).sort((x, y) => x.p - y.p);
-  return { pulls: pulls, show: add && add.show !== undefined ? a.show : o.show, showG: add && add.showG !== undefined ? a.showG : o.showG, deck: add && add.deck !== undefined ? a.deck : o.deck, deckG: add && add.deckG !== undefined ? a.deckG : o.deckG };
+  return { pulls: pulls, show: add && add.show !== undefined ? a.show : o.show, showG: add && add.showG !== undefined ? a.showG : o.showG, deck: add && add.deck !== undefined ? a.deck : o.deck, deckG: add && add.deckG !== undefined ? a.deckG : o.deckG, team: add && add.team !== undefined ? a.team : o.team };
 }
 // a leading ' makes the sheet keep the cell as plain text, so nothing sent here can run as a formula
 const text_ = s => /^[\s]*[=+\-@']/.test(s) ? "'" + s : s;
