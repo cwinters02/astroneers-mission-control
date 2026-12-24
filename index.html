@@ -1313,7 +1313,34 @@ body{background:radial-gradient(1.5px 1.5px at 7% 12%,rgba(255,255,255,.9),trans
 @media (min-width:900px){.phart{transform:scale(1.4);transform-origin:right top;right:0;top:-10px}.phhome .phart{top:0;transform:scale(1.4)}.ph{min-height:262px}.ph.phhome{min-height:268px}.ph>h2,.ph>p{position:relative;z-index:1;max-width:calc(100% - 320px)}}
 @media (max-width:420px){.ph{min-height:146px}.ph.phhome{min-height:146px}}
 @media (max-width:420px){.phart{width:170px;height:158px;right:-14px}.phart img{width:52px}.phart img:nth-of-type(2){width:58px}.phart .pl{width:76px;height:76px}.ph h2{font-size:34px!important}}
-</style></head><body>
+</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart.has3d .scene g.fly{opacity:0}</style>
+<script type="module">
+/* 3D rocket built in Blender (tools/blender/rocket.py -> models/rocket.glb), drawn comic-style:
+   flat toon shading in 3 steps plus a thick navy outline, sitting exactly where the flat rocket was */
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const W=150,H=150,cv=document.createElement('canvas');cv.className='r3d';cv.width=W*2;cv.height=H*2;cv.style.width=W+'px';cv.style.height=H+'px';
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});R.setPixelRatio(1);R.setSize(W*2,H*2,false)}catch(e){R=null}
+if(R){
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,0,9);
+scene.add(new THREE.AmbientLight(0xffffff,1.1));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-3,4,5);scene.add(sun);
+const g=new Uint8Array([90,170,255]),grad=new THREE.DataTexture(g,3,1,THREE.RedFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
+const tilt=new THREE.Group();tilt.rotation.z=35*Math.PI/180;scene.add(tilt);const spin=new THREE.Group();tilt.add(spin);let flames=[],ready=false;
+new GLTFLoader().load('models/rocket.glb?v=1',gl=>{gl.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material,em=m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0;
+  o.material=em?new THREE.MeshBasicMaterial({color:m.color}):new THREE.MeshToonMaterial({color:m.color,gradientMap:grad});
+  if(/flame/.test(o.name))flames.push(o);
+  const ol=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.BackSide}));ol.scale.setScalar(1.06);if(/glass|shine|rim/.test(o.name))ol.visible=false;o.add(ol)});
+  spin.add(gl.scene);ready=true;mount()},undefined,()=>{});
+let host=null;
+function mount(){if(!ready)return;const ph=document.querySelector('.phart');if(!ph){host=null;return}const r=ph.querySelector('.scene g.fly');if(!r){ph.classList.remove('has3d');cv.remove();host=null;return}
+  const pr=ph.getBoundingClientRect(),k=pr.width/ph.offsetWidth||1,q=r.getBoundingClientRect();if(!q.width)return;
+  const cx=(q.left+q.width/2-pr.left)/k,cy=(q.top+q.height/2-pr.top)/k,sz=Math.max(q.width,q.height)/k*1.25;
+  cv.style.left=(cx-sz/2)+'px';cv.style.top=(cy-sz/2)+'px';cv.style.width=cv.style.height=sz+'px';if(cv.parentNode!==ph)ph.appendChild(cv);ph.classList.add('has3d');host=ph}
+new MutationObserver(()=>{if(!host||!host.isConnected||!host.contains(cv))mount()}).observe(document.getElementById('view')||document.body,{childList:true,subtree:true});
+addEventListener('resize',mount);
+const t0=performance.now();(function loop(){requestAnimationFrame(loop);if(!host||!host.isConnected||document.hidden)return;const t=(performance.now()-t0)/1000;
+  spin.rotation.y=t*0.9;tilt.position.set(Math.sin(t*1.25)*.18,Math.sin(t*1.25)*.14+.15,0);flames.forEach((f,i)=>{const s=1+Math.sin(t*28+i*2)*.12;f.scale.set(1,s,1)});R.render(scene,cam)})()}
+</script></head><body>
 
 <div class="app">
   <aside class="rail" aria-label="Sections">

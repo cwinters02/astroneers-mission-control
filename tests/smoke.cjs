@@ -8,7 +8,7 @@ const tabs=['home','games','explore','coach','players','compare','lineups','rati
 const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';fs.readFile(path.join(ROOT,p),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':mime[path.extname(p)]||'x'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--proxy-server=direct://','--host-resolver-rules=MAP script.google.com 127.0.0.1:9']});const pg=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});const bad=[];
  pg.on('pageerror',e=>bad.push('pageerror '+e.message));await pg.route(/script\.google\.com/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"players":{},"votes":{}}'}));/* crew-sync sheets are stubbed: the test machine may be offline */
- pg.on('console',m=>m.type()==='error'&&!/script\.google\.com|fonts\.(googleapis|gstatic)\.com/.test(m.location().url)&&bad.push('console '+m.text()));
+ pg.on('console',m=>m.type()==='error'&&!/script\.google\.com|fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/.test(m.location().url)&&bad.push('console '+m.text()));
  /* wait until the page has drawn, no animation is running and its size has stopped changing */
  const settle=()=>pg.evaluate(async()=>{const v=document.querySelector('#view'),end=performance.now()+8000;let was='',same=0;while(same<5&&performance.now()<end){await new Promise(r=>setTimeout(r,60));
   const now=[v.innerText.length,v.scrollHeight,document.documentElement.scrollWidth,location.hash].join();same=window.AST&&!/^Loading/.test(v.innerText.trim())&&now===was&&!v.getAnimations().some(a=>a.playState==='running')?same+1:0;was=now}});
