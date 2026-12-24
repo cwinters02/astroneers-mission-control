@@ -1323,7 +1323,7 @@ import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GL
 const grad=new THREE.DataTexture(new Uint8Array([90,170,255]),3,1,THREE.RedFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
 const NO_OL=/glass|shine|rim|disk|streak|ring|flame|light|glow|beamring|handle|bay/;
 const SRC={},loader=new GLTFLoader();
-function load(n){return SRC[n]||(SRC[n]=new Promise(res=>loader.load('models/'+n+'.glb?v=2',gl=>{const ms=[];gl.scene.traverse(o=>{if(o.isMesh)ms.push(o)});
+function load(n){return SRC[n]||(SRC[n]=new Promise(res=>loader.load('models/'+n+'.glb?v=3',gl=>{const ms=[];gl.scene.traverse(o=>{if(o.isMesh)ms.push(o)});
   ms.forEach(o=>{const m=o.material,em=m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0;
     o.material=em?new THREE.MeshBasicMaterial({color:m.color}):new THREE.MeshToonMaterial({color:m.color,gradientMap:grad});
     if(!NO_OL.test(o.name)){const ol=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.BackSide}));ol.scale.setScalar(1.07);o.add(ol)}});
