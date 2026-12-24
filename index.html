@@ -1190,7 +1190,37 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 .accent.acc .muted{color:rgba(255,255,255,.9)}
 .accent.acc .stat,.accent.acc .honor,.accent.acc .rtile,.accent.acc .aw-row,.accent.acc .tms,.accent.acc .rec{background:rgba(10,14,24,.28)}
 </style>
-</head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet"><style id="cardtheme">/* ===== Trading-card look across the site: cream frames on deep navy, bold slanted lettering, red number badges, series-label pills, space art ===== */
+:root{--cream:#f3eed2;--cream2:#e9dfc2;--navy0:#0b1230;--navy1:#13204a;--tred:#e0313f;--tblue:#2f6fe4;--disp:'Barlow Condensed','Oswald','Arial Narrow',system-ui,sans-serif}
+body{background:radial-gradient(1.5px 1.5px at 7% 12%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 23% 64%,rgba(255,255,255,.7),transparent),radial-gradient(1.5px 1.5px at 41% 28%,rgba(255,255,255,.8),transparent),radial-gradient(1px 1px at 58% 82%,rgba(255,255,255,.6),transparent),radial-gradient(1.5px 1.5px at 76% 18%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 91% 55%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 14% 90%,rgba(255,255,255,.6),transparent),radial-gradient(1.2px 1.2px at 67% 44%,rgba(255,255,255,.6),transparent),radial-gradient(120% 70% at 85% -10%,rgba(47,111,228,.28),transparent 60%),radial-gradient(90% 60% at -10% 110%,rgba(224,49,63,.18),transparent 60%),var(--navy0)!important;background-attachment:fixed!important}
+/* every section is framed like a card: cream line, thin navy gap, then the card */
+.card:not(.pfaces):not(.psubbar){position:relative;box-shadow:inset 0 0 0 2px var(--cream2),inset 0 0 0 5px rgba(11,18,48,.85),0 10px 24px rgba(0,0,0,.45)!important;border:0!important;border-radius:18px!important}
+.card:not(.pfaces):not(.psubbar)::after{content:'✦';position:absolute;right:12px;bottom:8px;font-size:11px;color:var(--cream2);opacity:.55;pointer-events:none}
+/* section titles: heavy slanted lettering with a red swoosh, like the ASTRONEERS wordmark */
+.card .h h2,.ph h2{font-family:var(--disp)!important;font-weight:800!important;font-style:italic;text-transform:uppercase;letter-spacing:.02em;line-height:1.02}
+.card .h h2{font-size:24px!important;position:relative;padding-bottom:6px}
+.card .h h2::before{content:'';position:absolute;left:0;bottom:0;width:min(150px,70%);height:4px;border-radius:4px;background:linear-gradient(90deg,var(--tred),var(--tred) 70%,transparent);transform:skewX(-24deg);transform-origin:left}
+.ph h2{font-size:40px!important;text-shadow:3px 3px 0 var(--tred),5px 5px 0 rgba(0,0,0,.35)}
+/* big numbers read like the 42 on the cards */
+.stat .v,.num,.tcf-bar b,.cnt b,.big{font-family:var(--disp)!important;font-weight:800!important;font-style:italic;letter-spacing:.01em}
+.stat .v{font-size:clamp(19px,5.4vw,25px)!important;letter-spacing:-.01em;text-overflow:clip!important;overflow:visible!important;padding-right:2px}
+/* small labels are series-label pills: cream outline, spaced capitals */
+.pill{border:1.5px solid var(--cream2)!important;background:rgba(11,18,48,.75)!important;color:var(--cream)!important;text-transform:uppercase;letter-spacing:.1em;font-weight:800!important;font-size:11.5px!important;border-radius:999px}
+/* chips: cream when picked, navy with a cream edge otherwise */
+.chip{border:1.5px solid rgba(233,223,194,.35)!important}
+.chip[aria-pressed="true"]{background:var(--cream)!important;color:var(--navy0)!important;border-color:var(--cream)!important}
+/* jersey stripes as dividers */
+.card hr,.stripe{border:0;height:6px;background:linear-gradient(var(--tred) 0 33%,var(--cream) 33% 66%,var(--tblue) 66%);border-radius:3px;margin:12px 0}
+/* page header art: a fan of trading cards and a planet behind the title */
+.ph{position:relative;min-height:110px;padding-top:6px;overflow:visible}
+.phart{position:absolute;right:-6px;top:-14px;width:210px;height:150px;pointer-events:none;z-index:0}
+.phart .pl{position:absolute;right:28px;top:4px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f3eed2,#c8b98d 45%,#6e6247 75%);box-shadow:0 0 40px rgba(243,238,210,.25);opacity:.9}
+.phart .pl::after{content:'';position:absolute;left:-26px;top:40px;width:148px;height:18px;border-radius:50%;border:3px solid rgba(243,238,210,.65);transform:rotate(-14deg)}
+.phart img{position:absolute;bottom:0;width:64px;border-radius:6px;box-shadow:0 0 0 2px var(--cream2),0 6px 14px rgba(0,0,0,.5)}
+.phart img:nth-of-type(1){right:118px;transform:rotate(-14deg)}.phart img:nth-of-type(2){right:66px;bottom:10px;transform:rotate(-2deg);z-index:2;width:70px}.phart img:nth-of-type(3){right:18px;transform:rotate(12deg)}
+.ph>*:not(.phart){position:relative;z-index:1}
+@media (max-width:420px){.phart{width:170px;height:124px;right:-14px}.phart img{width:52px}.phart img:nth-of-type(2){width:58px}.phart .pl{width:76px;height:76px}.ph h2{font-size:34px!important}}
+</style></head><body>
 
 <div class="app">
   <aside class="rail" aria-label="Sections">
@@ -6589,6 +6619,7 @@ function render(keepScroll){
   try{stackText($('#view'))}catch(e){console.error(e)}
   try{accentPass($('#view'))}catch(e){console.error(e)}
   try{trimText($('#view'))}catch(e){console.error(e)}
+  try{phArt($('#view'))}catch(e){console.error(e)}
   try{secTabs($('#view'))}catch(e){console.error(e)}
   try{foldCards($('#view'))}catch(e){console.error(e)}
   document.querySelectorAll('[data-tab]').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -6925,6 +6956,12 @@ function foldCards(root){const re=CFOLDS[S.tab];if(!re)return;root.querySelector
   const k=t.replace(/[^a-z]/gi,'').slice(0,30);sec.classList.add('fcard');if(!S.unf[k])sec.classList.add('fshut');h.classList.add('fhead');h.dataset.fold=k;h.insertAdjacentHTML('beforeend','<span class="fcaret">▾</span>')})}
 document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.fhead');if(!h||e.target.closest('.txi,a,button:not(.fhead)'))return;const k=h.dataset.fold;S.unf[k]=!S.unf[k];h.parentElement.classList.toggle('fshut',!S.unf[k])});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sectab]');if(!t)return;const [k,v]=t.dataset.sectab.split('|');S[k]=v;render(true)});
+
+/* page header art: three trading cards fanned out under a ringed planet. Picks change by page so each tab has its own art */
+function phArt(root){const ph=root.querySelector('.ph');if(!ph||!CARDS.length||ph.querySelector('.phart'))return;
+  const pool=CARDS.filter(c=>c.hdReal&&['legendary','cosmic','signature','epic'].includes(c.r));if(pool.length<3)return;
+  let h=0;for(const ch of (S.tab||'x'))h=(h*31+ch.charCodeAt(0))>>>0;const pick=[0,1,2].map(i=>pool[(h+i*7919)%pool.length]);
+  const d=document.createElement('div');d.className='phart';d.setAttribute('aria-hidden','true');d.innerHTML='<span class="pl"></span>'+pick.map(c=>`<img src="${esc(c.img)}" alt="" loading="lazy">`).join('');ph.prepend(d)}
 /* close look at one card: tilt it with a finger or the mouse */
 function inspectCard(id){const c=cardById(id),k=S.ccol,o=owned(k)[id];if(!c||!o)return;const R=RL(c.r),me=meKey(),can=me===k&&c.k===k,fld=isGCard(c)?'showG':'show',shown=cMine(k)[fld]===id;
   const ov=document.createElement('div');ov.className='cov';ov.innerHTML=`<div class="cinsp" role="dialog" aria-label="Card ${c.no}"><div class="ctilt">${cardEl(c,{anim:1,big:1})}</div>
