@@ -1420,7 +1420,7 @@ function packArt(side,logo){const W=512,H=778,c=document.createElement('canvas')
     g.strokeStyle=GOLD;g.lineWidth=7;g.beginPath();g.ellipse(W/2-20,cy+4,150,40,-.25,0,7);g.stroke();
     g.fillStyle=CR;g.strokeStyle=NAVY;g.lineWidth=4;g.beginPath();g.ellipse(W/2+92,cy+70,40,14,0,0,7);g.fill();g.stroke();g.fillRect(W/2+52,cy+70,80,14);g.beginPath();g.ellipse(W/2+92,cy+84,40,14,0,0,Math.PI);g.fill();g.stroke();
     [[110,cy-110,13],[410,cy-100,11],[120,cy+120,10]].forEach(([x,y,r])=>star(x,y,r,CR))}
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+  const t=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 async function packTextures(){if(PACKTEX)return PACKTEX;const logo=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='logo.png'});
   try{await document.fonts.load('italic 800 60px "Barlow Condensed"');await document.fonts.load('800 30px "Barlow Condensed"')}catch(e){}
   return PACKTEX={front:packArt('front',logo),back:packArt('back',logo)}}
@@ -7417,7 +7417,7 @@ function inspectCard(id){const c=cardById(id),k=S.ccol,o=owned(k)[id];if(!c||!o)
 function packOverlay(k){const res=openPackNow(k);if(!res)return;const pulls=res.ids.map(id=>cardById(id)),before=owned(k);
   res.ids.forEach(id=>{before[id].n--});
   const best=Math.max(...pulls.map(c=>RIX[c.r]));
-  const ov=document.createElement('div');ov.className='pov';ov.innerHTML=`<div class="pstars"></div><div class="pstage"><button type="button" class="pack big shake" data-prip="1" aria-label="Rip the pack open"><span class="pk-top"></span><img src="logo.png" alt=""><b>SERIES 1</b><small>${PACK_N} cards</small><span class="m3d pk3d" data-m="foilpack" data-w="230" data-h="350"></span></button><p class="phint">Tap to rip it open</p></div>`;
+  const ov=document.createElement('div');ov.className='pov';ov.innerHTML=`<div class="pstars"></div><div class="pstage"><button type="button" class="pack big shake" data-prip="1" aria-label="Rip the pack open"><span class="pk-top"></span><img src="logo.png" alt=""><b>SERIES 1</b><small>${PACK_N} cards</small><span class="m3d pk3d" data-m="foilpack" data-w="260" data-h="390"></span></button><p class="phint">Tap to rip it open</p></div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';
   const close=()=>{ov.remove();document.body.style.overflow='';render(true)};
   ov.addEventListener('click',e=>{
