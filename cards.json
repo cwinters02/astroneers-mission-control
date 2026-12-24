@@ -382,7 +382,7 @@
    "r": "base",
    "img": "cards/moose/AST42-032.jpg",
    "hd": "cards/moose/hd/AST42-032.jpg",
-   "u": 3,
+   "u": 4,
    "hdReal": true,
    "name": "Glass Rattler"
   },
@@ -707,7 +707,7 @@
    "img": "cards/moose/AST42-059.jpg",
    "hd": "cards/moose/hd/AST42-059.jpg",
    "name": "Arena Lights Leap",
-   "u": 2,
+   "u": 3,
    "hdReal": true
   },
   {
@@ -1641,7 +1641,7 @@
    "img": "cards/moose/AST42-G-036.jpg",
    "hd": "cards/moose/hd/AST42-G-036.jpg",
    "hdReal": true,
-   "u": 3,
+   "u": 4,
    "name": "Cage Keeper"
   },
   {
@@ -1654,7 +1654,7 @@
    "img": "cards/moose/AST42-G-038.jpg",
    "hd": "cards/moose/hd/AST42-G-038.jpg",
    "hdReal": true,
-   "u": 3,
+   "u": 4,
    "name": "Saturn Kick Save"
   },
   {
@@ -1667,7 +1667,7 @@
    "img": "cards/moose/AST42-G-040.jpg",
    "hd": "cards/moose/hd/AST42-G-040.jpg",
    "hdReal": true,
-   "u": 3,
+   "u": 4,
    "name": "Red Puck Snag"
   },
   {
@@ -1680,7 +1680,7 @@
    "img": "cards/moose/AST42-G-041.jpg",
    "hd": "cards/moose/hd/AST42-G-041.jpg",
    "hdReal": true,
-   "u": 3,
+   "u": 4,
    "name": "Mars Dive"
   },
   {
@@ -1693,7 +1693,7 @@
    "img": "cards/moose/AST42-G-042.jpg",
    "hd": "cards/moose/hd/AST42-G-042.jpg",
    "hdReal": true,
-   "u": 3,
+   "u": 4,
    "name": "Low Blocker"
   },
   {
@@ -1706,7 +1706,7 @@
    "img": "cards/moose/AST42-G-043.jpg",
    "hd": "cards/moose/hd/AST42-G-043.jpg",
    "hdReal": true,
-   "u": 3,
+   "u": 4,
    "name": "Starburst Stretch"
   },
   {
@@ -1810,7 +1810,7 @@
    "img": "cards/moose/AST42-G-052.jpg",
    "hd": "cards/moose/hd/AST42-G-052.jpg",
    "hdReal": true,
-   "u": 3,
+   "u": 4,
    "name": "Eclipse Keeper"
   },
   {
@@ -1823,7 +1823,7 @@
    "img": "cards/moose/AST42-G-053.jpg",
    "hd": "cards/moose/hd/AST42-G-053.jpg",
    "hdReal": true,
-   "u": 3,
+   "u": 4,
    "name": "Moon Catch"
   },
   {
@@ -1836,7 +1836,7 @@
    "img": "cards/moose/AST42-G-054.jpg",
    "hd": "cards/moose/hd/AST42-G-054.jpg",
    "hdReal": true,
-   "u": 3,
+   "u": 4,
    "name": "Crescent Stance"
   },
   {
