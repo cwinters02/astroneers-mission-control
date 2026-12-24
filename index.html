@@ -1202,7 +1202,7 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 .bh{position:fixed;opacity:1}.bhl.off .bh{transform:scale(1);opacity:1}
 .bh .bhs{animation:scspin 1.2s linear infinite;transform-box:fill-box;transform-origin:center}
 .phart .scene *{animation-delay:calc(var(--el,0) * -1s)!important}
-.vrk{position:fixed;top:-200px;animation:vrkdown 1.3s cubic-bezier(.25,.8,.35,1) forwards}.vrk.up{animation:vrkup .9s cubic-bezier(.6,0,.9,.4) forwards}
+.vrk.fromhole{animation:none!important}.vrk{position:fixed;top:-200px;animation:vrkdown 1.3s cubic-bezier(.25,.8,.35,1) forwards}.vrk.up{animation:vrkup .9s cubic-bezier(.6,0,.9,.4) forwards}
 .vrk .flame{animation:scflame .18s steps(2) infinite;transform-box:fill-box;transform-origin:top}.vrk .hatch{transform-box:fill-box;transform-origin:left center;transition:transform .25s}.vrk.open .hatch{transform:rotateY(80deg) scaleX(.2)}
 @keyframes vrkdown{0%{transform:translateY(0)}100%{transform:translateY(calc(var(--land) + 200px))}}
 @keyframes vrkup{0%{transform:translateY(calc(var(--land) + 200px))}100%{transform:translateY(-60px)}}
@@ -7257,21 +7257,21 @@ function flyCopy(el,lay){const q=el.getBoundingClientRect(),im=el.tagName==='IMG
   const cx=q.left+q.width/2,cy=q.top+q.height/2;c.classList.add('flyc');
   c.style.cssText+=`;position:fixed;left:${cx-w/2}px;top:${cy-h/2}px;width:${w}px;height:${h}px;margin:0;transform:none;opacity:1;transition:none;z-index:260;pointer-events:none;will-change:transform,opacity;backface-visibility:hidden`;flyTop().appendChild(c);return {c,q,cx,cy}}
 function flyTop(){let t=document.getElementById('flytop');if(!t){t=document.createElement('div');t.id='flytop';document.body.appendChild(t)}return t}
-function pswHdrUp(){const a=document.querySelector('.ph .phart');if(!a)return null;const r=a.getBoundingClientRect();if(r.bottom<10)return null;
-  /* the black hole opens over the header cards and pulls them in, spiralling, then it stays open for the new ones */
-  const cx=r.left+r.width*.55,cy=r.top+r.height*.45;
-  const lay=openHole(cx,cy);
+function holeSpot(){const a=document.querySelector('.ph .phart');if(a){const r=a.getBoundingClientRect();if(r.bottom>70&&r.top>-60)return {x:r.left+r.width*.55,y:Math.max(100,r.top+r.height*.45),hdr:a}}return {x:Math.min(innerWidth-110,innerWidth*.72),y:115,hdr:null}}
+function pswHdrUp(sp){sp=sp||holeSpot();const lay=openHole(sp.x,sp.y);const a=sp.hdr;if(!a)return lay;const cx=sp.x,cy=sp.y;
+  /* the black hole opens over the header cards and pulls them in, spiralling */
   a.querySelectorAll('img').forEach((im,i)=>{const t0=getComputedStyle(im).transform,f=flyCopy(im,lay);f.c.style.transform=t0&&t0!=='none'?t0:'';im.style.transition='none';im.style.opacity='0';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{f.c.style.transition=`transform .75s ${.2+i*.08}s cubic-bezier(.55,0,.85,.35),opacity .25s ${.75+i*.08}s`;f.c.style.transform=`translate(${cx-f.cx}px,${cy-f.cy}px) rotate(${540+i*90}deg) scale(.04)`;f.c.style.opacity='0'}));
     setTimeout(()=>f.c.remove(),1300)});return lay}
-function pswHdrDown(lay){const a=document.querySelector('.ph .phart');if(!a||a.getBoundingClientRect().bottom<10||!lay){closeHole(lay);return}const hx=+lay.dataset.cx,hy=+lay.dataset.cy;
+function pswHdrDown(lay){const a=document.querySelector('.ph .phart');if(!a||!lay)return;const r=a.getBoundingClientRect();if(r.bottom<40||r.top>innerHeight)return;const hx=+lay.dataset.cx,hy=+lay.dataset.cy;
   /* the new cards shoot out of the middle of the hole, spinning, and land in their fan */
   [...a.querySelectorAll('img')].forEach((im,i)=>{const t0=getComputedStyle(im).transform;im.style.transition='none';im.style.opacity='0';
     const show=()=>{const f=flyCopy(im,lay);const fin=t0&&t0!=='none'?t0:'';f.c.style.transform=`translate(${hx-f.cx}px,${hy-f.cy}px) rotate(${-540-i*90}deg) scale(.04)`;f.c.style.opacity='0';
       requestAnimationFrame(()=>requestAnimationFrame(()=>{f.c.style.transition='transform .85s cubic-bezier(.2,1.15,.4,1),opacity .15s';f.c.style.transform=fin;f.c.style.opacity='1'}));
       setTimeout(()=>{im.style.opacity='1';f.c.remove()},900)};
-    setTimeout(show,150+i*220)});
-  setTimeout(()=>closeHole(lay),150+3*220+950)}
+    setTimeout(show,150+i*220)})}
+/* before a show starts, park the page so the player card sits in the lower middle of the screen; the page then stays locked there */
+function pswFrame(t){const r=t.getBoundingClientRect(),want=Math.max(250,Math.min(innerHeight*.5,innerHeight-Math.min(r.height,innerHeight*.45)-24)),dy=r.top-want;if(Math.abs(dy)>4)scrollTo({top:Math.max(0,scrollY+dy),behavior:'instant'})}
 function vRocket(){return `<div class="m3d" data-m="vrocket" data-w="110" data-h="176"><svg viewBox="-30 -46 60 96" width="110" height="176"><path d="M0 -42C14 -28 16 2 12 24H-12C-16 2 -14 -28 0 -42Z" fill="#f3eed2" stroke="#0b1230" stroke-width="3.5"/><path d="M-12 8L-24 30L-12 24ZM12 8L24 30L12 24Z" fill="#e0313f" stroke="#0b1230" stroke-width="3"/><circle cx="0" cy="-14" r="7" fill="#2f6fe4" stroke="#0b1230" stroke-width="3"/><g class="hatch"><rect x="-8" y="2" width="16" height="12" rx="2" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/></g><path d="M-5 -38L5 -38" stroke="#e0313f" stroke-width="4"/><path class="flame" d="M-8 25Q0 52 8 25Z" fill="#f2c14e" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 25Q0 40 4 25Z" fill="#fff6cf"/></svg></div>`}
 function rocketDeliver(target,els,done,from){const W=110,H=176,q=target.getBoundingClientRect(),cx=q.left+q.width/2,land=Math.max(8,q.top-H-4);
   const rl=document.createElement('div');rl.className='psw-layer';const rk=document.createElement('div');rk.className='vrk'+(from?' fromhole':'');rk.style.left=(cx-W/2)+'px';rk.style.setProperty('--land',land+'px');rk.innerHTML=vRocket();rl.appendChild(rk);document.body.appendChild(rl);
@@ -7287,34 +7287,38 @@ function rocketDeliver(target,els,done,from){const W=110,H=176,q=target.getBound
     requestAnimationFrame(()=>requestAnimationFrame(()=>{f.c.style.transition='transform .75s cubic-bezier(.2,1.2,.4,1),opacity .12s';f.c.style.transform=t0&&t0!=='none'?t0:'none';f.c.style.opacity='1'}));
     setTimeout(()=>{if(ring.length)el.classList.remove('pend');else el.style.opacity='1';f.c.remove()},820)},T0+i*GAP));
   setTimeout(()=>{rk.classList.remove('open')},last-100);
-  setTimeout(()=>{if(from&&rk.animate){rk.animate([{transform:'none'},{transform:`translateY(${-(land+H+60)}px)`}],{duration:900,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'})}else rk.classList.add('up')},last+150);
+  setTimeout(()=>{if(from&&rk.animate){rk.animate([{transform:'none',opacity:1},{offset:.85,opacity:1},{transform:`translate(${from.x-cx}px,${from.y-(land+H/2)}px) scale(.06) rotate(-540deg)`,opacity:0}],{duration:1000,easing:'cubic-bezier(.55,0,.8,.45)',fill:'forwards'})}else rk.classList.add('up')},last+150);
   setTimeout(()=>{rl.remove();ring.forEach(c=>c.classList.remove('pend'));els.forEach(el=>{el.style.transition='';el.style.opacity=''});done&&done()},last+1100)}
 let _psw=false;
 /* while a delivery plays, the page can't be scrolled, so every piece lands where it should */
 const _blk=e=>{if(document.body.classList.contains('psw-lock'))e.preventDefault()};addEventListener('wheel',_blk,{passive:false});addEventListener('touchmove',_blk,{passive:false});
 addEventListener('keydown',e=>{if(document.body.classList.contains('psw-lock')&&/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key))e.preventDefault()});
-function pswLock(on){document.body.classList.toggle('psw-lock',on);document.documentElement.classList.toggle('psw-lock',on);if(!on)clearTimeout(pswLock._t);else pswLock._t=setTimeout(()=>pswLock(false),9000)}
+function pswLock(on){document.body.classList.toggle('psw-lock',on);document.documentElement.classList.toggle('psw-lock',on);if(!on)clearTimeout(pswLock._t);else pswLock._t=setTimeout(()=>pswLock(false),16000)}
 /* first time you open the Players page: the rocket comes down and drops off the player's cards */
 let _pEntry='';
 function pswEntry(){if(_psw||curTab()!=='players'||S.pmode!=='player'||(FX&&FX.rm))return;const key=S.sel+'|'+location.hash;if(_pEntry===key)return;_pEntry=key;
-  setTimeout(()=>{if(_psw||curTab()!=='players')return;const t=pswTarget();if(!t)return;const r=t.getBoundingClientRect();if(r.bottom<60||r.top>innerHeight-80)return;
-    _psw=true;document.body.classList.add('psw-run');pswLock(true);rocketDeliver(t,[t],()=>{_psw=false;document.body.classList.remove('psw-run');pswLock(false)})},450)}
+  setTimeout(()=>{if(_psw||curTab()!=='players')return;const t=pswTarget();if(!t)return;const r=t.getBoundingClientRect();if(r.top>innerHeight*1.6)return;
+    _psw=true;pswFrame(t);document.body.classList.add('psw-run');pswLock(true);rocketDeliver(t,[t],()=>{_psw=false;document.body.classList.remove('psw-run');pswLock(false)})},450)}
 addEventListener('hashchange',()=>{if(curTab()!=='players')_pEntry=''});
 function pswTarget(){return document.querySelector('#cName .hring,#cName .pflip,#cName .pport,#cName .phemo')||document.querySelector('#cName>.h')}
 function pswUfo(){return `<div class="m3d" data-m="ufo" data-w="150" data-h="150"><svg viewBox="-30 -14 60 60" width="150" height="150"><ellipse cx="0" cy="0" rx="22" ry="7" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/><path d="M-11 -2A11 10 0 0 1 11 -2Z" fill="#9fd3ff" stroke="#0b1230" stroke-width="2.5"/><circle cx="-12" cy="1" r="1.8" fill="#f2c14e"/><circle cx="0" cy="3" r="1.8" fill="#f2c14e"/><circle cx="12" cy="1" r="1.8" fill="#f2c14e"/></svg></div>`}
 function pswRocket(){return `<svg viewBox="-24 -26 48 52" width="70" height="76"><g transform="rotate(90)"><path d="M0 -20C8 -12 9 4 6 14H-6C-9 4 -8 -12 0 -20Z" fill="#f3eed2" stroke="#0b1230" stroke-width="2.5"/><circle cx="0" cy="-4" r="3.6" fill="#2f6fe4" stroke="#0b1230" stroke-width="2"/><path d="M-6 6L-12 16L-6 14ZM6 6L12 16L6 14Z" fill="#e0313f" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 15Q0 32 4 15Z" fill="#f2c14e" stroke="#0b1230" stroke-width="1.5"/></g></svg>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-psel]');if(!b||_psw||b.dataset.pswGo)return;if(b.dataset.psel===S.sel||(FX&&FX.rm)||S.pmode!=='player')return;
-  let old=pswTarget();if(!old)return;{const r0=old.getBoundingClientRect();if(r0.bottom<60||r0.top>innerHeight-60)return}e.preventDefault();e.stopImmediatePropagation();_psw=true;
-  const hl=pswHdrUp(),r=old.getBoundingClientRect(),cx=r.left+r.width/2,top=r.top;
-  const ov=document.createElement('div');ov.className='psw';ov.innerHTML=`<div class="psw-ufo" style="left:${cx-75}px;top:${Math.max(4,top-110)}px">${pswUfo()}</div><div class="psw-beam" style="left:${cx-60}px;top:${Math.max(4,top-110)+70}px;height:${r.height+80}px;width:120px"></div>`;document.body.appendChild(ov);
-  requestAnimationFrame(()=>{ov.classList.add('on');old.style.transition='transform .75s cubic-bezier(.5,0,.8,.4),opacity .75s';old.style.transformOrigin='50% 0';old.style.transform=`translateY(${-Math.min(170,r.top-Math.max(4,top-110)+30)}px) scale(.1)`;old.style.opacity='0'});
-  document.body.classList.add('psw-run');pswLock(true);const y0=scrollY;setTimeout(()=>{b.dataset.pswGo='1';b.click();delete b.dataset.pswGo;if(Math.abs(scrollY-y0)>2)scrollTo(0,y0);
-    setTimeout(()=>{try{pswHdrDown(hl)}catch(e){}},400);
+  let old=pswTarget();if(!old)return;e.preventDefault();e.stopImmediatePropagation();_psw=true;
+  pswFrame(old);document.body.classList.add('psw-run');pswLock(true);
+  const sp=holeSpot(),hl=pswHdrUp(sp),r=old.getBoundingClientRect(),cx=r.left+r.width/2,top=r.top,uy=Math.max(4,top-110);
+  const ov=document.createElement('div');ov.className='psw';ov.innerHTML=`<div class="psw-ufo" style="left:${cx-75}px;top:${uy}px">${pswUfo()}</div><div class="psw-beam" style="left:${cx-60}px;top:${uy+70}px;height:${r.height+80}px;width:120px"></div>`;document.body.appendChild(ov);
+  requestAnimationFrame(()=>{ov.classList.add('on');old.style.transition='transform .75s cubic-bezier(.5,0,.8,.4),opacity .75s';old.style.transformOrigin='50% 0';old.style.transform=`translateY(${-Math.min(170,r.top-uy+30)}px) scale(.1)`;old.style.opacity='0'});
+  const y0=scrollY,fin=()=>{closeHole(hl);setTimeout(()=>{ov.remove();_psw=false;document.body.classList.remove('psw-run');pswLock(false)},500)};
+  setTimeout(()=>{b.dataset.pswGo='1';b.click();delete b.dataset.pswGo;if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:'instant'});
     const nw=pswTarget();if(nw)nw.style.opacity='0';
-    /* the UFO flies off with the old card, then the upright rocket drifts down with the new one */
-    ov.classList.add('off');
-    setTimeout(()=>{if(!nw){ov.remove();_psw=false;document.body.classList.remove('psw-run');pswLock(false);return}
-      rocketDeliver(nw,[nw],()=>{ov.remove();_psw=false;document.body.classList.remove('psw-run');pswLock(false)})},450)},800)},true);
+    /* the UFO, card on board, gets pulled across into the black hole, spinning smaller and smaller */
+    const beam=ov.querySelector('.psw-beam'),uf=ov.querySelector('.psw-ufo');if(beam){beam.style.transition='opacity .2s';beam.style.opacity='0';beam.style.animation='none'}
+    if(uf&&uf.animate){const q=uf.getBoundingClientRect(),dx=sp.x-(q.left+q.width/2),dy=sp.y-(q.top+q.height/2);
+      uf.animate([{transform:'none'},{offset:.45,transform:`translate(${dx*.45+40}px,${dy*.45-30}px) rotate(90deg) scale(.75)`},{transform:`translate(${dx}px,${dy}px) rotate(720deg) scale(.04)`,opacity:.2}],{duration:950,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'})}
+    setTimeout(()=>{try{pswHdrDown(hl)}catch(e){}},1050);
+    /* then the delivery rocket comes out of the hole, drops the new cards off, and flies back in */
+    setTimeout(()=>{if(!nw){fin();return}rocketDeliver(nw,[nw],fin,{x:sp.x,y:sp.y})},900)},800)},true);
 
 /* stat glows */
 function statGlow(root){root.querySelectorAll('.stat').forEach(t=>{const x=t.textContent;if(/new best|career high|record|personal best/i.test(x))t.classList.add('glow-l');else if(/best on team/i.test(x))t.classList.add('glow-r')})}
