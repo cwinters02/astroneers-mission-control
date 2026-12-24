@@ -1198,7 +1198,12 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 .accent.acc .muted{color:rgba(255,255,255,.9)}
 .accent.acc .stat,.accent.acc .honor,.accent.acc .rtile,.accent.acc .aw-row,.accent.acc .tms,.accent.acc .rec{background:rgba(10,14,24,.28)}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet"><style id="cardtheme">.trow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(243,238,210,.12)}.trow .tbtn{grid-column:1/-1;display:flex;gap:8px;justify-content:center}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet"><style id="cardtheme">.phart .scene *{animation-delay:calc(var(--el,0) * -1s)!important}
+.vrk{position:fixed;top:-120px;animation:vrkdown 1.2s cubic-bezier(.25,.8,.35,1) forwards}.vrk.up{animation:vrkup .9s cubic-bezier(.6,0,.9,.4) forwards}
+.vrk .flame{animation:scflame .18s steps(2) infinite;transform-box:fill-box;transform-origin:top}.vrk .hatch{transform-box:fill-box;transform-origin:left center;transition:transform .25s}.vrk.open .hatch{transform:rotateY(80deg) scaleX(.2)}
+@keyframes vrkdown{0%{transform:translateY(0)}100%{transform:translateY(calc(var(--land) + 120px))}}
+@keyframes vrkup{0%{transform:translateY(calc(var(--land) + 120px))}100%{transform:translateY(-40px)}}
+.trow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(243,238,210,.12)}.trow .tbtn{grid-column:1/-1;display:flex;gap:8px;justify-content:center}
 .tside{display:grid;justify-items:center;gap:4px;text-align:center}.tside b{font-size:12.5px}.tarr{font-size:26px;color:#f2c14e;font-weight:900}
 .tmini{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;display:grid;justify-items:center;gap:4px;width:100%}.tmini .cc{width:96px}.tmini small{font-size:11.5px;text-align:center;line-height:1.2}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin:8px 0}.th{margin:12px 0 4px;font-family:var(--disp);font-style:italic;font-weight:800;text-transform:uppercase;font-size:16px;letter-spacing:.04em}
@@ -7090,13 +7095,13 @@ const SCENES={
 function sceneSVG(bk){const f=SCENES[bk]||SCENES.ring;return `<svg class="scene" viewBox="0 0 220 130" aria-hidden="true">${sDefs}${f()}</svg>`}
 
 let _phCache=null;
-function PHART_BK(){const BD={home:'ring',games:'moon',players:'mars',club:'sun',cards:'nebula',explore:'comet',coach:'earth',compare:'twin',lineups:'twin',ratings:'earth',trophies:'sun',hof:'sun',shame:'blackhole',rivals:'mars',wraps:'nebula',stats:'moon',usage:'comet'};return S.tab==='players'?({cards:'nebula',h2h:'twin',lineups:'earth'}[S.pmode]||'mars'):S.tab==='games'?({explore:'comet',report:'earth'}[S.gview]||'moon'):S.tab==='club'?({hof:'sun',finals:'sun',trophies:'ring',shame:'blackhole',rivals:'twin',wraps:'nebula',stats:'moon'}[S.club]||'sun'):(BD[S.tab]||'ring')}
+function PHART_BK(){const BD={home:'ring',games:'moon',players:'mars',club:'sun',cards:'nebula',explore:'comet',coach:'earth',compare:'twin',lineups:'twin',ratings:'earth',trophies:'sun',hof:'sun',shame:'blackhole',rivals:'mars',wraps:'nebula',stats:'moon',usage:'comet'};return S.tab==='players'?({cards:'nebula',h2h:'twin',lineups:'earth'}[S.pmode]||'mars'):S.tab==='games'?({explore:'comet',report:'earth'}[S.gview]||'moon'):S.tab==='club'?'sun':(BD[S.tab]||'ring')}
 function phArt(root){if(S.tab==='home'&&!root.querySelector('.ph')){const hp=document.createElement('div');hp.className='ph phhome';hp.innerHTML='<h2>Astroneers</h2><p class="phsub">EASHL 3v3 club</p>';root.prepend(hp)}
   const ph=root.querySelector('.ph');if(!ph||!CARDS.length||ph.querySelector('.phart'))return;
   const pick=hdrCards();if(pick.length<1)return;
   const key=pick.map(c=>c.id).join(',')+'|'+(PHART_BK());
-  if(_phCache&&_phCache.key===key){_phCache.el.querySelectorAll('img').forEach(im=>{im.style.opacity='';im.style.transition='';im.style.transform=''});ph.prepend(_phCache.el);return}
-  const d=document.createElement('div');const BD={home:'ring',games:'moon',players:'mars',club:'sun',cards:'nebula',explore:'comet',coach:'earth',compare:'twin',lineups:'twin',ratings:'earth',trophies:'sun',hof:'sun',shame:'blackhole',rivals:'mars',wraps:'nebula',stats:'moon',usage:'comet'};const bk=PHART_BK();d.className='phart bd-'+bk;d.setAttribute('aria-hidden','true');if(pick.length>3)d.classList.add('n'+pick.length);d.innerHTML=sceneSVG(bk)+pick.map(c=>`<img src="${esc(c.img)}" alt="">`).join('');ph.prepend(d);_phCache={key,el:d}}
+  if(_phCache&&_phCache.key===key){_phCache.el.querySelectorAll('img').forEach(im=>{im.style.opacity='';im.style.transition='';im.style.transform=''});_phCache.el.style.setProperty('--el',(performance.now()/1000).toFixed(2));ph.prepend(_phCache.el);return}
+  const d=document.createElement('div');const BD={home:'ring',games:'moon',players:'mars',club:'sun',cards:'nebula',explore:'comet',coach:'earth',compare:'twin',lineups:'twin',ratings:'earth',trophies:'sun',hof:'sun',shame:'blackhole',rivals:'mars',wraps:'nebula',stats:'moon',usage:'comet'};const bk=PHART_BK();d.className='phart bd-'+bk;d.setAttribute('aria-hidden','true');if(pick.length>3)d.classList.add('n'+pick.length);d.innerHTML=sceneSVG(bk)+pick.map(c=>`<img src="${esc(c.img)}" alt="">`).join('');d.style.setProperty('--el',(performance.now()/1000).toFixed(2));ph.prepend(d);_phCache={key,el:d}}
 
 /* where a card is being used, shown as little badges on it in the binder: showcase, goalie showcase, profile picture/trading card, page headers */
 function cardUses(k,c){const v=cMine(k),u=[];if(deckOf(k,false).includes(c.id))u.push(['🎠','In your showcase']);if(deckOf(k,true).includes(c.id))u.push(['🥅','In your goalie showcase']);
@@ -7110,11 +7115,18 @@ function pswHdrUp(){const a=document.querySelector('.ph .phart');if(!a)return nu
   const lay=document.createElement('div');lay.className='psw on';lay.innerHTML=`<div class="psw-ufo" style="left:${r.left+r.width/2-48}px;top:${Math.max(2,r.top-40)}px">${pswUfo()}</div><div class="psw-beam" style="left:${r.left+r.width/2-50}px;top:${Math.max(2,r.top-40)+52}px;height:${r.height}px"></div>`;
   lay.classList.remove('on');document.body.appendChild(lay);requestAnimationFrame(()=>lay.classList.add('on'));
   a.querySelectorAll('img').forEach((im,i)=>{im.style.transition=`transform .7s ${i*.06}s cubic-bezier(.5,0,.8,.4),opacity .7s ${i*.06}s`;{const t0=getComputedStyle(im).transform;im.style.transform=(t0&&t0!=='none'?t0:'')+' translateY(-70px) scale(.2)'}im.style.opacity='0'});return lay}
-function pswHdrDown(lay){if(lay){lay.classList.add('off');setTimeout(()=>lay.remove(),600)}const a=document.querySelector('.ph .phart');if(!a)return;const r=a.getBoundingClientRect();if(r.bottom<10)return;
-  const ims=[...a.querySelectorAll('img')];ims.forEach(im=>{im.style.opacity='0'});
-  const rl=document.createElement('div');rl.className='psw-layer';const rk=document.createElement('div');rk.className='psw-rk';rk.innerHTML=pswRocket();rk.style.top=(r.top+r.height/2-38)+'px';rk.style.setProperty('--tx',(r.left+r.width/2-35)+'px');rl.appendChild(rk);document.body.appendChild(rl);
-  setTimeout(()=>ims.forEach((im,i)=>{const base=im.style.transform,t0=getComputedStyle(im).transform;im.style.transition='none';im.style.transform=(t0&&t0!=='none'?t0:'')+' translateY(-30px) scale(.6)';requestAnimationFrame(()=>{im.style.transition=`transform .5s ${i*.08}s cubic-bezier(.2,1.4,.4,1),opacity .35s ${i*.08}s`;im.style.transform=base;im.style.opacity='1'})}),520);
-  setTimeout(()=>rl.remove(),1350)}
+function pswHdrDown(lay){if(lay){lay.classList.add('off');setTimeout(()=>lay.remove(),600)}const a=document.querySelector('.ph .phart');if(!a)return;const r=a.getBoundingClientRect();if(r.bottom<10)return;rocketDeliver(a,[...a.querySelectorAll('img')])}
+
+/* delivery rocket: stands upright, drifts slowly down on its flame, pops its hatch, the cards fly out of it into place, then it lifts back off */
+function vRocket(){return `<svg viewBox="-30 -46 60 96" width="64" height="102"><path d="M0 -42C14 -28 16 2 12 24H-12C-16 2 -14 -28 0 -42Z" fill="#f3eed2" stroke="#0b1230" stroke-width="3.5"/><path d="M-12 8L-24 30L-12 24ZM12 8L24 30L12 24Z" fill="#e0313f" stroke="#0b1230" stroke-width="3"/><circle cx="0" cy="-14" r="7" fill="#2f6fe4" stroke="#0b1230" stroke-width="3"/><g class="hatch"><rect x="-8" y="2" width="16" height="12" rx="2" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/></g><path d="M-5 -38L5 -38" stroke="#e0313f" stroke-width="4"/><path class="flame" d="M-8 25Q0 52 8 25Z" fill="#f2c14e" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 25Q0 40 4 25Z" fill="#fff6cf"/></svg>`}
+function rocketDeliver(target,els,done){const q=target.getBoundingClientRect(),cx=q.left+q.width/2,land=Math.max(8,q.top-96);
+  const rl=document.createElement('div');rl.className='psw-layer';const rk=document.createElement('div');rk.className='vrk';rk.style.left=(cx-32)+'px';rk.style.setProperty('--land',land+'px');rk.innerHTML=vRocket();rl.appendChild(rk);document.body.appendChild(rl);
+  els.forEach(el=>{el.style.transition='none';el.style.opacity='0'});
+  setTimeout(()=>{rk.classList.add('open');const ry=land+60;
+    els.forEach((el,i)=>{const r=el.getBoundingClientRect(),dx=cx-(r.left+r.width/2),dy=ry-(r.top+r.height/2),t0=getComputedStyle(el).transform,base=el.style.transform;
+      el.style.transform=`translate(${dx}px,${dy}px) scale(.12) `+(t0&&t0!=='none'?t0:'');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition=`transform .7s ${i*.12}s cubic-bezier(.2,1.25,.4,1),opacity .25s ${i*.12}s`;el.style.transform=base;el.style.opacity='1'}))})},1250);
+  setTimeout(()=>rk.classList.add('up'),2150);setTimeout(()=>{rl.remove();els.forEach(el=>el.style.transition='');done&&done()},3100)}
 let _psw=false;
 function pswTarget(){return document.querySelector('#cName .hring,#cName .pflip,#cName .pport,#cName .phemo')||document.querySelector('#cName>.h')}
 function pswUfo(){return `<svg viewBox="-30 -14 60 60" width="96" height="96"><ellipse cx="0" cy="0" rx="22" ry="7" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/><path d="M-11 -2A11 10 0 0 1 11 -2Z" fill="#9fd3ff" stroke="#0b1230" stroke-width="2.5"/><circle cx="-12" cy="1" r="1.8" fill="#f2c14e"/><circle cx="0" cy="3" r="1.8" fill="#f2c14e"/><circle cx="12" cy="1" r="1.8" fill="#f2c14e"/></svg>`}
@@ -7126,9 +7138,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   requestAnimationFrame(()=>{ov.classList.add('on');old.style.transition='transform .75s cubic-bezier(.5,0,.8,.4),opacity .75s';old.style.transformOrigin='50% 0';old.style.transform=`translateY(${-Math.min(140,r.top-Math.max(4,top-70)+10)}px) scale(.15)`;old.style.opacity='0'});
   const y0=scrollY;setTimeout(()=>{ov.classList.add('off');b.dataset.pswGo='1';b.click();delete b.dataset.pswGo;if(Math.abs(scrollY-y0)>2)scrollTo(0,y0);
     requestAnimationFrame(()=>{try{pswHdrDown(hl)}catch(e){}const nw=pswTarget();if(!nw){ov.remove();_psw=false;return}const q=nw.getBoundingClientRect();nw.style.opacity='0';
-      const rl=document.createElement('div');rl.className='psw-layer';const rk=document.createElement('div');rk.className='psw-rk';rk.innerHTML=pswRocket();rk.style.top=(q.top+q.height/2-38)+'px';rk.style.setProperty('--tx',(q.left+q.width/2-35)+'px');rl.appendChild(rk);document.body.appendChild(rl);
-      setTimeout(()=>{nw.style.transition='none';nw.style.transform='translateY(-36px) scale(.6)';requestAnimationFrame(()=>{nw.style.transition='transform .5s cubic-bezier(.2,1.4,.4,1),opacity .35s';nw.style.transform='';nw.style.opacity='1'})},520);
-      setTimeout(()=>{rl.remove();ov.remove();_psw=false;nw.style.transition='';},1300)})},800)},true);
+      rocketDeliver(nw,[nw],()=>{ov.remove();_psw=false});})},800)},true);
 
 /* stat glows */
 function statGlow(root){root.querySelectorAll('.stat').forEach(t=>{const x=t.textContent;if(/new best|career high|record|personal best/i.test(x))t.classList.add('glow-l');else if(/best on team/i.test(x))t.classList.add('glow-r')})}
