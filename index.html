@@ -817,7 +817,7 @@ td.best{color:var(--cream);font-weight:700}
 .fcard.fshut>:not(.h){display:none!important}.fhead{cursor:pointer}.fcaret{margin-left:auto;padding-left:10px;font-size:18px;transition:transform .2s}.fcard:not(.fshut) .fcaret{transform:rotate(180deg)}
 .cuse{position:absolute;left:50%;top:auto;bottom:auto;transform:translate(-50%,-55%);display:flex;gap:2px;padding:2px 6px;border-radius:99px;background:#f3eed2;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:4}.cuse i{font-style:normal;font-size:13px;line-height:1.2}.cgi:has(.cuse) .cc{box-shadow:0 0 0 3px #f3eed2,0 0 14px rgba(243,238,210,.6)!important}
 .cgi:has(.cuse) .cnm{margin-top:13px}
-.psw,.psw-layer{position:fixed;inset:0;z-index:250;pointer-events:none;overflow:hidden;contain:strict}.psw-layer{z-index:251}
+.psw,.psw-layer{position:fixed;inset:0;z-index:248;pointer-events:none;overflow:hidden;contain:strict}.psw-layer{z-index:251}
 .psw-ufo{position:fixed;transform:translateY(-40px);opacity:0;transition:transform .35s ease-out,opacity .3s}.psw.on .psw-ufo{transform:none;opacity:1}.psw.off .psw-ufo{transform:translate(160px,-80px);opacity:0;transition:transform .5s ease-in,opacity .5s}
 .psw-beam{position:fixed;width:100px;background:linear-gradient(rgba(242,193,78,.65),rgba(242,193,78,.08));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);opacity:0;transition:opacity .25s .15s}.psw.on .psw-beam{opacity:1;animation:pswbeam .3s steps(2) infinite}.psw.off .psw-beam{opacity:0;transition-delay:0s}
 @keyframes pswbeam{50%{filter:brightness(1.3)}}
@@ -1199,7 +1199,7 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 .accent.acc .stat,.accent.acc .honor,.accent.acc .rtile,.accent.acc .aw-row,.accent.acc .tms,.accent.acc .rec{background:rgba(10,14,24,.28)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet"><style id="cardtheme">.phart .scene .sufo{transition:transform .6s cubic-bezier(.5,0,.8,.4),opacity .5s;transform-box:fill-box;transform-origin:center}body.psw-run .phart .scene .sufo{transform:translate(160px,-90px) rotate(-25deg) scale(.2);opacity:0}
-.bh{position:fixed;transform:scale(0) rotate(0);opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s}.bhl.on .bh{transform:scale(1);opacity:1}.bhl.off .bh{transform:scale(0) rotate(200deg);opacity:0;transition:transform .45s ease-in,opacity .45s}
+.bh{position:fixed;opacity:1}.bhl.off .bh{transform:scale(1);opacity:1}
 .bh .bhs{animation:scspin 1.2s linear infinite;transform-box:fill-box;transform-origin:center}
 .phart .scene *{animation-delay:calc(var(--el,0) * -1s)!important}
 .vrk{position:fixed;top:-200px;animation:vrkdown 1.3s cubic-bezier(.25,.8,.35,1) forwards}.vrk.up{animation:vrkup .9s cubic-bezier(.6,0,.9,.4) forwards}
@@ -1314,7 +1314,7 @@ body{background:radial-gradient(1.5px 1.5px at 7% 12%,rgba(255,255,255,.9),trans
 @media (max-width:420px){.ph{min-height:146px}.ph.phhome{min-height:146px}}
 @media (max-width:420px){.phart{width:170px;height:158px;right:-14px}.phart img{width:52px}.phart img:nth-of-type(2){width:58px}.phart .pl{width:76px;height:76px}.ph h2{font-size:34px!important}}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart .scene .h3d{opacity:0!important}.phart .r3d{z-index:0}.phart img{z-index:1}.m3d{position:relative;display:inline-block}.shw-card.pend{visibility:hidden!important}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}</style>
+<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart .scene .h3d{opacity:0!important}.phart .r3d{z-index:0}.phart img{z-index:1}.m3d{position:relative;display:inline-block}.shw-card.pend{visibility:hidden!important}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}.fx3d{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:249}#flytop{position:fixed;inset:0;pointer-events:none;z-index:260}.psw-layer .flyc{z-index:260}body.psw-lock{overflow:hidden!important;touch-action:none}html.psw-lock{overflow:hidden!important}</style>
 <script type="module">
 /* 3D models built in Blender (tools/blender/*.py -> models/*.glb), drawn comic-style:
    flat toon shading in 3 steps plus a thick navy outline. Each one sits where its flat drawing was,
@@ -1329,29 +1329,73 @@ function load(n){return SRC[n]||(SRC[n]=new Promise(res=>loader.load('models/'+n
     if(!NO_OL.test(o.name)){const ol=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.BackSide}));ol.scale.setScalar(1.07);o.add(ol)}});
   res(gl.scene)},undefined,e=>{console.warn('3d',n,e);res(null)})))}
 ['rocket','ufo','vrocket','blackhole'].forEach(load);
-/* per-model framing and motion */
-const CFG={
-  rocket:{fov:30,dist:8.2,tilt:35,setup(o){},tick(o,t){o.spin.rotation.y=t*.9;o.tilt.position.set(Math.sin(t*1.25)*.18,Math.sin(t*1.25)*.14+.15,0);flick(o,t)}},
-  ufo:{fov:30,dist:7.2,camY:2.2,setup(o){},tick(o,t){o.spin.rotation.y=t*2.2;o.tilt.rotation.z=Math.sin(t*3)*.08;o.tilt.position.y=Math.sin(t*2.4)*.08;
-    o.parts.filter(p=>/light/.test(p.name)).forEach((p,i)=>p.visible=((Math.floor(t*8)+i)%3)!==0)}},
-  vrocket:{fov:30,dist:9.6,camY:.6,setup(o){o.hatch=o.parts.find(p=>p.name==='hatch');const bay=new THREE.Mesh(new THREE.CylinderGeometry(.628,.628,.66,16,1,true,-.47,.94),new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.DoubleSide}));bay.position.y=-.125;o.spin.add(bay)},tick(o,t){o.spin.rotation.y=Math.sin(t*.8)*.35;flick(o,t);
-    if(o.hatch){const open=!!o.el.closest('.vrk.open');o.hv=(o.hv||0)+((open?1:0)-(o.hv||0))*.18;o.hatch.rotation.y=-o.hv*1.9}}},
-  blackhole:{fov:30,dist:9.5,setup(o){/* lensed light wrapping the whole hole, always facing you */const h1=new THREE.Mesh(new THREE.TorusGeometry(.7,.07,10,64),new THREE.MeshBasicMaterial({color:0xf28c3c})),h2=new THREE.Mesh(new THREE.TorusGeometry(.8,.035,8,64),new THREE.MeshBasicMaterial({color:0xffd970}));o.tilt.add(h1,h2);const core=o.parts.find(p=>p.name==='core');if(core){const c2=new THREE.Mesh(new THREE.CircleGeometry(.63,48),new THREE.MeshBasicMaterial({color:0}));c2.position.z=.05;o.tilt.add(c2)}},tick(o,t){o.parts.forEach(p=>{if(/disk|streak/.test(p.name))p.rotation.y=-t*(/disk3/.test(p.name)?1.6:/disk2/.test(p.name)?2.4:3.4)});o.tilt.scale.setScalar(1+Math.sin(t*5)*.03)}}
+/* switch animations (UFO, delivery rocket, black hole) all draw into ONE full-screen canvas that stays alive,
+   so shaders are built once at page load and nothing stutters when the animation starts */
+const FXC=document.createElement('canvas');FXC.className='fx3d';let FXR=null;
+try{FXR=new THREE.WebGLRenderer({canvas:FXC,alpha:true,antialias:true});FXR.setPixelRatio(Math.min(1.5,devicePixelRatio||1))}catch(e){FXR=null}
+const FXS=new THREE.Scene(),FXCAM=new THREE.OrthographicCamera(0,1,1,0,-2000,2000);FXS.add(new THREE.AmbientLight(0xffffff,1.1));{const d=new THREE.DirectionalLight(0xffffff,2.2);d.position.set(-3,4,5);FXS.add(d)}
+function fxSize(){if(!FXR)return;const w=innerWidth,h=innerHeight;FXR.setSize(w,h);FXCAM.left=0;FXCAM.right=w;FXCAM.top=h;FXCAM.bottom=0;FXCAM.updateProjectionMatrix()}
+addEventListener('resize',fxSize);
+/* ---- realistic black hole, built in code: a black shadow, a thin photon ring, a tilted accretion disk
+   that spins (hotter and brighter on the side coming toward you), the lensed back of the disk bent over
+   the top and under the bottom, and a soft glow. It grows out of a point, then collapses back into one. */
+const BHV=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+const DISKF=`varying vec2 vUv;uniform float t,inner,spd,dop,amp;
+float h(float n){return fract(sin(n)*43758.5453);}
+float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h(i.x+i.y*57.),b=h(i.x+1.+i.y*57.),c=h(i.x+(i.y+1.)*57.),d=h(i.x+1.+(i.y+1.)*57.);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.||r<inner)discard;float a=atan(p.y,p.x);float rr=(r-inner)/(1.-inner);
+ float sw=a+t*spd/(.25+rr*1.6);float st=nz(vec2(sw*6.,rr*14.))*.6+nz(vec2(sw*17.,rr*40.))*.4;
+ float heat=pow(1.-rr,1.6);vec3 col=mix(vec3(.85,.25,.05),vec3(1.,.93,.72),heat);col=mix(col,vec3(.55,.2,.8),smoothstep(.65,1.,rr)*.6);
+ float d=1.+dop*cos(a-1.57);float edge=smoothstep(0.,.08,rr)*smoothstep(1.,.55,rr);
+ gl_FragColor=vec4(col*(.55+st*.9)*d*edge*amp,1.);}`;
+const HALOF=`varying vec2 vUv;uniform float t,inner,amp;
+void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.||r<inner)discard;float a=atan(p.y,p.x);float rr=(r-inner)/(1.-inner);
+ float arc=pow(abs(sin(a)),3.);float band=smoothstep(0.,.18,rr)*smoothstep(1.,.25,rr);float fl=.85+.15*sin(a*9.-t*3.);
+ vec3 col=mix(vec3(1.,.9,.7),vec3(.95,.45,.1),rr);gl_FragColor=vec4(col*band*(.25+arc*1.1)*fl*amp,1.);}`;
+const GLOWF=`varying vec2 vUv;uniform float amp;void main(){vec2 p=vUv*2.-1.;float r=length(p);float g=exp(-pow(max(r-.28,0.),1.)*5.)*smoothstep(1.,.3,r);gl_FragColor=vec4(vec3(1.,.55,.2)*g*.55*amp,1.);}`;
+function bhMat(f,u){return new THREE.ShaderMaterial({vertexShader:BHV,fragmentShader:f,uniforms:u,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})}
+function makeBH(){const g=new THREE.Group(),U={t:{value:0},inner:{value:.36},spd:{value:1.6},dop:{value:.55},amp:{value:1}};
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(6.4,6.4),bhMat(GLOWF,{amp:U.amp}));glow.position.z=-3;
+  const halo=new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.6),bhMat(HALOF,{t:U.t,inner:{value:.56},amp:U.amp}));halo.position.z=-2;
+  const shadow=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshBasicMaterial({color:0x000000}));shadow.position.z=0;
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.0,1.07,96),new THREE.MeshBasicMaterial({color:0xffe6b8,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));ring.position.z=.05;
+  const disk=new THREE.Mesh(new THREE.PlaneGeometry(6.2,6.2),bhMat(DISKF,U));disk.material.depthTest=true;disk.material.side=THREE.DoubleSide;
+  const tilt=new THREE.Group();tilt.rotation.x=-1.38;tilt.add(disk);
+  const flash=new THREE.Mesh(new THREE.RingGeometry(.9,1.05,96),new THREE.MeshBasicMaterial({color:0xfff2d8,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));flash.position.z=1;
+  shadow.renderOrder=1;tilt.renderOrder=2;
+  g.add(glow,halo,shadow,ring,tilt,flash);g.userData={U,shadow,ring,tilt,halo,glow,flash};return g}
+/* ---- per-model motion for the switch animations ---- */
+const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+const FXM={
+  ufo:{R:0,tick(o,t){o.tilt.rotation.x=.38;o.spin.rotation.y=t*2.2;o.tilt.rotation.z=Math.sin(t*3)*.08;o.bob=Math.sin(t*2.4)*.05;
+    o.parts.forEach((p,i)=>{if(/light/.test(p.name))p.visible=((Math.floor(t*8)+i)%3)!==0})}},
+  vrocket:{tick(o,t){o.spin.rotation.y=Math.sin(t*.8)*.35;flick(o,t);if(!o.hatch){o.hatch=o.parts.find(p=>p.name==='hatch');
+      const bay=new THREE.Mesh(new THREE.CylinderGeometry(.628,.628,.66,16,1,true,-.47,.94),new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.DoubleSide}));bay.position.y=-.125;o.spin.children[0].add(bay)}
+    if(o.hatch){const open=!!o.el.closest('.vrk.open');o.hv=(o.hv||0)+((open?1:0)-(o.hv||0))*.15;o.hatch.rotation.y=-o.hv*1.9}}},
+  blackhole:{tick(o,t){const d=o.root.userData.bh,U=d.U,lay=o.el.closest('.bhl'),off=lay&&lay.classList.contains('off');
+    if(off&&!o.offAt)o.offAt=t;const oi=ease(t/.55),ot=o.offAt?(t-o.offAt):0,col=o.offAt?ease(ot/.6):0;
+    U.t.value=t*(1+col*5);U.spd.value=1.6+col*6;U.amp.value=Math.max(0,oi*(1-col)+(o.offAt?Math.max(0,1-ot/.25)*col*1.5:0));
+    const k=Math.max(.0001,(o.offAt?1-col:1)*(.2+.8*oi+.06*Math.sin(t*9)*(1-oi)));o.spin.scale.setScalar(k);
+    d.tilt.rotation.z=t*.05;d.flash.material.opacity=o.offAt?Math.max(0,1-Math.abs(ot-.55)/.25)*.9:Math.max(0,.6-t*1.6);d.flash.scale.setScalar(o.offAt?1+Math.max(0,ot-.5)*9:1+t*4)}}
 };
 function flick(o,t){o.parts.forEach((p,i)=>{if(/flame/.test(p.name))p.scale.set(1,1+Math.sin(t*28+i*2)*.12,1)})}
-const live=new Set();
-async function make(el,n,w,h){const src=await load(n);if(!src||!el.isConnected)return null;const c=CFG[n];const cv=document.createElement('canvas');cv.className='r3dc';
-  let R;try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){return null}const pr=Math.min(2,devicePixelRatio||1);R.setPixelRatio(pr);R.setSize(w,h,false);cv.style.width=w+'px';cv.style.height=h+'px';
-  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(c.fov,w/h,.1,60);cam.position.set(0,c.camY||0,c.dist);cam.lookAt(0,0,0);
-  scene.add(new THREE.AmbientLight(0xffffff,1.1));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-3,4,5);scene.add(sun);
-  const tilt=new THREE.Group();tilt.rotation.z=(c.tilt||0)*Math.PI/180;scene.add(tilt);const spin=new THREE.Group();tilt.add(spin);const m=src.clone(true);spin.add(m);
-  const parts=[];m.traverse(p=>{if(p.isMesh||p.isObject3D)parts.push(p)});
-  const o={el,cv,R,scene,cam,tilt,spin,parts,c,t0:performance.now()};c.setup(o);live.add(o);return o}
-function drop(o){live.delete(o);try{o.R.dispose();o.R.forceContextLoss()}catch(e){}o.cv.remove()}
-(function loop(){requestAnimationFrame(loop);const now=performance.now();for(const o of live){if(!o.el.isConnected){drop(o);continue}if(document.hidden)continue;o.c.tick(o,(now-o.t0)/1000);o.R.render(o.scene,o.cam);if(!o.shown){o.shown=1;o.el.classList.add('live')}}})();
-/* flat drawings marked .m3d (UFO, delivery rocket, black hole) get swapped for their 3D model */
-function hydrate(){document.querySelectorAll('.m3d:not([data-h3])').forEach(el=>{el.dataset.h3='1';const w=+el.dataset.w||96,h=+el.dataset.h||96;el.style.width=w+'px';el.style.height=h+'px';
-  make(el,el.dataset.m,w,h).then(o=>{if(o)el.appendChild(o.cv)})})}
+const live=new Set(),FXI=new Set();
+function drop(o){live.delete(o);try{o.R.dispose();o.R.forceContextLoss()}catch(e){}o.cv&&o.cv.remove()}
+async function fxAdd(el){const n=el.dataset.m;let model,R0;
+  if(n==='blackhole'){model=makeBH();R0=1.7;model.userData.bh=model.userData}else{const src=await load(n);if(!src)return;model=src.clone(true);const sp=new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());model.position.sub(sp.center);R0=sp.radius}
+  if(!el.isConnected||!FXR)return;const root=new THREE.Group(),tilt=new THREE.Group(),spin=new THREE.Group();root.add(tilt);tilt.add(spin);spin.add(model);if(n==='blackhole')root.userData.bh=model.userData;
+  const parts=[];model.traverse(p=>parts.push(p));FXS.add(root);const o={el,n,root,tilt,spin,parts,R0,t0:performance.now()};FXI.add(o);el.classList.add('live');if(!FXC.isConnected)document.body.appendChild(FXC);fxSize()}
+function hydrate(){document.querySelectorAll('.m3d:not([data-h3])').forEach(el=>{el.dataset.h3='1';const w=+el.dataset.w||96,h=+el.dataset.h||96;el.style.width=w+'px';el.style.height=h+'px';fxAdd(el)})}
+/* build every shader once, now, so the first animation is smooth */
+Promise.all(['ufo','vrocket'].map(load)).then(ms=>{if(!FXR)return;const tmp=[makeBH(),...ms.filter(Boolean).map(m=>m.clone(true))];tmp.forEach(m=>FXS.add(m));fxSize();try{FXR.compile(FXS,FXCAM)}catch(e){}tmp.forEach(m=>FXS.remove(m))});
+(function fxLoop(){requestAnimationFrame(fxLoop);const now=performance.now();
+  for(const o of live){if(!o.el.isConnected){drop(o);continue}if(document.hidden)continue;o.c.tick(o,(now-o.t0)/1000);o.R.render(o.scene,o.cam)}
+  if(!FXR||!FXI.size){if(FXC.isConnected&&!FXI.size){FXR&&FXR.clear();FXC.remove()}return}
+  const H=innerHeight;for(const o of FXI){if(!o.el.isConnected){FXS.remove(o.root);FXI.delete(o);continue}const q=o.el.getBoundingClientRect(),t=(now-o.t0)/1000;
+    const sz=Math.max(q.width,q.height);o.root.visible=sz>1;if(!o.root.visible)continue;FXM[o.n]&&FXM[o.n].tick(o,t);
+    const op=+getComputedStyle(o.el.closest('.bh,.vrk,.psw-ufo')||o.el).opacity;o.root.visible=op>.05;
+    const sc=sz/2/o.R0*(o.n==='ufo'?.95:1);o.root.scale.setScalar(sc);o.root.position.set(q.left+q.width/2,H-(q.top+q.height/2)+(o.bob||0)*sc,0)}
+  if(!FXC.isConnected)document.body.appendChild(FXC);FXR.render(FXS,FXCAM)})();
 /* page headers: ONE canvas over the whole scene; every flat piece marked data-m3 (planets, sun, station,
    asteroids, trophy) and the flat rocket get their Blender model in the same spot, in comic style */
 ['ringplanet','moon','mars','earth','sun','station','asteroid','trophy'].forEach(load);
@@ -6787,6 +6831,7 @@ function render(keepScroll){
   try{accentPass($('#view'))}catch(e){console.error(e)}
   try{trimText($('#view'))}catch(e){console.error(e)}
   try{phArt($('#view'))}catch(e){console.error(e)}
+  try{if(curTab()==='players'&&!_pEntry)pswEntry()}catch(e){}
   try{statGlow($('#view'))}catch(e){console.error(e)}
   try{secTabs($('#view'))}catch(e){console.error(e)}
   try{foldCards($('#view'))}catch(e){console.error(e)}
@@ -7201,10 +7246,17 @@ function useBadges(k,c){const u=cardUses(k,c);return u.length?`<span class="cuse
 /* the same beam-up and rocket drop for the fanned cards in the page header */
 const BH_SVG=`<svg viewBox="-60 -60 120 120" width="120" height="120"><g class="bhs"><ellipse rx="56" ry="20" fill="none" stroke="#f2c14e" stroke-width="8" stroke-dasharray="18 9"/><ellipse rx="44" ry="15" fill="none" stroke="#8a5cff" stroke-width="5" stroke-dasharray="12 8"/></g><circle r="24" fill="#000" stroke="#0b1230" stroke-width="3"/><circle r="27" fill="none" stroke="#ff8a3d" stroke-width="2.5" opacity=".8"/></svg>`;
 function openHole(cx,cy){const lay=document.createElement('div');lay.className='psw bhl';lay.dataset.cx=cx;lay.dataset.cy=cy;lay.innerHTML=`<div class="bh" style="left:${cx-110}px;top:${cy-110}px"><div class="m3d" data-m="blackhole" data-w="220" data-h="220">${BH_SVG.replace('width="120" height="120"','width="220" height="220"')}</div></div>`;document.body.appendChild(lay);requestAnimationFrame(()=>lay.classList.add('on'));return lay}
-function closeHole(lay){if(!lay)return;lay.classList.add('off');setTimeout(()=>lay.remove(),600)}
+function closeHole(lay){if(!lay)return;lay.classList.add('off');setTimeout(()=>lay.remove(),950)}
 /* a flying copy of a card, drawn above the black hole / rocket so it visibly comes out of (or goes into) it */
-function flyCopy(el,lay){const q=el.getBoundingClientRect(),c=el.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
-  c.style.cssText=`position:fixed;left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;margin:0;transform:none;opacity:1;transition:none;z-index:5;pointer-events:none`;lay.appendChild(c);return {c,q,cx:q.left+q.width/2,cy:q.top+q.height/2}}
+function flyCopy(el,lay){const q=el.getBoundingClientRect(),im=el.tagName==='IMG'?el:el.querySelector('img');let c;
+  if(im&&im.src){c=document.createElement('img');c.src=im.currentSrc||im.src;c.alt='';const br=getComputedStyle(im).borderRadius;c.style.borderRadius=br&&br!=='0px'?br:'8px';c.style.boxShadow='0 0 0 2px #f3eed2,0 8px 18px rgba(0,0,0,.5)';c.style.objectFit='cover'}
+  else{c=el.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'))}
+  let w=q.width,h=q.height;if(im&&el!==im){const iq=im.getBoundingClientRect();if(iq.width>4){w=iq.width;h=iq.height}}
+  /* a card shown at an angle (showcase ring) still flies as a full, flat card */
+  if(im&&el.classList.contains('shw-card')){w=Math.max(w,im.offsetWidth||w);h=Math.max(h,im.offsetHeight||h)}
+  const cx=q.left+q.width/2,cy=q.top+q.height/2;c.classList.add('flyc');
+  c.style.cssText+=`;position:fixed;left:${cx-w/2}px;top:${cy-h/2}px;width:${w}px;height:${h}px;margin:0;transform:none;opacity:1;transition:none;z-index:260;pointer-events:none;will-change:transform,opacity;backface-visibility:hidden`;flyTop().appendChild(c);return {c,q,cx,cy}}
+function flyTop(){let t=document.getElementById('flytop');if(!t){t=document.createElement('div');t.id='flytop';document.body.appendChild(t)}return t}
 function pswHdrUp(){const a=document.querySelector('.ph .phart');if(!a)return null;const r=a.getBoundingClientRect();if(r.bottom<10)return null;
   /* the black hole opens over the header cards and pulls them in, spiralling, then it stays open for the new ones */
   const cx=r.left+r.width*.55,cy=r.top+r.height*.45;
@@ -7221,7 +7273,7 @@ function pswHdrDown(lay){const a=document.querySelector('.ph .phart');if(!a||a.g
     setTimeout(show,150+i*220)});
   setTimeout(()=>closeHole(lay),150+3*220+950)}
 function vRocket(){return `<div class="m3d" data-m="vrocket" data-w="110" data-h="176"><svg viewBox="-30 -46 60 96" width="110" height="176"><path d="M0 -42C14 -28 16 2 12 24H-12C-16 2 -14 -28 0 -42Z" fill="#f3eed2" stroke="#0b1230" stroke-width="3.5"/><path d="M-12 8L-24 30L-12 24ZM12 8L24 30L12 24Z" fill="#e0313f" stroke="#0b1230" stroke-width="3"/><circle cx="0" cy="-14" r="7" fill="#2f6fe4" stroke="#0b1230" stroke-width="3"/><g class="hatch"><rect x="-8" y="2" width="16" height="12" rx="2" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/></g><path d="M-5 -38L5 -38" stroke="#e0313f" stroke-width="4"/><path class="flame" d="M-8 25Q0 52 8 25Z" fill="#f2c14e" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 25Q0 40 4 25Z" fill="#fff6cf"/></svg></div>`}
-function rocketDeliver(target,els,done,from){const W=110,H=176,q=target.getBoundingClientRect(),cx=q.left+q.width/2,land=Math.max(8,q.top-H*.78);
+function rocketDeliver(target,els,done,from){const W=110,H=176,q=target.getBoundingClientRect(),cx=q.left+q.width/2,land=Math.max(8,q.top-H-4);
   const rl=document.createElement('div');rl.className='psw-layer';const rk=document.createElement('div');rk.className='vrk'+(from?' fromhole':'');rk.style.left=(cx-W/2)+'px';rk.style.setProperty('--land',land+'px');rk.innerHTML=vRocket();rl.appendChild(rk);document.body.appendChild(rl);
   if(from&&rk.animate){rk.style.top=land+'px';rk.animate([{transform:`translate(${from.x-cx}px,${from.y-(land+H/2)}px) scale(.08) rotate(540deg)`,opacity:0},{offset:.2,opacity:1},{transform:'none',opacity:1}],{duration:1150,easing:'cubic-bezier(.25,.8,.35,1)',fill:'both'})}
   /* a showcase ring gets its cards delivered one by one; anything else comes out as one piece */
@@ -7238,6 +7290,16 @@ function rocketDeliver(target,els,done,from){const W=110,H=176,q=target.getBound
   setTimeout(()=>{if(from&&rk.animate){rk.animate([{transform:'none'},{transform:`translateY(${-(land+H+60)}px)`}],{duration:900,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'})}else rk.classList.add('up')},last+150);
   setTimeout(()=>{rl.remove();ring.forEach(c=>c.classList.remove('pend'));els.forEach(el=>{el.style.transition='';el.style.opacity=''});done&&done()},last+1100)}
 let _psw=false;
+/* while a delivery plays, the page can't be scrolled, so every piece lands where it should */
+const _blk=e=>{if(document.body.classList.contains('psw-lock'))e.preventDefault()};addEventListener('wheel',_blk,{passive:false});addEventListener('touchmove',_blk,{passive:false});
+addEventListener('keydown',e=>{if(document.body.classList.contains('psw-lock')&&/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key))e.preventDefault()});
+function pswLock(on){document.body.classList.toggle('psw-lock',on);document.documentElement.classList.toggle('psw-lock',on);if(!on)clearTimeout(pswLock._t);else pswLock._t=setTimeout(()=>pswLock(false),9000)}
+/* first time you open the Players page: the rocket comes down and drops off the player's cards */
+let _pEntry='';
+function pswEntry(){if(_psw||curTab()!=='players'||S.pmode!=='player'||(FX&&FX.rm))return;const key=S.sel+'|'+location.hash;if(_pEntry===key)return;_pEntry=key;
+  setTimeout(()=>{if(_psw||curTab()!=='players')return;const t=pswTarget();if(!t)return;const r=t.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight+40)return;
+    _psw=true;document.body.classList.add('psw-run');pswLock(true);rocketDeliver(t,[t],()=>{_psw=false;document.body.classList.remove('psw-run');pswLock(false)})},450)}
+addEventListener('hashchange',()=>{if(curTab()!=='players')_pEntry=''});
 function pswTarget(){return document.querySelector('#cName .hring,#cName .pflip,#cName .pport,#cName .phemo')||document.querySelector('#cName>.h')}
 function pswUfo(){return `<div class="m3d" data-m="ufo" data-w="150" data-h="150"><svg viewBox="-30 -14 60 60" width="150" height="150"><ellipse cx="0" cy="0" rx="22" ry="7" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/><path d="M-11 -2A11 10 0 0 1 11 -2Z" fill="#9fd3ff" stroke="#0b1230" stroke-width="2.5"/><circle cx="-12" cy="1" r="1.8" fill="#f2c14e"/><circle cx="0" cy="3" r="1.8" fill="#f2c14e"/><circle cx="12" cy="1" r="1.8" fill="#f2c14e"/></svg></div>`}
 function pswRocket(){return `<svg viewBox="-24 -26 48 52" width="70" height="76"><g transform="rotate(90)"><path d="M0 -20C8 -12 9 4 6 14H-6C-9 4 -8 -12 0 -20Z" fill="#f3eed2" stroke="#0b1230" stroke-width="2.5"/><circle cx="0" cy="-4" r="3.6" fill="#2f6fe4" stroke="#0b1230" stroke-width="2"/><path d="M-6 6L-12 16L-6 14ZM6 6L12 16L6 14Z" fill="#e0313f" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 15Q0 32 4 15Z" fill="#f2c14e" stroke="#0b1230" stroke-width="1.5"/></g></svg>`}
@@ -7246,13 +7308,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const hl=pswHdrUp(),r=old.getBoundingClientRect(),cx=r.left+r.width/2,top=r.top;
   const ov=document.createElement('div');ov.className='psw';ov.innerHTML=`<div class="psw-ufo" style="left:${cx-75}px;top:${Math.max(4,top-110)}px">${pswUfo()}</div><div class="psw-beam" style="left:${cx-60}px;top:${Math.max(4,top-110)+70}px;height:${r.height+80}px;width:120px"></div>`;document.body.appendChild(ov);
   requestAnimationFrame(()=>{ov.classList.add('on');old.style.transition='transform .75s cubic-bezier(.5,0,.8,.4),opacity .75s';old.style.transformOrigin='50% 0';old.style.transform=`translateY(${-Math.min(170,r.top-Math.max(4,top-110)+30)}px) scale(.1)`;old.style.opacity='0'});
-  document.body.classList.add('psw-run');const y0=scrollY;setTimeout(()=>{b.dataset.pswGo='1';b.click();delete b.dataset.pswGo;if(Math.abs(scrollY-y0)>2)scrollTo(0,y0);
+  document.body.classList.add('psw-run');pswLock(true);const y0=scrollY;setTimeout(()=>{b.dataset.pswGo='1';b.click();delete b.dataset.pswGo;if(Math.abs(scrollY-y0)>2)scrollTo(0,y0);
     setTimeout(()=>{try{pswHdrDown(hl)}catch(e){}},400);
     const nw=pswTarget();if(nw)nw.style.opacity='0';
     /* the UFO flies off with the old card, then the upright rocket drifts down with the new one */
     ov.classList.add('off');
-    setTimeout(()=>{if(!nw){ov.remove();_psw=false;document.body.classList.remove('psw-run');return}
-      rocketDeliver(nw,[nw],()=>{ov.remove();_psw=false;document.body.classList.remove('psw-run')})},450)},800)},true);
+    setTimeout(()=>{if(!nw){ov.remove();_psw=false;document.body.classList.remove('psw-run');pswLock(false);return}
+      rocketDeliver(nw,[nw],()=>{ov.remove();_psw=false;document.body.classList.remove('psw-run');pswLock(false)})},450)},800)},true);
 
 /* stat glows */
 function statGlow(root){root.querySelectorAll('.stat').forEach(t=>{const x=t.textContent;if(/new best|career high|record|personal best/i.test(x))t.classList.add('glow-l');else if(/best on team/i.test(x))t.classList.add('glow-r')})}
