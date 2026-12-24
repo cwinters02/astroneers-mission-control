@@ -343,6 +343,7 @@ svg.chart .dotsel{stroke:#ec443d;stroke-width:2.4;stroke-dasharray:4 3;pointer-e
 .cfilt{display:grid;gap:8px;margin-bottom:12px}.cfsel{display:flex;gap:8px;flex-wrap:wrap}.cfsel select{flex:1 1 140px;padding:8px 10px;border-radius:10px;background:#141a30;color:inherit;border:1px solid rgba(255,255,255,.18);font:inherit}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
 .cgi{position:relative;padding:0;border:0;background:none;cursor:pointer;color:inherit;font:inherit}.cgi[aria-disabled="true"]{cursor:default}
+.cnm{display:block;font-size:10.5px;line-height:1.2;text-align:center;opacity:.9;margin-top:1px}
 .cno{display:flex;justify-content:center;gap:4px;font-size:11px;opacity:.75;margin-top:3px}.cno i{font-style:normal}
 .cdup,.cnew{position:absolute;top:-6px;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:800;z-index:3}
 .cdup{right:-4px;background:#141a30;border:1px solid rgba(255,255,255,.35);color:#f3eed2}.cnew{left:-4px;background:#e04343;color:#fff;box-shadow:0 0 10px rgba(224,67,67,.7)}
@@ -397,7 +398,7 @@ svg.chart .dotsel{stroke:#ec443d;stroke-width:2.4;stroke-dasharray:4 3;pointer-e
 @keyframes ripit{0%{transform:scale(1)}40%{transform:scale(1.08) rotate(-2deg)}100%{transform:scale(.2) translateY(60px);opacity:0}}
 @keyframes tear{to{transform:translate(80px,-140px) rotate(35deg);opacity:0}}
 .phint{margin:0;opacity:.85;font-weight:700;text-align:center}.pbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.prow{display:flex;gap:34px 10px;justify-content:center;flex-wrap:wrap;max-width:720px}
+.prow{display:flex;gap:50px 10px;justify-content:center;flex-wrap:wrap;max-width:720px}
 .pcard{position:relative;width:min(30vw,128px);aspect-ratio:3/4.15;border:0;padding:0;background:none;cursor:pointer;perspective:900px;animation:dealin .5s var(--d) both}
 @keyframes dealin{from{transform:translateY(120px) scale(.6);opacity:0}to{transform:none;opacity:1}}
 .pcard .pback,.pcard .pfront{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .55s}
@@ -6846,7 +6847,7 @@ function cardsView(){
     ${players.length>1?`<select data-cfk aria-label="Player on the card"><option value="all">Every player</option>${players.map(p=>`<option value="${esc(p)}"${F.k===p?' selected':''}>${esc(first(p))}</option>`).join('')}</select>`:''}
     <select data-cfo aria-label="Show"><option value="all"${F.own==='all'?' selected':''}>All cards</option><option value="own"${F.own==='own'?' selected':''}>Collected</option><option value="miss"${F.own==='miss'?' selected':''}>Missing</option></select></div></div>`;
   const recent=(cMine(k).pulls.slice(-1)[0]||{}).ids||[];
-  const grid=`<div class="cgrid">${L.map(c=>{const o=O[c.id];return `<button type="button" class="cgi" data-cinsp="${c.id}" ${o?'':'aria-disabled="true"'} aria-label="${o?esc(c.series)+' #'+c.no:'Locked card'}">${o?cardEl(c):lockedEl(c)}${o&&o.n>1?`<span class="cdup">×${o.n}</span>`:''}${o&&recent.includes(c.id)&&Date.now()-o.first<864e5?'<span class="cnew">NEW</span>':''}<small class="cno">#${cardNo(c)}<i style="color:${RL(c.r).c}">●</i></small></button>`}).join('')||'<p class="empty">No cards match.</p>'}</div>`;
+  const grid=`<div class="cgrid">${L.map(c=>{const o=O[c.id];return `<button type="button" class="cgi" data-cinsp="${c.id}" ${o?'':'aria-disabled="true"'} aria-label="${o?esc(c.series)+' #'+c.no:'Locked card'}">${o?cardEl(c):lockedEl(c)}${o&&o.n>1?`<span class="cdup">×${o.n}</span>`:''}${o&&recent.includes(c.id)&&Date.now()-o.first<864e5?'<span class="cnew">NEW</span>':''}<small class="cno">#${cardNo(c)}<i style="color:${RL(c.r).c}">●</i></small>${o&&c.name?`<small class="cnm">${esc(c.name)}</small>`:''}</button>`}).join('')||'<p class="empty">No cards match.</p>'}</div>`;
   return `<div class="grid">${hero}<section class="card s4">${pick}</section>${earn}<section class="card s4"><div class="h"><h2>📒 Binder</h2><span class="pill">${L.filter(c=>O[c.id]).length}/${L.length} shown</span></div>${filt}${grid}</section></div>`}
 /* showcase: up to 5 of a player's own cards, picked in the card close-up, spinning on a carousel on his player page */
 const DECK_MAX=5;
@@ -6888,7 +6889,7 @@ function packOverlay(k){const res=openPackNow(k);if(!res)return;const pulls=res.
   const close=()=>{ov.remove();document.body.style.overflow='';render(true)};
   ov.addEventListener('click',e=>{
     if(e.target.closest('[data-prip]')){const pk=ov.querySelector('.pack');pk.classList.add('rip');if(best>=3)ov.classList.add('hot');
-      setTimeout(()=>{ov.querySelector('.pstage').innerHTML=`<div class="prow">${pulls.map((c,i)=>{const nw=!(before[c.id]&&before[c.id].n>0);return `<button type="button" class="pcard t${RIX[c.r]}" data-pflipc="${i}" style="--d:${i*90}ms;--rc:${RL(c.r).c}"><span class="pback"><img src="logo.png" alt=""></span><span class="pfront">${cardEl(c,{anim:1})}<span class="ptag" style="color:${RL(c.r).c}">${RL(c.r).l}</span>${nw?'<span class="cnew">NEW</span>':'<span class="cdup">DUPE</span>'}</span></button>`}).join('')}</div><p class="phint">Tap each card</p><div class="pbtns"><button type="button" class="chip" data-pall="1">Reveal all</button></div>`},FX.rm?0:650);return}
+      setTimeout(()=>{ov.querySelector('.pstage').innerHTML=`<div class="prow">${pulls.map((c,i)=>{const nw=!(before[c.id]&&before[c.id].n>0);return `<button type="button" class="pcard t${RIX[c.r]}" data-pflipc="${i}" style="--d:${i*90}ms;--rc:${RL(c.r).c}"><span class="pback"><img src="logo.png" alt=""></span><span class="pfront">${cardEl(c,{anim:1})}<span class="ptag" style="color:${RL(c.r).c}">${RL(c.r).l}${c.name?`<br><small style="color:#f3eed2;letter-spacing:0;text-transform:none;font-weight:700">${esc(c.name)}</small>`:''}</span>${nw?'<span class="cnew">NEW</span>':'<span class="cdup">DUPE</span>'}</span></button>`}).join('')}</div><p class="phint">Tap each card</p><div class="pbtns"><button type="button" class="chip" data-pall="1">Reveal all</button></div>`},FX.rm?0:650);return}
     const fc=e.target.closest('[data-pflipc]');if(fc&&!fc.classList.contains('up')){flipOne(fc);return}
     if(e.target.closest('[data-pall]')){[...ov.querySelectorAll('.pcard:not(.up)')].forEach((x,i)=>setTimeout(()=>flipOne(x),i*350));return}
     if(e.target.closest('[data-pagain]')){ov.remove();document.body.style.overflow='';packOverlay(k);return}

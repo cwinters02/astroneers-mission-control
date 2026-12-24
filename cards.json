@@ -11,7 +11,8 @@
    "img": "cards/moose/AST42-001.jpg",
    "hd": "cards/moose/hd/AST42-001.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Moonlit Snipe"
   },
   {
    "id": "AST42-002",
@@ -22,7 +23,8 @@
    "img": "cards/moose/AST42-002.jpg",
    "hd": "cards/moose/hd/AST42-002.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Galaxy Rush"
   },
   {
    "id": "AST42-003",
@@ -33,7 +35,8 @@
    "img": "cards/moose/AST42-003.jpg",
    "hd": "cards/moose/hd/AST42-003.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Lunar Lightning"
   },
   {
    "id": "AST42-004",
@@ -44,7 +47,8 @@
    "img": "cards/moose/AST42-004.jpg",
    "hd": "cards/moose/hd/AST42-004.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Saturn Sweep"
   },
   {
    "id": "AST42-005",
@@ -55,7 +59,8 @@
    "img": "cards/moose/AST42-005.jpg",
    "hd": "cards/moose/hd/AST42-005.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Red Streak"
   },
   {
    "id": "AST42-006",
@@ -66,7 +71,8 @@
    "img": "cards/moose/AST42-006.jpg",
    "hd": "cards/moose/hd/AST42-006.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Crater Carry"
   },
   {
    "id": "AST42-007",
@@ -77,7 +83,8 @@
    "img": "cards/moose/AST42-007.jpg",
    "hd": "cards/moose/hd/AST42-007.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Earthrise Drive"
   },
   {
    "id": "AST42-008",
@@ -88,7 +95,8 @@
    "img": "cards/moose/AST42-008.jpg",
    "hd": "cards/moose/hd/AST42-008.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Launchpad Breakout"
   },
   {
    "id": "AST42-009",
@@ -99,7 +107,8 @@
    "img": "cards/moose/AST42-009.jpg",
    "hd": "cards/moose/hd/AST42-009.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Powder Burst"
   },
   {
    "id": "AST42-010",
@@ -110,7 +119,8 @@
    "img": "cards/moose/AST42-010.jpg",
    "hd": "cards/moose/hd/AST42-010.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Crescent Charge"
   },
   {
    "id": "AST42-011",
@@ -121,7 +131,8 @@
    "img": "cards/moose/AST42-011.jpg",
    "hd": "cards/moose/hd/AST42-011.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Ring Rider"
   },
   {
    "id": "AST42-012",
@@ -132,7 +143,8 @@
    "img": "cards/moose/AST42-012.jpg",
    "hd": "cards/moose/hd/AST42-012.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Blue Planet Glide"
   },
   {
    "id": "AST42-013",
@@ -143,7 +155,8 @@
    "img": "cards/moose/AST42-013.jpg",
    "hd": "cards/moose/hd/AST42-013.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Comet Crossover"
   },
   {
    "id": "AST42-014",
@@ -154,7 +167,8 @@
    "img": "cards/moose/AST42-014.jpg",
    "hd": "cards/moose/hd/AST42-014.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Moonbeam Edge"
   },
   {
    "id": "AST42-015",
@@ -165,7 +179,8 @@
    "img": "cards/moose/AST42-015.jpg",
    "hd": "cards/moose/hd/AST42-015.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Starburst Stride"
   },
   {
    "id": "AST42-016",
@@ -176,7 +191,8 @@
    "img": "cards/moose/AST42-016.jpg",
    "hd": "cards/moose/hd/AST42-016.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Station Skate"
   },
   {
    "id": "AST42-017",
@@ -187,7 +203,8 @@
    "img": "cards/moose/AST42-017.jpg",
    "hd": "cards/moose/hd/AST42-017.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Spiral Turn"
   },
   {
    "id": "AST42-018",
@@ -198,7 +215,8 @@
    "img": "cards/moose/AST42-018.jpg",
    "hd": "cards/moose/hd/AST42-018.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Orbit Watch"
   },
   {
    "id": "AST42-019",
@@ -209,7 +227,8 @@
    "img": "cards/moose/AST42-019.jpg",
    "hd": "cards/moose/hd/AST42-019.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Center Ice Stance"
   },
   {
    "id": "AST42-020",
@@ -220,7 +239,8 @@
    "img": "cards/moose/AST42-020.jpg",
    "hd": "cards/moose/hd/AST42-020.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Board Battle"
   },
   {
    "id": "AST42-021",
@@ -231,7 +251,8 @@
    "img": "cards/moose/AST42-021.jpg",
    "hd": "cards/moose/hd/AST42-021.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Slapshot Slide"
   },
   {
    "id": "AST42-022",
@@ -242,7 +263,8 @@
    "img": "cards/moose/AST42-022.jpg",
    "hd": "cards/moose/hd/AST42-022.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Comet Tail Pass"
   },
   {
    "id": "AST42-023",
@@ -253,7 +275,8 @@
    "img": "cards/moose/AST42-023.jpg",
    "hd": "cards/moose/hd/AST42-023.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Crater Crossing"
   },
   {
    "id": "AST42-024",
@@ -264,7 +287,8 @@
    "img": "cards/moose/AST42-024.jpg",
    "hd": "cards/moose/hd/AST42-024.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Ice Spray Dive"
   },
   {
    "id": "AST42-025",
@@ -275,7 +299,8 @@
    "img": "cards/moose/AST42-025.jpg",
    "hd": "cards/moose/hd/AST42-025.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Crease Crasher"
   },
   {
    "id": "AST42-026",
@@ -286,7 +311,8 @@
    "img": "cards/moose/AST42-026.jpg",
    "hd": "cards/moose/hd/AST42-026.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Rink Rival"
   },
   {
    "id": "AST42-027",
@@ -297,7 +323,8 @@
    "img": "cards/moose/AST42-027.jpg",
    "hd": "cards/moose/hd/AST42-027.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Cage Face"
   },
   {
    "id": "AST42-028",
@@ -308,7 +335,8 @@
    "img": "cards/moose/AST42-028.jpg",
    "hd": "cards/moose/hd/AST42-028.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Planet Portrait"
   },
   {
    "id": "AST42-029",
@@ -319,7 +347,8 @@
    "img": "cards/moose/AST42-029.jpg",
    "hd": "cards/moose/hd/AST42-029.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Galaxy Grit"
   },
   {
    "id": "AST42-030",
@@ -330,7 +359,8 @@
    "img": "cards/moose/AST42-030.jpg",
    "hd": "cards/moose/hd/AST42-030.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Tunnel Entrance"
   },
   {
    "id": "AST42-031",
@@ -341,7 +371,8 @@
    "img": "cards/moose/AST42-031.jpg",
    "hd": "cards/moose/hd/AST42-031.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Bench Boss"
   },
   {
    "id": "AST42-032",
@@ -352,7 +383,8 @@
    "img": "cards/moose/AST42-032.jpg",
    "hd": "cards/moose/hd/AST42-032.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "One-Timer Wind-Up"
   },
   {
    "id": "AST42-033",
@@ -363,7 +395,8 @@
    "img": "cards/moose/AST42-033.jpg",
    "hd": "cards/moose/hd/AST42-033.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Fist Pump Flash"
   },
   {
    "id": "AST42-034",
@@ -374,7 +407,8 @@
    "img": "cards/moose/AST42-034.jpg",
    "hd": "cards/moose/hd/AST42-034.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Over the Shoulder"
   },
   {
    "id": "AST42-035",
@@ -385,7 +419,8 @@
    "img": "cards/moose/AST42-035.jpg",
    "hd": "cards/moose/hd/AST42-035.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Spotlight Lineup"
   },
   {
    "id": "AST42-036",
@@ -396,7 +431,8 @@
    "img": "cards/moose/AST42-036.jpg",
    "hd": "cards/moose/hd/AST42-036.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Red Line Rocket"
   },
   {
    "id": "AST42-037",
@@ -407,7 +443,8 @@
    "img": "cards/moose/AST42-037.jpg",
    "hd": "cards/moose/hd/AST42-037.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Kneeling Celebration"
   },
   {
    "id": "AST42-038",
@@ -418,7 +455,8 @@
    "img": "cards/moose/AST42-038.jpg",
    "hd": "cards/moose/hd/AST42-038.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Saturn Strike"
   },
   {
    "id": "AST42-039",
@@ -429,7 +467,8 @@
    "img": "cards/moose/AST42-039.jpg",
    "hd": "cards/moose/hd/AST42-039.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Wraparound Goal"
   },
   {
    "id": "AST42-040",
@@ -440,7 +479,8 @@
    "img": "cards/moose/AST42-040.jpg",
    "hd": "cards/moose/hd/AST42-040.jpg",
    "u": 3,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Puck Launch"
   },
   {
    "id": "AST42-041",
@@ -449,7 +489,8 @@
    "series": "Red Series",
    "r": "rare",
    "img": "cards/moose/AST42-041.jpg",
-   "hd": "cards/moose/hd/AST42-041.jpg"
+   "hd": "cards/moose/hd/AST42-041.jpg",
+   "name": "Swirl Stickhandle"
   },
   {
    "id": "AST42-042",
@@ -460,7 +501,8 @@
    "img": "cards/moose/AST42-042.jpg",
    "hd": "cards/moose/hd/AST42-042.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Planet Faceoff"
   },
   {
    "id": "AST42-043",
@@ -469,7 +511,8 @@
    "series": "Red Series",
    "r": "rare",
    "img": "cards/moose/AST42-043.jpg",
-   "hd": "cards/moose/hd/AST42-043.jpg"
+   "hd": "cards/moose/hd/AST42-043.jpg",
+   "name": "Asteroid Dash"
   },
   {
    "id": "AST42-044",
@@ -478,7 +521,8 @@
    "series": "Ice Series",
    "r": "rare",
    "img": "cards/moose/AST42-044.jpg",
-   "hd": "cards/moose/hd/AST42-044.jpg"
+   "hd": "cards/moose/hd/AST42-044.jpg",
+   "name": "Snowstorm Charge"
   },
   {
    "id": "AST42-045",
@@ -487,7 +531,8 @@
    "series": "Ice Series",
    "r": "rare",
    "img": "cards/moose/AST42-045.jpg",
-   "hd": "cards/moose/hd/AST42-045.jpg"
+   "hd": "cards/moose/hd/AST42-045.jpg",
+   "name": "Crystal Glare"
   },
   {
    "id": "AST42-046",
@@ -498,7 +543,8 @@
    "img": "cards/moose/AST42-046.jpg",
    "hd": "cards/moose/hd/AST42-046.jpg",
    "u": 3,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Ice Swirl"
   },
   {
    "id": "AST42-047",
@@ -509,7 +555,8 @@
    "img": "cards/moose/AST42-047.jpg",
    "hd": "cards/moose/hd/AST42-047.jpg",
    "u": 3,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Puck Smash"
   },
   {
    "id": "AST42-048",
@@ -520,7 +567,8 @@
    "img": "cards/moose/AST42-048.jpg",
    "hd": "cards/moose/hd/AST42-048.jpg",
    "u": 3,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Saturn Spray"
   },
   {
    "id": "AST42-049",
@@ -529,7 +577,8 @@
    "series": "Ice Series",
    "r": "rare",
    "img": "cards/moose/AST42-049.jpg",
-   "hd": "cards/moose/hd/AST42-049.jpg"
+   "hd": "cards/moose/hd/AST42-049.jpg",
+   "name": "Glacier Lunge"
   },
   {
    "id": "AST42-050",
@@ -540,7 +589,8 @@
    "img": "cards/moose/AST42-050.jpg",
    "hd": "cards/moose/hd/AST42-050.jpg",
    "u": 3,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Net Front Spray"
   },
   {
    "id": "AST42-051",
@@ -551,7 +601,8 @@
    "img": "cards/moose/AST42-051.jpg",
    "hd": "cards/moose/hd/AST42-051.jpg",
    "u": 3,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Mountain Push"
   },
   {
    "id": "AST42-052",
@@ -562,7 +613,8 @@
    "img": "cards/moose/AST42-052.jpg",
    "hd": "cards/moose/hd/AST42-052.jpg",
    "u": 3,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Eclipse Silhouette"
   },
   {
    "id": "AST42-053",
@@ -573,7 +625,8 @@
    "img": "cards/moose/AST42-053.jpg",
    "hd": "cards/moose/hd/AST42-053.jpg",
    "u": 3,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Moon Shot"
   },
   {
    "id": "AST42-054",
@@ -584,7 +637,8 @@
    "img": "cards/moose/AST42-054.jpg",
    "hd": "cards/moose/hd/AST42-054.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Crescent Captain"
   },
   {
    "id": "AST42-055",
@@ -595,7 +649,8 @@
    "img": "cards/moose/AST42-055.jpg",
    "hd": "cards/moose/hd/AST42-055.jpg",
    "u": 3,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Saturn Snipe"
   },
   {
    "id": "AST42-056",
@@ -604,7 +659,8 @@
    "series": "Navy Series",
    "r": "rare",
    "img": "cards/moose/AST42-056.jpg",
-   "hd": "cards/moose/hd/AST42-056.jpg"
+   "hd": "cards/moose/hd/AST42-056.jpg",
+   "name": "Nebula Breakaway"
   },
   {
    "id": "AST42-057",
@@ -613,7 +669,8 @@
    "series": "Navy Series",
    "r": "rare",
    "img": "cards/moose/AST42-057.jpg",
-   "hd": "cards/moose/hd/AST42-057.jpg"
+   "hd": "cards/moose/hd/AST42-057.jpg",
+   "name": "Comet Slapshot"
   },
   {
    "id": "AST42-058",
@@ -622,7 +679,8 @@
    "series": "Navy Series",
    "r": "rare",
    "img": "cards/moose/AST42-058.jpg",
-   "hd": "cards/moose/hd/AST42-058.jpg"
+   "hd": "cards/moose/hd/AST42-058.jpg",
+   "name": "Orbit Deke"
   },
   {
    "id": "AST42-059",
@@ -631,7 +689,8 @@
    "series": "Navy Series",
    "r": "rare",
    "img": "cards/moose/AST42-059.jpg",
-   "hd": "cards/moose/hd/AST42-059.jpg"
+   "hd": "cards/moose/hd/AST42-059.jpg",
+   "name": "Meteor Shower Salute"
   },
   {
    "id": "AST42-060",
@@ -640,7 +699,8 @@
    "series": "Navy Series",
    "r": "rare",
    "img": "cards/moose/AST42-060.jpg",
-   "hd": "cards/moose/hd/AST42-060.jpg"
+   "hd": "cards/moose/hd/AST42-060.jpg",
+   "name": "Moonrise Stance"
   },
   {
    "id": "AST42-061",
@@ -649,7 +709,8 @@
    "series": "Space Missions",
    "r": "epic",
    "img": "cards/moose/AST42-061.jpg",
-   "hd": "cards/moose/hd/AST42-061.jpg"
+   "hd": "cards/moose/hd/AST42-061.jpg",
+   "name": "Red Planet Stare"
   },
   {
    "id": "AST42-062",
@@ -658,7 +719,8 @@
    "series": "Space Missions",
    "r": "epic",
    "img": "cards/moose/AST42-062.jpg",
-   "hd": "cards/moose/hd/AST42-062.jpg"
+   "hd": "cards/moose/hd/AST42-062.jpg",
+   "name": "Wormhole Rush"
   },
   {
    "id": "AST42-063",
@@ -667,7 +729,8 @@
    "series": "Space Missions",
    "r": "epic",
    "img": "cards/moose/AST42-063.jpg",
-   "hd": "cards/moose/hd/AST42-063.jpg"
+   "hd": "cards/moose/hd/AST42-063.jpg",
+   "name": "Mascot Mission"
   },
   {
    "id": "AST42-064",
@@ -676,7 +739,8 @@
    "series": "Space Missions",
    "r": "epic",
    "img": "cards/moose/AST42-064.jpg",
-   "hd": "cards/moose/hd/AST42-064.jpg"
+   "hd": "cards/moose/hd/AST42-064.jpg",
+   "name": "Spiral Galaxy Drive"
   },
   {
    "id": "AST42-065",
@@ -685,7 +749,8 @@
    "series": "Space Missions",
    "r": "epic",
    "img": "cards/moose/AST42-065.jpg",
-   "hd": "cards/moose/hd/AST42-065.jpg"
+   "hd": "cards/moose/hd/AST42-065.jpg",
+   "name": "Nebula Storm"
   },
   {
    "id": "AST42-066",
@@ -694,7 +759,8 @@
    "series": "Space Missions",
    "r": "epic",
    "img": "cards/moose/AST42-066.jpg",
-   "hd": "cards/moose/hd/AST42-066.jpg"
+   "hd": "cards/moose/hd/AST42-066.jpg",
+   "name": "Asteroid Field"
   },
   {
    "id": "AST42-067",
@@ -703,7 +769,8 @@
    "series": "Space Missions",
    "r": "epic",
    "img": "cards/moose/AST42-067.jpg",
-   "hd": "cards/moose/hd/AST42-067.jpg"
+   "hd": "cards/moose/hd/AST42-067.jpg",
+   "name": "Constellation Pose"
   },
   {
    "id": "AST42-068",
@@ -712,7 +779,8 @@
    "series": "Space Missions",
    "r": "epic",
    "img": "cards/moose/AST42-068.jpg",
-   "hd": "cards/moose/hd/AST42-068.jpg"
+   "hd": "cards/moose/hd/AST42-068.jpg",
+   "name": "Retro Roundel"
   },
   {
    "id": "AST42-069",
@@ -721,7 +789,8 @@
    "series": "Retro Inserts",
    "r": "epic",
    "img": "cards/moose/AST42-069.jpg",
-   "hd": "cards/moose/hd/AST42-069.jpg"
+   "hd": "cards/moose/hd/AST42-069.jpg",
+   "name": "Pop Art Moonshot"
   },
   {
    "id": "AST42-070",
@@ -730,7 +799,8 @@
    "series": "Retro Inserts",
    "r": "epic",
    "img": "cards/moose/AST42-070.jpg",
-   "hd": "cards/moose/hd/AST42-070.jpg"
+   "hd": "cards/moose/hd/AST42-070.jpg",
+   "name": "Rainbow Retro"
   },
   {
    "id": "AST42-071",
@@ -739,7 +809,8 @@
    "series": "Retro Inserts",
    "r": "epic",
    "img": "cards/moose/AST42-071.jpg",
-   "hd": "cards/moose/hd/AST42-071.jpg"
+   "hd": "cards/moose/hd/AST42-071.jpg",
+   "name": "Lightning Bolt"
   },
   {
    "id": "AST42-072",
@@ -748,7 +819,8 @@
    "series": "Retro Inserts",
    "r": "epic",
    "img": "cards/moose/AST42-072.jpg",
-   "hd": "cards/moose/hd/AST42-072.jpg"
+   "hd": "cards/moose/hd/AST42-072.jpg",
+   "name": "Retro Rocket Port"
   },
   {
    "id": "AST42-073",
@@ -757,7 +829,8 @@
    "series": "Retro Inserts",
    "r": "epic",
    "img": "cards/moose/AST42-073.jpg",
-   "hd": "cards/moose/hd/AST42-073.jpg"
+   "hd": "cards/moose/hd/AST42-073.jpg",
+   "name": "Art Deco Dash"
   },
   {
    "id": "AST42-074",
@@ -766,7 +839,8 @@
    "series": "Retro Inserts",
    "r": "epic",
    "img": "cards/moose/AST42-074.jpg",
-   "hd": "cards/moose/hd/AST42-074.jpg"
+   "hd": "cards/moose/hd/AST42-074.jpg",
+   "name": "Halftone Hustle"
   },
   {
    "id": "AST42-075",
@@ -775,7 +849,8 @@
    "series": "Retro Inserts",
    "r": "epic",
    "img": "cards/moose/AST42-075.jpg",
-   "hd": "cards/moose/hd/AST42-075.jpg"
+   "hd": "cards/moose/hd/AST42-075.jpg",
+   "name": "Comic Book Blast"
   },
   {
    "id": "AST42-076",
@@ -784,7 +859,8 @@
    "series": "Retro Inserts",
    "r": "epic",
    "img": "cards/moose/AST42-076.jpg",
-   "hd": "cards/moose/hd/AST42-076.jpg"
+   "hd": "cards/moose/hd/AST42-076.jpg",
+   "name": "Vintage Mascot Run"
   },
   {
    "id": "AST42-077",
@@ -795,7 +871,8 @@
    "img": "cards/moose/AST42-077.jpg",
    "hd": "cards/moose/hd/AST42-077.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Golden Blast"
   },
   {
    "id": "AST42-078",
@@ -806,7 +883,8 @@
    "img": "cards/moose/AST42-078.jpg",
    "hd": "cards/moose/hd/AST42-078.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Trophy Raise"
   },
   {
    "id": "AST42-079",
@@ -817,7 +895,8 @@
    "img": "cards/moose/AST42-079.jpg",
    "hd": "cards/moose/hd/AST42-079.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Victory Lift"
   },
   {
    "id": "AST42-080",
@@ -828,7 +907,8 @@
    "img": "cards/moose/AST42-080.jpg",
    "hd": "cards/moose/hd/AST42-080.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Golden Spiral"
   },
   {
    "id": "AST42-081",
@@ -839,7 +919,8 @@
    "img": "cards/moose/AST42-081.jpg",
    "hd": "cards/moose/hd/AST42-081.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Crowned King"
   },
   {
    "id": "AST42-082",
@@ -850,7 +931,8 @@
    "img": "cards/moose/AST42-082.jpg",
    "hd": "cards/moose/hd/AST42-082.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Spotlight Hero"
   },
   {
    "id": "AST42-083",
@@ -861,7 +943,8 @@
    "img": "cards/moose/AST42-083.jpg",
    "hd": "cards/moose/hd/AST42-083.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Meteor Rush"
   },
   {
    "id": "AST42-084",
@@ -872,7 +955,8 @@
    "img": "cards/moose/AST42-084.jpg",
    "hd": "cards/moose/hd/AST42-084.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Supernova Goal"
   },
   {
    "id": "AST42-085",
@@ -883,7 +967,8 @@
    "img": "cards/moose/AST42-085.jpg",
    "hd": "cards/moose/hd/AST42-085.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Solar Flare"
   },
   {
    "id": "AST42-086",
@@ -894,7 +979,8 @@
    "img": "cards/moose/AST42-086.jpg",
    "hd": "cards/moose/hd/AST42-086.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Red Nebula Glare"
   },
   {
    "id": "AST42-087",
@@ -905,7 +991,8 @@
    "img": "cards/moose/AST42-087.jpg",
    "hd": "cards/moose/hd/AST42-087.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Ion Storm"
   },
   {
    "id": "AST42-088",
@@ -916,7 +1003,8 @@
    "img": "cards/moose/AST42-088.jpg",
    "hd": "cards/moose/hd/AST42-088.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Twin Suns Shot"
   },
   {
    "id": "AST42-089",
@@ -927,7 +1015,8 @@
    "img": "cards/moose/AST42-089.jpg",
    "hd": "cards/moose/hd/AST42-089.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Black Hole Drive"
   },
   {
    "id": "AST42-090",
@@ -938,7 +1027,8 @@
    "img": "cards/moose/AST42-090.jpg",
    "hd": "cards/moose/hd/AST42-090.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Event Horizon"
   },
   {
    "id": "AST42-091",
@@ -949,7 +1039,8 @@
    "img": "cards/moose/AST42-091.jpg",
    "hd": "cards/moose/hd/AST42-091.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Sunfire Charge"
   },
   {
    "id": "AST42-092",
@@ -960,7 +1051,8 @@
    "img": "cards/moose/AST42-092.jpg",
    "hd": "cards/moose/hd/AST42-092.jpg",
    "u": 2,
-   "hdReal": true
+   "hdReal": true,
+   "name": "Starfield Back"
   },
   {
    "id": "AST42-093",
@@ -969,7 +1061,8 @@
    "series": "Premium Artwork",
    "r": "signature",
    "img": "cards/moose/AST42-093.jpg",
-   "hd": "cards/moose/hd/AST42-093.jpg"
+   "hd": "cards/moose/hd/AST42-093.jpg",
+   "name": "Signature Arc"
   },
   {
    "id": "AST42-094",
@@ -978,7 +1071,8 @@
    "series": "Premium Artwork",
    "r": "signature",
    "img": "cards/moose/AST42-094.jpg",
-   "hd": "cards/moose/hd/AST42-094.jpg"
+   "hd": "cards/moose/hd/AST42-094.jpg",
+   "name": "Signature Portrait"
   },
   {
    "id": "AST42-095",
@@ -987,7 +1081,8 @@
    "series": "Premium Artwork",
    "r": "signature",
    "img": "cards/moose/AST42-095.jpg",
-   "hd": "cards/moose/hd/AST42-095.jpg"
+   "hd": "cards/moose/hd/AST42-095.jpg",
+   "name": "Signature Splash"
   },
   {
    "id": "AST42-096",
@@ -996,7 +1091,8 @@
    "series": "Premium Artwork",
    "r": "signature",
    "img": "cards/moose/AST42-096.jpg",
-   "hd": "cards/moose/hd/AST42-096.jpg"
+   "hd": "cards/moose/hd/AST42-096.jpg",
+   "name": "Blueprint"
   },
   {
    "id": "AST42-097",
@@ -1005,7 +1101,8 @@
    "series": "Premium Artwork",
    "r": "signature",
    "img": "cards/moose/AST42-097.jpg",
-   "hd": "cards/moose/hd/AST42-097.jpg"
+   "hd": "cards/moose/hd/AST42-097.jpg",
+   "name": "Red Banner Signature"
   },
   {
    "id": "AST42-098",
@@ -1014,7 +1111,8 @@
    "series": "Premium Artwork",
    "r": "signature",
    "img": "cards/moose/AST42-098.jpg",
-   "hd": "cards/moose/hd/AST42-098.jpg"
+   "hd": "cards/moose/hd/AST42-098.jpg",
+   "name": "Golden Ring Signature"
   },
   {
    "id": "AST42-099",
@@ -1023,7 +1121,8 @@
    "series": "Premium Artwork",
    "r": "signature",
    "img": "cards/moose/AST42-099.jpg",
-   "hd": "cards/moose/hd/AST42-099.jpg"
+   "hd": "cards/moose/hd/AST42-099.jpg",
+   "name": "Ticket Stub Classic"
   },
   {
    "id": "AST42-100",
@@ -1032,7 +1131,8 @@
    "series": "Premium Artwork",
    "r": "signature",
    "img": "cards/moose/AST42-100.jpg",
-   "hd": "cards/moose/hd/AST42-100.jpg"
+   "hd": "cards/moose/hd/AST42-100.jpg",
+   "name": "Celestial Seal"
   },
   {
    "id": "AST42-G-001",
@@ -1044,7 +1144,8 @@
    "img": "cards/moose/AST42-G-001.jpg",
    "hd": "cards/moose/hd/AST42-G-001.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "High Glove Grab"
   },
   {
    "id": "AST42-G-002",
@@ -1056,7 +1157,8 @@
    "img": "cards/moose/AST42-G-002.jpg",
    "hd": "cards/moose/hd/AST42-G-002.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Galaxy Butterfly"
   },
   {
    "id": "AST42-G-003",
@@ -1068,7 +1170,8 @@
    "img": "cards/moose/AST42-G-003.jpg",
    "hd": "cards/moose/hd/AST42-G-003.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Lunar Poke Check"
   },
   {
    "id": "AST42-G-004",
@@ -1080,7 +1183,8 @@
    "img": "cards/moose/AST42-G-004.jpg",
    "hd": "cards/moose/hd/AST42-G-004.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Saturn Stance"
   },
   {
    "id": "AST42-G-005",
@@ -1092,7 +1196,8 @@
    "img": "cards/moose/AST42-G-005.jpg",
    "hd": "cards/moose/hd/AST42-G-005.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Red Comet Crouch"
   },
   {
    "id": "AST42-G-006",
@@ -1104,7 +1209,8 @@
    "img": "cards/moose/AST42-G-006.jpg",
    "hd": "cards/moose/hd/AST42-G-006.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Moonlight Glove Save"
   },
   {
    "id": "AST42-G-007",
@@ -1116,7 +1222,8 @@
    "img": "cards/moose/AST42-G-007.jpg",
    "hd": "cards/moose/hd/AST42-G-007.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Earthrise Ready"
   },
   {
    "id": "AST42-G-008",
@@ -1128,7 +1235,8 @@
    "img": "cards/moose/AST42-G-008.jpg",
    "hd": "cards/moose/hd/AST42-G-008.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Launchpad Split"
   },
   {
    "id": "AST42-G-009",
@@ -1140,7 +1248,8 @@
    "img": "cards/moose/AST42-G-009.jpg",
    "hd": "cards/moose/hd/AST42-G-009.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Glove Side Robbery"
   },
   {
    "id": "AST42-G-010",
@@ -1152,7 +1261,8 @@
    "img": "cards/moose/AST42-G-010.jpg",
    "hd": "cards/moose/hd/AST42-G-010.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Crease Lockdown"
   },
   {
    "id": "AST42-G-011",
@@ -1164,7 +1274,8 @@
    "img": "cards/moose/AST42-G-011.jpg",
    "hd": "cards/moose/hd/AST42-G-011.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Ring Slide"
   },
   {
    "id": "AST42-G-012",
@@ -1176,7 +1287,8 @@
    "img": "cards/moose/AST42-G-012.jpg",
    "hd": "cards/moose/hd/AST42-G-012.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Blue Planet Block"
   },
   {
    "id": "AST42-G-013",
@@ -1188,7 +1300,8 @@
    "img": "cards/moose/AST42-G-013.jpg",
    "hd": "cards/moose/hd/AST42-G-013.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Comet Pad Stack"
   },
   {
    "id": "AST42-G-014",
@@ -1200,7 +1313,8 @@
    "img": "cards/moose/AST42-G-014.jpg",
    "hd": "cards/moose/hd/AST42-G-014.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Post to Post"
   },
   {
    "id": "AST42-G-015",
@@ -1212,7 +1326,8 @@
    "img": "cards/moose/AST42-G-015.jpg",
    "hd": "cards/moose/hd/AST42-G-015.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Moonbeam Butterfly"
   },
   {
    "id": "AST42-G-016",
@@ -1224,7 +1339,8 @@
    "img": "cards/moose/AST42-G-016.jpg",
    "hd": "cards/moose/hd/AST42-G-016.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Station Save"
   },
   {
    "id": "AST42-G-017",
@@ -1236,7 +1352,8 @@
    "img": "cards/moose/AST42-G-017.jpg",
    "hd": "cards/moose/hd/AST42-G-017.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Spiral Scramble"
   },
   {
    "id": "AST42-G-018",
@@ -1248,7 +1365,8 @@
    "img": "cards/moose/AST42-G-018.jpg",
    "hd": "cards/moose/hd/AST42-G-018.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Goal Mouth Guard"
   },
   {
    "id": "AST42-G-019",
@@ -1260,7 +1378,8 @@
    "img": "cards/moose/AST42-G-019.jpg",
    "hd": "cards/moose/hd/AST42-G-019.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Puck Swallow"
   },
   {
    "id": "AST42-G-020",
@@ -1272,7 +1391,8 @@
    "img": "cards/moose/AST42-G-020.jpg",
    "hd": "cards/moose/hd/AST42-G-020.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Net Minder"
   },
   {
    "id": "AST42-G-021",
@@ -1284,7 +1404,8 @@
    "img": "cards/moose/AST42-G-021.jpg",
    "hd": "cards/moose/hd/AST42-G-021.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Paddle Down"
   },
   {
    "id": "AST42-G-022",
@@ -1296,7 +1417,8 @@
    "img": "cards/moose/AST42-G-022.jpg",
    "hd": "cards/moose/hd/AST42-G-022.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Starburst Glove"
   },
   {
    "id": "AST42-G-023",
@@ -1308,7 +1430,8 @@
    "img": "cards/moose/AST42-G-023.jpg",
    "hd": "cards/moose/hd/AST42-G-023.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Crater Crease"
   },
   {
    "id": "AST42-G-024",
@@ -1320,7 +1443,8 @@
    "img": "cards/moose/AST42-G-024.jpg",
    "hd": "cards/moose/hd/AST42-G-024.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Stick Save Slide"
   },
   {
    "id": "AST42-G-025",
@@ -1332,7 +1456,8 @@
    "img": "cards/moose/AST42-G-025.jpg",
    "hd": "cards/moose/hd/AST42-G-025.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Breakaway Stop"
   },
   {
    "id": "AST42-G-026",
@@ -1344,7 +1469,8 @@
    "img": "cards/moose/AST42-G-026.jpg",
    "hd": "cards/moose/hd/AST42-G-026.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Blocker Burst"
   },
   {
    "id": "AST42-G-027",
@@ -1356,7 +1482,8 @@
    "img": "cards/moose/AST42-G-027.jpg",
    "hd": "cards/moose/hd/AST42-G-027.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Mask Portrait"
   },
   {
    "id": "AST42-G-029",
@@ -1368,7 +1495,8 @@
    "img": "cards/moose/AST42-G-029.jpg",
    "hd": "cards/moose/hd/AST42-G-029.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Back Turn Glance"
   },
   {
    "id": "AST42-G-030",
@@ -1380,7 +1508,8 @@
    "img": "cards/moose/AST42-G-030.jpg",
    "hd": "cards/moose/hd/AST42-G-030.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Glacier Guard"
   },
   {
    "id": "AST42-G-031",
@@ -1392,7 +1521,8 @@
    "img": "cards/moose/AST42-G-031.jpg",
    "hd": "cards/moose/hd/AST42-G-031.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Bench Stare"
   },
   {
    "id": "AST42-G-032",
@@ -1404,7 +1534,8 @@
    "img": "cards/moose/AST42-G-032.jpg",
    "hd": "cards/moose/hd/AST42-G-032.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Full Net Wall"
   },
   {
    "id": "AST42-G-033",
@@ -1416,7 +1547,8 @@
    "img": "cards/moose/AST42-G-033.jpg",
    "hd": "cards/moose/hd/AST42-G-033.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Glove Salute"
   },
   {
    "id": "AST42-G-034",
@@ -1428,7 +1560,8 @@
    "img": "cards/moose/AST42-G-034.jpg",
    "hd": "cards/moose/hd/AST42-G-034.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "McBroom II"
   },
   {
    "id": "AST42-G-035",
@@ -1440,7 +1573,8 @@
    "img": "cards/moose/AST42-G-035.jpg",
    "hd": "cards/moose/hd/AST42-G-035.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Spotlight Crease"
   },
   {
    "id": "AST42-G-036",
@@ -1452,7 +1586,8 @@
    "img": "cards/moose/AST42-G-036.jpg",
    "hd": "cards/moose/hd/AST42-G-036.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Cage Keeper"
   },
   {
    "id": "AST42-G-038",
@@ -1464,7 +1599,8 @@
    "img": "cards/moose/AST42-G-038.jpg",
    "hd": "cards/moose/hd/AST42-G-038.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Saturn Kick Save"
   },
   {
    "id": "AST42-G-040",
@@ -1476,7 +1612,8 @@
    "img": "cards/moose/AST42-G-040.jpg",
    "hd": "cards/moose/hd/AST42-G-040.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Red Puck Snag"
   },
   {
    "id": "AST42-G-041",
@@ -1488,7 +1625,8 @@
    "img": "cards/moose/AST42-G-041.jpg",
    "hd": "cards/moose/hd/AST42-G-041.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Mars Dive"
   },
   {
    "id": "AST42-G-042",
@@ -1500,7 +1638,8 @@
    "img": "cards/moose/AST42-G-042.jpg",
    "hd": "cards/moose/hd/AST42-G-042.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Low Blocker"
   },
   {
    "id": "AST42-G-043",
@@ -1512,7 +1651,8 @@
    "img": "cards/moose/AST42-G-043.jpg",
    "hd": "cards/moose/hd/AST42-G-043.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Starburst Stretch"
   },
   {
    "id": "AST42-G-044",
@@ -1524,7 +1664,8 @@
    "img": "cards/moose/AST42-G-044.jpg",
    "hd": "cards/moose/hd/AST42-G-044.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Blizzard Save"
   },
   {
    "id": "AST42-G-045",
@@ -1536,7 +1677,8 @@
    "img": "cards/moose/AST42-G-045.jpg",
    "hd": "cards/moose/hd/AST42-G-045.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Ice Crystal Glare"
   },
   {
    "id": "AST42-G-046",
@@ -1548,7 +1690,8 @@
    "img": "cards/moose/AST42-G-046.jpg",
    "hd": "cards/moose/hd/AST42-G-046.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Swirl Kick"
   },
   {
    "id": "AST42-G-047",
@@ -1560,7 +1703,8 @@
    "img": "cards/moose/AST42-G-047.jpg",
    "hd": "cards/moose/hd/AST42-G-047.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Glove Scoop"
   },
   {
    "id": "AST42-G-048",
@@ -1572,19 +1716,8 @@
    "img": "cards/moose/AST42-G-048.jpg",
    "hd": "cards/moose/hd/AST42-G-048.jpg",
    "hdReal": true,
-   "u": 3
-  },
-  {
-   "id": "AST42-G-049",
-   "no": 49,
-   "k": "astroneer_moose",
-   "pos": "goalie",
-   "series": "Goalie Ice Series",
-   "r": "rare",
-   "img": "cards/moose/AST42-G-049.jpg",
-   "hd": "cards/moose/hd/AST42-G-049.jpg",
-   "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Saturn Splits"
   },
   {
    "id": "AST42-G-050",
@@ -1596,7 +1729,8 @@
    "img": "cards/moose/AST42-G-050.jpg",
    "hd": "cards/moose/hd/AST42-G-050.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Ice Fortress"
   },
   {
    "id": "AST42-G-051",
@@ -1608,7 +1742,8 @@
    "img": "cards/moose/AST42-G-051.jpg",
    "hd": "cards/moose/hd/AST42-G-051.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Moonlit Butterfly"
   },
   {
    "id": "AST42-G-052",
@@ -1620,7 +1755,8 @@
    "img": "cards/moose/AST42-G-052.jpg",
    "hd": "cards/moose/hd/AST42-G-052.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Eclipse Keeper"
   },
   {
    "id": "AST42-G-053",
@@ -1632,7 +1768,8 @@
    "img": "cards/moose/AST42-G-053.jpg",
    "hd": "cards/moose/hd/AST42-G-053.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Moon Catch"
   },
   {
    "id": "AST42-G-054",
@@ -1644,7 +1781,8 @@
    "img": "cards/moose/AST42-G-054.jpg",
    "hd": "cards/moose/hd/AST42-G-054.jpg",
    "hdReal": true,
-   "u": 3
+   "u": 3,
+   "name": "Crescent Stance"
   },
   {
    "id": "AST42-G-077",
