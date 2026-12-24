@@ -1,0 +1,806 @@
+{
+ "_help": "Card sets. Add a player by adding his images to cards/<name>/ and entries here: id, no, k (player key), series, r (base, rare, epic, legendary, cosmic, signature), img. Packs pull from every card here.",
+ "v": 1,
+ "cards": [
+  {
+   "id": "AST42-001",
+   "no": 1,
+   "k": "astroneer_moose",
+   "series": "Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-001.jpg"
+  },
+  {
+   "id": "AST42-002",
+   "no": 2,
+   "k": "astroneer_moose",
+   "series": "Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-002.jpg"
+  },
+  {
+   "id": "AST42-003",
+   "no": 3,
+   "k": "astroneer_moose",
+   "series": "Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-003.jpg"
+  },
+  {
+   "id": "AST42-004",
+   "no": 4,
+   "k": "astroneer_moose",
+   "series": "Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-004.jpg"
+  },
+  {
+   "id": "AST42-005",
+   "no": 5,
+   "k": "astroneer_moose",
+   "series": "Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-005.jpg"
+  },
+  {
+   "id": "AST42-006",
+   "no": 6,
+   "k": "astroneer_moose",
+   "series": "Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-006.jpg"
+  },
+  {
+   "id": "AST42-007",
+   "no": 7,
+   "k": "astroneer_moose",
+   "series": "Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-007.jpg"
+  },
+  {
+   "id": "AST42-008",
+   "no": 8,
+   "k": "astroneer_moose",
+   "series": "Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-008.jpg"
+  },
+  {
+   "id": "AST42-009",
+   "no": 9,
+   "k": "astroneer_moose",
+   "series": "Game Action",
+   "r": "base",
+   "img": "cards/moose/AST42-009.jpg"
+  },
+  {
+   "id": "AST42-010",
+   "no": 10,
+   "k": "astroneer_moose",
+   "series": "Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-010.jpg"
+  },
+  {
+   "id": "AST42-011",
+   "no": 11,
+   "k": "astroneer_moose",
+   "series": "Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-011.jpg"
+  },
+  {
+   "id": "AST42-012",
+   "no": 12,
+   "k": "astroneer_moose",
+   "series": "Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-012.jpg"
+  },
+  {
+   "id": "AST42-013",
+   "no": 13,
+   "k": "astroneer_moose",
+   "series": "Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-013.jpg"
+  },
+  {
+   "id": "AST42-014",
+   "no": 14,
+   "k": "astroneer_moose",
+   "series": "Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-014.jpg"
+  },
+  {
+   "id": "AST42-015",
+   "no": 15,
+   "k": "astroneer_moose",
+   "series": "Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-015.jpg"
+  },
+  {
+   "id": "AST42-016",
+   "no": 16,
+   "k": "astroneer_moose",
+   "series": "Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-016.jpg"
+  },
+  {
+   "id": "AST42-017",
+   "no": 17,
+   "k": "astroneer_moose",
+   "series": "Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-017.jpg"
+  },
+  {
+   "id": "AST42-018",
+   "no": 18,
+   "k": "astroneer_moose",
+   "series": "Skating",
+   "r": "base",
+   "img": "cards/moose/AST42-018.jpg"
+  },
+  {
+   "id": "AST42-019",
+   "no": 19,
+   "k": "astroneer_moose",
+   "series": "Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-019.jpg"
+  },
+  {
+   "id": "AST42-020",
+   "no": 20,
+   "k": "astroneer_moose",
+   "series": "Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-020.jpg"
+  },
+  {
+   "id": "AST42-021",
+   "no": 21,
+   "k": "astroneer_moose",
+   "series": "Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-021.jpg"
+  },
+  {
+   "id": "AST42-022",
+   "no": 22,
+   "k": "astroneer_moose",
+   "series": "Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-022.jpg"
+  },
+  {
+   "id": "AST42-023",
+   "no": 23,
+   "k": "astroneer_moose",
+   "series": "Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-023.jpg"
+  },
+  {
+   "id": "AST42-024",
+   "no": 24,
+   "k": "astroneer_moose",
+   "series": "Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-024.jpg"
+  },
+  {
+   "id": "AST42-025",
+   "no": 25,
+   "k": "astroneer_moose",
+   "series": "Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-025.jpg"
+  },
+  {
+   "id": "AST42-026",
+   "no": 26,
+   "k": "astroneer_moose",
+   "series": "Competition",
+   "r": "base",
+   "img": "cards/moose/AST42-026.jpg"
+  },
+  {
+   "id": "AST42-027",
+   "no": 27,
+   "k": "astroneer_moose",
+   "series": "Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-027.jpg"
+  },
+  {
+   "id": "AST42-028",
+   "no": 28,
+   "k": "astroneer_moose",
+   "series": "Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-028.jpg"
+  },
+  {
+   "id": "AST42-029",
+   "no": 29,
+   "k": "astroneer_moose",
+   "series": "Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-029.jpg"
+  },
+  {
+   "id": "AST42-030",
+   "no": 30,
+   "k": "astroneer_moose",
+   "series": "Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-030.jpg"
+  },
+  {
+   "id": "AST42-031",
+   "no": 31,
+   "k": "astroneer_moose",
+   "series": "Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-031.jpg"
+  },
+  {
+   "id": "AST42-032",
+   "no": 32,
+   "k": "astroneer_moose",
+   "series": "Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-032.jpg"
+  },
+  {
+   "id": "AST42-033",
+   "no": 33,
+   "k": "astroneer_moose",
+   "series": "Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-033.jpg"
+  },
+  {
+   "id": "AST42-034",
+   "no": 34,
+   "k": "astroneer_moose",
+   "series": "Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-034.jpg"
+  },
+  {
+   "id": "AST42-035",
+   "no": 35,
+   "k": "astroneer_moose",
+   "series": "Portraits",
+   "r": "base",
+   "img": "cards/moose/AST42-035.jpg"
+  },
+  {
+   "id": "AST42-036",
+   "no": 36,
+   "k": "astroneer_moose",
+   "series": "Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-036.jpg"
+  },
+  {
+   "id": "AST42-037",
+   "no": 37,
+   "k": "astroneer_moose",
+   "series": "Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-037.jpg"
+  },
+  {
+   "id": "AST42-038",
+   "no": 38,
+   "k": "astroneer_moose",
+   "series": "Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-038.jpg"
+  },
+  {
+   "id": "AST42-039",
+   "no": 39,
+   "k": "astroneer_moose",
+   "series": "Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-039.jpg"
+  },
+  {
+   "id": "AST42-040",
+   "no": 40,
+   "k": "astroneer_moose",
+   "series": "Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-040.jpg"
+  },
+  {
+   "id": "AST42-041",
+   "no": 41,
+   "k": "astroneer_moose",
+   "series": "Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-041.jpg"
+  },
+  {
+   "id": "AST42-042",
+   "no": 42,
+   "k": "astroneer_moose",
+   "series": "Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-042.jpg"
+  },
+  {
+   "id": "AST42-043",
+   "no": 43,
+   "k": "astroneer_moose",
+   "series": "Red Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-043.jpg"
+  },
+  {
+   "id": "AST42-044",
+   "no": 44,
+   "k": "astroneer_moose",
+   "series": "Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-044.jpg"
+  },
+  {
+   "id": "AST42-045",
+   "no": 45,
+   "k": "astroneer_moose",
+   "series": "Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-045.jpg"
+  },
+  {
+   "id": "AST42-046",
+   "no": 46,
+   "k": "astroneer_moose",
+   "series": "Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-046.jpg"
+  },
+  {
+   "id": "AST42-047",
+   "no": 47,
+   "k": "astroneer_moose",
+   "series": "Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-047.jpg"
+  },
+  {
+   "id": "AST42-048",
+   "no": 48,
+   "k": "astroneer_moose",
+   "series": "Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-048.jpg"
+  },
+  {
+   "id": "AST42-049",
+   "no": 49,
+   "k": "astroneer_moose",
+   "series": "Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-049.jpg"
+  },
+  {
+   "id": "AST42-050",
+   "no": 50,
+   "k": "astroneer_moose",
+   "series": "Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-050.jpg"
+  },
+  {
+   "id": "AST42-051",
+   "no": 51,
+   "k": "astroneer_moose",
+   "series": "Ice Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-051.jpg"
+  },
+  {
+   "id": "AST42-052",
+   "no": 52,
+   "k": "astroneer_moose",
+   "series": "Navy Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-052.jpg"
+  },
+  {
+   "id": "AST42-053",
+   "no": 53,
+   "k": "astroneer_moose",
+   "series": "Navy Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-053.jpg"
+  },
+  {
+   "id": "AST42-054",
+   "no": 54,
+   "k": "astroneer_moose",
+   "series": "Navy Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-054.jpg"
+  },
+  {
+   "id": "AST42-055",
+   "no": 55,
+   "k": "astroneer_moose",
+   "series": "Navy Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-055.jpg"
+  },
+  {
+   "id": "AST42-056",
+   "no": 56,
+   "k": "astroneer_moose",
+   "series": "Navy Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-056.jpg"
+  },
+  {
+   "id": "AST42-057",
+   "no": 57,
+   "k": "astroneer_moose",
+   "series": "Navy Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-057.jpg"
+  },
+  {
+   "id": "AST42-058",
+   "no": 58,
+   "k": "astroneer_moose",
+   "series": "Navy Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-058.jpg"
+  },
+  {
+   "id": "AST42-059",
+   "no": 59,
+   "k": "astroneer_moose",
+   "series": "Navy Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-059.jpg"
+  },
+  {
+   "id": "AST42-060",
+   "no": 60,
+   "k": "astroneer_moose",
+   "series": "Navy Series",
+   "r": "rare",
+   "img": "cards/moose/AST42-060.jpg"
+  },
+  {
+   "id": "AST42-061",
+   "no": 61,
+   "k": "astroneer_moose",
+   "series": "Space Missions",
+   "r": "epic",
+   "img": "cards/moose/AST42-061.jpg"
+  },
+  {
+   "id": "AST42-062",
+   "no": 62,
+   "k": "astroneer_moose",
+   "series": "Space Missions",
+   "r": "epic",
+   "img": "cards/moose/AST42-062.jpg"
+  },
+  {
+   "id": "AST42-063",
+   "no": 63,
+   "k": "astroneer_moose",
+   "series": "Space Missions",
+   "r": "epic",
+   "img": "cards/moose/AST42-063.jpg"
+  },
+  {
+   "id": "AST42-064",
+   "no": 64,
+   "k": "astroneer_moose",
+   "series": "Space Missions",
+   "r": "epic",
+   "img": "cards/moose/AST42-064.jpg"
+  },
+  {
+   "id": "AST42-065",
+   "no": 65,
+   "k": "astroneer_moose",
+   "series": "Space Missions",
+   "r": "epic",
+   "img": "cards/moose/AST42-065.jpg"
+  },
+  {
+   "id": "AST42-066",
+   "no": 66,
+   "k": "astroneer_moose",
+   "series": "Space Missions",
+   "r": "epic",
+   "img": "cards/moose/AST42-066.jpg"
+  },
+  {
+   "id": "AST42-067",
+   "no": 67,
+   "k": "astroneer_moose",
+   "series": "Space Missions",
+   "r": "epic",
+   "img": "cards/moose/AST42-067.jpg"
+  },
+  {
+   "id": "AST42-068",
+   "no": 68,
+   "k": "astroneer_moose",
+   "series": "Space Missions",
+   "r": "epic",
+   "img": "cards/moose/AST42-068.jpg"
+  },
+  {
+   "id": "AST42-069",
+   "no": 69,
+   "k": "astroneer_moose",
+   "series": "Retro Inserts",
+   "r": "epic",
+   "img": "cards/moose/AST42-069.jpg"
+  },
+  {
+   "id": "AST42-070",
+   "no": 70,
+   "k": "astroneer_moose",
+   "series": "Retro Inserts",
+   "r": "epic",
+   "img": "cards/moose/AST42-070.jpg"
+  },
+  {
+   "id": "AST42-071",
+   "no": 71,
+   "k": "astroneer_moose",
+   "series": "Retro Inserts",
+   "r": "epic",
+   "img": "cards/moose/AST42-071.jpg"
+  },
+  {
+   "id": "AST42-072",
+   "no": 72,
+   "k": "astroneer_moose",
+   "series": "Retro Inserts",
+   "r": "epic",
+   "img": "cards/moose/AST42-072.jpg"
+  },
+  {
+   "id": "AST42-073",
+   "no": 73,
+   "k": "astroneer_moose",
+   "series": "Retro Inserts",
+   "r": "epic",
+   "img": "cards/moose/AST42-073.jpg"
+  },
+  {
+   "id": "AST42-074",
+   "no": 74,
+   "k": "astroneer_moose",
+   "series": "Retro Inserts",
+   "r": "epic",
+   "img": "cards/moose/AST42-074.jpg"
+  },
+  {
+   "id": "AST42-075",
+   "no": 75,
+   "k": "astroneer_moose",
+   "series": "Retro Inserts",
+   "r": "epic",
+   "img": "cards/moose/AST42-075.jpg"
+  },
+  {
+   "id": "AST42-076",
+   "no": 76,
+   "k": "astroneer_moose",
+   "series": "Retro Inserts",
+   "r": "epic",
+   "img": "cards/moose/AST42-076.jpg"
+  },
+  {
+   "id": "AST42-077",
+   "no": 77,
+   "k": "astroneer_moose",
+   "series": "Gold Series",
+   "r": "legendary",
+   "img": "cards/moose/AST42-077.jpg"
+  },
+  {
+   "id": "AST42-078",
+   "no": 78,
+   "k": "astroneer_moose",
+   "series": "Gold Series",
+   "r": "legendary",
+   "img": "cards/moose/AST42-078.jpg"
+  },
+  {
+   "id": "AST42-079",
+   "no": 79,
+   "k": "astroneer_moose",
+   "series": "Gold Series",
+   "r": "legendary",
+   "img": "cards/moose/AST42-079.jpg"
+  },
+  {
+   "id": "AST42-080",
+   "no": 80,
+   "k": "astroneer_moose",
+   "series": "Gold Series",
+   "r": "legendary",
+   "img": "cards/moose/AST42-080.jpg"
+  },
+  {
+   "id": "AST42-081",
+   "no": 81,
+   "k": "astroneer_moose",
+   "series": "Gold Series",
+   "r": "legendary",
+   "img": "cards/moose/AST42-081.jpg"
+  },
+  {
+   "id": "AST42-082",
+   "no": 82,
+   "k": "astroneer_moose",
+   "series": "Gold Series",
+   "r": "legendary",
+   "img": "cards/moose/AST42-082.jpg"
+  },
+  {
+   "id": "AST42-083",
+   "no": 83,
+   "k": "astroneer_moose",
+   "series": "Gold Series",
+   "r": "legendary",
+   "img": "cards/moose/AST42-083.jpg"
+  },
+  {
+   "id": "AST42-084",
+   "no": 84,
+   "k": "astroneer_moose",
+   "series": "Gold Series",
+   "r": "legendary",
+   "img": "cards/moose/AST42-084.jpg"
+  },
+  {
+   "id": "AST42-085",
+   "no": 85,
+   "k": "astroneer_moose",
+   "series": "Cosmic Phenomena",
+   "r": "cosmic",
+   "img": "cards/moose/AST42-085.jpg"
+  },
+  {
+   "id": "AST42-086",
+   "no": 86,
+   "k": "astroneer_moose",
+   "series": "Cosmic Phenomena",
+   "r": "cosmic",
+   "img": "cards/moose/AST42-086.jpg"
+  },
+  {
+   "id": "AST42-087",
+   "no": 87,
+   "k": "astroneer_moose",
+   "series": "Cosmic Phenomena",
+   "r": "cosmic",
+   "img": "cards/moose/AST42-087.jpg"
+  },
+  {
+   "id": "AST42-088",
+   "no": 88,
+   "k": "astroneer_moose",
+   "series": "Cosmic Phenomena",
+   "r": "cosmic",
+   "img": "cards/moose/AST42-088.jpg"
+  },
+  {
+   "id": "AST42-089",
+   "no": 89,
+   "k": "astroneer_moose",
+   "series": "Cosmic Phenomena",
+   "r": "cosmic",
+   "img": "cards/moose/AST42-089.jpg"
+  },
+  {
+   "id": "AST42-090",
+   "no": 90,
+   "k": "astroneer_moose",
+   "series": "Cosmic Phenomena",
+   "r": "cosmic",
+   "img": "cards/moose/AST42-090.jpg"
+  },
+  {
+   "id": "AST42-091",
+   "no": 91,
+   "k": "astroneer_moose",
+   "series": "Cosmic Phenomena",
+   "r": "cosmic",
+   "img": "cards/moose/AST42-091.jpg"
+  },
+  {
+   "id": "AST42-092",
+   "no": 92,
+   "k": "astroneer_moose",
+   "series": "Cosmic Phenomena",
+   "r": "cosmic",
+   "img": "cards/moose/AST42-092.jpg"
+  },
+  {
+   "id": "AST42-093",
+   "no": 93,
+   "k": "astroneer_moose",
+   "series": "Premium Artwork",
+   "r": "signature",
+   "img": "cards/moose/AST42-093.jpg"
+  },
+  {
+   "id": "AST42-094",
+   "no": 94,
+   "k": "astroneer_moose",
+   "series": "Premium Artwork",
+   "r": "signature",
+   "img": "cards/moose/AST42-094.jpg"
+  },
+  {
+   "id": "AST42-095",
+   "no": 95,
+   "k": "astroneer_moose",
+   "series": "Premium Artwork",
+   "r": "signature",
+   "img": "cards/moose/AST42-095.jpg"
+  },
+  {
+   "id": "AST42-096",
+   "no": 96,
+   "k": "astroneer_moose",
+   "series": "Premium Artwork",
+   "r": "signature",
+   "img": "cards/moose/AST42-096.jpg"
+  },
+  {
+   "id": "AST42-097",
+   "no": 97,
+   "k": "astroneer_moose",
+   "series": "Premium Artwork",
+   "r": "signature",
+   "img": "cards/moose/AST42-097.jpg"
+  },
+  {
+   "id": "AST42-098",
+   "no": 98,
+   "k": "astroneer_moose",
+   "series": "Premium Artwork",
+   "r": "signature",
+   "img": "cards/moose/AST42-098.jpg"
+  },
+  {
+   "id": "AST42-099",
+   "no": 99,
+   "k": "astroneer_moose",
+   "series": "Premium Artwork",
+   "r": "signature",
+   "img": "cards/moose/AST42-099.jpg"
+  },
+  {
+   "id": "AST42-100",
+   "no": 100,
+   "k": "astroneer_moose",
+   "series": "Premium Artwork",
+   "r": "signature",
+   "img": "cards/moose/AST42-100.jpg"
+  }
+ ]
+}

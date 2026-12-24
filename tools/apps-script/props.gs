@@ -10,7 +10,7 @@
   The "State backup" tab holds the last 30 versions of each player's row, newest at the bottom.
   To undo a bad save: copy columns C onward of a backup row over columns B onward of that player's row in "State".
 
-  What a post may hold: m (player), picks, bets, pins, log. Anything left out keeps what is already saved.
+  What a post may hold: m (player), picks, bets, pins, log, cards (opened trading card packs; packs already saved are never changed or removed). Anything left out keeps what is already saved.
   Bad pins are dropped. A post with picks or bets in the wrong shape is refused and changes nothing.
 
   To update the live script: paste this file over the old one, Save,
@@ -21,7 +21,7 @@ const PLAYERS = ['astroneer_moose', 'astroneer_flappy', 'astroneer_gordy', 'astr
 const CHUNK = 45000; // a sheet cell holds 50,000 characters, so long data is split across columns
 const MAX_POST = 1500000; // characters in one post
 const MAX_PINS = 200, BACKUPS = 30;
-const POST_KEYS = ['m', 'picks', 'bets', 'pins', 'pinsT', 'log'];
+const POST_KEYS = ['m', 'picks', 'bets', 'pins', 'pinsT', 'log', 'cards'];
 const PIN_KINDS = ['G', 'S', 'center', 'leftWing', 'rightWing', 'defenseMen', 'goalie'];
 
 function stateSheet_() {
@@ -61,6 +61,20 @@ function pinsT_(d) {
   const a = Array.isArray(d.pins) ? d.pins : [];
   return num_(d.pinsT) && d.pinsT > 0 && d.pinsT <= Date.now() + 6e4 && cleanPins_(a).length === a.length ? d.pinsT : 0;
 }
+// cards: { pulls: [{ p: pack number, ids: [card ids], t: time }], show: card id or null }
+const cid_ = x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,24}$/.test(x);
+const pull_ = x => obj_(x) && num_(x.p) && x.p >= 1 && x.p <= 100000 && Array.isArray(x.ids) && x.ids.length >= 1 && x.ids.length <= 10 && x.ids.every(cid_) && num_(x.t);
+function cleanCards_(c) {
+  const pulls = (obj_(c) && Array.isArray(c.pulls) ? c.pulls : []).filter(pull_).map(x => ({ p: x.p, ids: x.ids.slice(), t: x.t }));
+  return { pulls: pulls, show: obj_(c) && cid_(c.show) ? c.show : null };
+}
+// a pack already saved stays as it was; new pack numbers are added
+function mergeCards_(old, add) {
+  const o = cleanCards_(old), a = cleanCards_(add), have = {};
+  o.pulls.forEach(x => { have[x.p] = true; });
+  const pulls = o.pulls.concat(a.pulls.filter(x => !have[x.p])).sort((x, y) => x.p - y.p);
+  return { pulls: pulls, show: add && add.show !== undefined ? a.show : o.show };
+}
 // a leading ' makes the sheet keep the cell as plain text, so nothing sent here can run as a formula
 const text_ = s => /^[\s]*[=+\-@']/.test(s) ? "'" + s : s;
 const cell_ = x => num_(x) ? x : typeof x === 'string' ? text_(x.slice(0, 200)) : '';
@@ -71,10 +85,10 @@ function doGet() {
     if (PLAYERS.indexOf(r[0]) < 0) return;
     try {
       const d = JSON.parse(r.slice(2).join(''));
-      players[r[0]] = { t: r[1] instanceof Date ? r[1].getTime() : Number(r[1]) || 0, picks: obj_(d.picks) ? d.picks : {}, bets: obj_(d.bets) ? d.bets : {}, pins: cleanPins_(d.pins), pinsT: pinsT_(d) };
+      players[r[0]] = { t: r[1] instanceof Date ? r[1].getTime() : Number(r[1]) || 0, picks: obj_(d.picks) ? d.picks : {}, bets: obj_(d.bets) ? d.bets : {}, pins: cleanPins_(d.pins), pinsT: pinsT_(d), cards: cleanCards_(d.cards) };
     } catch (e) {}
   });
-  return json_({ ok: true, v: 3, players: players }); // v: 2 or more tells the site this script keeps pins
+  return json_({ ok: true, v: 4, players: players }); // v: 2 or more tells the site this script keeps pins, 4 or more cards
 }
 
 // keep the row we are about to replace, and only the newest BACKUPS rows of that player
@@ -101,17 +115,18 @@ function doPost(e) {
     if (d.bets !== undefined && !goodBets_(d.bets)) return json_({ ok: false, error: 'bad bets' });
     if (d.pins !== undefined && !Array.isArray(d.pins)) return json_({ ok: false, error: 'bad pins' });
     if (d.log !== undefined && !Array.isArray(d.log)) return json_({ ok: false, error: 'bad log' });
+    if (d.cards !== undefined && (!obj_(d.cards) || !Array.isArray(d.cards.pulls) || !d.cards.pulls.every(pull_))) return json_({ ok: false, error: 'bad cards' });
     const pins = d.pins && cleanPins_(d.pins);
     if (d.pins && d.pins.length && !pins.length) return json_({ ok: false, error: 'bad pins' }); // all bad: keep the saved ones
     const sh = stateSheet_(), v = sh.getDataRange().getValues();
     let row = -1; for (let i = 1; i < v.length; i++) if (v[i][0] === d.m) row = i + 1;
     // anything the post leaves out is kept from the saved row. If the saved row can't be read, this throws and nothing is written
-    const partial = d.picks === undefined || d.bets === undefined || d.pins === undefined;
+    const partial = true; // cards always merge with what is saved
     const was = row > 0 ? v[row - 1].slice(2).join('') : '', old = was && partial ? JSON.parse(was) : {};
     const now = Date.now(), pinsT = d.pins !== undefined ? now : pinsT_(old); // our clock, not the phone's
     const s = JSON.stringify({ picks: (d.picks !== undefined ? d.picks : old.picks) || {}, bets: (d.bets !== undefined ? d.bets : old.bets) || {},
-      pins: pins || cleanPins_(old.pins), pinsT: pinsT });
-    if (s !== was && (d.picks !== undefined || d.bets !== undefined || d.pins !== undefined)) {
+      pins: pins || cleanPins_(old.pins), pinsT: pinsT, cards: d.cards !== undefined ? mergeCards_(old.cards, d.cards) : cleanCards_(old.cards) });
+    if (s !== was && (d.picks !== undefined || d.bets !== undefined || d.pins !== undefined || d.cards !== undefined)) {
       if (row > 0) backup_(v[row - 1].slice());
       const parts = []; for (let i = 0; i < s.length; i += CHUNK) parts.push(text_(s.slice(i, i + CHUNK)));
       // "Updated" means picks and bets, so a pins-only post leaves it alone
