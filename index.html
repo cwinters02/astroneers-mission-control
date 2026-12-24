@@ -2944,12 +2944,12 @@ function cardData(key,pos){const R=tcRoles(key),ro=R.find(r=>r.pos===pos);if(!ro
   const b=ladderBadges(pv),base_=P.find(x=>x.key===key),alt_=PALT[key],lv=ladderBadges(base_).concat(alt_?ladderBadges(alt_):[]).reduce((a,x)=>a+Math.max(0,x.level),0),top=[...b].sort((a,c)=>c.tier-a.tier||c.pct-a.pct)[0];
   return {ov:ovrNow(key,pos),ar,lv,top,stats:stats.slice(0,4),role:POSNAME[pos],rec:`${t.w}–${t.l}${t.o?'–'+t.o:''}`,gp,fgp,pv}}
 /* share image when a collected card is picked: the whole card, with a slim stats bar under it */
-async function shareFullCard(key,pos,c,sc,p){const R=RL(sc.r),cv=document.createElement('canvas');cv.width=1500;cv.height=2100;const x=cv.getContext('2d');x.scale(2,2);x.imageSmoothingQuality='high';
+async function shareFullCard(key,pos,c,sc,p){const R=RL(sc.r),cv=document.createElement('canvas');cv.width=1800;cv.height=2100;const x=cv.getContext('2d');x.scale(2,2);x.imageSmoothingQuality='high';
   const im=new Image();im.src=sc.hd||sc.img;await im.decode();
-  const gr=x.createLinearGradient(0,0,750,1050);gr.addColorStop(0,R.c);gr.addColorStop(.55,'#14213a');gr.addColorStop(1,R.c);x.fillStyle=gr;x.beginPath();x.roundRect(0,0,750,1050,36);x.fill();
-  const W=714,H=952,X0=18,Y0=18;x.save();x.beginPath();x.roundRect(X0,Y0,W,H,22);x.clip();const s=Math.max(W/im.width,H/im.height);x.drawImage(im,X0+(W-im.width*s)/2,Y0+(H-im.height*s)/2,im.width*s,im.height*s);x.restore();
+  const gr=x.createLinearGradient(0,0,900,1050);gr.addColorStop(0,R.c);gr.addColorStop(.55,'#14213a');gr.addColorStop(1,R.c);x.fillStyle=gr;x.beginPath();x.roundRect(0,0,900,1050,36);x.fill();
+  const W=714,H=952,X0=93,Y0=18;x.save();x.beginPath();x.roundRect(X0,Y0,W,H,22);x.clip();const s=Math.max(W/im.width,H/im.height);x.drawImage(im,X0+(W-im.width*s)/2,Y0+(H-im.height*s)/2,im.width*s,im.height*s);x.restore();
   const cells=[[String(c.ov??'–'),`${POSAB[pos]||''} OVR`]].concat(c.stats.map(([k,v])=>[String(v),k]));
-  cells.forEach(([v,k],i)=>{const X=750*(i+.5)/cells.length;x.textAlign='center';x.fillStyle='#fff';x.font='800 34px -apple-system,Segoe UI,Arial,sans-serif';x.fillText(v,X,1010);x.fillStyle='#c9d3e2';x.font='700 15px -apple-system,Segoe UI,Arial,sans-serif';x.fillText(k,X,1032)});
+  cells.forEach(([v,k],i)=>{const X=900*(i+.5)/cells.length;x.textAlign='center';x.fillStyle='#fff';x.font='800 34px -apple-system,Segoe UI,Arial,sans-serif';x.fillText(v,X,1010);x.fillStyle='#c9d3e2';x.font='700 15px -apple-system,Segoe UI,Arial,sans-serif';x.fillText(k,X,1032)});
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],`astroneers-card-${first(key).toLowerCase()}-${sc.id.toLowerCase()}.png`,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
