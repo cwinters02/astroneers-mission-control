@@ -1326,11 +1326,11 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.po
 scene.add(new THREE.AmbientLight(0xffffff,1.1));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-3,4,5);scene.add(sun);
 const g=new Uint8Array([90,170,255]),grad=new THREE.DataTexture(g,3,1,THREE.RedFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
 const tilt=new THREE.Group();tilt.rotation.z=35*Math.PI/180;scene.add(tilt);const spin=new THREE.Group();tilt.add(spin);let flames=[],ready=false;
-new GLTFLoader().load('models/rocket.glb?v=1',gl=>{gl.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material,em=m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0;
+new GLTFLoader().load('models/rocket.glb?v=1',gl=>{const ms=[];gl.scene.traverse(o=>{if(o.isMesh)ms.push(o)});ms.forEach(o=>{const m=o.material,em=m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0;
   o.material=em?new THREE.MeshBasicMaterial({color:m.color}):new THREE.MeshToonMaterial({color:m.color,gradientMap:grad});
   if(/flame/.test(o.name))flames.push(o);
   const ol=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.BackSide}));ol.scale.setScalar(1.06);if(/glass|shine|rim/.test(o.name))ol.visible=false;o.add(ol)});
-  spin.add(gl.scene);ready=true;mount()},undefined,()=>{});
+  spin.add(gl.scene);ready=true;mount()},undefined,e=>console.warn('3d rocket',e));
 let host=null;
 function mount(){if(!ready)return;const ph=document.querySelector('.phart');if(!ph){host=null;return}const r=ph.querySelector('.scene g.fly');if(!r){ph.classList.remove('has3d');cv.remove();host=null;return}
   const pr=ph.getBoundingClientRect(),k=pr.width/ph.offsetWidth||1,q=r.getBoundingClientRect();if(!q.width)return;
