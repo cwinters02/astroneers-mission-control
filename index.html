@@ -426,7 +426,7 @@ svg.chart .dotsel{stroke:#ec443d;stroke-width:2.4;stroke-dasharray:4 3;pointer-e
 <style>
 /* Same team palette as the live site: steel blue, ice blue, crimson, red, cream on deep navy. Layout: rail on desktop, bottom tabs on phone; each tab opens with the answer, detail sits below it. */
 :root{
-  --bg:#141a28; --card:#1d2535; --ink:#f4f1e4; --muted:#c3cad8; --line:#2b3549; --chip:#262f42; --hover:#2f3a50; --solid:#3f7bb5; --body:#d6d6cf; --track:#2b3549;
+  --bg:#141a28; --card:#1d2535; --ink:#f4f1e4; --muted:#efe6cb; --line:#2b3549; --chip:#262f42; --hover:#2f3a50; --solid:#3f7bb5; --body:#d6d6cf; --track:#2b3549;
   --blue:#5388b7; --ice:#63a6dd; --crimson:#a44d57; --rose:#ca5a63; --red:#ec443d; --cream:#eae6ca; --navy:#2c4f7d;
   --accA:#3f7bb5; --accB:#2c4f7d; --accC:#7a2f3a; --goodText:#9fcdf0; --badText:#ff8f88;
   --p1:#63a6dd; --p2:#ec443d; --p3:#eae6ca; --p4:#d8737c;
@@ -552,7 +552,7 @@ a{color:inherit}
 .accent{background:linear-gradient(135deg,var(--accA) 0%,var(--accB) 45%,var(--accC) 100%);color:#fff;position:relative;overflow:hidden}
 .accent::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(236,68,61,.35),transparent 70%);right:-60px;top:-80px;pointer-events:none}
 .accent>*{position:relative;z-index:1}
-.accent .eyebrow,.accent .small{color:rgba(255,255,255,.78)}
+.accent .eyebrow,.accent .small{color:#efe6cb}
 .hero-score{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:4px 0 16px}
 .bigrec{font-size:clamp(40px,12vw,56px);font-weight:700;line-height:1;letter-spacing:-.02em}
 .bigrec small{font-size:14px;font-weight:700;opacity:.8;margin-left:6px;letter-spacing:0}
@@ -577,12 +577,12 @@ a{color:inherit}
 .card:not(.accent) .pl{border-top-color:var(--line)}
 .pl span{opacity:.88;text-align:right}
 .box{margin-top:16px}
-.box h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.box h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.9)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
 .tile{background:rgba(20,26,40,.30);border-radius:14px;padding:10px 12px;min-width:0}
-.tile .k{font-size:12px;color:rgba(255,255,255,.75)}
+.tile .k{font-size:12px;color:rgba(255,255,255,.9)}
 .tile .v{font-size:15px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.note{margin:10px 0 0;font-size:12px;color:rgba(255,255,255,.7)}
+.note{margin:10px 0 0;font-size:12px;color:rgba(255,255,255,.9)}
 .zgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);align-items:start}
 .zkpi{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
 .kpi{padding:14px 16px;border-radius:var(--r,18px);background:var(--card);border:1px solid var(--line)}
@@ -1047,7 +1047,7 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 .lrate b{font-size:26px;line-height:1}
 .lrate small{font-size:11.5px;color:var(--muted)}
 .lrate.top{background:linear-gradient(135deg,var(--accA),var(--accC));color:#fff}
-.lrate.top small{color:rgba(255,255,255,.8)}
+.lrate.top small{color:rgba(255,255,255,.9)}
 .lplayers{display:flex;flex-direction:column;gap:6px}
 .lp{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:12px;padding:8px 12px;font-size:13.5px}
 .lp .pos{width:28px;font-size:12px;font-weight:700;color:var(--muted)}
@@ -1184,7 +1184,7 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 .accent.acc-gold{background:linear-gradient(135deg,#b8893a 0%,#7a4b2c 42%,#6e2c38 70%,#2c4f7d 100%)!important}
 .accent.acc-gold::after{background:radial-gradient(circle,rgba(255,226,150,.38),transparent 68%)}
 .accent.acc{border-color:rgba(234,230,202,.55);box-shadow:inset 0 1px 0 rgba(234,230,202,.6),0 10px 28px rgba(0,0,0,.4)}
-.accent.acc .muted{color:rgba(255,255,255,.78)}
+.accent.acc .muted{color:rgba(255,255,255,.9)}
 .accent.acc .stat,.accent.acc .honor,.accent.acc .rtile,.accent.acc .aw-row,.accent.acc .tms,.accent.acc .rec{background:rgba(10,14,24,.28)}
 </style>
 </head><body>
