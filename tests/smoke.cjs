@@ -30,8 +30,11 @@ const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/ind
   if(await pg.$('.rtile[data-role=S]')){await pg.click('.rtile[data-role=S]');await pg.waitForTimeout(900)}
   for(const ps of await pg.$$eval('.posbar [data-pos]',x=>x.map(b=>b.dataset.pos))){await pg.click(`.posbar [data-pos="${ps}"]`);await pg.waitForTimeout(200);await read(nm,'pos '+(ps||'all'))}
   /* the trading card starts folded: open it like a person would */
+  /* the trading card lives on the Card sub-tab now */
+  if(await pg.$('[data-psub=card]')){await pg.click('[data-psub=card]');await pg.waitForTimeout(300)}
   if(await pg.$('#cCard details:not([open])>summary'))await pg.click('#cCard details>summary');
-  for(const tc of await pg.$$eval('[data-tcpos]',x=>x.map(b=>b.dataset.tcpos))){await pg.click(`[data-tcpos="${tc}"]`);await pg.waitForTimeout(150);await read(nm,'card '+tc.split('|')[1])}}
+  for(const tc of await pg.$$eval('[data-tcpos]',x=>x.map(b=>b.dataset.tcpos))){await pg.click(`[data-tcpos="${tc}"]`);await pg.waitForTimeout(150);await read(nm,'card '+tc.split('|')[1])}
+  if(await pg.$('[data-psub=overview]')){await pg.click('[data-psub=overview]');await pg.waitForTimeout(200)}}
  (await pg.$$eval('.stat',x=>x.map(e=>[e.querySelector('.k')?.textContent||'',e.querySelector('.v')?.textContent||'',e.closest('section')?.querySelector('h2')?.textContent||'',e.closest('section')?.textContent||'']))).filter(x=>/Overall$/.test(x[0])).forEach(x=>{const nm=x[2].trim().split(' ')[0];add(nm,x[0].replace(/ ?(Astroneers )?Overall$/,'').replace('Astroneers',''),'ratings',num(x[1]));const m=x[3].match(/Both roles together: (\d+)/);if(m)add(nm,'','ratings both '+x[0],m[1]);
   for(const q of x[3].matchAll(/(Center|Left wing|Right wing|Defense|Goalie) (\d+)(?= ·|Both|\d* G|$)/g))add(nm,q[1],'ratings split',q[2])});
  await pg.goto(base+'#coach');await settle();(await pg.$$eval('.prep',x=>x.map(e=>[e.querySelector('.pname').textContent,[['','top',e.querySelector('.rsum b')?.textContent],...[...e.querySelectorAll('.rpane')].map(q=>[q.querySelector('.rovr').textContent.match(/^(.*?) ?Overall/)[1],'pane',q.querySelector('.rovr b').textContent])]]))).forEach(([nm,v])=>v.forEach(([l,w,o])=>add(nm,l,'report '+w,o)));
