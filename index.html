@@ -817,6 +817,12 @@ td.best{color:var(--cream);font-weight:700}
 .fcard.fshut>:not(.h){display:none!important}.fhead{cursor:pointer}.fcaret{margin-left:auto;padding-left:10px;font-size:18px;transition:transform .2s}.fcard:not(.fshut) .fcaret{transform:rotate(180deg)}
 .cuse{position:absolute;left:50%;top:auto;bottom:auto;transform:translate(-50%,-55%);display:flex;gap:2px;padding:2px 6px;border-radius:99px;background:#f3eed2;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:4}.cuse i{font-style:normal;font-size:13px;line-height:1.2}.cgi:has(.cuse) .cc{box-shadow:0 0 0 3px #f3eed2,0 0 14px rgba(243,238,210,.6)!important}
 .cgi:has(.cuse) .cnm{margin-top:13px}
+.psw{position:fixed;inset:0;z-index:250;pointer-events:none}
+.psw-ufo{position:fixed;transform:translateY(-40px);opacity:0;transition:transform .35s ease-out,opacity .3s}.psw.on .psw-ufo{transform:none;opacity:1}.psw.off .psw-ufo{transform:translate(160px,-80px);opacity:0;transition:transform .5s ease-in,opacity .5s}
+.psw-beam{position:fixed;width:100px;background:linear-gradient(rgba(242,193,78,.65),rgba(242,193,78,.08));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);opacity:0;transition:opacity .25s .15s}.psw.on .psw-beam{opacity:1;animation:pswbeam .3s steps(2) infinite}.psw.off .psw-beam{opacity:0;transition-delay:0s}
+@keyframes pswbeam{50%{filter:brightness(1.3)}}
+.psw-rk{position:fixed;left:0;z-index:251;pointer-events:none;animation:pswrk 1.25s cubic-bezier(.3,.7,.6,1) forwards}.psw-rk .flame{animation:scflame .2s steps(2) infinite;transform-box:fill-box;transform-origin:top}
+@keyframes pswrk{0%{transform:translateX(-90px) rotate(-8deg)}40%{transform:translateX(var(--tx)) rotate(0)}55%{transform:translateX(var(--tx)) translateY(4px)}100%{transform:translateX(calc(100vw + 40px)) translateY(-70px) rotate(-18deg)}}
 .tc-art.iscard{width:62%;aspect-ratio:3/4;border-radius:12px}.tc-art.iscard img{object-fit:contain;background:#14213a}.tc-art.iscard .tc-badge{display:none}.tc-badge{position:absolute;right:8px;bottom:8px;width:38px;height:38px;display:grid;place-items:center;font-size:22px;border-radius:50%;background:#141a30;border:2px solid currentColor}.tc-name{font-size:20px;font-weight:800}.tc-arch{color:var(--cream);font-size:13px;margin-top:2px}
 .tc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 10px}.tc-stats b{display:block;font-size:18px}.tc-stats small{font-size:11.5px;color:var(--muted)}
 .tc-foot{font-size:12px;color:var(--cream)}.tc-flav{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:6px}
@@ -7048,6 +7054,23 @@ function phArt(root){if(S.tab==='home'&&!root.querySelector('.ph')){const hp=doc
 function cardUses(k,c){const v=cMine(k),u=[];if(deckOf(k,false).includes(c.id))u.push(['🎠','In your showcase']);if(deckOf(k,true).includes(c.id))u.push(['🥅','In your goalie showcase']);
   if(v.show===c.id||v.showG===c.id)u.push(['⭐',isGCard(c)?'Your goalie picture & card':'Your profile picture & trading card']);if(k===meKey()&&hdrPicks().includes(c.id))u.push(['🖼️','In your page headers']);if(v.team===c.id)u.push(['🧑‍🚀','Your team banner card']);return u}
 function useBadges(k,c){const u=cardUses(k,c);return u.length?`<span class="cuse" title="${esc(u.map(x=>x[1]).join(' · '))}">${u.map(x=>`<i aria-label="${esc(x[1])}">${x[0]}</i>`).join('')}</span>`:''}
+
+/* switching players: a UFO beams the old player's cards up, then a rocket flies in and drops off the new ones */
+let _psw=false;
+function pswTarget(){return document.querySelector('#cName .hring,#cName .pflip,#cName .pport,#cName .phemo')||document.querySelector('#cName>.h')}
+function pswUfo(){return `<svg viewBox="-30 -14 60 60" width="96" height="96"><ellipse cx="0" cy="0" rx="22" ry="7" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/><path d="M-11 -2A11 10 0 0 1 11 -2Z" fill="#9fd3ff" stroke="#0b1230" stroke-width="2.5"/><circle cx="-12" cy="1" r="1.8" fill="#f2c14e"/><circle cx="0" cy="3" r="1.8" fill="#f2c14e"/><circle cx="12" cy="1" r="1.8" fill="#f2c14e"/></svg>`}
+function pswRocket(){return `<svg viewBox="-24 -26 48 52" width="70" height="76"><g transform="rotate(90)"><path d="M0 -20C8 -12 9 4 6 14H-6C-9 4 -8 -12 0 -20Z" fill="#f3eed2" stroke="#0b1230" stroke-width="2.5"/><circle cx="0" cy="-4" r="3.6" fill="#2f6fe4" stroke="#0b1230" stroke-width="2"/><path d="M-6 6L-12 16L-6 14ZM6 6L12 16L6 14Z" fill="#e0313f" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 15Q0 32 4 15Z" fill="#f2c14e" stroke="#0b1230" stroke-width="1.5"/></g></svg>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-psel]');if(!b||_psw||b.dataset.pswGo)return;if(b.dataset.psel===S.sel||(FX&&FX.rm)||S.pmode!=='player')return;
+  let old=pswTarget();if(!old)return;e.preventDefault();e.stopImmediatePropagation();_psw=true;
+  {const r0=old.getBoundingClientRect();if(r0.top<90||r0.bottom>innerHeight-90){scrollBy(0,r0.top-Math.max(110,(innerHeight-r0.height)/2))}}
+  const r=old.getBoundingClientRect(),cx=r.left+r.width/2,top=r.top;
+  const ov=document.createElement('div');ov.className='psw';ov.innerHTML=`<div class="psw-ufo" style="left:${cx-48}px;top:${Math.max(4,top-70)}px">${pswUfo()}</div><div class="psw-beam" style="left:${cx-50}px;top:${Math.max(4,top-70)+52}px;height:${r.height+60}px"></div>`;document.body.appendChild(ov);
+  requestAnimationFrame(()=>{ov.classList.add('on');old.style.transition='transform .75s cubic-bezier(.5,0,.8,.4),opacity .75s';old.style.transformOrigin='50% 0';old.style.transform=`translateY(${-Math.min(140,r.top-Math.max(4,top-70)+10)}px) scale(.15)`;old.style.opacity='0'});
+  setTimeout(()=>{ov.classList.add('off');b.dataset.pswGo='1';b.click();delete b.dataset.pswGo;
+    requestAnimationFrame(()=>{const nw=pswTarget();if(!nw){ov.remove();_psw=false;return}const q=nw.getBoundingClientRect();nw.style.opacity='0';
+      const rk=document.createElement('div');rk.className='psw-rk';rk.innerHTML=pswRocket();rk.style.top=(q.top+q.height/2-38)+'px';rk.style.setProperty('--tx',(q.left+q.width/2-35)+'px');document.body.appendChild(rk);
+      setTimeout(()=>{nw.style.transition='none';nw.style.transform='translateY(-36px) scale(.6)';requestAnimationFrame(()=>{nw.style.transition='transform .5s cubic-bezier(.2,1.4,.4,1),opacity .35s';nw.style.transform='';nw.style.opacity='1'})},520);
+      setTimeout(()=>{rk.remove();ov.remove();_psw=false;nw.style.transition='';},1300)})},800)},true);
 /* close look at one card: tilt it with a finger or the mouse */
 function inspectCard(id){const c=cardById(id),k=S.ccol,o=owned(k)[id];if(!c||!o)return;const R=RL(c.r),me=meKey(),can=me===k&&c.k===k,fld=isGCard(c)?'showG':'show',shown=cMine(k)[fld]===id;
   const ov=document.createElement('div');ov.className='cov';ov.innerHTML=`<div class="cinsp" role="dialog" aria-label="Card ${c.no}"><div class="ctilt">${cardEl(c,{anim:1,big:1})}</div>
