@@ -6959,22 +6959,33 @@ function foldCards(root){const re=CFOLDS[S.tab];if(!re)return;root.querySelector
 document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.fhead');if(!h||e.target.closest('.txi,a,button:not(.fhead)'))return;const k=h.dataset.fold;S.unf[k]=!S.unf[k];h.parentElement.classList.toggle('fshut',!S.unf[k])});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sectab]');if(!t)return;const [k,v]=t.dataset.sectab.split('|');S[k]=v;render(true)});
 
+
+/* header art: the cards fanned in each page header belong to whoever's phone this is (on a player's page, that player).
+   His own picks first (up to 3, chosen in the card close-up), then his best pulled cards, then his set. Players with no set yet get team art */
+const HDR_MAX=3;
+function hdrPicks(){try{const a=JSON.parse(localStorage.getItem('amc-hdr')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function hdrSave(a){try{localStorage.setItem('amc-hdr',JSON.stringify(a.slice(0,HDR_MAX)))}catch(e){}}
+function hdrCards(){const k=(S.tab==='players'&&S.pmode==='player'&&S.sel)?S.sel:meKey(),RK=c=>-RIX[c.r];let out=[];
+  if(k){const o=owned(k),mine=k===meKey()?hdrPicks().map(cardById).filter(c=>c&&c.k===k&&o[c.id]):[];out=mine.slice();
+    const got=cardSet(k).filter(c=>o[c.id]&&!out.includes(c)).sort((a,b)=>RK(a)-RK(b));out=out.concat(got).slice(0,HDR_MAX);
+    if(out.length<HDR_MAX){const set=cardSet(k).filter(c=>c.hdReal&&!out.includes(c)&&RIX[c.r]>=2);let h=0;for(const ch of (S.tab||'x'))h=(h*31+ch.charCodeAt(0))>>>0;while(out.length<HDR_MAX&&set.length)out.push(set.splice(h%set.length,1)[0])}}
+  if(!out.length){const pool=CARDS.filter(c=>c.hdReal&&RIX[c.r]>=2);let h=0;for(const ch of (S.tab||'x'))h=(h*31+ch.charCodeAt(0))>>>0;out=[0,1,2].map(i=>pool[(h+i*7919)%pool.length]).filter(Boolean)}
+  while(out.length&&out.length<3)out.push(out[out.length%out.length]);return out.slice(0,3)}
 /* page header art: three trading cards fanned out under a ringed planet. Picks change by page so each tab has its own art */
 function phArt(root){if(S.tab==='home'&&!root.querySelector('.ph')){const hp=document.createElement('div');hp.className='ph phhome';hp.innerHTML='<h2>Astroneers</h2><p class="phsub">EASHL 3v3 club</p>';root.prepend(hp)}
   const ph=root.querySelector('.ph');if(!ph||!CARDS.length||ph.querySelector('.phart'))return;
-  const pool=CARDS.filter(c=>c.hdReal&&['legendary','cosmic','signature','epic'].includes(c.r));if(pool.length<3)return;
-  let h=0;for(const ch of (S.tab||'x'))h=(h*31+ch.charCodeAt(0))>>>0;const pick=[0,1,2].map(i=>pool[(h+i*7919)%pool.length]);
+  const pick=hdrCards();if(pick.length<1)return;
   const d=document.createElement('div');d.className='phart';d.setAttribute('aria-hidden','true');d.innerHTML='<span class="pl"></span>'+pick.map(c=>`<img src="${esc(c.img)}" alt="" loading="lazy">`).join('');ph.prepend(d)}
 /* close look at one card: tilt it with a finger or the mouse */
 function inspectCard(id){const c=cardById(id),k=S.ccol,o=owned(k)[id];if(!c||!o)return;const R=RL(c.r),me=meKey(),can=me===k&&c.k===k,fld=isGCard(c)?'showG':'show',shown=cMine(k)[fld]===id;
   const ov=document.createElement('div');ov.className='cov';ov.innerHTML=`<div class="cinsp" role="dialog" aria-label="Card ${c.no}"><div class="ctilt">${cardEl(c,{anim:1,big:1})}</div>
     <div class="cinfo">${c.name?`<h3 class="cin-name">${esc(c.name)}</h3>`:''}<b style="color:${R.c}">${R.l.toUpperCase()}</b><span class="cin-ser">${esc(c.series)} · #${cardNo(c)}</span><small>${esc(first(c.k))}${isGCard(c)?' · 🥅 Goalie card':''} · 1 of ${CARDS.filter(x=>x.r===c.r).length} ${R.l} cards · ${R.p}% odds per slot</small>
     <div class="cinr"><span>Copies<b>${o.n}</b></span><span>First pulled<b>${esc(new Date(o.first).toLocaleDateString('en-US',{month:'short',day:'numeric'}))}</b></span><span>Pack<b>#${o.p}</b></span></div>
-    ${can?`<button type="button" class="chip" data-cshow="${shown?'':id}">${isGCard(c)?(shown?'✓ Your goalie picture &amp; goalie card (tap to remove)':'🥅 Use as my goalie picture &amp; goalie card'):(shown?'✓ Your profile picture &amp; trading card (tap to remove)':'⭐ Use as my profile picture &amp; trading card')}</button>`:''}${can?`<button type="button" class="chip" data-cdeck="${id}">${(()=>{const g=isGCard(c),D=deckOf(k,g),nm=g?'goalie showcase':'showcase';return D.includes(id)?`✓ In your ${nm} (tap to remove)`:D.length>=DECK_MAX?`${g?'Goalie showcase':'Showcase'} full (${DECK_MAX}/${DECK_MAX})`:`${g?'🥅':'🎠'} Add to ${nm} (${D.length}/${DECK_MAX})`})()}</button>`:''}<button type="button" class="chip" data-cclose="1">Close</button></div></div>`;
+    ${can?`<button type="button" class="chip" data-cshow="${shown?'':id}">${isGCard(c)?(shown?'✓ Your goalie picture &amp; goalie card (tap to remove)':'🥅 Use as my goalie picture &amp; goalie card'):(shown?'✓ Your profile picture &amp; trading card (tap to remove)':'⭐ Use as my profile picture &amp; trading card')}</button>`:''}${can?`<button type="button" class="chip" data-cdeck="${id}">${(()=>{const g=isGCard(c),D=deckOf(k,g),nm=g?'goalie showcase':'showcase';return D.includes(id)?`✓ In your ${nm} (tap to remove)`:D.length>=DECK_MAX?`${g?'Goalie showcase':'Showcase'} full (${DECK_MAX}/${DECK_MAX})`:`${g?'🥅':'🎠'} Add to ${nm} (${D.length}/${DECK_MAX})`})()}</button>`:''}${can?`<button type="button" class="chip" data-chdr="${id}">${hdrPicks().includes(id)?'✓ In your page headers (tap to remove)':hdrPicks().filter(x=>cardById(x)&&owned(k)[x]).length>=HDR_MAX?`Page headers full (${HDR_MAX}/${HDR_MAX})`:`🖼️ Show in page headers (${hdrPicks().filter(x=>cardById(x)&&owned(k)[x]).length}/${HDR_MAX})`}</button>`:''}<button type="button" class="chip" data-cclose="1">Close</button></div></div>`;
   document.body.appendChild(ov);const t=ov.querySelector('.ctilt');
   const mv=e=>{if(FX.rm)return;const r=t.getBoundingClientRect(),p=e.touches?e.touches[0]:e,x=(p.clientX-r.left)/r.width-.5,y=(p.clientY-r.top)/r.height-.5;t.style.transform=`rotateY(${x*22}deg) rotateX(${-y*22}deg)`};
   t.addEventListener('pointermove',mv);t.addEventListener('touchmove',mv,{passive:true});t.addEventListener('pointerleave',()=>t.style.transform='');
-  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-cclose]'))ov.remove();const dk=e.target.closest('[data-cdeck]');if(dk){if(toggleDeck(k,dk.dataset.cdeck)){ov.remove();render(true)}return}const s=e.target.closest('[data-cshow]');if(s){const v=cRaw(k);v[fld]=s.dataset.cshow||null;cSave(k,v);cardsSyncLater();ov.remove();render(true)}})}
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-cclose]'))ov.remove();const hb=e.target.closest('[data-chdr]');if(hb){let a=hdrPicks().filter(x=>cardById(x)&&owned(k)[x]);const id2=hb.dataset.chdr;if(a.includes(id2))a=a.filter(x=>x!==id2);else if(a.length<HDR_MAX)a.push(id2);hdrSave(a);ov.remove();render(true);return}const dk=e.target.closest('[data-cdeck]');if(dk){if(toggleDeck(k,dk.dataset.cdeck)){ov.remove();render(true)}return}const s=e.target.closest('[data-cshow]');if(s){const v=cRaw(k);v[fld]=s.dataset.cshow||null;cSave(k,v);cardsSyncLater();ov.remove();render(true)}})}
 /* the pack: tap to rip, five cards face down, tap each (or Reveal all). Bigger pulls get bigger reveals */
 function packOverlay(k){const res=openPackNow(k);if(!res)return;const pulls=res.ids.map(id=>cardById(id)),before=owned(k);
   res.ids.forEach(id=>{before[id].n--});
