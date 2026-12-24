@@ -1314,7 +1314,7 @@ body{background:radial-gradient(1.5px 1.5px at 7% 12%,rgba(255,255,255,.9),trans
 @media (max-width:420px){.ph{min-height:146px}.ph.phhome{min-height:146px}}
 @media (max-width:420px){.phart{width:170px;height:158px;right:-14px}.phart img{width:52px}.phart img:nth-of-type(2){width:58px}.phart .pl{width:76px;height:76px}.ph h2{font-size:34px!important}}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart.has3d .scene g.fly{opacity:0}.m3d{position:relative;display:inline-block}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}</style>
+<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart.has3d .scene g.fly{opacity:0}.m3d{position:relative;display:inline-block}.shw-card.pend{visibility:hidden!important}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}</style>
 <script type="module">
 /* 3D models built in Blender (tools/blender/*.py -> models/*.glb), drawn comic-style:
    flat toon shading in 3 steps plus a thick navy outline. Each one sits where its flat drawing was,
@@ -7198,15 +7198,19 @@ function vRocket(){return `<div class="m3d" data-m="vrocket" data-w="110" data-h
 function rocketDeliver(target,els,done,from){const W=110,H=176,q=target.getBoundingClientRect(),cx=q.left+q.width/2,land=Math.max(8,q.top-H*.78);
   const rl=document.createElement('div');rl.className='psw-layer';const rk=document.createElement('div');rk.className='vrk'+(from?' fromhole':'');rk.style.left=(cx-W/2)+'px';rk.style.setProperty('--land',land+'px');rk.innerHTML=vRocket();rl.appendChild(rk);document.body.appendChild(rl);
   if(from&&rk.animate){rk.style.top=land+'px';rk.animate([{transform:`translate(${from.x-cx}px,${from.y-(land+H/2)}px) scale(.08) rotate(540deg)`,opacity:0},{offset:.2,opacity:1},{transform:'none',opacity:1}],{duration:1150,easing:'cubic-bezier(.25,.8,.35,1)',fill:'both'})}
-  els.forEach(el=>{el.style.transition='none';el.style.opacity='0'});
-  /* the hatch swings open, then each card slides out of the dark cargo bay, small at first, and grows as it flies to its spot */
+  /* a showcase ring gets its cards delivered one by one; anything else comes out as one piece */
+  const ring=els.length===1?[...els[0].querySelectorAll('.shw-card')]:[];const pieces=ring.length?ring:els;
+  if(ring.length){els.forEach(el=>{el.style.transition='none';el.style.opacity='1'});ring.forEach(c=>c.classList.add('pend'))}else els.forEach(el=>{el.style.transition='none';el.style.opacity='0'});
+  const GAP=ring.length?420:160,T0=1550,last=T0+GAP*(pieces.length-1)+900;
   setTimeout(()=>{rk.classList.add('open')},1250);
-  setTimeout(()=>{const hx=cx,hy=land+H*.5;
-    els.forEach((el,i)=>{const t0=getComputedStyle(el).transform,f=flyCopy(el,rl);f.c.style.transformOrigin='50% 50%';f.c.style.transform=`translate(${hx-f.cx}px,${hy-f.cy}px) scale(.08)`;f.c.style.opacity='0';
-      setTimeout(()=>{f.c.style.transition='transform .8s cubic-bezier(.2,1.2,.4,1),opacity .12s';f.c.style.transform=t0&&t0!=='none'?t0:'none';f.c.style.opacity='1'},40+i*160);
-      setTimeout(()=>{el.style.opacity='1';f.c.remove()},900+i*160)})},1550);
-  setTimeout(()=>{rk.classList.remove('open')},2500);
-  setTimeout(()=>{if(from&&rk.animate){rk.animate([{transform:'none'},{transform:`translateY(${-(land+H+60)}px)`}],{duration:900,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'})}else rk.classList.add('up')},2750);setTimeout(()=>{rl.remove();els.forEach(el=>el.style.transition='');done&&done()},3700)}
+  /* the hatch swings open, then each card slides out of the dark cargo bay, small at first, and grows as it flies to its spot */
+  pieces.forEach((el,i)=>setTimeout(()=>{if(!el.isConnected)return;const hx=cx,hy=land+H*.5,t0=ring.length?'none':getComputedStyle(el).transform,f=flyCopy(el,rl);
+    f.c.classList.remove('pend');f.c.style.transformOrigin='50% 50%';f.c.style.transform=`translate(${hx-f.cx}px,${hy-f.cy}px) scale(.08)`;f.c.style.opacity='0';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{f.c.style.transition='transform .75s cubic-bezier(.2,1.2,.4,1),opacity .12s';f.c.style.transform=t0&&t0!=='none'?t0:'none';f.c.style.opacity='1'}));
+    setTimeout(()=>{if(ring.length)el.classList.remove('pend');else el.style.opacity='1';f.c.remove()},820)},T0+i*GAP));
+  setTimeout(()=>{rk.classList.remove('open')},last-100);
+  setTimeout(()=>{if(from&&rk.animate){rk.animate([{transform:'none'},{transform:`translateY(${-(land+H+60)}px)`}],{duration:900,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'})}else rk.classList.add('up')},last+150);
+  setTimeout(()=>{rl.remove();ring.forEach(c=>c.classList.remove('pend'));els.forEach(el=>{el.style.transition='';el.style.opacity=''});done&&done()},last+1100)}
 let _psw=false;
 function pswTarget(){return document.querySelector('#cName .hring,#cName .pflip,#cName .pport,#cName .phemo')||document.querySelector('#cName>.h')}
 function pswUfo(){return `<div class="m3d" data-m="ufo" data-w="150" data-h="150"><svg viewBox="-30 -14 60 60" width="150" height="150"><ellipse cx="0" cy="0" rx="22" ry="7" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/><path d="M-11 -2A11 10 0 0 1 11 -2Z" fill="#9fd3ff" stroke="#0b1230" stroke-width="2.5"/><circle cx="-12" cy="1" r="1.8" fill="#f2c14e"/><circle cx="0" cy="3" r="1.8" fill="#f2c14e"/><circle cx="12" cy="1" r="1.8" fill="#f2c14e"/></svg></div>`}
