@@ -6894,10 +6894,17 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   for(let i=0;i<n;i++){const a=base+i*2*Math.PI/n,x=Math.sin(a)*R,z=Math.cos(a),sc=.62+.38*(z+1)/2,el=C[i];el.style.transform=`translateX(${x.toFixed(1)}px) perspective(700px) rotateY(${(a*180/Math.PI).toFixed(1)}deg) scale(${sc.toFixed(3)})`;el.style.zIndex=String(Math.round(z*100)+100);el.style.opacity=z<-.2?String(Math.max(0,.15+(z+1)*.5).toFixed(2)):'1';el.style.pointerEvents=z>.6?'auto':'none'}});requestAnimationFrame(ringLoop)})();
 
 /* less reading on phones: page intros and long explainer lines hide behind an ⓘ button on their card (computers still show everything) */
-function trimText(root){if(innerWidth>=760)return;root.querySelectorAll('.ph p').forEach(p=>p.classList.add('tx-hide'));
+function trimText(root){const phone=innerWidth<760;if(phone)root.querySelectorAll('.ph p').forEach(p=>p.classList.add('tx-hide'));
+  /* disclaimers and fine print (how a number is worked out, what counts, caveats) sit behind an ⓘ on every screen; long explainers too on phones */
+  const NOTE=/^(based on|counts?|only|note|heads up|from |uses |using |tracked|ea |estimated|approx|not |doesn|does not|we |this |these |numbers|stats|ratings?|grades?|games? with|all |each |every |per |shown|updated|why|how )/i;
   root.querySelectorAll('section').forEach(sec=>{if(sec.parentElement&&sec.parentElement.closest('section'))return;
-    const ps=[...sec.querySelectorAll(':scope>p, :scope>.small, :scope>div>p.small, :scope>div>p.muted')].filter(p=>!p.closest('details,.stats,.chips,li,button,.cinfo')&&p.textContent.trim().length>60&&!p.querySelector('button,input,select'));
-    if(!ps.length)return;ps.forEach(p=>p.classList.add('tx-hide'));const h=sec.querySelector(':scope>.h');
+    const ps=[...sec.querySelectorAll('p, .note, .fine, small.muted, div.small.muted')].filter(p=>{if(p.closest('details,.stats,.stat,.chips,li,button,.cinfo,.tile,.rtile,.empty,table,summary,a'))return false;if(p.querySelector('button,input,select,a,.chip'))return false;
+      const t=p.textContent.trim(),cl=p.className||'';if(t.length<30)return false;
+      if(/^(led by|div \d+ awards|needs |next up|up next|\d)/i.test(t)||p.closest('.banner,.rafters .rf,.hcard'))return false;
+      const dis=NOTE.test(t)||/based on|only counts|tracked games|from our|estimat|ea doesn|we don.t|can.t see|not counted|approx|marks from|doesn.t count|is worked out|on average|per game rate|sample/i.test(t);
+      return /muted|small|note|fine/.test(cl)&&dis||(phone&&t.length>60&&p.parentElement===sec&&dis)});
+    const top=ps.filter(p=>!ps.some(q=>q!==p&&q.contains(p)));
+    if(!top.length)return;top.forEach(p=>p.classList.add('tx-hide'));const h=sec.querySelector(':scope>.h');
     const b=document.createElement('button');b.type='button';b.className='txi';b.setAttribute('aria-label','Show the explanation');b.textContent='ⓘ';b.onclick=e=>{e.stopPropagation();sec.classList.toggle('tx-show')};
     if(h){(h.querySelector('h2')||h).append(b)}else sec.prepend(b)})}
 
