@@ -1314,7 +1314,7 @@ body{background:radial-gradient(1.5px 1.5px at 7% 12%,rgba(255,255,255,.9),trans
 @media (max-width:420px){.ph{min-height:146px}.ph.phhome{min-height:146px}}
 @media (max-width:420px){.phart{width:170px;height:158px;right:-14px}.phart img{width:52px}.phart img:nth-of-type(2){width:58px}.phart .pl{width:76px;height:76px}.ph h2{font-size:34px!important}}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart .scene .h3d{opacity:0!important}.phart .r3d{z-index:0}.phart img{z-index:1}.m3d{position:relative;display:inline-block}.shw-card.pend{visibility:hidden!important}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}.pack.big .pk3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.pack.big:has(.pk3d.live){background:none!important;box-shadow:none!important;animation:none!important}.pack.big:has(.pk3d.live)>:not(.pk3d){visibility:hidden}.fx3d{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:249}#flytop{position:fixed;inset:0;pointer-events:none;z-index:260}.psw-layer .flyc{z-index:260}body.psw-lock{overflow:hidden!important;touch-action:none}html.psw-lock{overflow:hidden!important}</style>
+<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart .scene .h3d{opacity:0!important}.phart .r3d{z-index:0}.phart img{z-index:1}.m3d{position:relative;display:inline-block}.shw-card.pend{visibility:hidden!important}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}.pswreplay{align-self:center;font-size:12px;padding:5px 10px;margin-left:6px;opacity:.85}@media (max-width:560px){.pov .prow{gap:40px 8px;padding-bottom:10px}.pov .pcard{width:min(28vw,118px)}.pov .pstage{padding:16px 8px 20px;gap:10px}}@media (max-height:600px) and (max-width:560px){.pov .pcard{width:min(25vw,100px)}.pov .prow{gap:34px 6px}}.pack.big .pk3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.pack.big:has(.pk3d.live){background:none!important;box-shadow:none!important;animation:none!important}.pack.big:has(.pk3d.live)>:not(.pk3d){visibility:hidden}.fx3d{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:249}#flytop{position:fixed;inset:0;pointer-events:none;z-index:260}.psw-layer .flyc{z-index:260}body.psw-lock{overflow:hidden!important;touch-action:none}html.psw-lock{overflow:hidden!important}</style>
 <script type="module">
 /* 3D models built in Blender (tools/blender/*.py -> models/*.glb), drawn comic-style:
    flat toon shading in 3 steps plus a thick navy outline. Each one sits where its flat drawing was,
@@ -6877,6 +6877,7 @@ function render(keepScroll){
   try{trimText($('#view'))}catch(e){console.error(e)}
   try{phArt($('#view'))}catch(e){console.error(e)}
   try{if(curTab()==='players'&&!_pEntry)pswEntry()}catch(e){}
+  try{const pk=document.querySelector('[data-psel]');const box=pk&&pk.parentElement;if(box&&curTab()==='players'&&S.pmode==='player'&&!document.querySelector('[data-pswreplay]')&&!(FX&&FX.rm)){const rb=document.createElement('button');rb.type='button';rb.className='chip pswreplay';rb.dataset.pswreplay='1';rb.textContent='🚀 Replay';rb.title='Play the card delivery again';box.appendChild(rb)}}catch(e){}
   try{statGlow($('#view'))}catch(e){console.error(e)}
   try{secTabs($('#view'))}catch(e){console.error(e)}
   try{foldCards($('#view'))}catch(e){console.error(e)}
@@ -7343,19 +7344,24 @@ function pswLock(on){document.body.classList.toggle('psw-lock',on);document.docu
 let _pEntry='';
 function pswEntry(){if(_psw||curTab()!=='players'||S.pmode!=='player'||(FX&&FX.rm))return;const key=S.sel+'|'+location.hash;if(_pEntry===key)return;_pEntry=key;
   setTimeout(()=>{if(_psw||curTab()!=='players')return;const t=pswTarget();if(!t)return;const r=t.getBoundingClientRect();if(r.top>innerHeight*1.6)return;
-    _psw=true;pswFrame(t);document.body.classList.add('psw-run');pswLock(true);rocketDeliver(t,[t],()=>{_psw=false;document.body.classList.remove('psw-run');pswLock(false)})},450)}
-addEventListener('hashchange',()=>{if(curTab()!=='players')_pEntry=''});
+    _psw=true;_pswSeen=true;pswFrame(t);document.body.classList.add('psw-run');pswLock(true);rocketDeliver(t,[t],()=>{_psw=false;document.body.classList.remove('psw-run');pswLock(false)})},450)}
+addEventListener('hashchange',()=>{if(curTab()!=='players'){_pEntry='';_pswSeen=false}});
 function pswTarget(){return document.querySelector('#cName .hring,#cName .pflip,#cName .pport,#cName .phemo')||document.querySelector('#cName>.h')}
 function pswUfo(){return `<div class="m3d" data-m="ufo" data-w="150" data-h="150"><svg viewBox="-30 -14 60 60" width="150" height="150"><ellipse cx="0" cy="0" rx="22" ry="7" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/><path d="M-11 -2A11 10 0 0 1 11 -2Z" fill="#9fd3ff" stroke="#0b1230" stroke-width="2.5"/><circle cx="-12" cy="1" r="1.8" fill="#f2c14e"/><circle cx="0" cy="3" r="1.8" fill="#f2c14e"/><circle cx="12" cy="1" r="1.8" fill="#f2c14e"/></svg></div>`}
 function pswRocket(){return `<svg viewBox="-24 -26 48 52" width="70" height="76"><g transform="rotate(90)"><path d="M0 -20C8 -12 9 4 6 14H-6C-9 4 -8 -12 0 -20Z" fill="#f3eed2" stroke="#0b1230" stroke-width="2.5"/><circle cx="0" cy="-4" r="3.6" fill="#2f6fe4" stroke="#0b1230" stroke-width="2"/><path d="M-6 6L-12 16L-6 14ZM6 6L12 16L6 14Z" fill="#e0313f" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 15Q0 32 4 15Z" fill="#f2c14e" stroke="#0b1230" stroke-width="1.5"/></g></svg>`}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-psel]');if(!b||_psw||b.dataset.pswGo)return;if(b.dataset.psel===S.sel||(FX&&FX.rm)||S.pmode!=='player')return;
-  let old=pswTarget();if(!old)return;e.preventDefault();e.stopImmediatePropagation();_psw=true;
+/* the black hole + UFO + rocket show plays once per visit to the Players tab (opening it or the first switch);
+   after that switching is instant, and the Replay button plays it again on demand */
+let _pswSeen=false;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-psel]');if(!b||_psw||b.dataset.pswGo)return;if(b.dataset.psel===S.sel||(FX&&FX.rm)||S.pmode!=='player'||_pswSeen)return;
+  if(!pswTarget())return;e.preventDefault();e.stopImmediatePropagation();pswRun(b)},true);
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-pswreplay]');if(!r||_psw||(FX&&FX.rm))return;e.preventDefault();if(pswTarget())pswRun(null)});
+function pswRun(b){let old=pswTarget();if(!old)return;_psw=true;_pswSeen=true;
   pswFrame(old);document.body.classList.add('psw-run');pswLock(true);
   const sp=holeSpot(),hl=pswHdrUp(sp),r=old.getBoundingClientRect(),cx=r.left+r.width/2,top=r.top,uy=Math.max(4,top-110);
   const ov=document.createElement('div');ov.className='psw';ov.innerHTML=`<div class="psw-ufo" style="left:${cx-75}px;top:${uy}px">${pswUfo()}</div><div class="psw-beam" style="left:${cx-60}px;top:${uy+70}px;height:${r.height+80}px;width:120px"></div>`;document.body.appendChild(ov);
   requestAnimationFrame(()=>{ov.classList.add('on');old.style.transition='transform .75s cubic-bezier(.5,0,.8,.4),opacity .75s';old.style.transformOrigin='50% 0';old.style.transform=`translateY(${-Math.min(170,r.top-uy+30)}px) scale(.1)`;old.style.opacity='0'});
   const y0=scrollY,fin=()=>{closeHole(hl);setTimeout(()=>{ov.remove();_psw=false;document.body.classList.remove('psw-run');pswLock(false)},500)};
-  setTimeout(()=>{b.dataset.pswGo='1';b.click();delete b.dataset.pswGo;if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:'instant'});
+  setTimeout(()=>{if(b){b.dataset.pswGo='1';b.click();delete b.dataset.pswGo}if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:'instant'});
     const nw=pswTarget();if(nw)nw.style.opacity='0';
     /* the UFO, card on board, gets pulled across into the black hole, spinning smaller and smaller */
     const beam=ov.querySelector('.psw-beam'),uf=ov.querySelector('.psw-ufo');if(beam){beam.style.transition='opacity .2s';beam.style.opacity='0';beam.style.animation='none'}
@@ -7363,7 +7369,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
       uf.animate([{transform:'none'},{offset:.45,transform:`translate(${dx*.45+40}px,${dy*.45-30}px) rotate(90deg) scale(.75)`},{transform:`translate(${dx}px,${dy}px) rotate(720deg) scale(.04)`,opacity:.2}],{duration:950,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'})}
     setTimeout(()=>{try{pswHdrDown(hl)}catch(e){}},1050);
     /* then the delivery rocket comes out of the hole, drops the new cards off, and flies back in */
-    setTimeout(()=>{if(!nw){fin();return}rocketDeliver(nw,[nw],fin,{x:sp.x,y:sp.y})},900)},800)},true);
+    setTimeout(()=>{if(!nw){fin();return}rocketDeliver(nw,[nw],fin,{x:sp.x,y:sp.y})},900)},800)}
 
 /* stat glows */
 function statGlow(root){root.querySelectorAll('.stat').forEach(t=>{const x=t.textContent;if(/new best|career high|record|personal best/i.test(x))t.classList.add('glow-l');else if(/best on team/i.test(x))t.classList.add('glow-r')})}
