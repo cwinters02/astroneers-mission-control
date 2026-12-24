@@ -813,6 +813,7 @@ td.best{color:var(--cream);font-weight:700}
  
  .h.phring h2{font-size:30px!important}.h.phring .small{font-size:15px}}
 .psh{display:none!important}.psubbar{grid-column:1/-1;position:sticky;top:0;z-index:20;padding:8px 0 4px;background:linear-gradient(var(--bg,#121a30) 70%,transparent)}.psubbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.psubbar .chips::-webkit-scrollbar{display:none}.psubbar .chip{flex:0 0 auto}
+.tx-hide{display:none!important}.tx-show .tx-hide{display:block!important}.txi{margin-left:8px;width:24px;height:24px;border-radius:50%;border:1px solid rgba(239,230,203,.5);background:rgba(0,0,0,.2);color:#efe6cb;font-size:14px;line-height:20px;padding:0;cursor:pointer;vertical-align:middle}.tx-show .txi{background:#efe6cb;color:#14213a}
 .tc-art.iscard{width:62%;aspect-ratio:3/4;border-radius:12px}.tc-art.iscard img{object-fit:contain;background:#14213a}.tc-art.iscard .tc-badge{display:none}.tc-badge{position:absolute;right:8px;bottom:8px;width:38px;height:38px;display:grid;place-items:center;font-size:22px;border-radius:50%;background:#141a30;border:2px solid currentColor}.tc-name{font-size:20px;font-weight:800}.tc-arch{color:var(--cream);font-size:13px;margin-top:2px}
 .tc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 10px}.tc-stats b{display:block;font-size:18px}.tc-stats small{font-size:11.5px;color:var(--muted)}
 .tc-foot{font-size:12px;color:var(--cream)}.tc-flav{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:6px}
@@ -6586,6 +6587,7 @@ function render(keepScroll){
   if(dstate)document.querySelectorAll('#view details').forEach(d=>{const k=dkey(d);if(dstate.has(k))d.open=dstate.get(k)});
   try{stackText($('#view'))}catch(e){console.error(e)}
   try{accentPass($('#view'))}catch(e){console.error(e)}
+  try{trimText($('#view'))}catch(e){console.error(e)}
   document.querySelectorAll('[data-tab]').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const t=lastCheck();
   {const lg=SESS.filter(x=>/^\d{4}/.test(x.key)).map(x=>x.key).sort().pop();$('#stamp').innerHTML=esc('Last checked '+t.toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET')+(lg?'<br>'+esc('Latest game '+fmtDay(lg)):'');
@@ -6887,6 +6889,14 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* showcase ring: each card is placed every frame by script (flat transforms), because phones drop true 3D layers while you scroll */
 (function ringLoop(){const t=performance.now()/1000;document.querySelectorAll('.shw-ring').forEach(ring=>{const C=ring.children,n=C.length;if(!n)return;const st=ring.closest('.shw-stage'),wide=innerWidth>=760,R=(parseFloat(getComputedStyle(st).getPropertyValue('--r'))||120)*(wide?1.35:1),dur=parseFloat(getComputedStyle(st).getPropertyValue('--dur'))||20,base=(FX&&FX.rm)?0:-t/dur*Math.PI*2;
   for(let i=0;i<n;i++){const a=base+i*2*Math.PI/n,x=Math.sin(a)*R,z=Math.cos(a),sc=.62+.38*(z+1)/2,el=C[i];el.style.transform=`translateX(${x.toFixed(1)}px) perspective(700px) rotateY(${(a*180/Math.PI).toFixed(1)}deg) scale(${sc.toFixed(3)})`;el.style.zIndex=String(Math.round(z*100)+100);el.style.opacity=z<-.2?String(Math.max(0,.15+(z+1)*.5).toFixed(2)):'1';el.style.pointerEvents=z>.6?'auto':'none'}});requestAnimationFrame(ringLoop)})();
+
+/* less reading on phones: page intros and long explainer lines hide behind an ⓘ button on their card (computers still show everything) */
+function trimText(root){if(innerWidth>=760)return;root.querySelectorAll('.ph p').forEach(p=>p.classList.add('tx-hide'));
+  root.querySelectorAll('section').forEach(sec=>{if(sec.parentElement&&sec.parentElement.closest('section'))return;
+    const ps=[...sec.querySelectorAll(':scope>p, :scope>.small, :scope>div>p.small, :scope>div>p.muted')].filter(p=>!p.closest('details,.stats,.chips,li,button,.cinfo')&&p.textContent.trim().length>60&&!p.querySelector('button,input,select'));
+    if(!ps.length)return;ps.forEach(p=>p.classList.add('tx-hide'));const h=sec.querySelector(':scope>.h');
+    const b=document.createElement('button');b.type='button';b.className='txi';b.setAttribute('aria-label','Show the explanation');b.textContent='ⓘ';b.onclick=e=>{e.stopPropagation();sec.classList.toggle('tx-show')};
+    if(h){(h.querySelector('h2')||h).append(b)}else sec.prepend(b)})}
 /* close look at one card: tilt it with a finger or the mouse */
 function inspectCard(id){const c=cardById(id),k=S.ccol,o=owned(k)[id];if(!c||!o)return;const R=RL(c.r),me=meKey(),can=me===k&&c.k===k,fld=isGCard(c)?'showG':'show',shown=cMine(k)[fld]===id;
   const ov=document.createElement('div');ov.className='cov';ov.innerHTML=`<div class="cinsp" role="dialog" aria-label="Card ${c.no}"><div class="ctilt">${cardEl(c,{anim:1,big:1})}</div>
