@@ -6849,7 +6849,6 @@ function deckOf(k,g){const v=cMine(k),o=owned(k),L=g?v.deckG:v.deck;return (Arra
 function toggleDeck(k,id){const g=isGCard(cardById(id)),v=cRaw(k),d=deckOf(k,g);const i=d.indexOf(id);if(i>=0)d.splice(i,1);else if(d.length<DECK_MAX)d.push(id);else return false;v[g?'deckG':'deck']=d;cSave(k,v);cardsSyncLater();return true}
 function showcaseCard(p){if(!p||!CARDS.length)return '';const k=p.key,g=!!p.isG,d=deckOf(k,g).map(cardById),mine=meKey()===k,ttl=g?'🥅 Goalie showcase':'🎠 Showcase';
   if(!d.length)return mine&&cardSet(k).some(c=>isGCard(c)===g)?`<section class="card s4"><div class="h"><h2>${ttl}</h2></div><p class="small muted" style="margin:0">Pick up to ${DECK_MAX} of your ${g?'goalie':'skater'} cards to spin here. Open one in your binder (Players → 🎴 Cards) and tap “Add to showcase”.</p></section>`:'';
-  if(d.length)return '';
   const n=d.length,R=n===1?0:Math.round(64/Math.tan(Math.PI/n))+26,dur=n*4;
   return `<section class="card s4 shwc"><div class="h"><h2>${ttl}</h2><span class="pill">${n}/${DECK_MAX}</span></div>
    <div class="shw-stage" style="--r:${R}px;--dur:${dur}s"><div class="shw-ring${n===1?' one':''}">${d.map((c,i)=>`<button type="button" class="shw-card" data-cinsp2="${esc(k)}|${c.id}" style="--a:${(360/n*i).toFixed(2)}deg" aria-label="${esc(c.series)} card ${cardNo(c)}">${cardEl(c)}</button>`).join('')}</div></div>
