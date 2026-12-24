@@ -6728,7 +6728,10 @@ const isGCard=c=>!!c&&c.pos==='goalie';
 const cardNo=c=>(isGCard(c)?'G-':'')+String(c.no).padStart(3,'0');
 function showCard(k,g){const v=cMine(k),id=g?v.showG:v.show,c=id&&cardById(id);return c&&c.k===k&&isGCard(c)===!!g&&owned(k)[id]?c:null}
 function cStore(){try{const o=JSON.parse(localStorage.getItem(CKEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
-function cMine(k){const a=cStore()[k];return a&&Array.isArray(a.pulls)?a:{pulls:[],show:null,showG:null}}
+/* cards.json reset: {player: time}. Packs opened before that time no longer count (the binder starts over and the packs come back). Pack numbers keep counting up so the sheet never mixes old and new */
+let CRESET={};
+function cRaw(k){const a=cStore()[k];return a&&Array.isArray(a.pulls)?a:{pulls:[],show:null,showG:null}}
+function cMine(k){const a=cRaw(k),r=+CRESET[k]||0;return r?{...a,pulls:a.pulls.filter(x=>(x.t||0)>=r)}:a}
 function cSave(k,v){const a=cStore();a[k]=v;try{localStorage.setItem(CKEY,JSON.stringify(a))}catch(e){}}
 /* every pack a player has earned, oldest first: {why, d (night), n} */
 function packsEarned(k){const out=[],add=(why,d,n,ic)=>out.push({why,d,n:n||1,ic:ic||'🎴'});
@@ -6762,7 +6765,7 @@ function rollPack(k){const ids=[];let left=cardsLeft(k);const take=id=>{ids.push
   for(let i=0;i<PACK_N&&left.length;i++)take(rollCard(0,left));
   if(!ids.some(id=>RIX[cardById(id).r]>=1)&&left.some(c=>RIX[c.r]>=1)){left.push(cardById(ids.pop()));take(rollCard(1,left.filter(c=>!ids.includes(c.id))))}
   return ids.sort((a,b)=>RIX[cardById(a).r]-RIX[cardById(b).r])}
-function openPackNow(k){if(meKey()!==k||!CARDS.length||packsLeft(k)<1||!cardsLeft(k).length)return null;const v=cMine(k),p=(v.pulls.reduce((a,x)=>Math.max(a,x.p),0))+1,ids=rollPack(k);
+function openPackNow(k){if(meKey()!==k||!CARDS.length||packsLeft(k)<1||!cardsLeft(k).length)return null;const v=cRaw(k),p=(v.pulls.reduce((a,x)=>Math.max(a,x.p),0))+1,ids=rollPack(k);
   v.pulls.push({p,ids,t:Date.now()});cSave(k,v);cardsSyncLater();return {p,ids}}
 /* what a player owns: id -> {n, first, p} */
 function owned(k){const o={};cMine(k).pulls.forEach(x=>x.ids.forEach(id=>{const c=o[id]||(o[id]={n:0,first:x.t,p:x.p});c.n++;if(x.t<c.first){c.first=x.t;c.p=x.p}}));return o}
@@ -6771,7 +6774,7 @@ let _cT=null;function cardsSyncLater(){clearTimeout(_cT);_cT=setTimeout(cardsSyn
 const cOK=x=>x&&Array.isArray(x.pulls)?{pulls:x.pulls.filter(q=>q&&Number.isFinite(q.p)&&Array.isArray(q.ids)&&q.ids.every(i=>typeof i==='string')),show:typeof x.show==='string'?x.show:null,showG:typeof x.showG==='string'?x.showG:null}:{pulls:[],show:null,showG:null};
 function cardsSync(){const me=meKey();if(!SYNC.props)return Promise.resolve();
   return syGet(SYNC.props).then(j=>{if(!j||!j.ok||!syObj(j.players))return;let changed=false;
-    Object.keys(NICK).forEach(k=>{const srv=cOK(syObj(j.players[k])&&j.players[k].cards),loc=cMine(k),have=new Map(srv.pulls.map(x=>[x.p,x]));
+    Object.keys(NICK).forEach(k=>{const srv=cOK(syObj(j.players[k])&&j.players[k].cards),loc=cRaw(k),have=new Map(srv.pulls.map(x=>[x.p,x]));
       const merged=srv.pulls.concat(loc.pulls.filter(x=>!have.has(x.p))).sort((a,b)=>a.p-b.p),show=k===me?(loc.show||srv.show):(srv.show||loc.show),showG=k===me?(loc.showG||srv.showG):(srv.showG||loc.showG);
       if(JSON.stringify(merged)!==JSON.stringify(loc.pulls)||show!==loc.show||showG!==loc.showG){cSave(k,{pulls:merged,show,showG});changed=true}
       if(k===me&&j.v>=4&&(merged.length>srv.pulls.length||show!==srv.show))fetch(SYNC.props,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({m:me,cards:{pulls:merged,show}})}).catch(()=>{})});
@@ -6811,7 +6814,7 @@ function inspectCard(id){const c=cardById(id),k=S.ccol,o=owned(k)[id];if(!c||!o)
   document.body.appendChild(ov);const t=ov.querySelector('.ctilt');
   const mv=e=>{if(FX.rm)return;const r=t.getBoundingClientRect(),p=e.touches?e.touches[0]:e,x=(p.clientX-r.left)/r.width-.5,y=(p.clientY-r.top)/r.height-.5;t.style.transform=`rotateY(${x*22}deg) rotateX(${-y*22}deg)`};
   t.addEventListener('pointermove',mv);t.addEventListener('touchmove',mv,{passive:true});t.addEventListener('pointerleave',()=>t.style.transform='');
-  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-cclose]'))ov.remove();const s=e.target.closest('[data-cshow]');if(s){const v=cMine(k);v[fld]=s.dataset.cshow||null;cSave(k,v);cardsSyncLater();ov.remove();render(true)}})}
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-cclose]'))ov.remove();const s=e.target.closest('[data-cshow]');if(s){const v=cRaw(k);v[fld]=s.dataset.cshow||null;cSave(k,v);cardsSyncLater();ov.remove();render(true)}})}
 /* the pack: tap to rip, five cards face down, tap each (or Reveal all). Bigger pulls get bigger reveals */
 function packOverlay(k){const res=openPackNow(k);if(!res)return;const pulls=res.ids.map(id=>cardById(id)),before=owned(k);
   res.ids.forEach(id=>{before[id].n--});
@@ -6844,7 +6847,7 @@ function getJson(f,must){const c=new AbortController(),t=setTimeout(()=>c.abort(
 const LOADMS=(()=>{try{return Number(sessionStorage.getItem('amc-load-ms'))||20000}catch(e){return 20000}})();/* amc-load-ms: shorter limit for tests */
 let _loadN=0;
 function load(){const my=++_loadN;
-  getJson('cards.json').then(c=>{if(c&&Array.isArray(c.cards)&&c.cards.length){CMIX=c.mix&&typeof c.mix==='object'?c.mix:{};const fresh=!CARDS.length;CARDS=c.cards.map(x=>x.u?{...x,img:x.img+'?u='+x.u,hd:x.hd&&x.hd+'?u='+x.u}:x);cardsSync();if(fresh&&S.tab==='players'&&S.pmode==='cards')render(true)}});
+  getJson('cards.json').then(c=>{if(c&&Array.isArray(c.cards)&&c.cards.length){CMIX=c.mix&&typeof c.mix==='object'?c.mix:{};CRESET=c.reset&&typeof c.reset==='object'?c.reset:{};const fresh=!CARDS.length;CARDS=c.cards.map(x=>x.u?{...x,img:x.img+'?u='+x.u,hd:x.hd&&x.hd+'?u='+x.u}:x);cardsSync();if(fresh&&S.tab==='players'&&S.pmode==='cards')render(true)}});
   return Promise.all([getJson('data.json',true),getJson('matches.json',true),...['reports','season','shotcharts','legacy','careerlog','wrapped','grades'].map(f=>getJson(f+'.json'))]).then(([d,m,r,se,sc,lg,cl,ws,gl])=>{
     if(gl)GLOCK=gl;
     if(my!==_loadN)return;if(!d||!Array.isArray(d.members)||!m||!Array.isArray(m.matches))throw new Error('bad data');

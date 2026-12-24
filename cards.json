@@ -1747,5 +1747,9 @@
   "_help": "Share of goalie cards in each player's packs (0 to 1). The rarity is rolled first, then skater or goalie by this share. Players not listed: by how many cards of each kind are left.",
   "astroneer_moose": 0.25,
   "astroneer_gumbo": 0.75
+ },
+ "reset": {
+  "_help": "Player: time in ms. Packs he opened before this no longer count; his binder starts empty and the packs come back.",
+  "astroneer_moose": 1798084181337
  }
 }
