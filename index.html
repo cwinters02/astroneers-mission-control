@@ -5729,7 +5729,7 @@ function homeLayout(h){const t=document.createElement('template');t.innerHTML=h;
     const rn=res&&res.querySelector('.hstars'),rk=rn&&rn.dataset.night,rpt=coach.querySelector('.coachhead');
     if(more){const a=document.createElement('a');a.className='chip replink';const nn=withAutoReports()[0];if(nn){a.href='#report-'+nn.night;a.textContent='Open the full report →';more.parentNode.insertBefore(a,more)}}}
   /* the pieces that moved off Home: Games, Players and Club pick them up from here */
-  _hpK=null;HP={};[['strip',strip],['keys',keys],['hot',hot],['odds',odds],['bd',bd],['pw',pw],['pl',pl],['mil',mil],['stk',stk],['gl',gl],['snap',snap],['rd',rd],['coach',coach]].forEach(([k,e])=>{HP[k]=e?e.outerHTML:''});
+  _hpK=null;HP={};[['strip',strip],['keys',keys],['hot',hot],['odds',odds],['bd',bd],['pw',pw],['pl',pl],['mil',mil],['stk',stk],['gl',gl],['snap',snap],['rd',rd],['coach',coach]].forEach(([k,e])=>{HP[k]=e?e.outerHTML:''});_hpK={ms:MS,k:hpKey()};/* Home just built these, so Games/Trophies can reuse them instead of rebuilding Home */
   z.innerHTML='';const zone=(cls,...els)=>{const d=document.createElement('div');d.className=cls;els.filter(Boolean).forEach(e=>d.appendChild(e));if(d.children.length)z.appendChild(d)};
   /* Home is a "today" page: last night, the props, what's next. Everything else lives on its own tab. */
   if(up)z.appendChild(up);
@@ -7330,7 +7330,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 
 
 /* showcase ring: each card is placed every frame by script (flat transforms), because phones drop true 3D layers while you scroll */
-(function ringLoop(){const t=performance.now()/1000;document.querySelectorAll('.shw-ring').forEach(ring=>{const C=ring.children,n=C.length;if(!n)return;const st=ring.closest('.shw-stage'),wide=innerWidth>=760,R=(parseFloat(getComputedStyle(st).getPropertyValue('--r'))||120)*(wide?1.35:1),dur=parseFloat(getComputedStyle(st).getPropertyValue('--dur'))||20,base=(FX&&FX.rm)?0:-t/dur*Math.PI*2;
+(function ringLoop(){const t=performance.now()/1000,RS=document.querySelectorAll('.shw-ring');/* idle cheaply when no ring is on the page or the tab is hidden */if(!RS.length||document.hidden){setTimeout(ringLoop,400);return}RS.forEach(ring=>{const C=ring.children,n=C.length;if(!n)return;const st=ring.closest('.shw-stage');if(st&&st.closest('.offscr'))return;const wide=innerWidth>=760;if(!ring._rk||t-ring._rk.t>1){const cs=getComputedStyle(st);ring._rk={t,r:parseFloat(cs.getPropertyValue('--r'))||120,d:parseFloat(cs.getPropertyValue('--dur'))||20}}const R=ring._rk.r*(wide?1.35:1),dur=ring._rk.d,base=(FX&&FX.rm)?0:-t/dur*Math.PI*2;
   for(let i=0;i<n;i++){const a=base+i*2*Math.PI/n,x=Math.sin(a)*R,z=Math.cos(a),sc=.62+.38*(z+1)/2,el=C[i];el.style.transform=`translateX(${x.toFixed(1)}px) perspective(700px) rotateY(${(a*180/Math.PI).toFixed(1)}deg) scale(${sc.toFixed(3)})`;el.style.zIndex=String(Math.round(z*100)+100);el.style.opacity=z<-.2?String(Math.max(0,.15+(z+1)*.5).toFixed(2)):'1';el.style.pointerEvents=z>.6?'auto':'none'}});requestAnimationFrame(ringLoop)})();
 
 /* less reading on phones: page intros and long explainer lines hide behind an ⓘ button on their card (computers still show everything) */
