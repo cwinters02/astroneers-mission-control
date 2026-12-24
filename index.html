@@ -6749,7 +6749,11 @@ function nextPackIn(k){const g=chronoGames().filter(x=>x.rows.some(r=>r.name===k
 function rnd(){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}}
 /* no repeats: a card you own (or already in this pack) can't come out again. Odds are shared among the rarities you still have cards left in */
 function rollTier(minIx,left){const T=RAR.filter((x,i)=>i>=minIx&&left.some(c=>c.r===x.r)),sum=T.reduce((a,x)=>a+x.p,0);if(!T.length)return null;let v=rnd()*sum;for(const x of T){if((v-=x.p)<0)return x.r}return T[T.length-1].r}
-function rollCard(minIx,left){const t=rollTier(minIx||0,left);if(!t)return null;const L=left.filter(c=>c.r===t);return L[Math.floor(rnd()*L.length)].id}
+/* rarity first, then skater or goalie by the player's mix (cards.json mix: Moose mostly skater, Gumbo mostly goalie) */
+let CMIX={};
+function rollCard(minIx,left){const t=rollTier(minIx||0,left);if(!t)return null;let L=left.filter(c=>c.r===t);const w=L.length&&CMIX[L[0].k];
+  if(typeof w==='number'){const G=L.filter(isGCard),Sk=L.filter(c=>!isGCard(c));if(G.length&&Sk.length)L=rnd()<w?G:Sk}
+  return L[Math.floor(rnd()*L.length)].id}
 /* up to five new cards, at least one Rare or better while any are left */
 /* packs only hold the opener's own player's cards */
 const cardSet=k=>CARDS.filter(c=>c.k===k);
@@ -6840,7 +6844,7 @@ function getJson(f,must){const c=new AbortController(),t=setTimeout(()=>c.abort(
 const LOADMS=(()=>{try{return Number(sessionStorage.getItem('amc-load-ms'))||20000}catch(e){return 20000}})();/* amc-load-ms: shorter limit for tests */
 let _loadN=0;
 function load(){const my=++_loadN;
-  getJson('cards.json').then(c=>{if(c&&Array.isArray(c.cards)&&c.cards.length){const fresh=!CARDS.length;CARDS=c.cards.map(x=>x.u?{...x,img:x.img+'?u='+x.u,hd:x.hd&&x.hd+'?u='+x.u}:x);cardsSync();if(fresh&&S.tab==='players'&&S.pmode==='cards')render(true)}});
+  getJson('cards.json').then(c=>{if(c&&Array.isArray(c.cards)&&c.cards.length){CMIX=c.mix&&typeof c.mix==='object'?c.mix:{};const fresh=!CARDS.length;CARDS=c.cards.map(x=>x.u?{...x,img:x.img+'?u='+x.u,hd:x.hd&&x.hd+'?u='+x.u}:x);cardsSync();if(fresh&&S.tab==='players'&&S.pmode==='cards')render(true)}});
   return Promise.all([getJson('data.json',true),getJson('matches.json',true),...['reports','season','shotcharts','legacy','careerlog','wrapped','grades'].map(f=>getJson(f+'.json'))]).then(([d,m,r,se,sc,lg,cl,ws,gl])=>{
     if(gl)GLOCK=gl;
     if(my!==_loadN)return;if(!d||!Array.isArray(d.members)||!m||!Array.isArray(m.matches))throw new Error('bad data');
