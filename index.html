@@ -7386,7 +7386,7 @@ function pswRun(b){let old=pswTarget();if(!old)return;_psw=true;_pswSeen.add(b?b
   requestAnimationFrame(()=>{ov.classList.add('on');old.style.transition='transform .75s cubic-bezier(.5,0,.8,.4),opacity .75s';old.style.transformOrigin='50% 0';old.style.transform=`translateY(${-Math.min(170,r.top-uy+30)}px) scale(.1)`;old.style.opacity='0'});
   const y0=scrollY,fin=()=>{closeHole(hl);setTimeout(()=>{ov.remove();_psw=false;document.body.classList.remove('psw-run');pswLock(false)},500)};
   setTimeout(()=>{if(b){b.dataset.pswGo='1';b.click();delete b.dataset.pswGo}if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:'instant'});
-    const nw=pswTarget();if(nw)nw.style.opacity='0';
+    const nw=pswTarget();if(nw){nw.style.transition='none';nw.style.transform='';nw.style.opacity='0'}
     /* the UFO, card on board, gets pulled across into the black hole, spinning smaller and smaller */
     const beam=ov.querySelector('.psw-beam'),uf=ov.querySelector('.psw-ufo');if(beam){beam.style.transition='opacity .2s';beam.style.opacity='0';beam.style.animation='none'}
     if(uf&&uf.animate){const q=uf.getBoundingClientRect(),dx=sp.x-(q.left+q.width/2),dy=sp.y-(q.top+q.height/2);
