@@ -1314,17 +1314,17 @@ body{background:radial-gradient(1.5px 1.5px at 7% 12%,rgba(255,255,255,.9),trans
 @media (max-width:420px){.ph{min-height:146px}.ph.phhome{min-height:146px}}
 @media (max-width:420px){.phart{width:170px;height:158px;right:-14px}.phart img{width:52px}.phart img:nth-of-type(2){width:58px}.phart .pl{width:76px;height:76px}.ph h2{font-size:34px!important}}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart .scene .h3d{opacity:0!important}.phart .r3d{z-index:0}.phart img{z-index:1}.m3d{position:relative;display:inline-block}.shw-card.pend{visibility:hidden!important}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}.fx3d{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:249}#flytop{position:fixed;inset:0;pointer-events:none;z-index:260}.psw-layer .flyc{z-index:260}body.psw-lock{overflow:hidden!important;touch-action:none}html.psw-lock{overflow:hidden!important}</style>
+<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart .scene .h3d{opacity:0!important}.phart .r3d{z-index:0}.phart img{z-index:1}.m3d{position:relative;display:inline-block}.shw-card.pend{visibility:hidden!important}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}.pack.big .pk3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.pack.big:has(.pk3d.live){background:none!important;box-shadow:none!important;animation:none!important}.pack.big:has(.pk3d.live)>:not(.pk3d){visibility:hidden}.fx3d{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:249}#flytop{position:fixed;inset:0;pointer-events:none;z-index:260}.psw-layer .flyc{z-index:260}body.psw-lock{overflow:hidden!important;touch-action:none}html.psw-lock{overflow:hidden!important}</style>
 <script type="module">
 /* 3D models built in Blender (tools/blender/*.py -> models/*.glb), drawn comic-style:
    flat toon shading in 3 steps plus a thick navy outline. Each one sits where its flat drawing was,
    and the flat drawing stays as the fallback if 3D can't load. */
 import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const grad=new THREE.DataTexture(new Uint8Array([90,170,255]),3,1,THREE.RedFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
-const NO_OL=/glass|shine|rim|disk|streak|ring|flame|light|glow|beamring|handle|bay/;
+const NO_OL=/glass|shine|rim|disk|streak|ring|flame|light|glow|beamring|handle|bay|pack|seal/;
 const SRC={},loader=new GLTFLoader();
 function load(n){return SRC[n]||(SRC[n]=new Promise(res=>loader.load('models/'+n+'.glb?v=3',gl=>{const ms=[];gl.scene.traverse(o=>{if(o.isMesh)ms.push(o)});
-  ms.forEach(o=>{const m=o.material,em=m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0;
+  ms.forEach(o=>{const m=o.material;o.userData.mname=m.name||'';const em=m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0;
     o.material=em?new THREE.MeshBasicMaterial({color:m.color}):new THREE.MeshToonMaterial({color:m.color,gradientMap:grad});
     if(!NO_OL.test(o.name)){const ol=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.BackSide}));ol.scale.setScalar(1.07);o.add(ol)}});
   res(gl.scene)},undefined,e=>{console.warn('3d',n,e);res(null)})))}
@@ -1372,6 +1372,14 @@ const FXM={
   vrocket:{tick(o,t){o.spin.rotation.y=Math.sin(t*.8)*.35;flick(o,t);if(!o.hatch){o.hatch=o.parts.find(p=>p.name==='hatch');
       const bay=new THREE.Mesh(new THREE.CylinderGeometry(.628,.628,.66,16,1,true,-.47,.94),new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.DoubleSide}));bay.position.y=-.125;o.spin.children[0].add(bay)}
     if(o.hatch){const open=!!o.el.closest('.vrk.open');o.hv=(o.hv||0)+((open?1:0)-(o.hv||0))*.15;o.hatch.rotation.y=-o.hv*1.9}}},
+  foilpack:{tick(o,t){const P=o.pk||(o.pk={strip:o.parts.find(p=>p.name==='top_seal_strip'),front:o.parts.find(p=>p.name==='pack_body_front'),back:o.parts.find(p=>p.name==='pack_body_back')});
+    const pack=o.el.closest('.pack'),ghost=o.el.closest('.pk3dghost'),rip=(pack&&pack.classList.contains('rip'))||ghost;if(rip&&!o.ripAt)o.ripAt=t;const r=o.ripAt?t-o.ripAt:-1;
+    if(r<0){o.spin.rotation.y=Math.sin(t*1.1)*.32;o.tilt.rotation.z=Math.sin(t*.8)*.04;o.bob=Math.sin(t*1.6)*.025;return}
+    const st=ease(r/.35);o.spin.rotation.y*=1-st*.25;o.tilt.rotation.z*=.85;o.bob=0;
+    const pe=ease((r-.35)/.4);if(P.strip){P.strip.rotation.z=-(pe*.95+Math.max(0,r-.75)*2.2);P.strip.position.y=(P.strip.userData.y0??(P.strip.userData.y0=P.strip.position.y))+Math.max(0,r-.7)*1.6;P.strip.position.x=(P.strip.userData.x0??(P.strip.userData.x0=P.strip.position.x))+Math.max(0,r-.7)*1.2;P.strip.visible=r<1.25}
+    const fl=r>.35&&r<.8?Math.sin((r-.35)*44)*.025*(1-(r-.35)/.45):0;o.spin.scale.set(1+fl,1-fl*.5,1);
+    const mo=ease((r-.75)/.35);if(P.front)P.front.rotation.x=mo*.16;if(P.back)P.back.rotation.x=-mo*.1;
+    const dn=ease((r-1.65)/.45);o.drop=dn;o.root.userData.fade=1-dn}},
   blackhole:{tick(o,t){const d=o.root.userData.bh,U=d.U,lay=o.el.closest('.bhl'),off=lay&&lay.classList.contains('off');
     if(off&&!o.offAt)o.offAt=t;const oi=ease(t/.55),ot=o.offAt?(t-o.offAt):0,col=o.offAt?ease(ot/.6):0;
     U.t.value=t*(1+col*5);U.spd.value=1.6+col*6;U.amp.value=Math.max(0,oi*(1-col)+(o.offAt?Math.max(0,1-ot/.25)*col*1.5:0));
@@ -1379,23 +1387,60 @@ const FXM={
     d.tilt.rotation.z=t*.05;d.flash.material.opacity=o.offAt?Math.max(0,1-Math.abs(ot-.55)/.25)*.9:Math.max(0,.6-t*1.6);d.flash.scale.setScalar(o.offAt?1+Math.max(0,ot-.5)*9:1+t*4)}}
 };
 function flick(o,t){o.parts.forEach((p,i)=>{if(/flame/.test(p.name))p.scale.set(1,1+Math.sin(t*28+i*2)*.12,1)})}
+/* ---- Series 1 foil pack: artwork painted at runtime with the site's crest (logo.png) and fonts ---- */
+let PACKTEX=null;
+function packArt(side,logo){const W=512,H=778,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const NAVY='#0b1230',CR='#f3eed2',GOLD='#f2c14e',RED='#e0313f',BLUE='#2f6fe4';
+  g.fillStyle=NAVY;g.fillRect(0,0,W,H);
+  const sh=g.createLinearGradient(0,0,W,H);sh.addColorStop(0,'rgba(120,150,255,.10)');sh.addColorStop(.45,'rgba(255,255,255,0)');sh.addColorStop(.6,'rgba(160,190,255,.12)');sh.addColorStop(1,'rgba(0,0,0,.18)');g.fillStyle=sh;g.fillRect(0,0,W,H);
+  /* crimped seals */
+  const sealH=H*.085;g.fillStyle='#070b1f';g.fillRect(0,0,W,sealH);g.fillRect(0,H-sealH,W,sealH);g.strokeStyle='rgba(150,170,230,.28)';g.lineWidth=2;
+  for(let x=4;x<W;x+=9){g.beginPath();g.moveTo(x,3);g.lineTo(x,sealH-3);g.moveTo(x,H-sealH+3);g.lineTo(x,H-3);g.stroke()}
+  g.fillStyle=GOLD;g.fillRect(0,sealH-3,W,3);g.fillRect(0,H-sealH,W,3);
+  if(side==='back'){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(W/2-16,sealH,32,H-2*sealH);g.strokeStyle='rgba(150,170,230,.22)';for(let y=sealH+4;y<H-sealH;y+=8){g.beginPath();g.moveTo(W/2-14,y);g.lineTo(W/2+14,y);g.stroke()}}
+  /* angular double frame + thin gold trim */
+  const fr=(m,cut)=>{const x0=m,y0=H*.12+m-40,x1=W-m,y1=H*.79-m+40;g.beginPath();g.moveTo(x0+cut,y0);g.lineTo(x1-cut,y0);g.lineTo(x1,y0+cut);g.lineTo(x1,y1-cut);g.lineTo(x1-cut,y1);g.lineTo(x0+cut,y1);g.lineTo(x0,y1-cut);g.lineTo(x0,y0+cut);g.closePath()};
+  g.lineWidth=4;g.strokeStyle=CR;fr(40,26);g.stroke();g.lineWidth=2.5;fr(52,20);g.stroke();g.strokeStyle=GOLD;g.lineWidth=1.5;fr(60,16);g.stroke();
+  /* jersey stripes */
+  const sy=H*.81;[[RED,22],[CR,16],[BLUE,22]].reduce((y,[col,h])=>{g.fillStyle=col;g.fillRect(0,y,W,h);return y+h+4},sy);
+  /* wordmark */
+  const big=side==='front';g.textAlign='center';g.textBaseline='alphabetic';
+  g.font=`italic 800 ${big?78:62}px "Barlow Condensed", Impact, sans-serif`;const wy=H*(big?.24:.23);
+  g.save();g.translate(W/2,wy);g.transform(1,0,-.12,1,0,0);g.fillStyle=RED;g.fillText('ASTRONEERS',4,5);g.fillStyle=CR;g.fillText('ASTRONEERS',0,0);g.restore();
+  g.font=`800 ${big?30:24}px "Barlow Condensed", Impact, sans-serif`;g.fillStyle=CR;const sw=g.measureText('SERIES 1').width,syy=wy+(big?44:36);g.fillText('SERIES 1',W/2,syy);
+  g.fillStyle=GOLD;g.fillRect(W/2-sw/2-70,syy-11,50,4);g.fillRect(W/2+sw/2+20,syy-11,50,4);
+  /* four-point stars */
+  const star=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(x,y-r);g.quadraticCurveTo(x,y,x+r,y);g.quadraticCurveTo(x,y,x,y+r);g.quadraticCurveTo(x,y,x-r,y);g.quadraticCurveTo(x,y,x,y-r);g.fill()};
+  const cy=H*.52;
+  if(big){g.save();g.strokeStyle=GOLD;g.lineWidth=7;g.beginPath();g.ellipse(W/2,cy+6,150,44,-.28,Math.PI*.05,Math.PI*1.05);g.stroke();g.restore();
+    g.save();g.beginPath();g.arc(W/2,cy,112,0,7);g.fillStyle='#14213a';g.fill();g.lineWidth=6;g.strokeStyle=CR;g.stroke();g.clip();if(logo)g.drawImage(logo,W/2-108,cy-108,216,216);g.restore();
+    g.save();g.strokeStyle=GOLD;g.lineWidth=7;g.beginPath();g.ellipse(W/2,cy+6,150,44,-.28,Math.PI*1.05,Math.PI*2.05);g.stroke();g.restore();
+    [[120,cy-120,16],[400,cy-90,12],[110,cy+120,11],[408,cy+130,15]].forEach(([x,y,r])=>star(x,y,r,CR))}
+  else{g.save();g.beginPath();g.arc(W/2-20,cy,92,0,7);g.fillStyle=BLUE;g.fill();g.lineWidth=5;g.strokeStyle=NAVY;g.stroke();g.clip();g.fillStyle='rgba(11,18,48,.45)';[[-40,-30,18],[30,10,24],[-10,45,14],[45,-45,12],[-55,30,10]].forEach(([x,y,r])=>{g.beginPath();g.arc(W/2-20+x,cy+y,r,0,7);g.fill()});g.restore();
+    g.strokeStyle=GOLD;g.lineWidth=7;g.beginPath();g.ellipse(W/2-20,cy+4,150,40,-.25,0,7);g.stroke();
+    g.fillStyle=CR;g.strokeStyle=NAVY;g.lineWidth=4;g.beginPath();g.ellipse(W/2+92,cy+70,40,14,0,0,7);g.fill();g.stroke();g.fillRect(W/2+52,cy+70,80,14);g.beginPath();g.ellipse(W/2+92,cy+84,40,14,0,0,Math.PI);g.fill();g.stroke();
+    [[110,cy-110,13],[410,cy-100,11],[120,cy+120,10]].forEach(([x,y,r])=>star(x,y,r,CR))}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+async function packTextures(){if(PACKTEX)return PACKTEX;const logo=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='logo.png'});
+  try{await document.fonts.load('italic 800 60px "Barlow Condensed"');await document.fonts.load('800 30px "Barlow Condensed"')}catch(e){}
+  return PACKTEX={front:packArt('front',logo),back:packArt('back',logo)}}
 const live=new Set(),FXI=new Set();
 function drop(o){live.delete(o);try{o.R.dispose();o.R.forceContextLoss()}catch(e){}o.cv&&o.cv.remove()}
 async function fxAdd(el){const n=el.dataset.m;let model,R0;
-  if(n==='blackhole'){model=makeBH();R0=1.7;model.userData.bh=model.userData}else{const src=await load(n);if(!src)return;model=src.clone(true);const sp=new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());model.position.sub(sp.center);R0=sp.radius}
+  if(n==='blackhole'){model=makeBH();R0=1.7;model.userData.bh=model.userData}else{const src=await load(n);if(!src)return;model=src.clone(true);if(n==='foilpack'){const T=await packTextures();model.traverse(p=>{if(p.isMesh){const nm=p.userData.mname||'';const map=/back/.test(nm)?T.back:T.front;p.material=new THREE.MeshToonMaterial({map,gradientMap:grad,side:THREE.DoubleSide})}})}const sp=new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());model.position.sub(sp.center);R0=sp.radius}
   if(!el.isConnected||!FXR)return;const root=new THREE.Group(),tilt=new THREE.Group(),spin=new THREE.Group();root.add(tilt);tilt.add(spin);spin.add(model);if(n==='blackhole')root.userData.bh=model.userData;
   const parts=[];model.traverse(p=>parts.push(p));FXS.add(root);const o={el,n,root,tilt,spin,parts,R0,t0:performance.now()};FXI.add(o);el.classList.add('live');if(!FXC.isConnected)document.body.appendChild(FXC);fxSize()}
 function hydrate(){document.querySelectorAll('.m3d:not([data-h3])').forEach(el=>{el.dataset.h3='1';const w=+el.dataset.w||96,h=+el.dataset.h||96;el.style.width=w+'px';el.style.height=h+'px';fxAdd(el)})}
 /* build every shader once, now, so the first animation is smooth */
-Promise.all(['ufo','vrocket'].map(load)).then(ms=>{if(!FXR)return;const tmp=[makeBH(),...ms.filter(Boolean).map(m=>m.clone(true))];tmp.forEach(m=>FXS.add(m));fxSize();try{FXR.compile(FXS,FXCAM)}catch(e){}tmp.forEach(m=>FXS.remove(m))});
+Promise.all(['ufo','vrocket','foilpack'].map(load)).then(ms=>{if(!FXR)return;const tmp=[makeBH(),...ms.filter(Boolean).map(m=>m.clone(true))];tmp.forEach(m=>FXS.add(m));fxSize();try{FXR.compile(FXS,FXCAM)}catch(e){}tmp.forEach(m=>FXS.remove(m))});
 (function fxLoop(){requestAnimationFrame(fxLoop);const now=performance.now();
   for(const o of live){if(!o.el.isConnected){drop(o);continue}if(document.hidden)continue;o.c.tick(o,(now-o.t0)/1000);o.R.render(o.scene,o.cam)}
   if(!FXR||!FXI.size){if(FXC.isConnected&&!FXI.size){FXR&&FXR.clear();FXC.remove()}return}
   const H=innerHeight;for(const o of FXI){if(!o.el.isConnected){FXS.remove(o.root);FXI.delete(o);continue}const q=o.el.getBoundingClientRect(),t=(now-o.t0)/1000;
     const sz=Math.max(q.width,q.height);o.root.visible=sz>1;if(!o.root.visible)continue;FXM[o.n]&&FXM[o.n].tick(o,t);
     const op=+getComputedStyle(o.el.closest('.bh,.vrk,.psw-ufo')||o.el).opacity;o.root.visible=op>.05;
-    const sc=sz/2/o.R0*(o.n==='ufo'?.95:1);o.root.scale.setScalar(sc);o.root.position.set(q.left+q.width/2,H-(q.top+q.height/2)+(o.bob||0)*sc,0)}
-  if(!FXC.isConnected)document.body.appendChild(FXC);FXR.render(FXS,FXCAM)})();
+    const sc=sz/2/o.R0*(o.n==='ufo'?.95:1)*(o.n==='foilpack'?1-.5*(o.drop||0):1);o.root.scale.setScalar(sc);o.root.position.set(q.left+q.width/2,H-(q.top+q.height/2)+(o.bob||0)*sc-(o.drop||0)*120,0);if(o.n==='foilpack'&&o.drop>.98)o.root.visible=false}
+  FXC.style.zIndex=[...FXI].some(o=>o.n==='foilpack')?'301':'';if(!FXC.isConnected)document.body.appendChild(FXC);FXR.render(FXS,FXCAM)})();
 /* page headers: ONE canvas over the whole scene; every flat piece marked data-m3 (planets, sun, station,
    asteroids, trophy) and the flat rocket get their Blender model in the same spot, in comic style */
 ['ringplanet','moon','mars','earth','sun','station','asteroid','trophy'].forEach(load);
@@ -7372,12 +7417,12 @@ function inspectCard(id){const c=cardById(id),k=S.ccol,o=owned(k)[id];if(!c||!o)
 function packOverlay(k){const res=openPackNow(k);if(!res)return;const pulls=res.ids.map(id=>cardById(id)),before=owned(k);
   res.ids.forEach(id=>{before[id].n--});
   const best=Math.max(...pulls.map(c=>RIX[c.r]));
-  const ov=document.createElement('div');ov.className='pov';ov.innerHTML=`<div class="pstars"></div><div class="pstage"><button type="button" class="pack big shake" data-prip="1" aria-label="Rip the pack open"><span class="pk-top"></span><img src="logo.png" alt=""><b>SERIES 1</b><small>${PACK_N} cards</small></button><p class="phint">Tap to rip it open</p></div>`;
+  const ov=document.createElement('div');ov.className='pov';ov.innerHTML=`<div class="pstars"></div><div class="pstage"><button type="button" class="pack big shake" data-prip="1" aria-label="Rip the pack open"><span class="pk-top"></span><img src="logo.png" alt=""><b>SERIES 1</b><small>${PACK_N} cards</small><span class="m3d pk3d" data-m="foilpack" data-w="230" data-h="350"></span></button><p class="phint">Tap to rip it open</p></div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';
   const close=()=>{ov.remove();document.body.style.overflow='';render(true)};
   ov.addEventListener('click',e=>{
-    if(e.target.closest('[data-prip]')){const pk=ov.querySelector('.pack');pk.classList.add('rip');if(best>=3)ov.classList.add('hot');
-      setTimeout(()=>{ov.querySelector('.pstage').innerHTML=`<div class="prow">${pulls.map((c,i)=>{const nw=!(before[c.id]&&before[c.id].n>0);return `<button type="button" class="pcard t${RIX[c.r]}" data-pflipc="${i}" style="--d:${i*90}ms;--rc:${RL(c.r).c}"><span class="pback"><img src="logo.png" alt=""></span><span class="pfront">${cardEl(c,{anim:1})}<span class="ptag"><span class="ptr" style="color:${RL(c.r).c}">${RL(c.r).l}</span>${nw?'<em class="pnew">NEW</em>':'<em class="pdupe">DUPE</em>'}${c.name?`<b class="ptn">${esc(c.name)}</b>`:''}</span></span></button>`}).join('')}</div><p class="phint">Tap each card</p><div class="pbtns"><button type="button" class="chip" data-pall="1">Reveal all</button></div>`},FX.rm?0:650);return}
+    if(e.target.closest('[data-prip]')){const pk=ov.querySelector('.pack');pk.classList.add('rip');if(best>=3)ov.classList.add('hot');const p3=pk.querySelector('.pk3d.live');let mouth=null;if(p3){const q=p3.getBoundingClientRect();mouth={x:q.left+q.width/2,y:q.top+q.height*.2};const gh=document.createElement('div');gh.className='pk3dghost';gh.style.cssText=`position:fixed;left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;pointer-events:none;z-index:1`;setTimeout(()=>{gh.appendChild(p3);ov.appendChild(gh);setTimeout(()=>gh.remove(),1400)},FX.rm?0:1090)}ov._mouth=mouth;
+      setTimeout(()=>{ov.querySelector('.pstage').innerHTML=`<div class="prow">${pulls.map((c,i)=>{const nw=!(before[c.id]&&before[c.id].n>0);return `<button type="button" class="pcard t${RIX[c.r]}" data-pflipc="${i}" style="--d:${i*90}ms;--rc:${RL(c.r).c}"><span class="pback"><img src="logo.png" alt=""></span><span class="pfront">${cardEl(c,{anim:1})}<span class="ptag"><span class="ptr" style="color:${RL(c.r).c}">${RL(c.r).l}</span>${nw?'<em class="pnew">NEW</em>':'<em class="pdupe">DUPE</em>'}${c.name?`<b class="ptn">${esc(c.name)}</b>`:''}</span></span></button>`}).join('')}</div><p class="phint">Tap each card</p><div class="pbtns"><button type="button" class="chip" data-pall="1">Reveal all</button></div>`;const m=ov._mouth;if(m&&!FX.rm)ov.querySelectorAll('.pcard').forEach((el,i)=>{const q=el.getBoundingClientRect(),dx=m.x-(q.left+q.width/2),dy=m.y-(q.top+q.height/2);el.animate([{transform:`translate(${dx}px,${dy+40}px) scale(.32)`,opacity:0},{offset:.15,transform:`translate(${dx}px,${dy}px) scale(.36)`,opacity:1},{offset:.45,transform:`translate(${dx*.6}px,${dy-60}px) scale(.6)`},{transform:'none',opacity:1}],{duration:900,delay:i*110,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'})})},FX.rm?0:(ov._mouth?1100:650));return}
     const fc=e.target.closest('[data-pflipc]');if(fc&&!fc.classList.contains('up')){flipOne(fc);return}
     if(e.target.closest('[data-pall]')){[...ov.querySelectorAll('.pcard:not(.up)')].forEach((x,i)=>setTimeout(()=>flipOne(x),i*350));return}
     if(e.target.closest('[data-pagain]')){ov.remove();document.body.style.overflow='';packOverlay(k);return}
