@@ -2488,6 +2488,7 @@
   "astroneer_moose": 0.25,
   "astroneer_gumbo": 0.75
  },
+ "gifts": [{"d": "2026-12-25", "n": 3, "why": "Christmas packs", "ic": "🎄"}],
  "reset": {
   "_help": "Player: time in ms. Packs he opened before this no longer count; his binder starts empty and the packs come back.",
   "astroneer_moose": 1798182540549

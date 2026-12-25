@@ -7308,6 +7308,8 @@ function showCard(k,g){const v=cMine(k),id=g?v.showG:v.show,c=id&&cardById(id);r
 function cStore(){try{const o=JSON.parse(localStorage.getItem(CKEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
 /* cards.json reset: {player: time}. Packs opened before that time no longer count (the binder starts over and the packs come back). Pack numbers keep counting up so the sheet never mixes old and new */
 let CRESET={};
+/* cards.json gifts: free packs, for everyone or just the players in `to` ({d: date, n: how many, why, ic, to: [player keys]}) */
+let CGIFTS=[];
 function cRaw(k){const a=cStore()[k];return a&&Array.isArray(a.pulls)?a:{pulls:[],show:null,showG:null}}
 function cMine(k){const a=cRaw(k),r=+CRESET[k]||0;return r?{...a,pulls:a.pulls.filter(x=>(x.t||0)>=r)}:a}
 function cSave(k,v){const a=cStore();a[k]=v;try{localStorage.setItem(CKEY,JSON.stringify(a))}catch(e){}}
@@ -7322,6 +7324,7 @@ function packsEarned(k){const out=[],add=(why,d,n,ic)=>out.push({why,d,n:n||1,ic
   try{awardSeasons().slice(0,-1).filter(st=>!st.paused).forEach(st=>{const d=st.games[st.games.length-1].key;awardsFor(st).forEach(a=>{if(awWin(a).includes(k)){aw++;if(aw%10===0)add(`${aw} awards won (latest: ${a.name})`,d,1,'🏆')}})})}catch(e){}
   try{titlesFor(k).forEach((t,i)=>{if(i%2===1)add(`${i+1} division titles (latest: Div ${t.div})`,t.date,1,'🏳️')})}catch(e){}
   try{cupRuns().forEach(r=>{if(r.won&&playedIn(k,r.games))add('Club Finals cup',r.end,2,'🏆')})}catch(e){}
+  CGIFTS.forEach(x=>{if(x&&x.d&&x.n>0&&(!Array.isArray(x.to)||x.to.includes(k)))add(x.why||'Gift',x.d,x.n,x.ic||'🎁')});
   return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 const packsTotal=k=>packsEarned(k).reduce((a,x)=>a+x.n,0);
 function packsLeft(k){return Math.max(0,packsTotal(k)-cMine(k).pulls.length)}
@@ -7386,7 +7389,7 @@ function cardsView(){
     ${tiersDone(k).length?`<div class="tiers">${tiersDone(k).map(R=>`<span style="color:${R.c}">🏅 ${R.l} set complete</span>`).join('')}</div>`:''}<div class="cbars">${bars}</div></section>`;
   const race=(()=>{const L=keys.map(x=>{const XS=cardSet(x),ox=owned(x),u=XS.filter(c=>ox[c.id]).length;return {x,u,t:XS.length,sig:XS.some(c=>c.r==='signature'&&ox[c.id]),tiers:tiersDone(x).length}}).sort((a,b)=>(b.t?b.u/b.t:-1)-(a.t?a.u/a.t:-1));return `<section class="card s4"><div class="h"><h2>🏁 Collection race</h2></div><div class="crace">${L.map((r,i)=>`<div><i>${i+1}</i><div><b>${esc(first(r.x))}</b>${r.sig?' ✍️':''}${r.tiers?` 🏅×${r.tiers}`:''}${r.t&&r.u===r.t?' 🏆':''}<div class="bar"><b style="width:${r.t?(r.u/r.t*100).toFixed(1):0}%"></b></div></div><small>${r.t?`${r.u}/${r.t}`:'Set coming'}</small></div>`).join('')}</div></section>`})();
   const earn=`<section class="card s4"><details class="fold"><summary><span>🎴 How ${esc(first(k))} earned ${packsTotal(k)} packs</span><span class="pill">${cMine(k).pulls.length} opened</span></summary>
-    <p class="small muted" style="margin:10px 0">1 pack every 30 games · 7-goal game or shutout +1 · every 10 awards +1 · every 2 division titles +1 · Club Finals cup +2. Every pack: ${PACK_N} of your own player's cards you don't have yet, at least one Rare or better. No repeats.</p>
+    <p class="small muted" style="margin:10px 0">1 pack every 30 games · 7-goal game or shutout +1 · every 10 awards +1 · every 2 division titles +1 · Club Finals cup +2 · a gift now and then. Every pack: ${PACK_N} of your own player's cards you don't have yet, at least one Rare or better. No repeats.</p>
     <div class="cearn">${E.slice().reverse().slice(0,40).map(x=>`<div><span>${x.ic} ${esc(x.why)}</span><small>${esc(shortDay(x.d))} · +${x.n}</small></div>`).join('')}</div></details></section>`;
   if(!S.cardF||S.cardF.who!==k)S.cardF={who:k,r:'all',s:'all',k:'all',own:'all',t:'all'};const F=S.cardF;/* its own filters (Head-to-head uses S.cf), fresh for each binder */const hasG=SET.some(isGCard),series=[...new Set(SET.map(c=>c.series))],players=[];
   /* someone else's binder shows only the cards he has; what he's still missing stays his business */
@@ -7722,7 +7725,7 @@ function getJson(f,must){const c=new AbortController(),t=setTimeout(()=>c.abort(
 const LOADMS=(()=>{try{return Number(sessionStorage.getItem('amc-load-ms'))||20000}catch(e){return 20000}})();/* amc-load-ms: shorter limit for tests */
 let _loadN=0;
 function load(){const my=++_loadN;
-  getJson('cards.json').then(c=>{if(c&&Array.isArray(c.cards)&&c.cards.length){CMIX=c.mix&&typeof c.mix==='object'?c.mix:{};CRESET=c.reset&&typeof c.reset==='object'?c.reset:{};const fresh=!CARDS.length;CARDS=c.cards.map(x=>x.u?{...x,img:x.img+'?u='+x.u,hd:x.hd&&x.hd+'?u='+x.u}:x);setTimeout(()=>{try{packDrop()}catch(e){}},1200);cardsSync();if(fresh&&S.tab==='players'&&S.pmode==='cards')render(true)}});
+  getJson('cards.json').then(c=>{if(c&&Array.isArray(c.cards)&&c.cards.length){CGIFTS=Array.isArray(c.gifts)?c.gifts:[];CMIX=c.mix&&typeof c.mix==='object'?c.mix:{};CRESET=c.reset&&typeof c.reset==='object'?c.reset:{};const fresh=!CARDS.length;CARDS=c.cards.map(x=>x.u?{...x,img:x.img+'?u='+x.u,hd:x.hd&&x.hd+'?u='+x.u}:x);setTimeout(()=>{try{packDrop()}catch(e){}},1200);cardsSync();if(fresh&&S.tab==='players'&&S.pmode==='cards')render(true)}});
   return Promise.all([getJson('data.json',true),getJson('matches.json',true),...['reports','season','shotcharts','legacy','careerlog','wrapped','grades'].map(f=>getJson(f+'.json'))]).then(([d,m,r,se,sc,lg,cl,ws,gl])=>{
     if(gl)GLOCK=gl;
     if(my!==_loadN)return;if(!d||!Array.isArray(d.members)||!m||!Array.isArray(m.matches))throw new Error('bad data');
