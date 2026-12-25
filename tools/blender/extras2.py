@@ -5,7 +5,7 @@
 import bpy, bmesh, math, os, random
 from mathutils import Vector
 
-OUT = os.path.expanduser('~/Downloads/astroneers3d')
+OUT = os.environ.get('ASTRO_OUT') or os.path.expanduser('~/Downloads/astroneers3d')
 os.makedirs(OUT, exist_ok=True)
 random.seed(7)
 
@@ -303,8 +303,10 @@ for i in range(12):
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); link('sheriffstar', me, SG)
 for k in range(6):
     a = math.pi / 2 + k * math.pi / 3; sphere('tipball', 0.1, SG, (math.cos(a) * 1.02, 0, math.sin(a) * 1.02), 12)
-c = lathe('badgecenter', [(0, -0.1), (0.38, -0.1), (0.38, 0.1), (0, 0.1)], mat('badgecenter', '#c8902a'), 32); c.rotation_euler = (math.radians(90), 0, 0)
-star4('badgemark', 0.22, mat('badgemark', CRM), (0, -0.12, 0), 0.03)
+# middle disc: no automatic outline (it flickered against the star's face), a solid dark ring instead. "ring" and "light" in the name turn the outline off
+for nm, r0, z, col in (('badgering', 0.43, 0.1, NAVY), ('badgecenter_light', 0.36, 0.14, '#c8902a')):
+    c = lathe(nm, [(0, -z), (r0, -z), (r0, z), (0, z)], mat(nm, col), 40); c.rotation_euler = (math.radians(90), 0, 0)
+star4('badgemark_light', 0.24, mat('badgemark', CRM), (0, -0.17, 0), 0.02)
 export('sheriff.glb')
 
 reset()

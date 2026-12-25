@@ -1,5 +1,5 @@
 # Astroneers set 3 (built in Blender, exported as .glb for the site):
-#   astro, astro_cheer, astro_sad, astro_trophy - Astro rebuilt to match the club logo:
+#   astro, astro_cheer, astro_sad, astro_trophy, astro_lost (empty screens) - Astro rebuilt to match the club logo:
 #     blue suit, big round black visor with the white glare, red pack, maroon trim, white gloves, cream stick, skates
 #   attackzone - the attacking end of the rink the shot maps are drawn on (tools/blender/render_attackzone.cjs turns it into art/rink-*.webp)
 # Runs in Blender's console like the others, or without Blender's window:
@@ -128,16 +128,19 @@ if not globals().get('CRM'): CRM, NAVY, RED, GOLD = '#f3eed2', '#0b1230', '#e031
 
 def tube(name, pts, rad, m, seg=10):
     """Tube through pts with a radius per point (tapers to nothing at the ends)."""
-    me = bpy.data.meshes.new(name); bm = bmesh.new(); rings = []
+    ctr = sum((Vector(p) for p in pts), Vector()) / len(pts); pts = [Vector(p) - ctr for p in pts]  # own centre, so the outline grows evenly
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); rings = []; q = None
     for i, p in enumerate(pts):
-        a, b = Vector(pts[max(0, i - 1)]), Vector(pts[min(len(pts) - 1, i + 1)]); q = (b - a).to_track_quat('Z', 'Y')
+        a, b = Vector(pts[max(0, i - 1)]), Vector(pts[min(len(pts) - 1, i + 1)]); d = (b - a).normalized()
+        q = d.to_track_quat('Z', 'Y') if q is None else (q @ Vector((0, 0, 1))).rotation_difference(d) @ q  # carry the frame along so it never flips
         rings.append([bm.verts.new(Vector(p) + q @ Vector((rad[i] * math.cos(2 * math.pi * k / seg), rad[i] * math.sin(2 * math.pi * k / seg), 0))) for k in range(seg)])
     for r0, r1 in zip(rings, rings[1:]):
         for k in range(seg): bm.faces.new((r0[k], r0[(k + 1) % seg], r1[(k + 1) % seg], r1[k]))
     bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
-    return link(name, me, m)
+    ob = link(name, me, m); ob.location = ctr
+    return ob
 
 def bevelbox(name, sx, sy, sz, m, loc, bev=0.06):
     ob = box(name, sx, sy, sz, m, loc); md = ob.modifiers.new('b', 'BEVEL'); md.width = bev; md.segments = 3
@@ -173,6 +176,7 @@ def astro(pose, fname):
     b = lathe('breezers', [(0.0, -0.13), (0.5, -0.13), (0.54, 0.1), (0.0, 0.12)], INK, 40); b.location = (0, 0, 0.2); ps.append(b)
     for sx in (-1, 1):
         x = sx * 0.26
+        if pose == 'lost': continue
         ps.append(rod('leg', (sx * 0.23, 0, 0.12), (x, 0, -0.3), 0.18, BLUE))
         s = lathe('sock', [(0, -0.045), (0.195, -0.045), (0.195, 0.045), (0, 0.045)], REDM, 24); s.location = (x, 0, -0.13); ps.append(s)
         ps.append(sphere('skateboot', 0.21, INK, (x, -0.07, -0.36), 20, (0.95, 1.45, 0.72)))
@@ -207,12 +211,22 @@ def astro(pose, fname):
         b = lathe('cupbase', [(0, -0.08), (0.3, -0.08), (0.3, 0.08), (0, 0.08)], INK, 32); b.location = (0, -0.15, 2.56); ps.append(b)
         for sx in (-1, 1): ps.append(tube('cuphandle', [(sx * 0.46, -0.15, 3.36), (sx * 0.72, -0.15, 3.28), (sx * 0.66, -0.15, 3.0), (sx * 0.36, -0.15, 2.94)], [0.045] * 4, CUP))
         ps.append(star4('cupstar_light', 0.17, mat('cupstar', '#fff6cf', 1.0), (0, -0.62, 3.2), 0.03))
+    elif pose == 'lost':  # adrift: legs loose, one hand up waving, stick floating away, question mark
+        for sx, foot in ((-1, (-0.55, 0.05, -0.38)), (1, (0.34, -0.1, -0.5))):
+            hip = Vector((sx * 0.22, 0, 0.12)); f = Vector(foot); d = (f - hip).normalized(); out = Vector((d.z, 0, -d.x)) * (1 if sx < 0 else 1)
+            ps.append(rod('leg', tuple(hip), foot, 0.18, BLUE)); q = hip.lerp(f, 0.62); ps.append(rod('sock', tuple(q - d * 0.045), tuple(q + d * 0.045), 0.195, REDM))
+            b = sphere('skateboot', 0.21, INK, tuple(f + d * 0.05 + Vector((0, -0.07, 0))), 20, (0.95, 1.45, 0.72)); b.rotation_euler = (0, math.atan2(-d.x, -d.z), 0); ps.append(b)
+            k = bevelbox('skateblade', 0.06, 0.62, 0.09, CREAM, tuple(f + d * 0.25 + Vector((0, -0.08, 0))), 0.02); k.rotation_euler = b.rotation_euler; ps.append(k)
+        arm(0, (-0.95, -0.12, 0.72), (-1.22, -0.22, 0.36)); arm(1, (1.0, -0.1, 1.12), (1.2, -0.2, 1.62))
+        stick((-1.75, -0.3, 1.75), (-1.25, -0.3, 0.95), (-1, 0, -0.35))
+        Q = [(0.98 + 0.25 * math.cos(a), -0.2, 2.72 + 0.25 * math.sin(a)) for a in [math.radians(170 - 230 * k / 14) for k in range(15)]] + [(0.98, -0.2, 2.42), (0.98, -0.2, 2.3)]
+        GQ = mat('question', GOLD, 1.0); ps.append(tube('question', Q, [0.075] * len(Q), GQ, 12)); ps.append(sphere('questiondot', 0.095, GQ, (0.98, -0.2, 2.1), 16))
     else:  # the logo pose: both gloves on the stick, blade up on his right
         a, b = Vector((1.2, -0.72, 0.12)), Vector((-1.1, -0.72, 0.72)); stick(a, b, (-0.15, 0, 1))
         for i, k in ((1, 0.27), (0, 0.66)): arm(i, ((-1, 1)[i] * 0.84, -0.3, 0.6), tuple(a.lerp(b, k)))
-    grp = group('astro', ps); grp.rotation_euler = (math.radians(6 if pose == 'std' else 0), 0, math.radians(-14))
+    grp = group('astro', ps); grp.rotation_euler = (math.radians(6 if pose == 'std' else 0), math.radians(-14 if pose == 'lost' else 0), math.radians(-14))
     export(fname)
-for pose, f in (('std', 'astro.glb'), ('cheer', 'astro_cheer.glb'), ('sad', 'astro_sad.glb'), ('trophy', 'astro_trophy.glb')): astro(pose, f)
+for pose, f in (('std', 'astro.glb'), ('cheer', 'astro_cheer.glb'), ('sad', 'astro_sad.glb'), ('trophy', 'astro_trophy.glb'), ('lost', 'astro_lost.glb')): astro(pose, f)
 
 # ---------------------------------------------------------------- attacking zone for the shot maps
 # 1 unit = 100 of the shot map's own 340 x 304 grid; the net is on the camera's side (-Y), the blue line far away.
