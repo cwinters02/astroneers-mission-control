@@ -1415,6 +1415,7 @@ body.finctx .phtitle,body.finctx .ph h1{color:#ffd36b}
 @media (min-width:900px){#view .hc-shame{grid-column:1/-1!important}.shgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;align-items:start}.shgrid .shame{margin:6px 0!important}.shgrid .shame:nth-child(3n+2){transform:rotate(1.4deg) translateY(6px)}.shgrid .shame:nth-child(3n){transform:rotate(-1.6deg)}}
 @media (min-width:1300px){.shgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 /* Blender extras in the page */
+.emoimg{display:inline-block;width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.25em;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
 .medimg{display:inline-block;width:1.15em;height:auto;vertical-align:-.22em;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
 .rafters,.hc-shame,.card:has(>.finbanner){position:relative}
 .rfbanner{position:absolute;right:14px;top:-6px;z-index:2;pointer-events:none}
@@ -2119,10 +2120,13 @@ function divSeason(){
 function gameMark(g){const dm=divSeason().rows.find(r=>r.id&&String(r.id)===String(g.id)&&r.mark);if(dm)return `<span class="gmark ${dm.mark==='title'?'t':'p'}">${dm.mark==='title'?'🏆 Title clinched':'⬆️ Promotion clinched'}</span>`;
   const mk=(SEA&&SEA.marks||[]).find(x=>String(x.id)===String(g.m&&g.m.id||g.id));return mk?`<span class="gmark ${mk.kind==='title'?'t':'p'}">${mk.kind==='title'?'🏆 Title game':'⬆️ Promotion game'}</span>`:''}
 /* Redesign 15: a 1080x1350 game graphic to save and post yourself. Preview + download only, nothing gets posted */
-/* the medal emoji become the Blender medals, everywhere they show up */
-const MEDAL={'🥇':'gold','🥈':'silver','🥉':'bronze'};
-function medalArt(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/[🥇🥈🥉]/u.test(n.nodeValue)&&!n.parentElement.closest('script,style,textarea,option,title,.medimg')?1:3});const L=[];while(w.nextNode())L.push(w.currentNode);
-  L.forEach(t=>{const f=document.createDocumentFragment();t.nodeValue.split(/([🥇🥈🥉])/u).forEach(p=>{if(MEDAL[p]){const i=document.createElement('img');i.className='medimg';i.src=`art/medal-${MEDAL[p]}.webp`;i.alt=MEDAL[p][0].toUpperCase()+MEDAL[p].slice(1)+' medal';i.width=18;i.height=22;f.append(i)}else if(p)f.append(p)});t.replaceWith(f)})}
+/* emoji become art: Blender medals and models, plus ChatGPT's icon sheets as they land. Add a line here and it shows up everywhere */
+const EMO_ART={'🥇':['medal-gold','Gold medal'],'🥈':['medal-silver','Silver medal'],'🥉':['medal-bronze','Bronze medal'],'🏅':['medal-gold','Medal'],
+  '🏆':['emo/trophy','Trophy'],'🥅':['emo/goalnet','Goal'],'🚀':['emo/rocket','Rocket'],'🪐':['emo/planet','Planet'],'🧑\u200d🚀':['emo/astronaut','Astronaut'],'🛰':['emo/satellite','Satellite'],'🏟':['emo/banner','Banner']};
+const EMO_RE=new RegExp('('+Object.keys(EMO_ART).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?','u');
+function medalArt(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>EMO_RE.test(n.nodeValue)&&!n.parentElement.closest('script,style,textarea,option,title,svg,.emoimg,.medimg,[contenteditable]')?1:3});const L=[];while(w.nextNode())L.push(w.currentNode);
+  const sp=new RegExp(EMO_RE.source,'gu');
+  L.forEach(t=>{const f=document.createDocumentFragment();let last=0;t.nodeValue.replace(sp,(m,k,off)=>{if(off>last)f.append(t.nodeValue.slice(last,off));const a=EMO_ART[k];const i=document.createElement('img');i.className=/medal/.test(a[0])?'medimg':'emoimg';i.src=`art/${a[0]}.webp`;i.alt=a[1];i.width=18;i.height=18;f.append(i);last=off+m.length;return m});if(last<t.nodeValue.length)f.append(t.nodeValue.slice(last));t.replaceWith(f)})}
 /* a few more Blender pieces in the page: the 3D rink on shot maps, the champions banner on Club Finals */
 function extras3d(root){if(!root)return;root.querySelectorAll('.zwrap:not([data-rk])').forEach(z=>{z.dataset.rk=1;z.insertAdjacentHTML('afterbegin','<span class="m3d zrink" data-m="rink" data-w="70" data-h="40" data-clip="1"></span>')});
   if(document.body.classList.contains('finctx')&&!root.querySelector('.finbanner')){const c=root.querySelector('.card .h');if(c)c.closest('.card').insertAdjacentHTML('afterbegin','<span class="m3d rfbanner finbanner" data-m="banner" data-w="64" data-h="84" data-clip="1"></span>')}}
