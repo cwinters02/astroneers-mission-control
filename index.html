@@ -1574,7 +1574,7 @@ async function mountScene(){const ph=document.querySelector('.phart'),svg=ph&&ph
   const mU=M/ux*k,mV=M/uy*k,cam=new THREE.OrthographicCamera(-mU,220+mU,130+mV,-mV,.1,2000);cam.position.set(0,0,500);cam.lookAt(0,0,0);
   const scene=new THREE.Scene();scene.add(new THREE.AmbientLight(0xffffff,1.1));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-3,4,5);scene.add(sun);
   const objs=[];items.forEach((it,n)=>{const src=srcs[n];if(!src)return;const m=src.clone(true),box=new THREE.Box3().setFromObject(m),sph=box.getBoundingSphere(new THREE.Sphere());
-    const g=new THREE.Group(),inner=new THREE.Group();inner.add(m);m.position.sub(sph.center);g.add(inner);const sc=it.size/2/sph.radius*(it.name==='rocket'?1.05:1);inner.scale.setScalar(sc);
+    const g=new THREE.Group(),inner=new THREE.Group();inner.add(m);m.position.sub(sph.center);g.add(inner);const sc=it.size/2/sph.radius*({rocket:1.05,medals:2.1,astro:1.2}[it.name]||1);inner.scale.setScalar(sc);
     g.position.set(it.x,it.y,0);g.userData={x:it.x,y:it.y,s:sc,parts:[]};m.traverse(p=>g.userData.parts.push(p));scene.add(g);objs.push({g,inner,it});it.el.classList.add('h3d')});
   if(!objs.length){hs=null;return}
   ph.appendChild(cv);
