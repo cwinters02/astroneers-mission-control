@@ -225,7 +225,7 @@ button.cald{cursor:pointer;color:#0e1424;font:800 11px/1 inherit}
 .newmedal{background:linear-gradient(90deg,rgba(234,230,202,.16),transparent);border-radius:12px;padding:8px!important}.newmedal .chip{min-width:40px;min-height:40px;justify-content:center}
 .fx-medal{animation:medalIn 1.4s cubic-bezier(.2,.8,.2,1.2) .6s both}.fx-medal .medal{animation:medalSpin 1.2s ease .9s both}
 @keyframes medalIn{0%{opacity:0;transform:scale(.8)}50%{opacity:1;transform:scale(1.04);box-shadow:0 0 30px rgba(234,230,202,.55)}100%{transform:none;box-shadow:none}}@keyframes medalSpin{from{transform:rotateY(0)}to{transform:rotateY(720deg)}}
-.zmap .zr{transition:fill .5s ease,fill-opacity .5s ease}.zmap .zg{cursor:pointer;outline:none}.zmap .zg.zsel .zr{stroke:#0b1a2e;stroke-opacity:1;stroke-width:3;stroke-dasharray:none}.zmap .zg:focus-visible .zr{stroke:#ec443d;stroke-width:3;stroke-dasharray:none}
+.zmap .zr{transition:fill .5s ease,fill-opacity .5s ease;stroke:#0b1230;stroke-width:1.2;stroke-opacity:.55}.zmap .zs{fill:#0b1230;fill-opacity:.72}.zmap .zg{cursor:pointer;outline:none}.zmap .zg.zsel .zr{stroke:#0b1a2e;stroke-opacity:1;stroke-width:3;stroke-dasharray:none}.zmap .zg:focus-visible .zr{stroke:#ec443d;stroke-width:3;stroke-dasharray:none}
 .zread{text-align:center;margin-top:6px;min-height:18px}.zread b{color:var(--ink)}
 .zscalebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.zscalebar .chips{margin:0}
 .trio{margin:0 0 14px}.trioh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.smallss{color:#f0c27a;font-size:12.5px;font-weight:700}
@@ -1398,7 +1398,6 @@ body.finctx .phtitle,body.finctx .ph h1{color:#ffd36b}
 /* Redesign 14: shot maps framed like a trading card (same zones, same numbers) */
 .zwrap{position:relative;max-width:440px;margin:0 auto;padding:12px 10px 8px;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#22335f,#0b1230 75%);box-shadow:inset 0 0 0 2px #0b1230,inset 0 0 0 5px #f3eed2,inset 0 0 0 7px #0b1230,0 8px 18px rgba(0,0,0,.35)}
 .zwrap::before{content:'ATTACKING ZONE';display:block;width:max-content;margin:0 auto 8px;padding:3px 12px;border-radius:4px;background:#e0313f;color:#fff;font:800 italic 12px/1.2 var(--disp,"Barlow Condensed"),Impact,sans-serif;letter-spacing:.14em;box-shadow:2px 2px 0 #0b1230;transform:rotate(-1.5deg)}
-.zwrap .zrink{position:absolute;right:10px;top:6px}
 .zwrap[data-g]::before{content:'SHOTS AGAINST'}
 .zwrap[data-mode="sv"]::before{content:'SHOTS AGAINST'}
 .zwrap .zread{color:#cfd8ea!important;text-align:center;margin-top:6px}
@@ -1433,7 +1432,7 @@ body.finctx .phtitle,body.finctx .ph h1{color:#ffd36b}
 .pkburst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 .pcard.charge.t4>.pfront,.pcard.charge.t5>.pfront,.pcard.charge.t4>.pback,.pcard.charge.t5>.pback{opacity:.15}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart .scene .h3d{opacity:0!important}.phart .r3d{z-index:0}.phart img{z-index:1}.m3d{position:relative;display:inline-block}.shw-card.pend{visibility:hidden!important}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}.empty.hasart{display:grid;justify-items:center;text-align:center;gap:6px}.emptyart{width:min(180px,46vw);height:auto;opacity:.95}.patches{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin-top:10px}.patch{display:grid;justify-items:center;text-align:center;gap:3px;padding:8px 4px;border-radius:12px;background:rgba(0,0,0,.18)}.patch img{width:72px;height:72px;filter:grayscale(1) brightness(.45);opacity:.6}.patch.on img{filter:none;opacity:1;animation:patchin .6s ease-out}.patch b{font-size:12.5px}.patch small{font-size:11px;color:rgba(243,238,210,.75)}.patch:not(.on) b{opacity:.6}@keyframes patchin{from{transform:scale(.6) rotate(-12deg);opacity:0}}@media (prefers-reduced-motion:reduce){.patch.on img{animation:none}}.rvhero>div>details.rvd{padding:0!important;min-height:0!important}.rvhero>div>details.rvd>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;list-style:none;cursor:pointer}.rvhero>div>details.rvd>summary::-webkit-details-marker{display:none}.stat:has(>.tkb) .k,.tile:has(.tkb) .k{padding-right:26px}.navic{width:28px;height:28px;display:block;object-fit:contain;filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}.btnic{width:22px;height:22px;object-fit:contain;vertical-align:-6px;margin-right:4px}.offscr,.offscr *{animation-play-state:paused!important}.pswreplay{align-self:center;font-size:12px;padding:5px 10px;margin-left:6px;opacity:.85}@media (max-width:560px){.pov .prow{gap:78px 8px;padding-bottom:70px}.pov .pcard{width:min(26vw,110px)}.pov .pstage{padding:16px 8px 20px;gap:10px}}@media (max-height:600px) and (max-width:560px){.pov .pcard{width:min(23vw,92px)}.pov .prow{gap:70px 6px}}.pack.big .pk3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.pack.big:has(.pk3d.live){background:none!important;box-shadow:none!important;animation:none!important}.pack.big:has(.pk3d.live)>:not(.pk3d){visibility:hidden}.fx3d{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:249}#flytop{position:fixed;inset:0;pointer-events:none;z-index:260}.psw-layer .flyc{z-index:260}body.psw-lock{overflow:hidden!important;touch-action:none}html.psw-lock{overflow:hidden!important}</style>
+<style>.phart .r3d{position:absolute;pointer-events:none;z-index:1}.phart .scene .h3d{opacity:0!important}.phart .r3d{z-index:0}.phart img{z-index:1}.m3d{position:relative;display:inline-block}.shw-card.pend{visibility:hidden!important}.m3d .r3dc{position:absolute;left:0;top:0}.m3d.live>svg{visibility:hidden}.empty.hasart{display:grid;justify-items:center;text-align:center;gap:6px}.emptyart{width:min(180px,46vw);height:auto;opacity:.95}.patches{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin-top:10px}.patch{display:grid;justify-items:center;text-align:center;gap:3px;padding:8px 4px;border-radius:12px;background:rgba(0,0,0,.18)}.patch img{width:72px;height:72px;filter:grayscale(1) brightness(.45);opacity:.6}.patch.on img{filter:none;opacity:1;animation:patchin .6s ease-out}.patch b{font-size:12.5px}.patch small{font-size:11px;color:rgba(243,238,210,.75)}.patch:not(.on) b{opacity:.6}@keyframes patchin{from{transform:scale(.6) rotate(-12deg);opacity:0}}@media (prefers-reduced-motion:reduce){.patch.on img{animation:none}}.rvhero>div>details.rvd{padding:0!important;min-height:0!important}.rvhero>div>details.rvd>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;list-style:none;cursor:pointer}.rvhero>div>details.rvd>summary::-webkit-details-marker{display:none}.stat:has(>.tkb) .k,.tile:has(.tkb) .k{padding-right:26px}.navic{width:28px;height:28px;display:block;object-fit:contain;filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}.btnic{width:22px;height:22px;object-fit:contain;vertical-align:-6px;margin-right:4px}.offscr,.offscr *{animation-play-state:paused!important}.pswreplay{align-self:center;font-size:12px;padding:5px 10px;margin-left:6px;opacity:.85}@media (max-width:560px){.pov .prow{gap:78px 8px;padding-bottom:70px}.pov .pcard{width:min(26vw,110px)}.pov .pstage{padding:16px 8px 20px;gap:10px}}@media (max-height:600px) and (max-width:560px){.pov .pcard{width:min(23vw,92px)}.pov .prow{gap:70px 6px}}.pack.big .pk3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.pack.big:has(.pk3d.live){background:none!important;box-shadow:none!important;animation:none!important}.pack.big:has(.pk3d.live)>:not(.pk3d){visibility:hidden}.fx3d{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:249}#flytop{position:fixed;inset:0;pointer-events:none;z-index:260}.psw-layer .flyc{z-index:260}body.psw-lock{overflow:hidden!important;touch-action:none}.psw-pl{position:fixed;will-change:transform,opacity}.psw-pl .m3d>svg{width:100%;height:100%}body.pl-fly .phart [data-m3^=planet_]{opacity:0}html.psw-lock{overflow:hidden!important}</style>
 <script type="module">
 /* 3D models built in Blender (tools/blender/*.py -> models/*.glb), drawn comic-style:
    flat toon shading in 3 steps plus a thick navy outline. Each one sits where its flat drawing was,
@@ -1442,7 +1441,7 @@ import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GL
 const grad=new THREE.DataTexture(new Uint8Array([90,170,255]),3,1,THREE.RedFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
 const NO_OL=/glass|shine|rim|disk|streak|ring|flame|light|glow|beamring|handle|bay|pack|seal|cardface|conf|burststar|netv|neth|rain|cheerstar/;
 const SRC={},loader=new GLTFLoader();
-function load(n){return SRC[n]||(SRC[n]=new Promise(res=>loader.load('models/'+n+'.glb?v=3',gl=>{const ms=[];gl.scene.traverse(o=>{if(o.isMesh)ms.push(o)});
+function load(n){return SRC[n]||(SRC[n]=new Promise(res=>loader.load('models/'+n+'.glb?v=4',gl=>{const ms=[];gl.scene.traverse(o=>{if(o.isMesh)ms.push(o)});
   ms.forEach(o=>{const m=o.material;o.userData.mname=m.name||'';const em=m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0;
     o.material=em?new THREE.MeshBasicMaterial({color:m.color}):new THREE.MeshToonMaterial({color:m.color,gradientMap:grad});
     if(!NO_OL.test(o.name)){const ol=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x0b1230,side:THREE.BackSide}));ol.scale.setScalar(1.07);o.add(ol)}});
@@ -1490,8 +1489,9 @@ const FXM={
   burst:{tick(o,t){const k=Math.min(1,t/1.2),e=1-(1-k)*(1-k);o.parts.forEach((p,i)=>{if(!p.isMesh||p.userData.p0===undefined&&!(p.userData.p0=p.position.clone()))return;p.position.copy(p.userData.p0).multiplyScalar(.15+e*1.6);p.position.y+=Math.sin(i)*.2;p.rotation.x=t*(2+i%5);p.rotation.z=t*(1+i%3)});o.spin.rotation.z=t*.4;const f=Math.max(0,1-Math.max(0,t-.8)/.6);o.spin.scale.setScalar(Math.max(.001,f))}},
   net:{tick(o,t){o.tilt.rotation.x=.25;o.spin.rotation.y=-.35+Math.sin(t*.6)*.12;const on=!!o.el.dataset.win;o.parts.forEach(p=>{if(/goallight/.test(p.name))p.visible=!on||Math.floor(t*4)%2===0})}},
   puck:{tick(o,t){o.spin.rotation.y=t*6}},
+  /* player planets turn at the same tilt and speed as the one in the page header, so the hand-off at the end doesn't jump */
+  planet_moose:{tick(o,t){o.tilt.rotation.x=.3;o.spin.rotation.y=t*.35}},planet_flappy:{tick(o,t){o.spin.rotation.y=t*.3}},planet_gordy:{tick(o,t){o.tilt.rotation.x=.25;o.spin.rotation.y=t*.35}},planet_gumbo:{tick(o,t){o.spin.rotation.y=t*.3}},
   banner:{tick(o,t){o.spin.rotation.z=Math.sin(t*1.1)*.05;o.spin.rotation.y=Math.sin(t*.7)*.25}},
-  rink:{tick(o,t){o.tilt.rotation.x=1.0;o.spin.rotation.y=Math.sin(t*.4)*.35}},
   sheriff:{tick(o,t){o.spin.rotation.y=Math.sin(t*1.3)*.6;o.bob=Math.sin(t*1.7)*.04}},
   jail:{tick(o,t){o.spin.rotation.y=-.3+Math.sin(t*.8)*.15}},
   ufo:{R:0,tick(o,t){o.tilt.rotation.x=.38;o.spin.rotation.y=t*2.2;o.tilt.rotation.z=Math.sin(t*3)*.08;o.bob=Math.sin(t*2.4)*.05;
@@ -1560,15 +1560,15 @@ async function fxAdd(el){const n=el.dataset.m;let model,R0;
 function hydrate(){document.querySelectorAll('.m3d:not([data-h3])').forEach(el=>{el.dataset.h3='1';const w=+el.dataset.w||96,h=+el.dataset.h||96;el.style.width=w+'px';el.style.height=h+'px';fxAdd(el)})}
 /* build every shader once, now, so the first animation is smooth */
 Promise.all(['ufo','vrocket','foilpack'].map(load)).then(ms=>{if(!FXR)return;const tmp=[makeBH(),...ms.filter(Boolean).map(m=>m.clone(true))];tmp.forEach(m=>FXS.add(m));fxSize();try{FXR.compile(FXS,FXCAM)}catch(e){}tmp.forEach(m=>FXS.remove(m))});
-/* in-page models (banner, rink, sheriff...) hide behind the phone's bottom nav and under any overlay */
+/* in-page models (banner, sheriff...) hide behind the phone's bottom nav and under any overlay */
 let _fxl=null;function fxLim(){if(_fxl)return _fxl.lim;const nb=document.getElementById('mnav'),r=nb&&nb.getBoundingClientRect();_fxl={lim:r&&r.height&&r.top<innerHeight?r.top:innerHeight,cov:!!document.querySelector('.pov,.shov,.wrapped,.wr-ov,[role=dialog][aria-modal=true]')};return _fxl.lim}function fxCover(){fxLim();return _fxl.cov}
 (function fxLoop(){requestAnimationFrame(fxLoop);const now=performance.now();
   for(const o of live){if(!o.el.isConnected){drop(o);continue}if(document.hidden)continue;o.c.tick(o,(now-o.t0)/1000);o.R.render(o.scene,o.cam)}
   if(!FXR||!FXI.size){if(FXC.isConnected&&!FXI.size){FXR&&FXR.clear();FXC.remove()}return}
   const H=innerHeight;for(const o of FXI){if(!o.el.isConnected){FXS.remove(o.root);FXI.delete(o);continue}const q=o.el.getBoundingClientRect(),t=(now-o.t0)/1000;
     const sz=Math.max(q.width,q.height);o.root.visible=sz>1;if(!o.root.visible)continue;if(o.el.dataset.clip&&(fxCover()||q.top+q.height*.5>fxLim()||q.bottom<0||q.top>H)){o.root.visible=false;continue}FXM[o.n]&&FXM[o.n].tick(o,t);
-    const op=+getComputedStyle(o.el.closest('.bh,.vrk,.psw-ufo')||o.el).opacity;o.root.visible=op>.05;
-    const sc=sz/2/o.R0*(o.n==='ufo'?.95:1)*(o.n==='foilpack'?1-.5*(o.drop||0):1);o.root.scale.setScalar(sc);o.root.position.set(q.left+q.width/2,H-(q.top+q.height/2)+(o.bob||0)*sc-(o.drop||0)*120,0);if(o.n==='foilpack'&&o.drop>.98)o.root.visible=false}
+    const op=+getComputedStyle(o.el.closest('.bh,.vrk,.psw-ufo,.psw-pl')||o.el).opacity;o.root.visible=op>.05;
+    const sc=sz/2/o.R0*(o.n==='ufo'?.95:1)*(o.n==='foilpack'?1-.5*(o.drop||0):1);o.root.scale.setScalar(sc);o.root.position.set(q.left+q.width/2,H-(q.top+q.height/2)+(o.bob||0)*sc-(o.drop||0)*120,/^planet_/.test(o.n)?-900:0);if(o.n==='foilpack'&&o.drop>.98)o.root.visible=false}
   FXC.style.zIndex=[...FXI].some(o=>/foilpack|cardslab|burst/.test(o.n))?'301':'';_fxl=null;if(!FXC.isConnected)document.body.appendChild(FXC);FXR.render(FXS,FXCAM)})();
 /* page headers: ONE canvas over the whole scene; every flat piece marked data-m3 (planets, sun, station,
    asteroids, trophy) and the flat rocket get their Blender model in the same spot, in comic style */
@@ -1611,11 +1611,11 @@ async function mountScene(){const ph=document.querySelector('.phart'),svg=ph&&ph
   const mU=M/ux*k,mV=M/uy*k,cam=new THREE.OrthographicCamera(-mU,220+mU,130+mV,-mV,.1,2000);cam.position.set(0,0,500);cam.lookAt(0,0,0);
   const scene=new THREE.Scene();scene.add(new THREE.AmbientLight(0xffffff,1.1));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-3,4,5);scene.add(sun);
   const objs=[];items.forEach((it,n)=>{const src=srcs[n];if(!src)return;const m=src.clone(true),box=new THREE.Box3().setFromObject(m),sph=box.getBoundingSphere(new THREE.Sphere());
-    const g=new THREE.Group(),inner=new THREE.Group();inner.add(m);m.position.sub(sph.center);g.add(inner);const sc=it.size/2/sph.radius*({rocket:1.05,medals:2.1,astro:1.2,astro_cheer:1.3,astro_sad:1.25,astro_trophy:1.4,net:1.3,planet_moose:1.7,planet_flappy:1.9,planet_gordy:1.7,planet_gumbo:1.9}[it.name]||1);inner.scale.setScalar(sc);
+    const g=new THREE.Group(),inner=new THREE.Group();inner.add(m);m.position.sub(sph.center);g.add(inner);const sc=it.size/2/sph.radius*({rocket:1.05,medals:2.1,astro:1.9,astro_cheer:2,astro_sad:1.9,astro_trophy:2.1,net:1.3,planet_moose:1.7,planet_flappy:1.9,planet_gordy:1.7,planet_gumbo:1.9}[it.name]||1);inner.scale.setScalar(sc);
     g.position.set(it.x,it.y,0);g.userData={x:it.x,y:it.y,s:sc,parts:[]};m.traverse(p=>g.userData.parts.push(p));scene.add(g);objs.push({g,inner,it});it.el.classList.add('h3d')});
   if(!objs.length){hs=null;return}
   ph.appendChild(cv);
-  const o={el:cv,cv,R,scene,cam,t0:performance.now(),c:{tick(o,t){objs.forEach(({g,inner,it},k)=>{const f=MOT[it.name];if(f){if(it.name==='sun'){inner.rotation.z=t*.25}else f(g,t,k)}})}}};
+  const o={el:cv,cv,R,scene,cam,t0:performance.now(),c:{tick(o,t){const fly=document.body.classList.contains('pl-fly');objs.forEach(({g,inner,it},k)=>{if(/^planet_/.test(it.name))g.visible=!fly;const f=MOT[it.name];if(f){if(it.name==='sun'){inner.rotation.z=t*.25}else f(g,t,k)}})}}};
   live.add(o);hs.o=o}
 let qd=0;new MutationObserver(()=>{if(qd)return;qd=requestAnimationFrame(()=>{qd=0;hydrate();mountScene()})}).observe(document.body,{childList:true,subtree:true});
 hydrate();mountScene();
@@ -1877,44 +1877,42 @@ function heatCol(a){a=Math.max(0,Math.min(1,a));for(let i=1;i<HEAT.length;i++){i
 const heatSq=a=>Math.sqrt(Math.max(0,Math.min(1,a)));
 const heatOp=a=>a<=0?0:(.35+Math.min(1,a)*.55);
 const heatLegend=(x,y,w)=>`<g><defs><linearGradient id="hl${x}${y}" x1="0" x2="1">${HEAT.map(([t,c])=>`<stop offset="${t}" stop-color="rgb(${c})"/>`).join('')}</linearGradient></defs><rect x="${x}" y="${y}" width="${w}" height="7" rx="3.5" fill="url(#hl${x}${y})" stroke="#7d93ab" stroke-opacity=".5"/><text x="${x}" y="${y+16}" font-size="8" fill="#26405c" font-weight="700">fewer</text><text x="${x+w}" y="${y+16}" text-anchor="end" font-size="8" fill="#26405c" font-weight="700">more</text></g>`;
+/* The rink under the map is a Blender model (tools/blender/astro_rink.py, rendered by render_attackzone.cjs). ZP is that picture's camera:
+   it puts a spot on the ice (u,v in the 340x304 grid ZG uses, z = height) where the picture shows it, so tiles lie flat on the ice. Hotter tiles stand taller. */
+const ZP=[[0.846982,-0.0822638,-0.126675,26.0131],[0,0.652918,-0.549051,6.55504],[0,-0.000483905,-0.000745148,1]];
+const ZORD=[16,15,14,13,11,10,12,9,7,5,6,4,8,3,2,1];/* far to near, so closer tiles cover the ones behind */
+const zPt=(u,v,z)=>{const m=r=>r[0]*u+r[1]*v+r[2]*z+r[3],w=m(ZP[2]);return [m(ZP[0])/w,m(ZP[1])/w]};
+const zOp=a=>a<=0?.1:(.55+a*.4).toFixed(2);
+const zHull=P=>{P=[...P].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const c=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),h=q=>{const s=[];q.forEach(p=>{while(s.length>1&&c(s[s.length-2],s[s.length-1],p)<=0)s.pop();s.push(p)});s.pop();return s};return [...h(P),...h([...P].reverse())]};
+function zTile(k,a){const g=ZG[k],h=a<=0?0:3+a*13,side=k==1?1:k==3?-1:0,r=8,O=[];
+  [[g[0]+g[2],g[1]+g[3],0],[g[0],g[1]+g[3],1],[g[0],g[1],2],[g[0]+g[2],g[1],3]].forEach(([x,y,i])=>{if(side&&i===(side>0?0:1)){/* the two corner zones follow the curve of the boards */
+      for(let j=0;j<=10;j++){const t=(side>0?.5+j/10*.86:Math.PI-.5-(1-j/10)*.86);O.push([170+side*106+Math.cos(t)*53,242+Math.sin(t)*53])}return}
+    if(side&&i===(side>0?3:2)){O.push([x-side*9.5,y]);return}
+    const cx=x+(i===0||i===3?-r:r),cy=y+(i<2?-r:r);for(let j=0;j<=6;j++){const t=(i+j/6)*Math.PI/2;O.push([cx+Math.cos(t)*r,cy+Math.sin(t)*r])}});
+  const top=O.map(p=>zPt(p[0],p[1],h)),d=P=>'M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z',c=zPt(g[0]+g[2]/2,g[1]+g[3]/2,h);
+  return {top:d(top),side:h?d(zHull([...top,...O.map(p=>zPt(p[0],p[1],0))])):'',x:+c[0].toFixed(1),y:+(c[1]+(k===2?3:k===4?-3:0)).toFixed(1),sm:g[3]<40,vx:+(c[0]-(k===2?35:0)).toFixed(1),vs:k===2?12:g[3]<40?14:17}}
+/* light words on the dark-blue and red tiles, dark words on the pale ones: [number, name, outline] */
+const zInk=a=>a>.62?['#f4f1e4','#fff','#7a2f3a']:a>0&&a<.3?['#f4f1e4','#fff','#0b1230']:['#0b1a2e','#14263f','#f4f1e4'];
 function zoneMap(shots,goals,mode,opt){opt=opt||{};
   const gl=k=>n(goals[k]),sh=k=>Math.max(n(shots[k]),gl(k));/* ChelHead logs some goals without a matching shot in that zone; a goal is always a shot */
   const val=k=>mode==='goals'?gl(k):(mode==='pct'||mode==='sv')?(sh(k)>=8?gl(k)/sh(k)*100:0):sh(k);
   const keys=Object.keys(ZG).map(Number),mx=(mode==='pct'||mode==='sv')?60:(opt.max||Math.max(1,...keys.map(val)));/* percentages use a fixed scale so one 97% zone does not wash out the rest */
-  const MAR='#7a2f3a',BLU='#63a6dd',NAV='#2c4f7d';
-  let r=`<defs><clipPath id="rk"><rect x="3" y="3" width="334" height="298" rx="45"/></clipPath>
-    <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1e4"/><stop offset="1" stop-color="#e0e9f2"/></linearGradient></defs>
-   <rect x="0" y="0" width="340" height="304" rx="48" fill="#0b1230"/>
-   <rect x="3" y="3" width="334" height="298" rx="45" fill="url(#ice)"/>
-   <g clip-path="url(#rk)" fill="none" stroke-linecap="round">
-    <rect x="0" y="0" width="340" height="40" fill="#cfdbe8" opacity=".55" stroke="none"/>
-    <rect x="0" y="40" width="340" height="7" fill="${BLU}" stroke="none"/>
-    <rect x="0" y="264" width="340" height="2.5" fill="${MAR}" stroke="none"/>
-    <circle cx="62" cy="132" r="42" stroke="${MAR}" stroke-width="2" opacity=".7"/><circle cx="278" cy="132" r="42" stroke="${MAR}" stroke-width="2" opacity=".7"/>
-    <circle cx="62" cy="132" r="4.5" fill="${MAR}" stroke="none" opacity=".7"/><circle cx="278" cy="132" r="4.5" fill="${MAR}" stroke="none" opacity=".7"/>
-    <path d="M52 94v-8M72 94v-8M52 170v8M72 170v8M20 126h-8M20 138h-8M104 126h8M104 138h8M268 94v-8M288 94v-8M268 170v8M288 170v8M236 126h-8M236 138h-8M320 126h8M320 138h8" stroke="${MAR}" stroke-width="2" opacity=".6"/>
-    <path d="M142 264a28 28 0 0 1 56 0z" fill="${BLU}" fill-opacity=".45" stroke="${MAR}" stroke-width="2" opacity=".95"/>
-    <path d="M122 266l8 28M218 266l-8 28" stroke="${MAR}" stroke-width="1.6" opacity=".5"/>
-    <path d="M148 266h44v12a4 4 0 0 1-4 4h-36a4 4 0 0 1-4-4z" fill="#f4f1e4" stroke="${MAR}" stroke-width="3"/>
-   </g
-   <rect x="3" y="3" width="334" height="298" rx="45" fill="none" stroke="#0b1230" stroke-width="3.5"/>`;
   let s='';
-  keys.forEach(k=>{const g=ZG[k],v=val(k),a=Math.min(1,v/mx),strong=a>.62;
+  ZORD.forEach(k=>{const v=val(k),a=Math.min(1,v/mx),G=zTile(k,a);
     const txt=mode==='pct'?(sh(k)>=8?f1(v)+'%':'–'):mode==='sv'?(sh(k)>=8?f1(100-v)+'%':'–'):f0(v);
-    const cx=g[0]+g[2]/2,cy=g[1]+g[3]/2,small=g[3]<40;
-    const hc=heatCol(a),fg=strong?'#f4f1e4':'#0b1a2e',bg=strong?'#7a2f3a':'#f4f1e4';
-    s+=`<g class="zg" data-zone="${k}" data-sh="${sh(k)}" data-gl="${gl(k)}" role="button" tabindex="0" aria-label="${ZNAME[k]}: ${f0(sh(k))} shots, ${f0(gl(k))} goals"><title>${ZNAME[k]}: ${f0(sh(k))} shots, ${f0(gl(k))} goals${sh(k)?' ('+f1(gl(k)/sh(k)*100)+'%)':''}</title><rect class="zr" x="${g[0]}" y="${g[1]}" width="${g[2]}" height="${g[3]}" rx="9" fill="${hc}" fill-opacity="${a<=0?.06:(.3+a*.6).toFixed(2)}" stroke="${NAV}" stroke-opacity=".3" stroke-dasharray="3 3"/>
-    <text class="zv" x="${cx}" y="${cy-1}" text-anchor="middle" font-size="${small?11:15}" font-weight="800" fill="${fg}" stroke="${bg}" stroke-width="3" paint-order="stroke">${txt}</text>
-    <text class="zn" x="${cx}" y="${cy+(small?10:13)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="${strong?'#f6ece8':'#26405c'}" stroke="${strong?'#7a2f3a':'#f4f1e4'}" stroke-width="2.5" paint-order="stroke">${ZNAME[k]}</text></g>`});
-  return `<div class="zwrap" data-mode="${mode}"${opt.who?` data-who="${esc(opt.who)}"`:''}${opt.g?' data-g="1"':''}><svg class="zmap" viewBox="0 0 340 304" role="img" aria-label="Shot locations by rink zone, attacking zone">${r}${s}</svg><div class="zread small muted">Tap a zone for its numbers</div></div><div class="legend" style="justify-content:center;margin-top:8px"><span>${mode==='sv'?'Saved':'Fewer'}</span><i style="width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,${HEAT.map(([t,c])=>`rgb(${c}) ${t*100}%`).join(',')})"></i><span>${mode==='sv'?'Beaten':'More'}</span></div>`;
+    const hc=heatCol(a),[fg,fn,bg]=zInk(a);
+    s+=`<g class="zg" data-zone="${k}" data-sh="${sh(k)}" data-gl="${gl(k)}" role="button" tabindex="0" aria-label="${ZNAME[k]}: ${f0(sh(k))} shots, ${f0(gl(k))} goals"><title>${ZNAME[k]}: ${f0(sh(k))} shots, ${f0(gl(k))} goals${sh(k)?' ('+f1(gl(k)/sh(k)*100)+'%)':''}</title><path class="zs" d="${G.side}"/><path class="zr" d="${G.top}" fill="${hc}" fill-opacity="${zOp(a)}"/>
+    <text class="zv" x="${G.vx}" y="${G.y-(G.sm?-1:1)}" text-anchor="middle" font-size="${G.vs}" font-weight="800" fill="${fg}" stroke="${bg}" stroke-width="3" paint-order="stroke">${txt}</text>
+    <text class="zn" x="${G.x}" y="${G.y+(G.sm?10:11)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${fn}" stroke="${bg}" stroke-width="2.5" paint-order="stroke">${ZNAME[k]}</text></g>`});
+  return `<div class="zwrap" data-mode="${mode}"${opt.who?` data-who="${esc(opt.who)}"`:''}${opt.g?' data-g="1"':''}><svg class="zmap" viewBox="0 0 340 251" role="img" aria-label="Shot locations by rink zone, attacking zone"><image href="art/rink-zone.webp" width="340" height="251"/>${s}<image href="art/rink-net.webp" width="340" height="251" style="pointer-events:none"/></svg><div class="zread small muted">Tap a zone for its numbers</div></div><div class="legend" style="justify-content:center;margin-top:8px"><span>${mode==='sv'?'Saved':'Fewer'}</span><i style="width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,${HEAT.map(([t,c])=>`rgb(${c}) ${t*100}%`).join(',')})"></i><span>${mode==='sv'?'Beaten':'More'}</span></div>`;
 }
 /* repaint maps in place (rink stays still, only zone colors and numbers move). shared=true puts every map on one scale */
 function zRecolor(root,mode,shared){const wraps=[...root.querySelectorAll('.zwrap')];if(!wraps.length)return;
   const val=(g)=>{const sh=Math.max(+g.dataset.sh,+g.dataset.gl),gl=+g.dataset.gl;return mode==='goals'?gl:(mode==='pct'||mode==='sv')?(sh>=8?gl/sh*100:0):sh};
   const own=w=>Math.max(1,...[...w.querySelectorAll('.zg')].map(val)),all=Math.max(1,...wraps.map(own));
-  wraps.forEach(w=>{w.dataset.mode=mode;const mx=(mode==='pct'||mode==='sv')?60:shared?all:own(w);w.querySelectorAll('.zg').forEach(g=>{const v=val(g),a=Math.min(1,v/mx),strong=a>.62,sh=Math.max(+g.dataset.sh,+g.dataset.gl);
-    const r=g.querySelector('.zr'),t=g.querySelector('.zv'),nm=g.querySelector('.zn');r.setAttribute('fill',heatCol(a));r.setAttribute('fill-opacity',a<=0?.06:(.3+a*.6).toFixed(2));
-    t.textContent=mode==='pct'?(sh>=8?f1(v)+'%':'–'):mode==='sv'?(sh>=8?f1(100-v)+'%':'–'):f0(v);t.setAttribute('fill',strong?'#f4f1e4':'#0b1a2e');t.setAttribute('stroke',strong?'#7a2f3a':'#f4f1e4');nm.setAttribute('fill',strong?'#f6ece8':'#26405c');nm.setAttribute('stroke',strong?'#7a2f3a':'#f4f1e4')})})}
+  wraps.forEach(w=>{w.dataset.mode=mode;const mx=(mode==='pct'||mode==='sv')?60:shared?all:own(w);w.querySelectorAll('.zg').forEach(g=>{const v=val(g),a=Math.min(1,v/mx),sh=Math.max(+g.dataset.sh,+g.dataset.gl);
+    const r=g.querySelector('.zr'),t=g.querySelector('.zv'),nm=g.querySelector('.zn');r.setAttribute('fill',heatCol(a));r.setAttribute('fill-opacity',zOp(a));const G=zTile(+g.dataset.zone,a);r.setAttribute('d',G.top);g.querySelector('.zs').setAttribute('d',G.side);t.setAttribute('x',G.vx);t.setAttribute('y',G.y-(G.sm?-1:1));nm.setAttribute('x',G.x);nm.setAttribute('y',G.y+(G.sm?10:11));
+    t.textContent=mode==='pct'?(sh>=8?f1(v)+'%':'–'):mode==='sv'?(sh>=8?f1(100-v)+'%':'–'):f0(v);const [fg,fn,bg]=zInk(a);t.setAttribute('fill',fg);t.setAttribute('stroke',bg);nm.setAttribute('fill',fn);nm.setAttribute('stroke',bg)})})}
 /* tap a zone: light the same zone on every map in this card, with each map's numbers */
 function zPick(g){const k=g.dataset.zone,card=g.closest('.card')||document;card.querySelectorAll('.zwrap').forEach(w=>{w.querySelectorAll('.zg').forEach(x=>x.classList.toggle('zsel',x.dataset.zone===k));
   const z=w.querySelector(`.zg[data-zone="${k}"]`),rd=w.querySelector('.zread');if(!z||!rd)return;const sh=Math.max(+z.dataset.sh,+z.dataset.gl),gl=+z.dataset.gl,G=w.dataset.g;
@@ -2131,9 +2129,8 @@ function medalArt(root){if(!root)return;const w=document.createTreeWalker(root,N
   L.forEach(t=>{const f=document.createDocumentFragment();let last=0;t.nodeValue.replace(sp,(m,k,off)=>{if(off>last)f.append(t.nodeValue.slice(last,off));const a=EMO_ART[k];const i=document.createElement('img');i.className=/medal/.test(a[0])?'medimg':'emoimg';i.src=`art/${a[0]}.webp`;i.alt=a[1];i.width=18;i.height=18;f.append(i);last=off+m.length;return m});if(last<t.nodeValue.length)f.append(t.nodeValue.slice(last));t.replaceWith(f)})}
 /* bits added after a render (Replay button, opened games, overlays) get swapped too */
 {let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{medalArt(document.getElementById('view'));document.querySelectorAll('.pov,.shov').forEach(medalArt)}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true})}
-/* a few more Blender pieces in the page: the 3D rink on shot maps, the champions banner on Club Finals */
-function extras3d(root){if(!root)return;root.querySelectorAll('.zwrap:not([data-rk])').forEach(z=>{z.dataset.rk=1;z.insertAdjacentHTML('afterbegin','<span class="m3d zrink" data-m="rink" data-w="70" data-h="40" data-clip="1"></span>')});
-  if(document.body.classList.contains('finctx')&&!root.querySelector('.finbanner')){const c=root.querySelector('.card .h');if(c)c.closest('.card').insertAdjacentHTML('afterbegin','<span class="m3d rfbanner finbanner" data-m="banner" data-w="64" data-h="84" data-clip="1"></span>')}}
+/* a few more Blender pieces in the page: the champions banner on Club Finals */
+function extras3d(root){if(!root)return;  if(document.body.classList.contains('finctx')&&!root.querySelector('.finbanner')){const c=root.querySelector('.card .h');if(c)c.closest('.card').insertAdjacentHTML('afterbegin','<span class="m3d rfbanner finbanner" data-m="banner" data-w="64" data-h="84" data-clip="1"></span>')}}
 function shareGraphic(g){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),r=g.res||{};
   const disp='"Barlow Condensed",Impact,"Arial Narrow",sans-serif';
   const bg=x.createRadialGradient(W/2,260,60,W/2,600,1100);bg.addColorStop(0,'#24386e');bg.addColorStop(1,'#060a1c');x.fillStyle=bg;x.fillRect(0,0,W,H);
@@ -7500,7 +7497,8 @@ function sceneSVG(bk){const f=SCENES[bk]||SCENES.ring;return `<svg class="scene"
 
 let _phCache=null;
 /* extra Blender pieces for one page's header: each player's home planet; a goal net with its light flashing after a win */
-function hdrExtra(bk){try{const PL={astroneer_moose:'planet_moose',astroneer_flappy:'planet_flappy',astroneer_gordy:'planet_gordy',astroneer_gumbo:'planet_gumbo'};
+const PL={astroneer_moose:'planet_moose',astroneer_flappy:'planet_flappy',astroneer_gordy:'planet_gordy',astroneer_gumbo:'planet_gumbo'};
+function hdrExtra(bk){try{
   if(S.tab==='players'&&!['cards','h2h','lineups'].includes(S.pmode)&&PL[S.sel])return `<g data-m3="${PL[S.sel]}"><circle cx="24" cy="28" r="17" fill="${Z.PU}" stroke="${Z.SK}" stroke-width="3"/></g>`;
   if(S.tab==='games'&&bk==='asteroids'&&MS[0]&&MS[0].res&&MS[0].res.w)return `<g data-m3="net"><path d="M8 96v-26h34v26" fill="none" stroke="${Z.RD}" stroke-width="4"/><circle cx="25" cy="64" r="5" fill="${Z.RD}"/></g>`}catch(e){}return ''}
 function PHART_BK(){const BD={home:'ring',games:'asteroids',players:'mars',club:'constellation',cards:'nebula',explore:'comet',coach:'station',compare:'twin',lineups:'twin',ratings:'constellation',trophies:'cup',hof:'cup',shame:'blackhole',rivals:'asteroids',wraps:'nebula',stats:'station',usage:'comet'};return S.tab==='players'?({cards:'nebula',h2h:'twin',lineups:'earth'}[S.pmode]||({astroneer_moose:'comet',astroneer_flappy:'asteroids',astroneer_gordy:'ice',astroneer_gumbo:'nebula'}[S.sel])||'mars'):S.tab==='games'?({explore:'comet',report:'station'}[S.gview]||'asteroids'):S.tab==='club'?({trophies:'cup',hof:'cup',finals:'cup'}[S.club]||'constellation'):(BD[S.tab]||'ring')}
@@ -7548,7 +7546,7 @@ function pswHdrDown(lay){const a=document.querySelector('.ph .phart');if(!a||!la
 /* before a show starts, park the page so the player card sits in the lower middle of the screen; the page then stays locked there */
 function pswFrame(t){const r=t.getBoundingClientRect(),want=Math.max(250,Math.min(innerHeight*.5,innerHeight-Math.min(r.height,innerHeight*.45)-24)),dy=r.top-want;if(Math.abs(dy)>4)scrollTo({top:Math.max(0,scrollY+dy),behavior:'instant'})}
 function vRocket(){return `<div class="m3d" data-m="vrocket" data-w="110" data-h="176"><svg viewBox="-30 -46 60 96" width="110" height="176"><path d="M0 -42C14 -28 16 2 12 24H-12C-16 2 -14 -28 0 -42Z" fill="#f3eed2" stroke="#0b1230" stroke-width="3.5"/><path d="M-12 8L-24 30L-12 24ZM12 8L24 30L12 24Z" fill="#e0313f" stroke="#0b1230" stroke-width="3"/><circle cx="0" cy="-14" r="7" fill="#2f6fe4" stroke="#0b1230" stroke-width="3"/><g class="hatch"><rect x="-8" y="2" width="16" height="12" rx="2" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/></g><path d="M-5 -38L5 -38" stroke="#e0313f" stroke-width="4"/><path class="flame" d="M-8 25Q0 52 8 25Z" fill="#f2c14e" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 25Q0 40 4 25Z" fill="#fff6cf"/></svg></div>`}
-function rocketDeliver(target,els,done,from){const W=110,H=176,q=target.getBoundingClientRect(),cx=q.left+q.width/2,land=Math.max(8,q.top-H-4);
+function rocketDeliver(target,els,done,from,lift){const W=110,H=176,q=target.getBoundingClientRect(),cx=q.left+q.width/2,land=Math.max(8,q.top-H-4);
   const rl=document.createElement('div');rl.className='psw-layer';const rk=document.createElement('div');rk.className='vrk'+(from?' fromhole':'');rk.style.left=(cx-W/2)+'px';rk.style.setProperty('--land',land+'px');rk.innerHTML=vRocket();rl.appendChild(rk);document.body.appendChild(rl);
   if(from&&rk.animate){rk.style.top=land+'px';rk.animate([{transform:`translate(${from.x-cx}px,${from.y-(land+H/2)}px) scale(.08) rotate(540deg)`,opacity:0},{offset:.2,opacity:1},{transform:'none',opacity:1}],{duration:1150,easing:'cubic-bezier(.25,.8,.35,1)',fill:'both'})}
   /* a showcase ring gets its cards delivered one by one; anything else comes out as one piece */
@@ -7570,7 +7568,7 @@ function rocketDeliver(target,els,done,from){const W=110,H=176,q=target.getBound
     requestAnimationFrame(()=>requestAnimationFrame(()=>{f.c.style.transition='transform .75s cubic-bezier(.2,1.2,.4,1),opacity .12s';f.c.style.transform=t0&&t0!=='none'?t0:'none';f.c.style.opacity='1'}));
     setTimeout(()=>{if(ring.length)el.classList.remove('pend');else el.style.opacity='1';f.c.remove()},820)},T0+i*GAP));
   setTimeout(()=>{rk.classList.remove('open')},last-100);
-  setTimeout(()=>{if(from&&rk.animate){rk.animate([{transform:'none',opacity:1},{offset:.85,opacity:1},{transform:`translate(${from.x-cx}px,${from.y-(land+H/2)}px) scale(.06) rotate(-540deg)`,opacity:0}],{duration:1000,easing:'cubic-bezier(.55,0,.8,.45)',fill:'forwards'})}else rk.classList.add('up')},last+150);
+  setTimeout(()=>{lift&&lift();if(from&&rk.animate){rk.animate([{transform:'none',opacity:1},{offset:.85,opacity:1},{transform:`translate(${from.x-cx}px,${from.y-(land+H/2)}px) scale(.06) rotate(-540deg)`,opacity:0}],{duration:1000,easing:'cubic-bezier(.55,0,.8,.45)',fill:'forwards'})}else rk.classList.add('up')},last+150);
   setTimeout(()=>{rl.remove();ring.forEach(c=>c.classList.remove('pend'));els.forEach(el=>{el.style.transition='';el.style.opacity=''});done&&done()},last+1100)}
 let _psw=false;
 /* while a delivery plays, the page can't be scrolled, so every piece lands where it should */
@@ -7581,9 +7579,34 @@ function pswLock(on){document.body.classList.toggle('psw-lock',on);document.docu
 let _pEntry='';
 function pswEntry(){if(_psw||curTab()!=='players'||S.pmode!=='player'||(FX&&FX.rm)||_pswSeen.has(S.sel))return;const key=S.sel+'|'+location.hash;if(_pEntry===key)return;_pEntry=key;
   setTimeout(()=>{if(_psw||curTab()!=='players')return;const t=pswTarget();if(!t)return;const r=t.getBoundingClientRect();if(r.top>innerHeight*1.6)return;
-    _psw=true;_pswSeen.add(S.sel);_pswSave();pswFrame(t);document.body.classList.add('psw-run');pswLock(true);rocketDeliver(t,[t],()=>{_psw=false;document.body.classList.remove('psw-run');pswLock(false)})},450)}
+    _psw=true;_pswSeen.add(S.sel);_pswSave();pswFrame(t);document.body.classList.add('psw-run');pswLock(true);
+    const pl=pswPlanets(),g=plHang(t);pl.in(S.sel,g.x,g.y,g.s,{x:g.x-innerWidth*.3,y:-g.s,k:.5},0);
+    rocketDeliver(t,[t],()=>setTimeout(()=>{_psw=false;document.body.classList.remove('psw-run');pswLock(false)},350),null,pl.home)},450)}
 addEventListener('hashchange',()=>{if(curTab()!=='players'){_pEntry=''}});
 function pswTarget(){return document.querySelector('#cName .hring,#cName .pflip,#cName .pport,#cName .phemo')||document.querySelector('#cName>.h')}
+/* each player's planet in the show. The old one leaves its spot in the page header and falls into the black hole; the new one comes out,
+   hangs behind the delivery rocket, then flies up and becomes the header planet. The header's own copy hides while one is flying (body.pl-fly).
+   Header models are drawn PLK times bigger than their marker, so the flying one has to match that. */
+const PLK={planet_moose:1.7,planet_flappy:1.9,planet_gordy:1.7,planet_gumbo:1.9},PLF={planet_moose:'#ff7a3c',planet_flappy:'#8a5cff',planet_gordy:'#2fb3a0',planet_gumbo:'#ff8fc4'};
+function plSpot(){const g=document.querySelector('.phart [data-m3^=planet_]');if(!g)return null;const q=g.getBoundingClientRect();return q.width?{x:q.left+q.width/2,y:q.top+q.height/2,s:Math.max(q.width,q.height)*(PLK[g.dataset.m3]||1)}:null}
+function pswPlanets(){const lay=document.createElement('div');lay.className='psw';document.body.appendChild(lay);document.body.classList.add('pl-fly');let nw=null,over=false;
+  const end=()=>{if(over)return;over=true;lay.remove();document.body.classList.remove('pl-fly')};setTimeout(end,16000);
+  const mk=(k,x,y,s)=>{const n=PL[k];if(!n)return null;const e=document.createElement('div');e.className='psw-pl';e.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;opacity:0`;
+    e.innerHTML=`<div class="m3d" data-m="${n}" data-w="${Math.round(s)}" data-h="${Math.round(s)}"><svg viewBox="-60 -60 120 120"><circle r="34" fill="${PLF[n]}" stroke="#0b1230" stroke-width="4"/></svg></div>`;lay.appendChild(e);return e.animate?{e,x,y,s}:null};
+  const at=(p,x,y,k)=>`translate(${x-p.x}px,${y-p.y}px) scale(${k})`;
+  return {
+    /* old planet: header spot -> hole */
+    out(k,sp){let h=plSpot();const off=!h||h.y<h.s*.3;/* header scrolled away (phones): it rises on the left instead, where it can be seen */
+      if(off)h={x:Math.max(60,Math.min(innerWidth*.2,sp.x-150)),y:sp.y+30,s:110};const p=mk(k,h.x,h.y,h.s);if(!p)return;p.e.style.opacity='1';
+      p.e.animate([{transform:off?'scale(.3)':'none',opacity:off?0:1},{offset:.3,transform:at(p,h.x+(h.x<sp.x?-10:10),h.y-6,1.15),opacity:1},{offset:.9,opacity:1},{transform:at(p,sp.x,sp.y,.04),opacity:0}],{duration:1050,delay:250,easing:'cubic-bezier(.5,0,.8,.45)',fill:'forwards'}).onfinish=()=>p.e.remove()},
+    /* new planet: made early so its model is loaded in time, shown after `wait` ms */
+    in(k,x,y,s,from,wait){nw=mk(k,x,y,s);if(nw)nw.e.animate([{transform:at(nw,from.x,from.y,from.k),opacity:0},{offset:.12,opacity:1},{transform:'none',opacity:1}],{duration:1150,delay:wait,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'})},
+    /* new planet -> its spot in the header */
+    home(){const h=plSpot();if(!nw||!nw.e.isConnected){end();return}
+      nw.e.animate(h?[{transform:'none',opacity:1},{transform:at(nw,h.x,h.y,h.s/nw.s),opacity:1}]:[{transform:'none',opacity:1},{transform:'scale(.6)',opacity:0}],{duration:1050,delay:200,easing:'cubic-bezier(.5,0,.25,1)',fill:'forwards'}).onfinish=end},
+    end}}
+/* where the new planet hangs: behind the rocket, a bit to the left so both read */
+function plHang(t){const q=t.getBoundingClientRect(),s=Math.min(270,innerWidth*.6),land=Math.max(8,q.top-180);return {s,x:Math.max(s*.4,q.left+q.width/2-s*.3),y:land+88}}
 function pswUfo(){return `<div class="m3d" data-m="ufo" data-w="150" data-h="150"><svg viewBox="-30 -14 60 60" width="150" height="150"><ellipse cx="0" cy="0" rx="22" ry="7" fill="#e0313f" stroke="#0b1230" stroke-width="2.5"/><path d="M-11 -2A11 10 0 0 1 11 -2Z" fill="#9fd3ff" stroke="#0b1230" stroke-width="2.5"/><circle cx="-12" cy="1" r="1.8" fill="#f2c14e"/><circle cx="0" cy="3" r="1.8" fill="#f2c14e"/><circle cx="12" cy="1" r="1.8" fill="#f2c14e"/></svg></div>`}
 function pswRocket(){return `<svg viewBox="-24 -26 48 52" width="70" height="76"><g transform="rotate(90)"><path d="M0 -20C8 -12 9 4 6 14H-6C-9 4 -8 -12 0 -20Z" fill="#f3eed2" stroke="#0b1230" stroke-width="2.5"/><circle cx="0" cy="-4" r="3.6" fill="#2f6fe4" stroke="#0b1230" stroke-width="2"/><path d="M-6 6L-12 16L-6 14ZM6 6L12 16L6 14Z" fill="#e0313f" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 15Q0 32 4 15Z" fill="#f2c14e" stroke="#0b1230" stroke-width="1.5"/></g></svg>`}
 /* the black hole + UFO + rocket show plays once for each player's page per browser session (leaving and coming back doesn't replay it);
@@ -7592,21 +7615,22 @@ const _pswSeen=new Set((()=>{try{return JSON.parse(sessionStorage.getItem('amc-p
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-psel]');if(!b||_psw||b.dataset.pswGo)return;if(b.dataset.psel===S.sel||(FX&&FX.rm)||S.pmode!=='player'||_pswSeen.has(b.dataset.psel))return;
   if(!pswTarget())return;e.preventDefault();e.stopImmediatePropagation();pswRun(b)},true);
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-pswreplay]');if(!r||_psw||(FX&&FX.rm))return;e.preventDefault();if(pswTarget())pswRun(null)});
-function pswRun(b){let old=pswTarget();if(!old)return;_psw=true;_pswSeen.add(b?b.dataset.psel:S.sel);_pswSave();
+function pswRun(b){let old=pswTarget();if(!old)return;const was=S.sel;_psw=true;_pswSeen.add(b?b.dataset.psel:S.sel);_pswSave();
   pswFrame(old);document.body.classList.add('psw-run');pswLock(true);
-  const sp=holeSpot(),hl=pswHdrUp(sp),r=old.getBoundingClientRect(),cx=r.left+r.width/2,top=r.top,uy=Math.max(4,top-110);
+  const sp=holeSpot(),hl=pswHdrUp(sp),r=old.getBoundingClientRect(),cx=r.left+r.width/2,top=r.top,uy=Math.max(4,top-110),pl=pswPlanets();
+  pl.out(was,sp);
   const ov=document.createElement('div');ov.className='psw';ov.innerHTML=`<div class="psw-ufo" style="left:${cx-75}px;top:${uy}px">${pswUfo()}</div><div class="psw-beam" style="left:${cx-60}px;top:${uy+70}px;height:${r.height+80}px;width:120px"></div>`;document.body.appendChild(ov);
   requestAnimationFrame(()=>{ov.classList.add('on');old.style.transition='transform .75s cubic-bezier(.5,0,.8,.4),opacity .75s';old.style.transformOrigin='50% 0';old.style.transform=`translateY(${-Math.min(170,r.top-uy+30)}px) scale(.1)`;old.style.opacity='0'});
   const y0=scrollY,fin=()=>{closeHole(hl);setTimeout(()=>{ov.remove();_psw=false;document.body.classList.remove('psw-run');pswLock(false)},500)};
   setTimeout(()=>{if(b){b.dataset.pswGo='1';b.click();delete b.dataset.pswGo}if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:'instant'});
-    const nw=pswTarget();if(nw){nw.style.transition='none';nw.style.transform='';nw.style.opacity='0'}
+    const nw=pswTarget();if(nw){nw.style.transition='none';nw.style.transform='';nw.style.opacity='0';const g=plHang(nw);pl.in(b?b.dataset.psel:was,g.x,g.y,g.s,{x:sp.x,y:sp.y,k:.04},700)}
     /* the UFO, card on board, gets pulled across into the black hole, spinning smaller and smaller */
     const beam=ov.querySelector('.psw-beam'),uf=ov.querySelector('.psw-ufo');if(beam){beam.style.transition='opacity .2s';beam.style.opacity='0';beam.style.animation='none'}
     if(uf&&uf.animate){const q=uf.getBoundingClientRect(),dx=sp.x-(q.left+q.width/2),dy=sp.y-(q.top+q.height/2);
       uf.animate([{transform:'none'},{offset:.45,transform:`translate(${dx*.45+40}px,${dy*.45-30}px) rotate(90deg) scale(.75)`},{transform:`translate(${dx}px,${dy}px) rotate(720deg) scale(.04)`,opacity:.2}],{duration:950,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'})}
     setTimeout(()=>{try{pswHdrDown(hl)}catch(e){}},1050);
     /* then the delivery rocket comes out of the hole, drops the new cards off, and flies back in */
-    setTimeout(()=>{if(!nw){fin();return}rocketDeliver(nw,[nw],fin,{x:sp.x,y:sp.y})},900)},800)}
+    setTimeout(()=>{if(!nw){pl.end();fin();return}rocketDeliver(nw,[nw],fin,{x:sp.x,y:sp.y},pl.home)},900)},800)}
 
 /* stat glows */
 function statGlow(root){root.querySelectorAll('.stat').forEach(t=>{const x=t.textContent;if(/new best|career high|record|personal best/i.test(x))t.classList.add('glow-l');else if(/best on team/i.test(x))t.classList.add('glow-r')})}
