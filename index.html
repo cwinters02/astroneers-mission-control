@@ -1229,13 +1229,19 @@ td .tkb{position:static;display:inline-block;vertical-align:middle;margin-left:4
 .stat.glow-r{box-shadow:0 0 0 2px #3d8bff,0 0 16px rgba(61,139,255,.55)!important}
 .stat.glow-l{box-shadow:0 0 0 2px #f2c14e,0 0 20px rgba(242,193,78,.75)!important;animation:goldpulse 3s ease-in-out infinite}
 /* pack drop */
-.pdrop{position:fixed;left:0;right:0;top:30%;z-index:320;pointer-events:none;height:140px;overflow:hidden;contain:paint}
-.pdrop .rk{position:absolute;top:20px;animation:pdfly 2.6s cubic-bezier(.3,.7,.6,1) forwards}
-.pdrop .pk{position:absolute;left:50%;top:40px;width:70px;height:98px;margin-left:-35px;border-radius:9px;background:linear-gradient(115deg,#c9a24a,#f6e3a1 30%,#b4853a 55%,#f3d98a);box-shadow:0 0 0 2px #0b1230,0 0 24px rgba(242,193,78,.7);opacity:0;animation:pdpk 2.6s ease-out forwards;display:grid;place-items:center;font:800 12px var(--disp);color:#1b1424}
-.pdrop .msg{position:absolute;left:0;right:0;top:-34px;text-align:center;font-family:var(--disp);font-style:italic;font-weight:800;font-size:30px;color:#f3eed2;text-shadow:3px 3px 0 #e0313f;opacity:0;animation:pdmsg 3.4s ease-out forwards}
-@keyframes pdfly{0%{transform:translateX(-120px)}45%{transform:translateX(calc(50vw - 40px))}55%{transform:translateX(calc(50vw - 40px)) translateY(4px)}100%{transform:translateX(calc(100vw + 60px)) translateY(-90px) rotate(-16deg)}}
-@keyframes pdpk{0%,44%{opacity:0;transform:translateY(-30px) scale(.5)}58%{opacity:1;transform:translateY(0) scale(1.1)}70%{transform:scale(1)}90%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
-@keyframes pdmsg{0%,40%{opacity:0;transform:scale(.6)}55%{opacity:1;transform:scale(1.08)}65%{transform:scale(1)}88%{opacity:1}100%{opacity:0}}
+/* three layers around the shared 3D canvas (z 301 here): dimmer below it, words and buttons above it */
+.pdrop{display:contents}
+.pdrop::before{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;background:radial-gradient(circle at 50% 44%,rgba(11,18,48,.94),rgba(11,18,48,.8) 70%,rgba(11,18,48,.6));animation:pdfade .3s both}
+.pdrop .rk{position:fixed;z-index:300;pointer-events:none;left:calc(50% - 55px);top:calc(40% - 88px);width:110px;height:176px;animation:pdfly 3.1s cubic-bezier(.35,.7,.5,1) both}
+.pdrop .pdpk{position:fixed;z-index:300;pointer-events:none;left:calc(50% - 105px);top:calc(40% - 105px);width:210px;height:210px;display:grid;place-items:center;animation:pdpk .7s cubic-bezier(.2,1.5,.4,1) 1.5s both}
+.pdrop .pdpk .pf{width:120px;height:182px;border-radius:10px;display:grid;place-items:center;align-content:center;gap:8px;background:#0b1230;border:3px solid #f2c14e;color:#f3eed2;font:italic 800 16px var(--disp)}.pdrop .m3d.live>.pf{visibility:hidden}.pdrop .pdpk .m3d{display:grid;place-items:center}
+.pdrop .pm{position:fixed;z-index:320;pointer-events:none;left:12px;right:12px;top:calc(40% + 118px);display:grid;justify-items:center;gap:10px;text-align:center;animation:pdmsg .5s cubic-bezier(.2,1.4,.4,1) 1.9s both}
+.pdrop .msg{font:italic 800 34px/1.05 var(--disp);text-transform:uppercase;color:#f3eed2;text-shadow:3px 3px 0 #e0313f}
+.pdrop .go{pointer-events:auto;border:0;border-radius:99px;padding:13px 26px;background:#f3eed2;color:#0b1230;font:800 17px/1 inherit;font-family:inherit;box-shadow:0 0 0 3px #e0313f,0 8px 22px rgba(0,0,0,.5);cursor:pointer}.pdrop .x{pointer-events:auto;border:0;background:none;color:#f3eed2;font:700 15px inherit;font-family:inherit;padding:8px 16px;cursor:pointer}
+.pdrop.out>*,.pdrop.out::before{opacity:0!important;transition:opacity .35s}
+@keyframes pdfade{from{opacity:0}}@keyframes pdfly{0%{transform:translate(-90vw,20vh) rotate(28deg)}38%,56%{transform:none}100%{transform:translate(30vw,-90vh) rotate(16deg)}}
+@keyframes pdpk{from{transform:translateY(-30px) scale(.02)}to{transform:none}}@keyframes pdmsg{from{opacity:0;transform:translateY(14px) scale(.8)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pdrop .rk{display:none}.pdrop .pdpk,.pdrop .pm,.pdrop::before{animation:none}}
 /* tier master badges and showcase ring frame */
 .tiers{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 12px;position:relative}.tiers span{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;border:1.5px solid currentColor;background:rgba(11,18,48,.75);text-transform:uppercase;letter-spacing:.06em}
 .shw-stage.master::after{content:'';position:absolute;left:50%;top:50%;width:92%;height:46px;transform:translate(-50%,40px);border-radius:50%;border:3px solid var(--mc,#f2c14e);box-shadow:0 0 18px var(--mc,#f2c14e);pointer-events:none}
@@ -1578,7 +1584,7 @@ async function fxAdd(el){const n=el.dataset.m;let model,R0;
   if(n==='blackhole'){model=makeBH();R0=1.7;model.userData.bh=model.userData}else{const src=await load(n);if(!src)return;model=src.clone(true);if(n==='cardslab'){const im=el.dataset.img;if(im){const tx=await new Promise(r=>new THREE.TextureLoader().load(im,r,undefined,()=>r(null)));if(tx){tx.colorSpace=THREE.SRGBColorSpace;tx.flipY=false;model.traverse(p=>{if(p.isMesh&&/cardface_front/.test(p.userData.mname||p.name))p.material=new THREE.MeshBasicMaterial({map:tx})})}}}if(n==='finalscup'){const tx=await new Promise(r=>new THREE.TextureLoader().load('logo.png',r,undefined,()=>r(null)));if(tx){tx.colorSpace=THREE.SRGBColorSpace;tx.flipY=false;model.traverse(p=>{if(p.isMesh&&/^decal/.test(p.name))p.material=new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide})})}}if(n==='foilpack'){const T=await packTextures();model.traverse(p=>{if(p.isMesh){const nm=p.userData.mname||'';const map=/back/.test(nm)?T.back:T.front;p.material=new THREE.MeshToonMaterial({map,gradientMap:grad,side:THREE.DoubleSide})}})}const sp=new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());model.position.sub(sp.center);R0=sp.radius}
   if(!el.isConnected||!FXR)return;const root=new THREE.Group(),tilt=new THREE.Group(),spin=new THREE.Group();root.add(tilt);tilt.add(spin);spin.add(model);if(n==='blackhole')root.userData.bh=model.userData;
   const parts=[];model.traverse(p=>parts.push(p));const o={el,n,root,tilt,spin,parts,R0,t0:performance.now()};/* only the full-screen shows (player switch, pack opening) use the fixed canvas; anything sitting on a page scrolls with it */
-  if(el.dataset.clip||!el.closest('.psw,.psw-layer,.pov,.pk3dghost')){pageAdd(o);return}FXS.add(root);FXI.add(o);el.classList.add('live');if(!FXC.isConnected)document.body.appendChild(FXC);fxSize()}
+  if(el.dataset.clip||!el.closest('.psw,.psw-layer,.pov,.pk3dghost,.pdrop')){pageAdd(o);return}FXS.add(root);FXI.add(o);el.classList.add('live');if(!FXC.isConnected)document.body.appendChild(FXC);fxSize()}
 function hydrate(){document.querySelectorAll('.m3d:not([data-h3])').forEach(el=>{el.dataset.h3='1';const w=+el.dataset.w||96,h=+el.dataset.h||96;el.style.width=w+'px';el.style.height=h+'px';fxAdd(el)})}
 /* build every shader once, now, so the first animation is smooth */
 Promise.all(['ufo','vrocket','foilpack'].map(load)).then(ms=>{if(!FXR)return;const tmp=[makeBH(),...ms.filter(Boolean).map(m=>m.clone(true))];tmp.forEach(m=>FXS.add(m));fxSize();try{FXR.compile(FXS,FXCAM)}catch(e){}tmp.forEach(m=>FXS.remove(m))});
@@ -1597,7 +1603,7 @@ function pageDraw(now){if(!PGI.size||(pgOdd^=1)||document.hidden)return;for(cons
   if(!FXR||!FXI.size){if(FXC.isConnected&&!FXI.size){FXR&&FXR.clear();FXC.remove()}return}
   const H=innerHeight;for(const o of FXI){if(!o.el.isConnected){FXS.remove(o.root);FXI.delete(o);continue}const q=o.el.getBoundingClientRect(),t=(now-o.t0)/1000;
     const sz=Math.max(q.width,q.height);o.root.visible=sz>1;if(!o.root.visible)continue;FXM[o.n]&&FXM[o.n].tick(o,t);
-    const op=+getComputedStyle(o.el.closest('.bh,.vrk,.psw-ufo')||o.el).opacity;o.root.visible=op>.05;
+    const op=+getComputedStyle(o.el.closest('.bh,.vrk,.psw-ufo,.pdrop>.rk,.pdpk')||o.el).opacity;o.root.visible=op>.05;
     const sc=sz/2/o.R0*(o.n==='ufo'?.95:1)*(o.n==='foilpack'?1-.5*(o.drop||0):1);o.root.scale.setScalar(sc);o.root.position.set(q.left+q.width/2,H-(q.top+q.height/2)+(o.bob||0)*sc-(o.drop||0)*120,0);if(o.n==='foilpack'&&o.drop>.98)o.root.visible=false}
   FXC.style.zIndex=[...FXI].some(o=>/foilpack|cardslab|burst/.test(o.n))?'301':'';if(!FXC.isConnected)document.body.appendChild(FXC);FXR.render(FXS,FXCAM)})();
 /* page headers: ONE canvas over the whole scene; every flat piece marked data-m3 (planets, sun, station,
@@ -7646,10 +7652,29 @@ function pswRun(b){let old=pswTarget();if(!old)return;_psw=true;_pswSeen.add(b?b
 
 /* stat glows */
 function statGlow(root){root.querySelectorAll('.stat').forEach(t=>{const x=t.textContent;if(/new best|career high|record|personal best/i.test(x))t.classList.add('glow-l');else if(/best on team/i.test(x))t.classList.add('glow-r')})}
-/* pack drop: when this phone's player has more packs than last time he looked, a rocket drops one off */
-function packDrop(){const k=meKey();if(!k||!CARDS.length||FX&&FX.rm)return;const n=packsTotal(k),key='amc-pk-'+k;let seen=null;try{seen=localStorage.getItem(key)}catch(e){}
-  try{localStorage.setItem(key,String(n))}catch(e){}if(seen===null||+seen>=n)return;const got=n-(+seen);
-  const d=document.createElement('div');d.className='pdrop';d.innerHTML=`<div class="msg">Pack incoming!${got>1?` ×${got}`:''}</div><div class="pk">SERIES 1</div><div class="rk">${pswRocket()}</div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}
+/* new packs: the 3D rocket flies in and drops a foil pack, with a button to go open it. Plays once for each new batch on this phone, and the first time a phone sees unopened packs.
+   A batch counts as seen only after it has been on screen, so a missed one plays next time. It waits for the tab to be showing and for any other show or window to finish.
+   With reduced motion on, the same message comes up without the flight */
+let _pdT=0;
+function packDrop(tries){clearTimeout(_pdT);const k=meKey();if(!k||!CARDS.length||!P.length||document.querySelector('.pdrop'))return;
+  const n=packsTotal(k),left=packsLeft(k),key='amc-pk2-'+k;let seen=null;try{seen=localStorage.getItem(key)}catch(e){}
+  const save=()=>{try{localStorage.setItem(key,String(n))}catch(e){}};
+  const got=seen===null?left:Math.min(left,n-(+seen));if(got<1){if(seen===null||+seen<n)save();return}
+  if(document.hidden)return;/* coming back to the tab checks again */
+  tries=tries||0;if(_psw||document.querySelector('.pov,.shov,.wrapped,.wr-ov,[role=dialog][aria-modal=true]')){if(tries<40)_pdT=setTimeout(()=>packDrop(tries+1),1000);return}
+  const today=etKey(),gift=CGIFTS.filter(x=>x.n<=got&&(!Array.isArray(x.to)||x.to.includes(k))&&x.d<=today&&x.d>=addDays(today,-10)).pop(),can=cardSet(k).length>0;
+  const msg=gift&&(seen!==null||got===gift.n)?`${gift.ic||'🎁'} ${gift.n} ${esc(gift.why||'gift packs')}`:`${got} pack${got===1?'':'s'} to open`;
+  const d=document.createElement('div');d.className='pdrop';d.setAttribute('role','status');
+  d.innerHTML=`<div class="pdpk"><span class="m3d" data-m="foilpack" data-w="210" data-h="210"><span class="pf"><img src="logo.webp" alt="" width="64">SERIES 1</span></span></div><div class="rk">${vRocket()}</div><div class="pm"><div class="msg">${msg}</div>${can?'<button type="button" class="go">Open them</button><button type="button" class="x">Later</button>':'<div>Saved until your cards drop</div><button type="button" class="go">Nice</button>'}</div>`;
+  document.body.appendChild(d);const t0=setTimeout(()=>{if(!document.hidden)save()},2200),close=()=>{clearTimeout(t0);save();d.classList.add('out');setTimeout(()=>d.remove(),350)};
+  d.querySelector('.go').onclick=()=>{close();if(!can)return;S.pmode='cards';S.ccol=k;if(curTab()==='players'){render(true);scrollTo(0,0)}else location.hash='#players'};const x=d.querySelector('.x');if(x)x.onclick=close;
+  /* stays up until he taps: a button, or anywhere else to put it off */
+  const off=e=>{if(!d.isConnected){document.removeEventListener('click',off,true);return}if(e.target.closest('.pdrop .go,.pdrop .x'))return;e.preventDefault();e.stopPropagation();document.removeEventListener('click',off,true);close()};setTimeout(()=>document.addEventListener('click',off,true),1200)}
+/* back on the tab (phones keep the page open for days): look for new gifts, at most every few minutes */
+let _pdAt=Date.now();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-_pdAt<18e4){_pdT=setTimeout(packDrop,900);return}_pdAt=Date.now();getJson('cards.json').then(c=>{if(c&&Array.isArray(c.gifts))CGIFTS=c.gifts;setTimeout(packDrop,600)}).catch(()=>{})});
+/* just told us whose phone this is */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-me]'))_pdT=setTimeout(packDrop,1500)});
 /* rarity tiers a player has fully collected */
 function tiersDone(k){const set=cardSet(k),o=owned(k);return RAR.filter(R=>{const L=set.filter(c=>c.r===R.r);return L.length&&L.every(c=>o[c.id])})}
 
