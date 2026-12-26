@@ -36,7 +36,7 @@ def squash(a, lo, hi, drive=1.6):  # even it out, then push it
 # ---- recorded reads (openai.fm, OpenAI's voice demo; the reads are in tools/audio/src). They replace the Kokoro clips of the same name.  python3 walkout_audio.py reads <voice> [outdir]
 CUTS = {  # where each line sits in each file, in seconds
     'ash': dict([('intro', (0, 2.68)), ('pos-center', (3.14, 4.62)), ('pos-leftWing', (4.96, 6.28)), ('pos-rightWing', (6.72, 8.28)), ('pos-defenseMen', (8.68, 9.96)), ('pos-goalie', (10.22, 11.34)), ('42+80', (11.94, 14.36)), ('name-moose', (14.8, 16.98)), ('name-flappy', (17.34, 19.42)), ('name-gordy', (19.78, 22.36)), ('name-gumbo', (22.66, 25.42))]),
-    'ballad': dict([('tv-roar', (.7, 2.42)), ('tv-moose', (2.5, 5.55)), ('tv-flappy', (5.94, 8.7)), ('tv-gordy', (9.24, 12.05)), ('tv-gumbo', (12.4, 14.7))]),  # the play-by-play guy
+    'ballad': dict([('tv-roar', (0, 1.8)), ('tv-moose', (2.05, 4.65)), ('tv-flappy', (4.8, 7.15)), ('tv-gordy', (7.42, 9.8)), ('tv-gumbo', (10.2, 12.6))]),  # the play-by-play guy: Walt "Thunder" Callahan, an original character. Lines by ChatGPT
     'cedar': dict([('intro', (0, 2.42)), ('pos-center', (2.88, 3.88)), ('pos-leftWing', (4.22, 5.34)), ('pos-rightWing', (5.76, 7.08)), ('pos-defenseMen', (7.52, 8.76)), ('pos-goalie', (8.98, 10.1)), ('42+80', (10.38, 12.26)), ('name-moose', (12.68, 14.26)), ('name-flappy', (14.56, 15.9)), ('name-gordy', (16.34, 18.3)), ('name-gumbo', (18.68, 20.6))]),
     'verse': dict([('intro', (0, 2.42)), ('pos-center', (2.76, 3.82)), ('pos-leftWing', (4.12, 5.4)), ('pos-rightWing', (5.74, 6.94)), ('pos-defenseMen', (7.28, 8.64)), ('pos-goalie', (8.98, 10.08)), ('no-42', (10.68, 11.86)), ('no-80', (12.12, 12.92)), ('name-moose', (13.36, 15.52)), ('name-flappy', (16.04, 17.94)), ('name-gordy', (18.38, 20.58)), ('name-gumbo', (20.88, 22.88))]),
 }
@@ -108,45 +108,54 @@ if what in ('all', 'bed'):
         for at, f, ln in notes:
             t = tt(ln*B*.97); vb = 1 + .006*np.sin(2*np.pi*5.8*t)*np.clip(t*5 - .6, 0, 1)
             for det, p in ((.997, -.35), (1.004, .35)): ph = np.cumsum(f*det*vb)/SR; x = sum(np.sin(2*np.pi*k*ph)/k for k in range(1, 12)); put(filt(np.tanh(3*x), 250, 5200)*np.minimum(1, t*90)*np.clip((ln*B*.97 - t)*40, 0, 1), t0 + at*B, g, p, .4)
-    # tunnel: lights down. low drone, a heartbeat that keeps speeding up, a riser, then a gap of nothing right before the drop
-    GAP = .13; t = tt(ICE - GAP); r = t/t[-1]; put(filt(saw(41.2, t)*.5 + saw(41.35, t)*.5, None, 170)*(.4 + .6*r)*np.minimum(1, t*4)*np.clip((t[-1] - t)*60, 0, 1), 0, .5, 0, .2)
-    at, st = .05, .42
-    while at < ICE - GAP - .04: u = at/ICE; put(kick(.32), at, .5 + .35*u, 0, .3); st = max(.1025, .44*(1 - u)**.8); (put(snare(.2), at, .5*(u - .45), 0, .4) if u > .5 else None); at += st
-    ph = np.cumsum(165*2**(r*2.2))/SR; put((np.sin(2*np.pi*ph) + .5*np.sin(4*np.pi*ph) + .3*np.sin(6*np.pi*ph))*r**2.2, 0, .13, 0, .5); put(filt(rng.standard_normal(len(t)), 500, 8000)*r**3, 0, .26, 0, .3)
-    def drums(t0, beats, big=True):
-        for b_ in range(beats):
-            put(kick(.35), t0 + b_*B, .78, 0, .05)
-            if b_ % 2: put(snare(), t0 + b_*B, .62, 0, .35)
-            if b_ % 4 == 3: put(kick(.3), t0 + (b_ + .5)*B, .62)
-            for h in (0, .5): put(hat(), t0 + (b_ + h)*B, .26 if h else .18, .3 if h else -.3)
-            if b_ % 4 == 0 and b_: put(crash(1.4), t0 + b_*B, .16, -.3, .1)
-    E4, G4, A4, B4, D5, E5 = 329.6, 392., 440., 493.9, 587.3, 659.3
-    # the drop: he hits the ice
-    put(boom(), ICE, .85, 0, .25); put(crash(), ICE, .42, -.2, .2); put(crash(), ICE, .32, .3, .2); horn(ICE, 1.25, .16)
-    drums(ICE, 10); gtr(E, ICE, .95*B*2, .19); chug(E, ICE + 2*B, 4, B/2); gtr(G_, ICE + 4*B, B*.95, .18); gtr(A, ICE + 5*B, B*.95, .18); chug(E, ICE + 6*B, 4, B/2); gtr(D_*2, ICE + 8*B, B*.95, .18); gtr(C_*2, ICE + 9*B, B*.95, .18)
-    for b_ in (3, 5, 7, 9): yell(HEY, ICE + b_*B - .03, .3)
-    for i_, f_ in enumerate((190, 170, 150, 125)): put(tom(f_), ICE + (9 + i_*.25)*B, .5, .45 - .3*i_, .2)
-    # skates: a cut per stride, then the hockey stop
-    for i, at in enumerate((2.62, 3.3, 3.88, 4.42, 4.94, 5.45)): t = tt(.34); put(filt(rng.standard_normal(len(t)), 1800, 8000)*np.sin(np.pi*np.minimum(1, t/.34))**1.5*(1 + .5*np.sin(2*np.pi*31*t)), at, .17, (-1)**i*.3, .15)
-    t = tt(1.0); put(filt(rng.standard_normal(len(t)), 900, 9000)*np.minimum(1, t*9)*np.exp(-np.maximum(0, t - .2)*5.2), STOP - .22, .5, 0, .25)
-    put(boom(1.8), STOP, .8, 0, .3); gtr(E, STOP, 1.1, .15); put(crash(2), STOP, .26, .3, .2)
-    # stop-time: drum roll and a second riser up to his name, with another breath before it lands
-    at = STOP + .3
-    while at < NAME - .12: u = (at - STOP - .3)/(NAME - STOP - .3); put(snare(.2), at, .14 + .34*u*u, 0, .3); put(kick(.2), at, .2 + .3*u); at += B/4 if u < .6 else B/6
-    t = tt(1.05); r = t/t[-1]; put(filt(rng.standard_normal(len(t)), 700, 9000)*r**2.6, NAME - 1.15, .3, 0, .3); ph = np.cumsum(220*2**(r*2))/SR; put(np.tanh(2*np.sin(2*np.pi*ph))*r**2.4, NAME - 1.15, .09, 0, .5)
-    # his name: horn, full band, the tune, and the whole building on every "Hey!"
-    put(boom(3), NAME, 1.0, 0, .3); put(crash(), NAME, .46, .2, .25); put(crash(), NAME + .01, .38, -.4, .25); horn(NAME, 2.3, .15); drums(NAME, 14)
-    for b0, root in ((0, E), (4, G_), (6, A), (8, C_*2), (12, D_*2)): L_ = {0: 4, 4: 2, 6: 2, 8: 4, 12: 2}[b0]; gtr(root, NAME + b0*B, B*1.9, .185); (chug(root, NAME + (b0 + 2)*B, 4, B/2, .15) if L_ == 4 else None)
-    lead([(0, E4, 1.5), (1.5, G4, .5), (2, B4, 2), (4, D5, 1), (5, B4, 1), (6, A4, 1), (7, B4, 1), (8, E5, 2), (10, D5, 1), (11, B4, 1), (12, A4, .5), (12.5, B4, .5), (13, D5, 1), (14, E5, 4)], NAME)
-    for b_ in range(1, 14, 2): yell(HEY, NAME + b_*B - .03, .26)
-    z = NAME + 14*B; put(boom(3), z, .95, 0, .3); put(crash(), z, .5, 0, .3); put(kick(), z, .8); gtr(E, z, 2.4, .2); yell(HEY, z - .02, .4)
+    if os.environ.get('STYLE') == 'rock':  # the earlier guitar version
+      # tunnel: lights down. low drone, a heartbeat that keeps speeding up, a riser, then a gap of nothing right before the drop
+      GAP = .13; t = tt(ICE - GAP); r = t/t[-1]; put(filt(saw(41.2, t)*.5 + saw(41.35, t)*.5, None, 170)*(.4 + .6*r)*np.minimum(1, t*4)*np.clip((t[-1] - t)*60, 0, 1), 0, .5, 0, .2)
+      at, st = .05, .42
+      while at < ICE - GAP - .04: u = at/ICE; put(kick(.32), at, .5 + .35*u, 0, .3); st = max(.1025, .44*(1 - u)**.8); (put(snare(.2), at, .5*(u - .45), 0, .4) if u > .5 else None); at += st
+      ph = np.cumsum(165*2**(r*2.2))/SR; put((np.sin(2*np.pi*ph) + .5*np.sin(4*np.pi*ph) + .3*np.sin(6*np.pi*ph))*r**2.2, 0, .13, 0, .5); put(filt(rng.standard_normal(len(t)), 500, 8000)*r**3, 0, .26, 0, .3)
+      def drums(t0, beats, big=True):
+          for b_ in range(beats):
+              put(kick(.35), t0 + b_*B, .78, 0, .05)
+              if b_ % 2: put(snare(), t0 + b_*B, .62, 0, .35)
+              if b_ % 4 == 3: put(kick(.3), t0 + (b_ + .5)*B, .62)
+              for h in (0, .5): put(hat(), t0 + (b_ + h)*B, .26 if h else .18, .3 if h else -.3)
+              if b_ % 4 == 0 and b_: put(crash(1.4), t0 + b_*B, .16, -.3, .1)
+      E4, G4, A4, B4, D5, E5 = 329.6, 392., 440., 493.9, 587.3, 659.3
+      # the drop: he hits the ice
+      put(boom(), ICE, .85, 0, .25); put(crash(), ICE, .42, -.2, .2); put(crash(), ICE, .32, .3, .2); horn(ICE, 1.25, .16)
+      drums(ICE, 10); gtr(E, ICE, .95*B*2, .19); chug(E, ICE + 2*B, 4, B/2); gtr(G_, ICE + 4*B, B*.95, .18); gtr(A, ICE + 5*B, B*.95, .18); chug(E, ICE + 6*B, 4, B/2); gtr(D_*2, ICE + 8*B, B*.95, .18); gtr(C_*2, ICE + 9*B, B*.95, .18)
+      for b_ in (3, 5, 7, 9): yell(HEY, ICE + b_*B - .03, .3)
+      for i_, f_ in enumerate((190, 170, 150, 125)): put(tom(f_), ICE + (9 + i_*.25)*B, .5, .45 - .3*i_, .2)
+      # skates: a cut per stride, then the hockey stop
+      for i, at in enumerate((2.62, 3.3, 3.88, 4.42, 4.94, 5.45)): t = tt(.34); put(filt(rng.standard_normal(len(t)), 1800, 8000)*np.sin(np.pi*np.minimum(1, t/.34))**1.5*(1 + .5*np.sin(2*np.pi*31*t)), at, .17, (-1)**i*.3, .15)
+      t = tt(1.0); put(filt(rng.standard_normal(len(t)), 900, 9000)*np.minimum(1, t*9)*np.exp(-np.maximum(0, t - .2)*5.2), STOP - .22, .5, 0, .25)
+      put(boom(1.8), STOP, .8, 0, .3); gtr(E, STOP, 1.1, .15); put(crash(2), STOP, .26, .3, .2)
+      # stop-time: drum roll and a second riser up to his name, with another breath before it lands
+      at = STOP + .3
+      while at < NAME - .12: u = (at - STOP - .3)/(NAME - STOP - .3); put(snare(.2), at, .14 + .34*u*u, 0, .3); put(kick(.2), at, .2 + .3*u); at += B/4 if u < .6 else B/6
+      t = tt(1.05); r = t/t[-1]; put(filt(rng.standard_normal(len(t)), 700, 9000)*r**2.6, NAME - 1.15, .3, 0, .3); ph = np.cumsum(220*2**(r*2))/SR; put(np.tanh(2*np.sin(2*np.pi*ph))*r**2.4, NAME - 1.15, .09, 0, .5)
+      # his name: horn, full band, the tune, and the whole building on every "Hey!"
+      put(boom(3), NAME, 1.0, 0, .3); put(crash(), NAME, .46, .2, .25); put(crash(), NAME + .01, .38, -.4, .25); horn(NAME, 2.3, .15); drums(NAME, 14)
+      for b0, root in ((0, E), (4, G_), (6, A), (8, C_*2), (12, D_*2)): L_ = {0: 4, 4: 2, 6: 2, 8: 4, 12: 2}[b0]; gtr(root, NAME + b0*B, B*1.9, .185); (chug(root, NAME + (b0 + 2)*B, 4, B/2, .15) if L_ == 4 else None)
+      lead([(0, E4, 1.5), (1.5, G4, .5), (2, B4, 2), (4, D5, 1), (5, B4, 1), (6, A4, 1), (7, B4, 1), (8, E5, 2), (10, D5, 1), (11, B4, 1), (12, A4, .5), (12.5, B4, .5), (13, D5, 1), (14, E5, 4)], NAME)
+      for b_ in range(1, 14, 2): yell(HEY, NAME + b_*B - .03, .26)
+      z = NAME + 14*B; put(boom(3), z, .95, 0, .3); put(crash(), z, .5, 0, .3); put(kick(), z, .8); gtr(E, z, 2.4, .2); yell(HEY, z - .02, .4)
+    else:
+      # ---- "Launch Sequence": ChatGPT's original arena trance track (138 beats a minute, D minor; chat "Create Trance Soundtrack and Announcer Lines"), with our crowd, chants, skates and extra hits on top
+      B = 60/138; f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src', 'launch_sequence.flac'); tr = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)[:N]; mix[:len(tr)] += tr*1.0
+      for b_ in (3, 5, 7): yell(HEY, ICE + b_*B - .03, .2)
+      for b_ in range(1, 12, 2): yell(HEY, NAME + b_*B - .03, .2)
+      put(boom(), ICE, .4, 0, .25); put(crash(), ICE, .16, -.2, .2); put(boom(3), NAME, .5, 0, .3); put(crash(), NAME, .2, .2, .25); yell(HEY, NAME + 12*B - .02, .3)
+      for i, at in enumerate((2.62, 3.3, 3.88, 4.42, 4.94, 5.45)): t = tt(.34); put(filt(rng.standard_normal(len(t)), 1800, 8000)*np.sin(np.pi*np.minimum(1, t/.34))**1.5*(1 + .5*np.sin(2*np.pi*31*t)), at, .1, (-1)**i*.3, .15)
+      t = tt(1.0); put(filt(rng.standard_normal(len(t)), 900, 9000)*np.minimum(1, t*9)*np.exp(-np.maximum(0, t - .2)*5.2), STOP - .22, .4, 0, .25)
     # the building: thousands of voices are mostly shaped noise, plus a layer of wobbling "ohh" tones and a few whistles
     T = np.arange(N)/SR; lv = np.interp(T, [0, .8, 2.3, 2.6, 4.5, 6.3, 6.7, 7.8, 8.05, 10, 12.4, 13.4, 15], [.25, .4, .62, 1.15, .85, .75, 1.05, .85, 1.5, 1.25, 1.1, .8, 0])
     for c in (0, 1):
         w = rng.standard_normal(N); cr = 1.0*filt(w, 380, 1100) + .6*filt(w, 1100, 2700) + .22*filt(w, 2700, 6000); slow = 1 + .5*filt(rng.standard_normal(N), None, 5)*90
         v = np.zeros(N)
         for _ in range(46): f = rng.uniform(210, 560); wob = np.cumsum(f*(1 + .035*np.sin(2*np.pi*rng.uniform(.3, 1.4)*T + rng.uniform(0, 6))))/SR; am = np.clip(np.sin(2*np.pi*rng.uniform(.12, .5)*T + rng.uniform(0, 6)), 0, 1); v += am*(np.sin(2*np.pi*wob) + .5*np.sin(4*np.pi*wob) + .3*np.sin(6*np.pi*wob))
-        mix[:, c] += (cr*.34*np.clip(slow, .5, 1.6) + filt(v, 300, 2600)*.0095)*lv*.62
+        mix[:, c] += (cr*.34*np.clip(slow, .5, 1.6) + filt(v, 300, 2600)*.0095)*lv*(.62 if os.environ.get('STYLE') == 'rock' else .42)
     for at, f0, p in ((3.0, 2300, .6), (6.9, 2600, -.5), (8.5, 2450, .3), (9.6, 2700, -.7), (11.2, 2350, .5)): t = tt(.55); q = np.cumsum(f0*(1 + .22*np.sin(np.pi*np.minimum(1, t/.5))))/SR; put(np.sin(2*np.pi*q)*np.sin(np.pi*t/.55)**.6, at, .022, p, .8)
     R = room(wet, 1.9, 1, 5000); R[:len(wet)] -= wet[:, None]; mix += .34*R[:N]; fade = np.clip((END - .1 - T)/2.2, 0, 1)**1.4; mix *= fade[:, None]
-    mix = np.tanh(mix*1.05/np.quantile(np.abs(mix), .9995)*1.45)*.86; save('bed', mix, 128); print('bed', os.path.getsize(os.path.join(OUT, 'bed.mp3'))//1024, 'KB')
+    mix = np.tanh(mix*1.05/np.quantile(np.abs(mix), .9995)*(1.45 if os.environ.get('STYLE') == 'rock' else 1.05))*.9; save('bed', mix, 160); print('bed', os.path.getsize(os.path.join(OUT, 'bed.mp3'))//1024, 'KB')
