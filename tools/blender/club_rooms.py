@@ -61,3 +61,23 @@ for sx in (-1, 1):
 export('pads.glb')
 reset(); [None for _ in hstick((0, 0, 3.1), (0, 0, .2), (-1, 0, .05), mat('w', '#f3eed2'), mat('t', INKC), .055)]; export('stick.glb')
 print('ASTRO ALL DONE')
+
+# ---- championship rings (one stone colour per cup) and the empty ring box
+import math as _m
+for nm, gem, gl in (('blue', '#2f6fe4', '#7fb2ff'), ('red', '#d92f3c', '#ff8a8f'), ('cream', '#e9f2ff', '#ffffff')):
+    reset(); G, GD, GM, GL, DI = mat('gold', '#e6b23c'), mat('goldd', '#a8741c'), mat('gem', gem), mat('gemlt', gl, 1.0), mat('dia', '#eef4ff')
+    hoop = [(_m.sin(a)*.62, .12, .52 - _m.cos(a)*.62) for a in [i*_m.tau/40 for i in range(41)]]
+    tube('band', hoop, [.12]*41, G, 12)
+    plate('shoulder', [(-.62, .72), (.62, .72), (.5, 1.28), (-.5, 1.28)], .3, GD, (0, .05, 0))
+    oct_ = lambda r, k=8, o=_m.pi/8: [(_m.cos(o + i*_m.tau/k)*r, 1.05 + _m.sin(o + i*_m.tau/k)*r) for i in range(k)]
+    plate('crown', oct_(.62), .3, G, (0, -.12, 0)); plate('bezel', oct_(.5), .34, GD, (0, -.15, 0)); plate('stone', oct_(.45), .38, GM, (0, -.17, 0))
+    star = [(_m.sin(i*_m.pi/5)*(.3 if i % 2 == 0 else .13), 1.05 + _m.cos(i*_m.pi/5)*(.3 if i % 2 == 0 else .13)) for i in range(10)]
+    plate('star_light', star, .42, mat('starg', '#f7d774', 1.0), (0, -.19, 0))
+    for i in range(12):
+        a = i*_m.tau/12; sphere('dia_light', .05, DI, (_m.cos(a)*.555, -.3, 1.05 + _m.sin(a)*.555), 12)
+    plate('facet_light', [(-.36, 1.2), (-.18, 1.38), (-.12, 1.32), (-.3, 1.14)], .43, GL, (0, -.19, 0))
+    export('ring_%s.glb' % nm)
+reset(); BX, VL, VD = mat('bx', '#1d2f66'), mat('vel', '#b52733'), mat('veld', '#7c1822')
+bevelbox('base', 1.7, 1.1, .55, BX, (0, 0, .28), .08); bevelbox('cush', 1.46, .9, .2, VL, (0, -.02, .56), .08); bevelbox('slot', .8, .16, .1, VD, (0, -.05, .66), .03)
+bevelbox('lid', 1.7, .3, 1.15, BX, (0, .62, 1.05), .08); bevelbox('lidin', 1.46, .1, .92, VL, (0, .43, 1.05), .06); box('trim_light', 1.72, .03, .05, mat('g', GOLD), (0, -.56, .5))
+export('ringbox.glb')
