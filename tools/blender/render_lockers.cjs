@@ -8,7 +8,7 @@ const PAGE=`<script type="importmap">{"imports":{"three":"/three/build/three.mod
 import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {gearMat,jerseyMat,jerseySheet,Cloth,FIN,arenaEnv,SX,SZ,TH} from '/walkout.js';
 const R=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.append(R.domElement);
 const env=arenaEnv(R),GM=gearMat(null),gltf=await new GLTFLoader().loadAsync('/gear/gear.glb'),parts={};
-gltf.scene.traverse(o=>{if(!o.isMesh)return;const n=(/^(helm|cage|mask|stick|skate[LR]|glove[LR])_[sg]|^pad[LR]|^blocker|^trapper/.exec(o.name)||/^(helm|cage|mask|stick|skate[LR]|glove[LR])_[sg]|^pad[LR]|^blocker|^trapper/.exec(o.parent.name)||[])[0];if(!n)return;
+gltf.scene.traverse(o=>{if(!o.isMesh)return;const n=(/^(helm|cage|mask|stick|skate[LR]|glove[LR])_[sg]|^open[LR]|^pad[LR]|^blocker|^trapper/.exec(o.name)||/^(helm|cage|mask|stick|skate[LR]|glove[LR])_[sg]|^open[LR]|^pad[LR]|^blocker|^trapper/.exec(o.parent.name)||[])[0];if(!n)return;
   const g=o.geometry,N=g.attributes.position.count,f=new Float32Array(N*4),c=new Float32Array(N*3),k=o.material.color,F=FIN[(o.material.name.split('|')[1]||'').replace(/[^a-z].*$/,'')]||FIN.plastic;for(let i=0;i<N;i++){f.set(F,i*4);c.set([k.r,k.g,k.b],i*3)}g.setAttribute('fin',new THREE.BufferAttribute(f,4));g.setAttribute('color',new THREE.BufferAttribute(c,3));(parts[n]=parts[n]||[]).push(g)});
 const V=(...a)=>new THREE.Vector3(...a);
 /* one or more pieces as a group turning about their middle (or their foot) */
@@ -57,7 +57,7 @@ window.locker=async(k,g,w)=>{const c=P[k],s=base();s.background=new THREE.Color(
   {const X=g?-.1:JX,J=jersey();put(J,X-.03*JS,PEG-1.658*JS,JZ,0,0,0,JS);s.add(mesh(new THREE.CylinderGeometry(.0085,.0085,.225,24),brass,[X,PEG,BZ+.1125],[Math.PI/2,0,0]),mesh(new THREE.SphereGeometry(.0165,28,20),brass,[X,PEG,BZ+.23]),mesh(new THREE.CylinderGeometry(.034,.034,.01,36),brass,[X,PEG,BZ+.006],[Math.PI/2,0,0]))}
   /* a framed cork board where the site pins the mission patches (.lk-pat): goalies' sits a little right, clear of the pads */
   {const x=g?.05:-.02,y=.622,w=.86,h=.21,z=BZ+.012;s.add(mesh(new THREE.BoxGeometry(w,h,.016),std('#fff',{map:cork,roughness:.95}),[x,y,z]));for(const q of [-1,1])s.add(mesh(new THREE.BoxGeometry(w+.036,.018,.034),wm,[x,y+q*(h/2+.004),z+.004]),mesh(new THREE.BoxGeometry(.018,h+.026,.034),wm,[x+q*(w/2+.009),y,z+.004]))}
-  if(!g){const L=piece(['gloveL_s']),Q=piece(['gloveR_s']);s.add(hook(-.56,.9,BZ+.02),hook(-.56,.6,BZ+.02));put(L,-.555,.755,BZ+.13,.06,-1.45,.04);put(Q,-.555,.46,BZ+.13,.06,1.45,-.04);
+  if(!g){const L=piece(['openL']),Q=piece(['openR']);s.add(hook(-.555,.915,BZ+.02),hook(-.555,.615,BZ+.02));put(L,-.555,.765,BZ+.12,.05,.12,.03,.8);put(Q,-.55,.468,BZ+.12,.05,.12,-.03,.8);
     put(piece(['skateR_s'],1),-.535,F,BZ+.28,0,.3,0);put(piece(['skateL_s'],1),-.385,F,BZ+.28,0,.3,0);
     const st=piece(['stick_s'],1);put(st,.485,F+.005,BZ+.2,-.03,-1.35,0);st.rotation.set(0,0,0);const a=new THREE.Group();s.remove(st);st.position.set(0,0,0);st.rotation.y=-1.42;a.add(st);a.position.set(.4,F+.005,BZ+.47);a.rotation.set(-.012,0,-.055);s.add(a)}
   else{const A=piece(['padR'],1),B=piece(['padL'],1);put(A,-.5,F,BZ+.12,-.05,.12,-.035);put(B,-.45,F,BZ+.3,-.09,.3,.05);
