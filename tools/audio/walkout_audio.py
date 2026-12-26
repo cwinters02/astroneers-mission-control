@@ -33,6 +33,23 @@ def shout(T, text, voice, speed, hold=0, semi=0, lift=0, wide=1.25, where=.45):
     return np.interp(np.arange(0, len(y), sr/SR), np.arange(len(y)), y)
 def squash(a, lo, hi, drive=1.6):  # even it out, then push it
     a = filt(a, lo, hi); e = np.sqrt(filt(a*a, None, 12).clip(1e-7)); e = np.maximum(e, .12*e.max()); a = a/e*.2; return np.tanh(a*drive)*.7
+# ---- recorded reads (openai.fm, OpenAI's voice demo; the reads are in tools/audio/src). They replace the Kokoro clips of the same name.  python3 walkout_audio.py reads <voice> [outdir]
+CUTS = {  # where each line sits in each file, in seconds
+    'ash': dict([('intro', (0, 2.68)), ('pos-center', (3.14, 4.62)), ('pos-leftWing', (4.96, 6.28)), ('pos-rightWing', (6.72, 8.28)), ('pos-defenseMen', (8.68, 9.96)), ('pos-goalie', (10.22, 11.34)), ('42+80', (11.94, 14.36)), ('name-moose', (14.8, 16.98)), ('name-flappy', (17.34, 19.42)), ('name-gordy', (19.78, 22.36)), ('name-gumbo', (22.66, 25.42))]),
+    'ballad': dict([('tv-roar', (.7, 2.42)), ('tv-moose', (2.5, 5.55)), ('tv-flappy', (5.94, 8.7)), ('tv-gordy', (9.24, 12.05)), ('tv-gumbo', (12.4, 14.7))]),  # the play-by-play guy
+    'cedar': dict([('intro', (0, 2.42)), ('pos-center', (2.88, 3.88)), ('pos-leftWing', (4.22, 5.34)), ('pos-rightWing', (5.76, 7.08)), ('pos-defenseMen', (7.52, 8.76)), ('pos-goalie', (8.98, 10.1)), ('42+80', (10.38, 12.26)), ('name-moose', (12.68, 14.26)), ('name-flappy', (14.56, 15.9)), ('name-gordy', (16.34, 18.3)), ('name-gumbo', (18.68, 20.6))]),
+    'verse': dict([('intro', (0, 2.42)), ('pos-center', (2.76, 3.82)), ('pos-leftWing', (4.12, 5.4)), ('pos-rightWing', (5.74, 6.94)), ('pos-defenseMen', (7.28, 8.64)), ('pos-goalie', (8.98, 10.08)), ('no-42', (10.68, 11.86)), ('no-80', (12.12, 12.92)), ('name-moose', (13.36, 15.52)), ('name-flappy', (16.04, 17.94)), ('name-gordy', (18.38, 20.58)), ('name-gumbo', (20.88, 22.88))]),
+}
+if what == 'reads':
+    who = sys.argv[2]; OUT = sys.argv[3] if len(sys.argv) > 3 else OUT; f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src', who + '.flac'); a = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).astype(float); booth = any(k.startswith('tv') for k in CUTS[who]); cut = dict(CUTS[who])
+    if '42+80' in cut:  # the two numbers run together: split them at the quietest moment in the middle
+        s0, s1 = cut.pop('42+80'); m = np.arange(s0 + (s1 - s0)*.4, s0 + (s1 - s0)*.72, .005); q = m[np.argmin([np.sqrt((a[int(t*SR) - 500:int(t*SR) + 500]**2).mean()) for t in m])]; cut['no-42'] = (s0, q); cut['no-80'] = (q, s1)
+    for k, (s0, s1) in cut.items():
+        x = a[int(s0*SR):int(s1*SR)].copy(); e = np.abs(x); on = np.flatnonzero(filt(e, None, 40) > .02*np.quantile(e, .995)); x = x[max(0, on[0] - 600):on[-1] + 900]; r = min(400, len(x)//4); x[:r] *= np.linspace(0, 1, r); x[-r:] *= np.linspace(1, 0, r)
+        x = squash(x, *((160, 7500, 1.35) if booth else (95, 8000, 1.45))); x = x + (.25*filt(x, 2200, 5500) if booth else .35*filt(x, 1500, 4500))
+        if booth: y = room(x*.6, .5, .05); y = np.concatenate([y, np.zeros((max(0, len(x) + int(1.8*SR) - len(y)), 2))])
+        else: y = room(x*.6, 1.5, .24)
+        save(k, y*.85/np.abs(y).max(), 64); print(k, round(len(x)/SR, 2))
 if what in ('all', 'voice'):
     T = kokoro(); PA, TV = 'am_michael', 'am_fenrir'; D = {}
     def pa(name, parts, gap=.05):  # arena speakers
