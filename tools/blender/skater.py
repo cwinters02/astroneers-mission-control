@@ -1,25 +1,30 @@
-# Astroneers walk-out: one jointed hockey player, skater and goalie kits, plus the whole entrance animated by hand-written poses.
+# Astroneers walk-out, realistic build: one jointed hockey player (skater and goalie kits), a jersey that is real simulated cloth,
+# a head built on the MakeHuman base mesh (CC0), and the whole entrance animated by hand-written poses.
 # Clips: "show" (tunnel walk, stride up ice, hockey stop, stick salute, root motion included) and "tap" (teammates in the tunnel).
-# Run: ASTRO_OUT=models python3 tools/blender/skater.py   -> models/skater.glb     The page is walkout.js.
-import bpy, math, os, numpy as np
+# Run: ASTRO_OUT=models MH=/path/to/makehuman python3 tools/blender/skater.py  -> models/skater.glb + models/jersey.bin.  The page is walkout.js.
+# MH needs base.obj, caucasian-male-young.target and universal-male-young-maxmuscle-averageweight.target from the makehuman repo (makehuman/data).
+import bpy, math, os, sys, json, numpy as np
 from mathutils import Matrix, Vector, Quaternion
-OUT = os.environ.get('ASTRO_OUT', '/tmp/set'); FPS = 30
-BLUE, NAVY, RED, CREAM, INK, STEEL, SKIN, HAIR, SHADE, DBLUE = '#1d5cb8', '#14213f', '#d3222f', '#f3e7c6', '#151c30', '#c9d3e2', '#eab48c', '#33211a', '#131a30', '#174484'
+OUT = os.environ.get('ASTRO_OUT', '/tmp/set'); MH = os.environ.get('MH', '/tmp/mh'); FPS = 30
 bpy.ops.wm.read_factory_settings(use_empty=True)
-# ------------------------------------------------ skeleton (Z up, he faces -Y, his left is +X), limbs hang straight down
-J = {'root': (0, 0, 0), 'hips': (0, 0, 1.0), 'spine': (0, 0, 1.14), 'chest': (0, 0, 1.32), 'head': (0, .01, 1.63), 'stick': (.28, 0, .86)}
+# ------------------------------------------------ skeleton (Z up, he faces -Y, his left is +X). Legs hang straight, arms rest in an A so sleeves never touch the body
+TH = math.radians(50); SX, SZ, UA, FA = .238, 1.475, .3, .265
+AR = {'L': Matrix.Rotation(-TH, 3, 'Y'), 'R': Matrix.Rotation(TH, 3, 'Y')}
+def ap(n, v): s = 1 if n == 'L' else -1; o = Vector((SX*s, 0, SZ)); return o + AR[n] @ (Vector(v) - o)  # hanging-arm space -> rest pose
+GRIP = (-.028, 0, -.088); BETA = math.radians(28)  # where the shaft sits in his fist, from the wrist (x toward the outside), and how far it runs across the palm
+J = {'root': (0, 0, 0), 'hips': (0, 0, 1.0), 'spine': (0, 0, 1.14), 'chest': (0, 0, 1.32), 'head': (0, .01, 1.6), 'stick': (.9, 0, 1.33)}
 PAR = {'root': None, 'hips': 'root', 'spine': 'hips', 'chest': 'spine', 'head': 'chest', 'stick': 'root'}
 for s, n in ((1, 'L'), (-1, 'R')):
-    J.update({'arm' + n: (.24*s, 0, 1.5), 'fore' + n: (.27*s, 0, 1.21), 'hand' + n: (.28*s, 0, .93), 'thigh' + n: (.115*s, 0, 1.0), 'shin' + n: (.12*s, 0, .57), 'foot' + n: (.12*s, 0, .16)})
+    J.update({'arm' + n: (SX*s, 0, SZ), 'fore' + n: tuple(ap(n, (SX*s, 0, SZ - UA))), 'hand' + n: tuple(ap(n, (SX*s, 0, SZ - UA - FA))), 'thigh' + n: (.115*s, 0, 1.0), 'shin' + n: (.12*s, 0, .57), 'foot' + n: (.12*s, 0, .16)})
     PAR.update({'arm' + n: 'chest', 'fore' + n: 'arm' + n, 'hand' + n: 'fore' + n, 'thigh' + n: 'hips', 'shin' + n: 'thigh' + n, 'foot' + n: 'shin' + n})
-LEN = dict(thigh=.43, shin=.41, arm=.29, fore=.28)
+LEN = dict(thigh=.43, shin=.41, arm=UA, fore=FA)
 arm = bpy.data.objects.new('rig', bpy.data.armatures.new('rig')); bpy.context.collection.objects.link(arm); bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT')
 for b, p in J.items():
     e = arm.data.edit_bones.new(b); e.head = p; e.tail = (p[0], p[1], p[2] + .1); e.roll = 0
     if PAR[b]: e.parent = arm.data.edit_bones[PAR[b]]
 bpy.ops.object.mode_set(mode='OBJECT')
 REST = {b: arm.data.bones[b].matrix_local.copy() for b in J}
-# ------------------------------------------------ mesh pieces
+
 def S(x): x = min(1, max(0, x)); return x*x*(3 - 2*x)
 class Kit:
     def __init__(s): s.v, s.f, s.c, s.w, s.uv = [], [], [], [], {}
@@ -75,158 +80,306 @@ def band(z, L, d):
         if a <= z < b: return c
     return d
 def mix(a, b, t): t = S(t); return {a: 1} if t <= 0 else {b: 1} if t >= 1 else {a: 1 - t, b: t}
-def torsoW(x, y, z): return mix('hips', 'spine', (z - .96)/.16) if z < 1.13 else mix('spine', 'chest', (z - 1.13)/.18)
-TS = 1.0
-def torsoP(g): k = 1.13 if g else 1; return [(.785, 0, .012, .292*k, .222*k), (.86, 0, .012, .29*k, .22*k), (1.0, 0, .005, .262*k, .194*k), (1.2, 0, 0, .262*k, .188*k), (1.36, 0, 0, .28*k, .196*k), (1.46, 0, .005, .268*k, .182*k), (1.53, 0, .012, .2*k, .148), (1.585, 0, .014, .115, .108), (1.625, 0, .012, .092, .092)]
-TB = [(.815, .845, CREAM), (.845, .915, RED), (.915, .945, CREAM), (1.405, 1.42, CREAM), (1.42, 1.6, RED), (1.6, 1.7, CREAM)]
-def body(K, g):
-    loft(K, torsoP(g), lambda z, a: band(z, TB, BLUE), torsoW, [b for t in TB for b in t[:2]], n=30, seg=34, e=2.7, wob=.012)
+# ------------------------------------------------ everything that isn't cloth. Colours carry a finish after the bar: the page turns that into roughness, sheen and weave
+BLUE, DBLUE, RED, DRED, CREAM, INK, STEEL, WHITE = '#174394', '#0f2f6c', '#a8121d', '#7d0d15', '#e0d6bd', '#0d1018', '#cfd6df', '#eef0ee'
+HD = -.05  # head and helmet sit this much lower than they were drawn
+def moved(K, fn, i0): 
+    for i in range(i0, len(K.v)): K.v[i] = tuple(fn(Vector(K.v[i])))
+def legs(K, g):
     for s, n in ((1, 'L'), (-1, 'R')):
-        A, F, H, T, C, B = 'arm' + n, 'fore' + n, 'hand' + n, 'thigh' + n, 'shin' + n, 'foot' + n; k = 1.12 if g else 1
-        SB = [(1.135, 1.16, CREAM), (1.16, 1.225, RED), (1.225, 1.25, CREAM), (1.425, 1.7, RED), (1.41, 1.425, CREAM)]
-        loft(K, [(1.578, .19*s, .008, .035, .05), (1.565, .2*s, .006, .08, .085), (1.51, .235*s, .002, .11*k, .118*k), (1.43, .258*s, 0, .113*k, .12*k), (1.33, .27*s, 0, .106*k, .11*k), (1.21, .272*s, 0, .1*k, .104*k), (1.08, .276*s, 0, .092*k, .096*k), (.985, .28*s, 0, .08*k, .084*k), (.955, .28*s, 0, .074*k, .078*k)],
-             lambda z, a: band(z, SB, BLUE), lambda x, y, z: mix(A, 'chest', (z - 1.5)/.11) if z > 1.4 else mix(F, A, (z - 1.13)/.16), [b for t in SB for b in t[:2]], n=26, seg=22, e=2.2, wob=.03)
-        # pants: hips stay with the pelvis, legs with the thigh
-        loft(K, [(1.05, .1*s, .01, .11, .13), (.98, .11*s, .01, .122, .142), (.88, .12*s, .008, .138, .154), (.77, .126*s, .004, .144, .158), (.675, .128*s, -.002, .138, .15), (.652, .128*s, -.002, .126, .138)],
-             lambda z, a: CREAM if abs((a - (0 if s > 0 else math.pi) + math.pi) % (2*math.pi) - math.pi) < .17 else (RED if z > .682 else '#a3141f'), lambda x, y, z: mix(T, 'hips', (z - .93)/.12), (.682,), n=14, seg=30, e=2.5, wob=.018)
+        T, C, B = 'thigh' + n, 'shin' + n, 'foot' + n
+        loft(K, PANT(s, g), lambda z, a: (CREAM if abs((a - (0 if s > 0 else math.pi) + math.pi) % (2*math.pi) - math.pi) < .19 else (RED if z > .682 else DRED)) + '|nylon', lambda x, y, z: mix(T, 'hips', (z - .93)/.12), (.682,), n=30, seg=44, e=2.5, wob=.022)
         KB = [(.31, .338, CREAM), (.338, .378, RED), (.378, .402, CREAM), (.402, .44, RED), (.44, .464, CREAM)]
-        loft(K, [(.76, .122*s, .002, .092, .1), (.66, .122*s, -.008, .096, .11), (.585, .12*s, -.02, .094, .112), (.52, .12*s, -.012, .084, .098), (.42, .12*s, .006, .082, .088), (.3, .12*s, .004, .07, .074), (.2, .12*s, .004, .056, .064)],
-             lambda z, a: band(z, KB, BLUE), lambda x, y, z: mix(C, T, (z - .52)/.12), [b for t in KB for b in t[:2]], n=20, seg=22, e=2.2, wob=.02)
-        # skate
-        loft(K, [(.315, .12*s, .012, .054, .066), (.25, .12*s, .01, .058, .076), (.18, .12*s, .004, .057, .088), (.12, .12*s, -.012, .054, .108), (.085, .12*s, -.02, .046, .112)], lambda z, a: CREAM if z > .3 else INK, lambda x, y, z: mix(B, C, (z - .23)/.09), (.3,), n=10, seg=18, e=2.5)
-        blob(K, (.12*s, -.085, .122), (.05, .1, .046), INK, B, (2.6, 2.4)); blob(K, (.12*s, -.155, .115), (.044, .045, .036), '#2a3555', B, (2.4, 2.4))
-        blob(K, (.12*s, -.058, .225), (.03, .02, .06), CREAM, B, (3, 3), Matrix.Rotation(.45, 3, 'X'))
-        for i in range(4): blob(K, (.12*s, -.068 - i*.022, .205 - i*.02), (.034, .007, .006), CREAM, B, (3, 3), None, 10, 6)
-        blob(K, (.12*s, -.12, .062), (.016, .042, .03), CREAM, B, (4, 4), None, 12, 8); blob(K, (.12*s, .04, .062), (.016, .042, .03), CREAM, B, (4, 4), None, 12, 8); blob(K, (.12*s, -.045, .046), (.014, .135, .011), CREAM, B, (6, 4), None, 14, 6)
-        blob(K, (.12*s, -.045, .019), (.005, .15, .019), STEEL, B, (5, 5), None, 16, 6)
-    blob(K, (0, .01, .97), (.215, .155, .16), RED, 'hips', (2.6, 2.4))
-def glove(K, s, n):
-    H = 'hand' + n; x = .28*s
-    loft(K, [(.985, x, 0, .07, .076), (.94, x, 0, .072, .078), (.9, x, -.004, .06, .066)], lambda z, a: RED if z > .925 else BLUE, lambda *_: {H: 1}, (.925,), n=5, seg=16, e=3)
-    blob(K, (x, -.006, .862), (.052, .062, .062), BLUE, H, (3.4, 3))
-    for i in range(4):
-        y = -.052 + i*.031; blob(K, (x - .006*s, y, .812), (.046, .0155, .034), BLUE, H, (3, 3), None, 10, 8); blob(K, (x + .03*s, y, .87), (.028, .0145, .036), DBLUE, H, (3, 3), None, 10, 8)
-    blob(K, (x - .04*s, -.062, .85), (.019, .021, .046), BLUE, H, (2.6, 2.6), Matrix.Rotation(.5, 3, 'X'), 12, 8)
-def cage(K, col, rx, ry, z0, z1, cy, r=.0052, nv=5, nh=4):
-    P = lambda a, z: (rx*math.sin(a), cy - ry*math.cos(a)*(1 - .55*((z - (z0 + z1)/2)/(z1 - z0))**2), z); L = 1.18
-    for i in range(nh): z = z0 + (z1 - z0)*i/(nh - 1); lim = L*(.78 if i == 0 else 1); pipe(K, [P(-lim + 2*lim*k/12, z) for k in range(13)], r*(1.3 if i in (0, nh - 1) else 1), col, 'head')
-    for i in range(nv): a = -.72 + 1.44*i/(nv - 1); pipe(K, [P(a*(.72 + .28*min(1, k/3)), z0 + (z1 - z0)*k/8) for k in range(9)], r, col, 'head')
-def headgear(K, g, KC, KS):
-    HH = lambda *_: {'head': 1}
+        loft(K, [(.76, .118*s, .002, .082, .09), (.66, .12*s, -.006, .083, .096), (.6, .12*s, -.018, .08, .098), (.53, .12*s, -.016, .074, .088), (.42, .12*s, .008, .075, .084), (.3, .12*s, .006, .066, .072), (.2, .12*s, .006, .054, .062)], lambda z, a: band(z, KB, BLUE) + '|knit', lambda x, y, z: mix(C, T, (z - .52)/.12), [b for t in KB for b in t[:2]], n=34, seg=32, e=2.15, wob=.022)
+        # skate: boot, toe cap, tendon guard, tongue, laces, holder, steel
+        loft(K, [(.282, .12*s, .026, .043, .049), (.265, .12*s, .025, .044, .051), (.23, .12*s, .022, .044, .055), (.2, .12*s, .016, .043, .063), (.165, .12*s, .004, .044, .08), (.13, .12*s, -.012, .046, .098), (.098, .12*s, -.018, .044, .106), (.086, .12*s, -.018, .038, .1)], lambda z, a: ('#2b303c' if .27 < z else '#14171f') + '|boot', lambda x, y, z: mix(B, C, (z - .2)/.08), (.27,), n=22, seg=30, e=2.4)
+        blob(K, (.12*s, -.095, .118), (.044, .08, .034), '#14171f|boot', B, (2.5, 2.3), None, 26, 16); blob(K, (.12*s, -.142, .112), (.041, .044, .03), '#06070a|gloss', B, (2.4, 2.4), None, 24, 14)
+        blob(K, (.12*s, .076, .262), (.02, .01, .05), '#14171f|boot', C, (2.6, 2.4), Matrix.Rotation(.12, 3, 'X')); blob(K, (.12*s, -.04, .245), (.03, .012, .06), WHITE + '|knit', B, (2.6, 3), Matrix.Rotation(.3, 3, 'X'))
+        for i in range(7): z = .262 - i*.0205; y = -.052 - (.0 if i < 2 else (i - 2)*.0185); pipe(K, [(.12*s - .034, y + .016, z - .004), (.12*s - .012, y - .005, z), (.12*s + .012, y - .005, z + .004), (.12*s + .034, y + .016, z)], .0042, WHITE + '|cloth', B, 6)
+        for y0, l in ((-.115, .036), (.045, .036)): blob(K, (.12*s, y0, .066), (.017, l, .026), WHITE + '|plastic', B, (4, 3), None, 18, 10)
+        blob(K, (.12*s, -.04, .047), (.012, .142, .011), WHITE + '|plastic', B, (6, 4), None, 20, 8); blob(K, (.12*s, -.043, .02), (.0022, .152, .02), STEEL + '|steel', B, (5, 6), None, 24, 8); blob(K, (.12*s, .03, .13), (.0455, .05, .009), RED + '|boot', B, (3, 3), None, 20, 8)
+    blob(K, (0, .008, .965), (.178*(1.05 if g else 1), .132*(1.05 if g else 1), .16), RED + '|nylon', 'hips', (2.6, 2.3), None, 36, 18)
+def fist(K, s, n, cuff=True):
+    """a hockey glove closed round the shaft: padded back of the hand, four fingers wrapped under it, thumb over the top"""
+    H, F = 'hand' + n, 'fore' + n; i0 = len(K.v); wz = SZ - UA - FA; X = SX*s; col, dk = BLUE + '|leather', DBLUE + '|leather'
+    gv = Vector((0, -math.cos(BETA), -math.sin(BETA))); G = Vector((X + GRIP[0]*s, GRIP[1], wz + GRIP[2])); out = Vector((s, 0, 0)); dn = gv.cross(out)*s; dn = dn if dn.z < 0 else -dn
+    P = lambda along, ang, r: G + gv*along + (out*math.cos(ang) + dn*math.sin(ang))*r  # ang 0 = outside (knuckles), 90 deg = under, 180 = palm side
+    def seg(a0, ang, r, w, l, h, c):  # one padded block riding round the shaft
+        an = math.radians(ang); y = gv; z = (out*math.cos(an) + dn*math.sin(an)); x = y.cross(z); blob(K, P(a0, an, r), (l, w, h), c, H, (3.4, 3.0), Matrix((x, y, z)).transposed(), 16, 10)
+    for k in range(4):  # fingers: a soft core with three stiff blocks along the back of each
+        a0 = -.048 + .0305*k; pts, rr = [], []
+        for i in range(19): t = i/18; pts.append(P(a0, math.radians(-25 + 235*t), .0305 - .003*t)); rr.append((.0142 - .0015*t)*(.6 if i in (0, 18) else 1))
+        pipe(K, pts, rr, dk, H, 10); [seg(a0, q, .0375 - .0012*j, .0146, .0165 - .0012*j, .0115, col) for j, q in enumerate((2, 60, 116))]; seg(a0, 172, .034, .0142, .0165, .010, INK + '|leather')
+    pts, rr = [], []
+    for i in range(17): t = i/16; pts.append(P(.052 + .026*math.sin(t*2.2), math.radians(250 - 205*t), .038 - .004*t)); rr.append(.0185*(.6 if i == 0 else .55 if i == 16 else 1 - .16*t)*(.9 + .1*abs(math.cos(t*7))))
+    pipe(K, pts, rr, col, H, 10)
+    # palm and the padded back
+    blob(K, G + out*.0 - dn*.036 + gv*-.002, (.024, .044, .03), INK + '|leather', H, (3, 3), None, 18, 12); R = Matrix.Rotation(-BETA, 3, 'X')
+    for r, (z, h, w) in enumerate(((-.022, .0215, .05), (-.058, .0165, .052))):
+        for k in range(3 if r == 0 else 4):
+            m = 3 if r == 0 else 4; y = (k - (m - 1)/2)*(2*w/m); blob(K, Vector((X + .016*s, 0, wz + z)) + R @ Vector((0, y, 0)), (.027, w/m*.93, h), col, H, (3, 2.8), R, 16, 10)
+    blob(K, (X - .002*s, .002, wz - .03), (.034, .046, .046), dk, H, (3, 3), None, 18, 12)
+    if cuff:  # flared cuff over the sleeve end
+        cw = lambda x, y, z: mix(H, F, (z - wz + .012)/.04)
+        loft(K, [(wz - .022, X, .0, .04, .05), (wz + .004, X, 0, .047, .056), (wz + .03, X, 0, .056, .064), (wz + .06, X, 0, .064, .071), (wz + .092, X, 0, .071, .078), (wz + .1, X, 0, .066, .073), (wz + .092, X, 0, .059, .066), (wz + .05, X, 0, .05, .057)][:6], lambda z, a: (CREAM if .034 < z - wz < .044 else RED if z - wz > .044 else BLUE) + '|leather', cw, (wz + .034, wz + .044), n=16, seg=26, e=2.7)
+    hang(K, n, i0)
+def helmet(K, g, KC, KS):
+    HH = lambda *_: {'head': 1}; i0, c0, s0 = len(K.v), len(KC.v), len(KS.v)
     if not g:
-        loft(K, [(1.742, 0, .03, .1, .095), (1.775, 0, .018, .117, .125), (1.83, 0, .008, .121, .14), (1.89, 0, .006, .114, .134), (1.935, 0, .008, .09, .107), (1.962, 0, .01, .045, .056), (1.967, 0, .01, .012, .016)], lambda z, a: BLUE, HH, n=16, seg=28, e=2.3)
-        for x in (-.052, 0, .052): blob(K, (x, .012, 1.94 - abs(x)*.35), (.013, .1, .018), DBLUE, 'head', (3, 3), None, 14, 8)
+        B, D, N = BLUE + '|gloss', DBLUE + '|gloss', INK + '|rubber'
+        def shell(z, a): return N if abs(abs(math.cos(a)) - .12) < .035 and z < 1.9 and math.sin(a) < 2 and False else B
+        HP = [(1.7, 0, .03, .098, .1), (1.735, 0, .026, .106, .112), (1.765, 0, .018, .112, .122), (1.8, 0, .012, .116, .13), (1.84, 0, .009, .116, .133), (1.885, 0, .008, .109, .128), (1.925, 0, .009, .094, .112), (1.952, 0, .01, .068, .083), (1.966, 0, .011, .035, .045), (1.97, 0, .011, .01, .013)]; loft(K, HP, shell, HH, n=54, seg=72, e=2.25)
+        def edge(a): return 1.735 + .118*S((1.5 - a)/.32)  # lower rim: high over the brow, down behind the ears
+        q = [i for i, f in enumerate(K.f) if f[0] >= i0 and (lambda p: p[2] < edge(math.atan2(abs(p[0]), -(p[1] - .01))))(sum((Vector(K.v[i]) for i in f), Vector())/len(f))]; q = set(q); K.f, K.c = [f for i, f in enumerate(K.f) if i not in q], [c for i, c in enumerate(K.c) if i not in q]
+        def on(a, z, o=1.0): cx, cy, ex, ey = prof(HP, z); c, t = math.sin(a), math.cos(a); m = (abs(c)**2.25 + abs(t)**2.25)**(-1/2.25); return (cx + ex*o*c*m, cy - ey*o*t*m, z)
+        pipe(K, [on(a, edge(abs(a)) + .001, .995) for a in [-math.pi + 2*math.pi*k/90 for k in range(91)]], .0048, D, 'head', 8)
+        for zz, o in ((1.885, 1.004),): pipe(K, [on(a, zz + .012*math.cos(a), o) for a in [-math.pi + 2*math.pi*k/72 for k in range(73)]], .0042, D, 'head', 7)  # the step between the two shells
+        for x, w in ((-.058, .012), (0, .02), (.058, .012)): blob(K, (x, .006, 1.944 - abs(x)*.42), (w, .095, .016), B, 'head', (2.6, 2.6), None, 20, 12)
         for s in (-1, 1):
-            blob(K, (.113*s, .012, 1.765), (.017, .043, .052), BLUE, 'head', (3, 3)); blob(K, (.126*s, .012, 1.765), (.006, .018, .022), INK, 'head', (2, 2), None, 12, 8)
-            for i in range(3): blob(K, (.108*s, -.05 + i*.05, 1.872), (.012, .016, .007), INK, 'head', (3, 3), None, 10, 6)
-            pipe(K, [(.112*s, -.01, 1.735), (.085*s, -.06, 1.665), (0, -.078, 1.648)], .006, CREAM, 'head')
-        blob(K, (0, -.127, 1.835), (.098, .02, .016), DBLUE, 'head', (3, 3)); cage(KC, RED, .12, .142, 1.66, 1.815, -.012, .0042, 4, 4)
+            for i, (y, z, ry) in enumerate(((-.072, 1.872, .018), (-.02, 1.882, .02), (.036, 1.88, .02), (.088, 1.866, .016))): blob(K, ((.1035 if i in (1, 2) else .088)*s, y, z), (.0125, ry, .0075), N, 'head', (2.6, 2.6), Matrix.Rotation(-.35*s, 3, 'Y'), 14, 8)
+            blob(K, (.112*s, .02, 1.768), (.014, .038, .05), B, 'head', (3, 2.6), None, 20, 14); blob(K, (.1255*s, .022, 1.765), (.004, .02, .026), N, 'head', (2, 2), None, 14, 8); blob(K, (.121*s, -.055, 1.822), (.006, .009, .009), STEEL + '|steel', 'head', (2, 2), None, 12, 8)
+            pipe(K, [(.113*s, -.005, 1.735), (.1*s, -.04, 1.69), (.06*s, -.075, 1.655), (0, -.086, 1.645)], .0028, WHITE + '|plastic', 'head')
+        for x in (-.034, .034): blob(K, (x, -.1175, 1.888), (.02, .012, .0065), N, 'head', (2.6, 2.6), Matrix.Rotation(-.3, 3, 'X'), 18, 8)
+        # wire cage: his is red, bowed out from the face, closing under the chin
+        rx, ry, cy = .118, .144, -.006; z0, z1 = 1.632, 1.862
+        def W(a, z): u = (z - z0)/(z1 - z0); b = 1 - .30*max(0, .42 - u)**1.5*2.2 - .06*u*u; return (rx*math.sin(a)*(1 - .22*max(0, .35 - u)), cy - ry*math.cos(a)*b, z)
+        for i in range(8): z = z0 + .012 + (z1 - z0 - .012)*i/7; L = 1.36 if i > 1 else (1.02 if i else .72); pipe(KC, [W(-L + 2*L*k/24, z) for k in range(25)], .0021, RED + '|gloss', 'head', 6)
+        for i in range(9): a = -1.16 + 2.32*i/8; lo = 0 if abs(a) < .62 else (.13 if abs(a) < .9 else .28); pipe(KC, [W(a*(.62 + .38*min(1, .25 + k/10*1.15)), z0 + (z1 - z0)*(lo + (1 - lo)*k/12)) for k in range(13)], .0021, RED + '|gloss', 'head', 6)
+        rim = [W(-1.38, z1 - (z1 - z0)*.72*k/8) for k in range(9)] + [W(-1.38 + .66*k/6, z1 - (z1 - z0)*(.72 + .25*S(k/6))) for k in range(1, 7)] + [W(-.72 + 1.44*k/12, z0 + .004) for k in range(1, 12)] + [W(1.38 - .66*(6 - k)/6, z1 - (z1 - z0)*(.72 + .25*S((6 - k)/6))) for k in range(0, 6)] + [W(1.38, z1 - (z1 - z0)*.72*(8 - k)/8) for k in range(9)]
+        pipe(KC, rim, .0038, RED + '|gloss', 'head', 8); pipe(KC, [W(-1.38 + 2.76*k/28, z1 + .002) for k in range(29)], .0038, RED + '|gloss', 'head', 8); blob(KC, (0, -.112, 1.648), (.04, .022, .016), INK + '|rubber', 'head', (2.4, 2.4), None, 20, 10)
+        # smoked full shield, for players whose faces we haven't been given
+        vs, fs = [], []
+        for i in range(19):
+            z = z0 - .004 + (z1 + .008 - z0)*i/18
+            for k in range(41): u = -1 + 2*k/40; lim = 1.42*(.55 + .45*S((z - z0)/.05)); p = W(u*lim, z); vs.append(tuple(Vector((p[0]*.985, p[1]*.985, p[2]))))
+        for i in range(18):
+            for k in range(40): fs.append((i*41 + k, i*41 + k + 1, (i + 1)*41 + k + 1, (i + 1)*41 + k))
+        KS.add(vs, fs, ['#3c465c|visor']*len(fs), [{'head': 1}]*len(vs)); pipe(KS, [vs[k] for k in range(41)], .0045, INK + '|rubber', 'head', 8); pipe(KS, [vs[18*41 + k] for k in range(41)], .004, RED + '|gloss', 'head', 8)
+        for e in (0, 40): pipe(KS, [vs[i*41 + e] for i in range(19)], .004, INK + '|rubber', 'head', 8)
     else:
-        MC = lambda z, a: RED if abs(math.sin(a)) < .45 and 1.69 < z < 1.79 else CREAM
-        loft(K, [(1.625, 0, -.045, .045, .06), (1.655, 0, -.035, .078, .1), (1.71, 0, -.012, .11, .128), (1.79, 0, 0, .124, .143), (1.87, 0, .004, .12, .14), (1.93, 0, .008, .095, .112), (1.965, 0, .01, .048, .058), (1.971, 0, .01, .012, .016)], MC, HH, (1.69, 1.79), n=20, seg=32, e=2.3)
-        blob(K, (0, -.105, 1.765), (.074, .05, .052), SHADE, 'head', (2.6, 2.6)); cage(KC, STEEL, .092, .068, 1.715, 1.82, -.092, .0045, 5, 4)
-        blob(K, (0, -.118, 1.672), (.03, .014, .01), RED, 'head', (3, 3), None, 12, 6); [blob(K, (x, .012, 1.945), (.011, .085, .02), BLUE, 'head', (3, 3), None, 12, 8) for x in (-.04, .04)]
+        P = [(1.615, 0, -.05, .03, .045), (1.63, 0, -.046, .058, .078), (1.665, 0, -.03, .088, .11), (1.71, 0, -.012, .112, .13), (1.76, 0, -.002, .124, .141), (1.82, 0, .004, .128, .146), (1.88, 0, .008, .121, .14), (1.925, 0, .01, .102, .118), (1.955, 0, .011, .07, .083), (1.97, 0, .011, .034, .042), (1.974, 0, .011, .01, .013)]
+        k0 = len(K.f); loft(K, P, lambda z, a: '', HH, (), n=54, seg=84, e=2.2); f, c, V = K.f[:k0], K.c[:k0], K.v; op = lambda p, m=1: p[1] < -.03 and (p[0]/(.081*m))**2 + ((p[2] - 1.762)/(.062*m))**2 < 1
+        for q in K.f[k0:]:
+            p = sum((Vector(V[i]) for i in q), Vector())/len(q)
+            if op(p): continue
+            col = CREAM  # painted by the page, so the design has clean edges
+            f.append(q); c.append(col + '|mask')
+        K.f, K.c = f, c
+        E = lambda x, z: (x, -.0 - .146*math.sqrt(max(0, 1 - (x/.135)**2)) - .012 + .1*(z - 1.762)**2*8, z)
+        for i in range(5): z = 1.712 + .025*i; L = .083*math.sqrt(max(.1, 1 - ((z - 1.762)/.068)**2)); pipe(KC, [E(-L + 2*L*k/12, z) for k in range(13)], .0024, STEEL + '|steel', 'head', 6)
+        for x in (-.056, -.032, -.0, .032, .056): L = .064*math.sqrt(max(.1, 1 - (x/.088)**2)); pipe(KC, [E(x, 1.762 - L + 2*L*k/8) for k in range(9)], .0024, STEEL + '|steel', 'head', 6)
+        pipe(KC, [E(.084*math.sin(t), 1.762 + .066*math.cos(t)) for t in [2*math.pi*k/40 for k in range(41)]], .0036, STEEL + '|steel', 'head', 7)
+        blob(KS, (0, -.03, 1.77), (.092, .085, .1), '#020305|rubber', 'head', (2.2, 2.2), None, 26, 16)
+    up = Vector((0, 0, HD)); moved(K, lambda p: p + up, i0); moved(KC, lambda p: p + up, c0); moved(KS, lambda p: p + up, s0)
+def undershirt(K, dark):  # what shows inside the V of the jersey
+    loft(K, [(1.4, 0, -.004, .13, .1), (1.46, 0, 0, .105, .09)] + ([(1.52, 0, .004, .074, .076), (1.56, 0, .008, .064, .068), (1.62, 0, .01, .06, .064)] if dark else [(1.495, 0, .004, .085, .08)]), lambda z, a: '#0b0e16|cloth', lambda x, y, z: mix('chest', 'head', (z - 1.53)/.1), n=10, seg=28, e=2.1)
+def stick(K, g):
+    x, y, z0 = J['stick']; lf = lambda P, c, w=None, cu=(), n=6, e=5: loft(K, [(z0 + p[0], x + p[1], y + p[2], p[3], p[4]) for p in P], lambda z, a: c(z - z0), lambda *_: {'stick': 1}, [z0 + q for q in cu], n=n, seg=16, e=e)
+    def blade(L, h0, h1, lr, top, curve, th, tape):  # a real curved, tapered blade with a rounded toe
+        LR = Matrix.Rotation(lr, 3, 'X'); vs, fs, cs = [], [], []; N, M = 34, 8
+        for sd in (1, -1):
+            for i in range(N + 1):
+                d = L*i/N; h = (h0 + (h1 - h0)*S(d/L*1.3))*(1 if d < L - .035 else math.sqrt(max(.02, 1 - ((d - L + .035)/.037)**2))); mid = h1*.5*(1 if d < L - .035 else 1)
+                for j in range(M + 1): v = (j/M - .5)*h; e = th*(1 - .55*d/L)*(.35 + .65*math.sqrt(max(0, 1 - (2*j/M - 1)**4))); vs.append(tuple(top + LR @ Vector((sd*e + curve*(d/L)**2.2, -d + .012, v - .0))))
+            o = 0 if sd == 1 else (N + 1)*(M + 1)
+            for i in range(N):
+                for j in range(M): f = (o + i*(M + 1) + j, o + i*(M + 1) + j + 1, o + (i + 1)*(M + 1) + j + 1, o + (i + 1)*(M + 1) + j); fs.append(f if sd == -1 else f[::-1]); cs.append(tape(L*(i + .5)/N))
+        o = (N + 1)*(M + 1)
+        for j in (0, M):
+            for i in range(N): f = (i*(M + 1) + j, (i + 1)*(M + 1) + j, o + (i + 1)*(M + 1) + j, o + i*(M + 1) + j); fs.append(f if j else f[::-1]); cs.append(tape(L*(i + .5)/N))
+        for i in (0, N):
+            for j in range(M): f = (i*(M + 1) + j, i*(M + 1) + j + 1, o + i*(M + 1) + j + 1, o + i*(M + 1) + j); fs.append(f if i == 0 else f[::-1]); cs.append(tape(L*i/N))
+        K.add(vs, fs, cs, [{'stick': 1}]*len(vs))
     if not g:
-        for i in range(4):
-            for s in (-1, 1): z = 1.66 + .155*i/3; pipe(KS, [(.124*math.sin(a)*s, -.012 - .142*math.cos(a), z) for a in (.95, 1.1, 1.25, 1.4)], .0042, RED, 'head')
-    blob(K, (0, .015, 1.63), (.07, .072, .06), INK, {'head': .5, 'chest': .5}, (2, 2))
-def face(K, real):
-    c = SKIN if real else SHADE; blob(K, (0, -.012, 1.755), (.083, .098, .118), c, 'head', (2.2, 2.1), None, 22, 16)
-    if not real: return
-    loft(K, [(1.7, 0, .012, .066, .07), (1.63, 0, .012, .072, .076), (1.59, 0, .012, .078, .08)], lambda z, a: SKIN, lambda *_: {'head': .5, 'chest': .5}, n=3, seg=18)
-    blob(K, (0, -.114, 1.752), (.014, .02, .026), '#c98f69', 'head', (2, 2), None, 12, 8)
-    for s in (-1, 1):
-        blob(K, (.033*s, -.1, 1.778), (.019, .012, .0095), '#fbf6ea', 'head', (2, 2), None, 12, 8); blob(K, (.032*s, -.109, 1.777), (.0085, .006, .009), INK, 'head', (2, 2), None, 10, 8)
-        blob(K, (.034*s, -.106, 1.797), (.025, .011, .0065), HAIR, 'head', (3, 2.4), Matrix.Rotation(-.22*s, 3, 'Y'), 12, 8); blob(K, (.082*s, .004, 1.735), (.012, .04, .05), HAIR, 'head', (2, 2), None, 12, 8)
-    blob(K, (0, .038, 1.735), (.09, .085, .085), HAIR, 'head', (2.3, 2.2)); blob(K, (0, -.05, 1.688), (.078, .072, .058), HAIR, 'head', (2.2, 2.2)); blob(K, (0, -.078, 1.65), (.05, .045, .046), HAIR, 'head', (2, 2)); blob(K, (0, -.112, 1.722), (.044, .014, .011), HAIR, 'head', (2.4, 2)); blob(K, (0, -.12, 1.7), (.024, .008, .0055), '#8f4a3c', 'head', (2, 2), None, 12, 6)
-def sticks(K, g):
-    x, y = .28, 0
-    if not g:
-        blob(K, (x, y, 1.0), (.015, .02, .03), CREAM, 'stick', (3, 3), None, 10, 6)
-        loft(K, [(1.0, x, y, .0125, .017), (-.42, x, y, .0125, .017)], lambda z, a: CREAM if z > .7 else (CREAM if -.02 < z < .02 or .05 < z < .07 else RED), lambda *_: {'stick': 1}, (.7, .07, .05, .02, -.02), n=8, seg=10, e=4)
-        pipe(K, [(x, y, -.4), (x, y - .035, -.47)], [.016, .017], RED, 'stick', 8); R = Matrix.Rotation(.12, 3, 'X')
-        LR = Matrix.Rotation(.82, 3, 'X'); hl = Vector((x, y - .02, -.455)); bp = lambda d, h=0: hl + LR @ Vector((.004, -d, h - .012)); blob(K, bp(.13), (.0085, .155, .036), CREAM, 'stick', (6, 4), LR, 18, 8)
-        for i in range(6): blob(K, bp(.035 + i*.042), (.0105, .003, .034), INK, 'stick', (6, 6), LR, 8, 6)
+        blob(K, (x, y, z0 + .088), (.0155, .0195, .02), WHITE + '|tape', 'stick', (3, 3), None, 16, 10)
+        lf([(.085, 0, 0, .0125, .017), (-.12, 0, 0, .0125, .017), (-.125, 0, 0, .0105, .015), (-1.22, 0, 0, .0105, .015), (-1.275, 0, -.006, .0095, .018)], lambda q: WHITE + '|tape' if q > -.122 else (CREAM + '|comp' if -.52 < q < -.5 or -.96 < q < -.94 else RED + '|comp' if q > -1.05 else INK + '|comp'), cu=(-.122, -.5, -.52, -.94, -.96, -1.05), n=16)
+        blade(.315, .055, .074, .80, Vector((x, y - .006, z0 - 1.297)), -.03, .0052, lambda d: WHITE + '|tape' if d > .03 else INK + '|comp')
     else:
-        blob(K, (x, y, 1.02), (.018, .022, .028), CREAM, 'stick', (3, 3), None, 10, 6); loft(K, [(1.0, x, y, .013, .018), (.72, x, y, .013, .018)], lambda z, a: CREAM, lambda *_: {'stick': 1}, n=3, seg=10, e=4)
-        loft(K, [(.76, x, y, .013, .03), (.7, x, y, .015, .055), (.12, x, y, .015, .055), (.04, x, y - .015, .015, .06)], lambda z, a: CREAM if .4 < z < .44 else BLUE, lambda *_: {'stick': 1}, (.44, .4), n=8, seg=12, e=5)
-        LR = Matrix.Rotation(.5, 3, 'X'); bp = lambda d: Vector((x, y - .01, .04)) + LR @ Vector((0, -d, -.01)); blob(K, bp(.16), (.013, .205, .055), CREAM, 'stick', (6, 4), LR, 18, 8); [blob(K, bp(.08 + i*.05), (.015, .003, .05), INK, 'stick', (6, 6), LR, 8, 6) for i in range(5)]
+        blob(K, (x, y, z0 + .4), (.0155, .0195, .018), WHITE + '|tape', 'stick', (3, 3), None, 16, 10); lf([(.4, 0, 0, .0125, .017), (.2, 0, 0, .0105, .015), (-.02, 0, 0, .0115, .017), (-.075, 0, 0, .0125, .046), (-.12, 0, 0, .0125, .047), (-.78, 0, 0, .0125, .047), (-.85, 0, -.014, .012, .056)], lambda q: WHITE + '|tape' if q > .28 else (CREAM + '|comp' if q > -.1 or -.5 < q < -.44 else BLUE + '|comp' if q > -.74 else CREAM + '|comp'), cu=(.28, -.1, -.44, -.5, -.74), n=26)
+        blade(.4, .1, .105, .5, Vector((x, y - .012, z0 - .866)), -.02, .007, lambda d: WHITE + '|tape' if d > .05 else CREAM + '|comp')
 def goaliekit(K):
     for s, n in ((1, 'L'), (-1, 'R')):
-        C, B = 'shin' + n, 'foot' + n; x = .13*s
-        PB = [(.05, .16, BLUE), (.16, .18, CREAM), (.18, .36, BLUE), (.36, .41, CREAM), (.41, .5, RED), (.5, .55, CREAM), (.55, .86, BLUE)]
-        def pc(z, a, s=s):
-            o = math.cos(a)*s; return RED if o > .8 else CREAM if o < -.86 else CREAM if z > .835 or z < .075 else band(z, PB, BLUE)
-        loft(K, [(.04, x, -.13, .115, .06), (.07, x, -.135, .15, .078), (.16, x, -.12, .158, .078), (.4, x, -.105, .155, .074), (.62, x, -.115, .16, .078), (.8, x, -.12, .155, .07), (.855, x, -.12, .13, .05)], pc, lambda *_: {C: 1}, [b for t in PB for b in t[:2]] + [.835, .075], n=16, seg=40, e=5)
-        for i in (-1, 0, 1): [blob(K, (x + i*.055, -.19, z), (.004, .012, h), INK, C, (4, 4), None, 8, 6) for z, h in ((.7, .12), (.27, .08))]
-    # blocker with the stick on his left, trapper on his right
-    x = .28; blob(K, (x + .045, -.02, .93), (.026, .105, .19), CREAM, 'handL', (6, 6)); blob(K, (x + .058, -.02, .93), (.02, .083, .165), BLUE, 'handL', (6, 6)); blob(K, (x + .066, -.02, .9), (.018, .085, .032), RED, 'handL', (6, 6)); blob(K, (x, 0, .87), (.05, .06, .07), CREAM, 'handL', (3, 3))
-    x = -.28; blob(K, (x, -.05, .83), (.06, .125, .135), CREAM, 'handR', (2.4, 2.4)); blob(K, (x + .03, -.06, .82), (.05, .095, .105), INK, 'handR', (2.2, 2.2)); blob(K, (x, .005, .96), (.082, .09, .07), CREAM, 'handR', (3.4, 3.4)); blob(K, (x, .005, .985), (.086, .094, .02), RED, 'handR', (3.4, 3.4))
-    for i in range(5): pipe(K, [(x + .078, -.14 + i*.04, .74), (x + .086, -.13 + i*.034, .82), (x + .076, -.12 + i*.03, .9)], .0035, CREAM, 'handR', 5)
+        C = 'shin' + n; x = .132*s; PB = [(.05, .16, BLUE), (.16, .18, CREAM), (.18, .36, BLUE), (.36, .41, CREAM), (.41, .5, RED), (.5, .55, CREAM), (.55, .86, BLUE)]
+        def pc(z, a, s=s): o = math.cos(a)*s; return (RED if o > .8 else CREAM if o < -.86 or z > .835 or z < .075 else band(z, PB, BLUE)) + '|leather'
+        loft(K, [(.04, x, -.13, .11, .055), (.07, x, -.135, .138, .072), (.16, x, -.12, .144, .072), (.4, x, -.105, .142, .066), (.5, x, -.108, .144, .068), (.62, x, -.115, .147, .072), (.8, x, -.12, .142, .064), (.855, x, -.12, .12, .045)], pc, lambda *_: {C: 1}, [b for t in PB for b in t[:2]] + [.835, .075], n=26, seg=56, e=5.5)
+        for i in (-1, 0, 1): [blob(K, (x + i*.05, -.184, z), (.003, .012, h), INK + '|leather', C, (4, 4), None, 10, 8) for z, h in ((.7, .115), (.27, .08))]
+        for z in (.2, .34, .62): blob(K, (x, -.03, z), (.1, .085, .012), INK + '|leather', C, (3, 3), None, 20, 8)
+    i0 = len(K.v); x, wz = SX, SZ - UA - FA
+    blob(K, (x + .058, -.012, wz + .015), (.018, .105, .19), CREAM + '|leather', 'handL', (7, 7), None, 32, 18); blob(K, (x + .071, -.012, wz + .015), (.012, .086, .168), BLUE + '|leather', 'handL', (7, 7), None, 32, 18); blob(K, (x + .076, -.012, wz - .01), (.012, .087, .03), RED + '|leather', 'handL', (7, 7), None, 32, 10); hang(K, 'L', i0)
+    i0 = len(K.v); x = -SX  # trapper: cuff, thumb, deep pocket with laced web
+    blob(K, (x - .004, .004, wz + .03), (.076, .084, .062), CREAM + '|leather', 'handR', (3.4, 3.4), None, 28, 14); blob(K, (x - .004, .004, wz + .055), (.08, .088, .015), RED + '|leather', 'handR', (3.4, 3.4), None, 28, 10); blob(K, (x - .002, -.045, wz - .095), (.052, .125, .125), CREAM + '|leather', 'handR', (2.3, 2.3), None, 32, 18); blob(K, (x + .03, -.055, wz - .1), (.044, .096, .1), INK + '|leather', 'handR', (2.2, 2.2), None, 28, 16); blob(K, (x - .03, -.02, wz - .07), (.034, .08, .085), BLUE + '|leather', 'handR', (2.5, 2.5), None, 28, 14)
+    for i in range(6): pipe(K, [(x + .07, -.135 + i*.032, wz - .17), (x + .077, -.125 + i*.028, wz - .1), (x + .066, -.115 + i*.025, wz - .03)], .003, WHITE + '|cloth', 'handR', 6)
+    hang(K, 'R', i0)
 MATS = {}
 def material(h):
-    if h not in MATS: m = bpy.data.materials.new(h); m.use_nodes = True; r = [int(h[i:i + 2], 16)/255 for i in (1, 3, 5)]; r = [c/12.92 if c <= .04045 else ((c + .055)/1.055)**2.4 for c in r]; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*r, 1); MATS[h] = m
+    if h not in MATS:
+        m = bpy.data.materials.new(h); m.use_nodes = True; r = [int(h[i:i + 2], 16)/255 for i in (1, 3, 5)]; r = [c/12.92 if c <= .04045 else ((c + .055)/1.055)**2.4 for c in r]; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*r, 1); MATS[h] = m
     return MATS[h]
-def bake(K, name, uv=None):
-    me = bpy.data.meshes.new(name); me.from_pydata(K.v, [], K.f); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); L = sorted(set(K.c)); [me.materials.append(material(h)) for h in L]
-    me.polygons.foreach_set('material_index', [L.index(c) for c in K.c]); me.polygons.foreach_set('use_smooth', [True]*len(K.f))
-    G = {}
+def bake(K, name, col=None):
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(p) for p in K.v], [], K.f); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); L = sorted(set(K.c)); [me.materials.append(material(h)) for h in L]
+    me.polygons.foreach_set('material_index', [L.index(c) for c in K.c]); me.polygons.foreach_set('use_smooth', [True]*len(K.f)); G = {}
     for i, w in enumerate(K.w):
         t = sum(w.values())
-        for b, x in w.items(): G.setdefault(b, o.vertex_groups.new(name=b) if b not in G else G[b]).add([i], x/t, 'REPLACE')
-    if uv:
-        u = me.uv_layers.new(name='UV'); [setattr(u.data[l.index], 'uv', uv[l.vertex_index]) for l in me.loops]
+        for b, x in w.items():
+            if b not in G: G[b] = o.vertex_groups.new(name=b)
+            G[b].add([i], x/t, 'REPLACE')
+    if col is not None:  # painted skin (sRGB colour in two UV sets: r,g / b,fur)
+        u, u2 = me.uv_layers.new(name='UVMap'), me.uv_layers.new(name='UV2')
+        for l in me.loops: c = col[l.vertex_index]; u.data[l.index].uv = (c[0], 1 - c[1]); u2.data[l.index].uv = (c[2], 1 - c[3])
     m = o.modifiers.new('a', 'ARMATURE'); m.object = arm; o.parent = arm; return o
-def decal(name, g, back, x0, x1, z0, z1, off=.004, nx=16, nz=12):
-    """curved patch hugging the jersey, for the name and number, the crest or a letter"""
-    K = Kit(); uv = []; P = torsoP(g); e = 2.7
-    for i in range(nz + 1):
-        z = z0 + (z1 - z0)*i/nz; cx, cy, rx, ry = prof(P, z)
-        for k in range(nx + 1):
-            x = x0 + (x1 - x0)*k/nx; y = ry*max(0, 1 - abs(x/rx)**e)**(1/e)*1.012 + off; K.v.append((x, cy + (y if back else -y), z)); K.w.append(torsoW(x, 0, z)); uv.append(((1 - k/nx) if back else k/nx, i/nz))
-    for i in range(nz):
-        for k in range(nx): f = (i*(nx + 1) + k, i*(nx + 1) + k + 1, (i + 1)*(nx + 1) + k + 1, (i + 1)*(nx + 1) + k); K.f.append(f[::-1] if back else f); K.c.append('#ffffff')
-    return bake(K, name, uv)
-def pant(name):  # letter on the front of his left leg
-    K = Kit(); uv = []
-    for i in range(7):
-        z = .7 + .12*i/6
-        for j in range(7): x = .085 + .1*j/6; K.v.append((x, .004 - .157*max(0, 1 - abs((x - .125)/.143)**2.5)**.4 - .005, z)); K.w.append({'thighL': 1}); uv.append((j/6, i/6))
-    for i in range(6):
-        for j in range(6): K.f.append((i*7 + j, i*7 + j + 1, (i + 1)*7 + j + 1, (i + 1)*7 + j)); K.c.append('#ffffff')
-    return bake(K, name, uv)
-def mug(name):  # shell in front of the helmet, cage and beard that carries his own card art
-    K = Kit(); uv = []; P = [(1.57, .05, .085), (1.6, .062, .108), (1.635, .09, .132), (1.665, .12, .154), (1.71, .13, .166), (1.78, .131, .163), (1.815, .13, .157), (1.86, .124, .148), (1.91, .108, .124), (1.95, .075, .078), (1.98, .04, .03)]
-    for i in range(29):
-        z = 1.575 + .4*i/28; rx, d = prof(P, z)
-        for j in range(25): x = -.135 + .27*j/24; K.v.append((x, .0 - d*math.sqrt(max(0, 1 - (x/(rx*1.05))**2)), z)); K.w.append({'head': 1}); uv.append((j/24, i/28))
-    for i in range(28):
-        for j in range(24): K.f.append((i*25 + j, i*25 + j + 1, (i + 1)*25 + j + 1, (i + 1)*25 + j)); K.c.append('#ffffff')
-    return bake(K, name, uv)
-def sleeve(name, s, g):
-    K = Kit(); uv = []; k = 1.12 if g else 1
-    for i in range(7):
-        z = 1.285 + .12*i/6
-        for j in range(9):
-            a = -.62 + 1.24*j/8; K.v.append((.27*s + s*(.114*k)*math.cos(a), -(.118*k)*math.sin(a)*s, z)); K.w.append({'arm' + ('L' if s > 0 else 'R'): 1}); uv.append((j/8 if s > 0 else 1 - j/8, i/6))
-    for i in range(6):
-        for j in range(8): f = (i*9 + j, i*9 + j + 1, (i + 1)*9 + j + 1, (i + 1)*9 + j); K.f.append(f[::-1]); K.c.append('#ffffff')
-    return bake(K, name, uv)
-for g, t in ((0, 's'), (1, 'g')):
-    K, KC, KS = Kit(), Kit(), Kit(); body(K, g); headgear(K, g, KC, KS); (None if g else bake(KS, 'wire_' + t)); sticks(K, g); bake(KC, 'cage_' + t)
-    if g: goaliekit(K)
-    else: glove(K, 1, 'L'); glove(K, -1, 'R')
-    bake(K, 'body_' + t); decal('back_' + t, g, 1, -.24, .24, .955, 1.415, .004, 24, 18); decal('crest_' + t, g, 0, -.24, .24, .955, 1.415, .004, 24, 18); decal('neck_' + t, g, 0, -.13, .13, 1.41, 1.605, .005, 16, 14); pant('pant_' + t); mug('mug_' + t); sleeve('numL_' + t, 1, g); sleeve('numR_' + t, -1, g)
-for r, n in ((1, 'face_real'), (0, 'face_dark')): K = Kit(); face(K, r); bake(K, n)
+def head():
+    """his head: MakeHuman base mesh (CC0), lowered brow, painted skin, and where the beard, brows and hair grow"""
+    V, F, g = [], [], None
+    for l in open(os.path.join(MH, 'base.obj')):
+        if l[:2] == 'v ': V.append([float(x) for x in l.split()[1:4]])
+        elif l[:2] == 'g ': g = l.split()[1]
+        elif l[:2] == 'f ' and g == 'body': F.append([int(p.split('/')[0]) - 1 for p in l.split()[1:]])
+    V = np.array(V)
+    for t in ('caucasian-male-young', 'universal-male-young-maxmuscle-averageweight'):
+        for l in open(os.path.join(MH, t + '.target')):
+            p = l.split()
+            if len(p) == 4 and p[0].isdigit(): V[int(p[0])] += np.array([float(x) for x in p[1:]])
+    F = [f for f in F if V[f][:, 1].min() > 5.5 and np.abs(V[f][:, 0]).max() < (.95 if V[f][:, 1].min() > 6.5 else .8)]; us = sorted({i for f in F for i in f}); ix = {u: i for i, u in enumerate(us)}; F = [tuple(ix[i] for i in f) for f in F]; v = V[us]
+    x, y, z = v[:, 0].copy(), v[:, 1].copy(), v[:, 2].copy(); ax = np.abs(x); sm = lambda a, b, t: (lambda q: q*q*(3 - 2*q))(np.clip((t - a)/(b - a), 0, 1)); gs = lambda *q: np.exp(-sum(((p - c)/w)**2 for p, c, w in q))
+    v[:, 1] -= .07*gs((ax, .16, .2), (y, 8.42, .13), (z, 1.6, .35)); v[:, 2] += .06*gs((ax, .3, .32), (y, 8.44, .1), (z, 1.55, .3)); v[:, 0] *= 1 + .05*gs((y, 7.35, .35), (z, .9, .6)); v[:, 2] += .05*gs((ax, 0, .3), (y, 7.15, .16), (z, 1.5, .3))  # stern brow, wider jaw
+    k = sm(7.0, 6.35, y)*(1 - sm(.75, 1.05, z)*sm(6.3, 6.7, y)); nz = .12 - .1*k; rad = np.hypot(v[:, 0], v[:, 2] - nz); f = 1 - k*np.clip(1 - .56/np.maximum(rad, .01), 0, 1); v[:, 0] *= f; v[:, 2] = nz + (v[:, 2] - nz)*f  # the neck stays inside the collar
+    an = np.degrees(np.arctan2(ax, z - .4)); top = np.interp(an, [0, 14, 24, 38, 55, 72, 90, 110], [7.70, 7.71, 7.66, 7.62, 7.78, 8.08, 8.3, 8.3]); lip = gs((ax, 0, .25), (y, 7.49, .075), (z, 1.62, .2)); lip = np.clip(lip*1.6, 0, 1); beard = sm(-.03, .07, top - y)*sm(6.9, 7.12, y + .25*(z - .9))*sm(.5, .72, z)*(1 - sm(.35, .7, lip))
+    brow = sm(.25, .62, gs((y - 8.405 - .1*np.sin(np.clip((ax - .1)/.5, 0, 1)*2.6), 0, .055), (ax, .33, .24), (z, 1.62, .3))); hair = sm(-.05, .1, y - np.interp(z, [-.6, 0, .3, .62, .95, 1.3], [6.95, 7.05, 7.5, 8.05, 8.75, 8.95]))*(1 - gs((ax, .87, .12), (y, 8., .33), (z, .55, .3)))
+    c = np.tile(np.array([.80, .585, .47]), (len(v), 1)); red = np.clip(gs((ax, .42, .22), (y, 7.85, .2), (z, 1.35, .3))*.8 + gs((ax, 0, .15), (y, 7.88, .13), (z, 1.75, .15))*.9 + gs((ax, .87, .15), (y, 8., .3), (z, .5, .3))*.6, 0, 1)[:, None]; c = c*(1 - .3*red) + np.array([.78, .42, .34])*.3*red
+    sh = np.clip(gs((ax, .3, .2), (y, 8.2, .1), (z, 1.55, .15))*.55, 0, 1)[:, None]; c = c*(1 - sh*.45); c = c*(1 - lip[:, None]*.75) + np.array([.62, .33, .29])*lip[:, None]*.75
+    fur = np.maximum(np.maximum(beard, brow), hair*.98)[:, None]; H = np.array([.115, .075, .055]); c = c*(1 - .93*fur) + H*.93*fur; inside = (z < 1.45) & (ax < .3) & (y > 7.3) & (y < 7.7) & (z > .5); c[inside] = (.12, .04, .035)
+    s, zc = .108, 1.945 + HD - .108*9.3; tr = lambda p: (p[0]*s, .0645 + .01 - p[2]*s, zc + p[1]*s); K = Kit(); K.add([tr(p) for p in v], F, ['#ffffff|skin']*len(F), [mix('chest', 'head', (p[1] - 6.2)/.8) for p in v]); bake(K, 'head_real', np.c_[np.clip(c, 0, 1), np.maximum(beard, .28*brow)])
+    K = Kit()  # eyes: white, dark brown iris, pupil
+    for q in (1, -1):
+        o = Vector(tr((.293*q, 8.222, 1.304))); vs, fs, cs = [], [], []; R = .0345*1.08*1.0*.36*1.0; R = .0172
+        for i in range(17):
+            t = [0, .1, .2, .24, .3, .42, .5, .54, .62, .75, .9, 1.05, 1.2, 1.4, 1.6, 1.9, 2.3][i]
+            for k in range(20): a = 2*math.pi*k/20; vs.append(tuple(o + Vector((math.sin(t)*math.cos(a), -math.cos(t), math.sin(t)*math.sin(a)))*R))
+        for i in range(16):
+            for k in range(20): fs.append((i*20 + k, i*20 + (k + 1) % 20, (i + 1)*20 + (k + 1) % 20, (i + 1)*20 + k)); cs.append(('#040303' if i < 2 else '#3a2114' if i < 6 else '#1d120c' if i < 7 else '#d9d3c9') + '|eye')
+        K.add(vs, fs, cs, [{'head': 1}]*len(vs))
+    bake(K, 'eyes_real')
+
+# ------------------------------------------------ the jersey: one closed piece of cloth (body + sleeves), dropped over his pads and simulated through the whole entrance
+def simple(name, v, f, w):  # a skinned helper mesh
+    me = bpy.data.meshes.new(name); me.from_pydata(v, [], f); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); G = {}
+    for i, d in enumerate(w):
+        t = sum(d.values())
+        for b, x in d.items():
+            if b not in G: G[b] = o.vertex_groups.new(name=b)
+            G[b].add([i], x/t, 'REPLACE')
+    return o
+def hang(K, n, i0=0):  # move geometry written for a hanging arm into the A rest pose
+    for i in range(i0, len(K.v)): K.v[i] = tuple(ap(n, K.v[i]))
+AW = lambda n: (lambda x, y, z: mix('arm' + n, 'chest', (z - SZ + .01)/.1) if z > SZ - UA/2 else mix('hand' + n, 'fore' + n, (z - SZ + UA + FA + .005)/.03) if z < SZ - UA - FA + .05 else mix('fore' + n, 'arm' + n, (z - SZ + UA + .04)/.08))
+def torsoW(x, y, z): return mix('hips', 'spine', (z - .96)/.16) if z < 1.13 else mix('spine', 'chest', (z - 1.13)/.18)
+def pads(g):  # what the jersey hangs on: shoulder pads, elbow pads, pants
+    K = Kit(); k = 1.12 if g else 1
+    loft(K, [(.9, 0, .005, .19*k, .15*k), (1.05, 0, .005, .175*k, .135*k), (1.2, 0, .003, .19*k, .142*k), (1.33, 0, 0, .205*k, .16*k), (1.43, 0, .003, .2*k, .15*k), (1.5, 0, .012, .155*k, .115), (1.55, 0, .016, .085, .08), (1.6, 0, .016, .062, .064)], lambda z, a: '', torsoW, n=22, seg=28, e=2.5)
+    for s, n in ((1, 'L'), (-1, 'R')):
+        i0 = len(K.v); z = lambda d: SZ - d
+        loft(K, [(z(-.05), (SX - .02)*s, .004, .03, .04), (z(-.035), (SX - .015)*s, .004, .068, .076), (z(0), SX*s, .002, .085*k, .094*k), (z(.06), SX*s, 0, .08*k, .086*k), (z(.14), SX*s, 0, .062*k, .066*k), (z(.24), SX*s, 0, .062*k, .066*k), (z(.3), SX*s, .006, .07*k, .074*k), (z(.37), SX*s, 0, .062*k, .064*k), (z(.47), SX*s, 0, .05*k, .052*k), (z(.545), SX*s, 0, .044, .046)], lambda z, a: '', AW(n), n=24, seg=18, e=2.1); hang(K, n, i0)
+        loft(K, PANT(s, g), lambda z, a: '', lambda x, y, z, n=n: mix('thigh' + n, 'hips', (z - .93)/.12), n=12, seg=24, e=2.5)
+    return simple('pads', K.v, K.f, K.w)
+PANT = lambda s, g=0: [(1.06, .09*s, .008, .09, .11), (.98, .1*s, .008, .1, .12), (.88, .108*s, .006, .112, .132), (.77, .118*s, .003, .124, .142), (.675, .123*s, -.002, .128, .14), (.655, .123*s, -.002, .118, .13)]
+def on_sleeve(p):
+    s, n = (1, 'L') if p[0] > 0 else (-1, 'R'); q = Vector(p) - Vector((SX*s, 0, SZ)); ax = AR[n] @ Vector((0, 0, -1)); d = q.dot(ax); return d > .07 and (q - d*ax).length < .15
+def jersey(g):
+    """union of a body tube and two sleeve tubes, turned into an even net of ~2 cm squares. Extra length at the neck, hem and cuffs is trimmed by the page"""
+    k = 1.13 if g else 1; parts = []
+    def tube(P, n=None, e=2.4):
+        K = Kit(); loft(K, P, lambda z, a: '', lambda *_: {'chest': 1}, n=40, seg=48, e=e)
+        if n: hang(K, n)
+        me = bpy.data.meshes.new('t'); me.from_pydata(K.v, [], K.f); o = bpy.data.objects.new('t', me); bpy.context.collection.objects.link(o); parts.append(o)
+    tube([(.7, 0, .008, .276*k, .222*k), (.85, 0, .008, .268*k, .211*k), (1.0, 0, .006, .254*k, .196*k), (1.2, 0, .003, .24*k, .18*k), (1.34, 0, .002, .244*k, .184*k), (1.43, 0, .004, .245*k, .172*k), (1.5, 0, .01, .22*k, .15), (1.54, 0, .013, .165, .124), (1.565, 0, .016, .108, .1), (1.58, 0, .018, .083, .083), (1.64, 0, .018, .078, .08)], e=2.5)
+    for s, n in ((1, 'L'), (-1, 'R')):
+        z = lambda d: SZ - d
+        tube([(z(-.075), (SX - .03)*s, .004, .04, .05), (z(-.058), (SX - .02)*s, .004, .085, .095), (z(0), SX*s, .002, .112*k, .12*k), (z(.1), SX*s, 0, .117*k, .122*k), (z(.2), SX*s, 0, .108*k, .112*k), (z(.3), SX*s, .004, .1*k, .103*k), (z(.4), SX*s, 0, .08*k, .082*k), (z(.47), SX*s, 0, .061, .063), (z(.56), SX*s, 0, .052, .053)], n, 2.1)
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in parts]; bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join(); o = parts[0]
+    o.data.remesh_voxel_size = VOX; o.data.remesh_voxel_adaptivity = 0; bpy.ops.object.voxel_remesh()
+    v = np.empty(len(o.data.vertices)*3); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3); F = [tuple(p.vertices) for p in o.data.polygons]
+    E = np.array([e.vertices[:] for e in o.data.edges]); deg = np.bincount(E.ravel(), minlength=len(v))[:, None]
+    for it in range(14):  # smooth out the steps, alternating in and out so it doesn't shrink
+        a = np.zeros_like(v); np.add.at(a, E[:, 0], v[E[:, 1]]); np.add.at(a, E[:, 1], v[E[:, 0]]); v += (.55 if it % 2 == 0 else -.56)*(a/deg - v)
+    al = np.array([[(Vector(p) - Vector((SX*s, 0, SZ))) @ (AR[n] @ Vector((0, 0, -1))) for p in v] for s, n in ((1, 'L'), (-1, 'R'))])
+    keep = (v[:, 2] > .79) & (v[:, 2] < 1.618) & ~((al[0] > .545) & (v[:, 0] > .3)) & ~((al[1] > .545) & (v[:, 0] < -.3))
+    F = [f for f in F if all(keep[i] for i in f)]; used = sorted({i for f in F for i in f}); ix = {u: i for i, u in enumerate(used)}; v = v[used]; al = al[:, used]; F = [tuple(ix[i] for i in f) for f in F]
+    bpy.data.objects.remove(o); W = []; pin = np.zeros(len(v))
+    for i, p in enumerate(v):
+        s, n, d = (1, 'L', al[0][i]) if p[0] > 0 else (-1, 'R', al[1][i])
+        if on_sleeve(p): W.append(AW(n)(0, 0, SZ - d)); pin[i] = S((d - .475)/.03)  # cuffs stay in the gloves
+        else: W.append(torsoW(*p)); pin[i] = S((p[2] - 1.5)/.05)*S((.17 - math.hypot(p[0], p[1]))/.05)  # collar stays round the neck
+    o = simple('jersey', v.tolist(), F, W); q = o.vertex_groups.new(name='pin'); [q.add([i], float(x), 'REPLACE') for i, x in enumerate(pin)]; return o, v, F
+VOX = .021
+BN = list(J); SLACK = .02
+def colliders(g):
+    """rounded, slightly flattened capsules: (bone, bone, from, to, radius, radius, depth/width)"""
+    k = 1.12 if g else 1; C = [('hips', 'hips', (0, .005, .9), (0, .005, 1.03), .2*k, .19*k, .76), ('spine', 'spine', (0, .003, 1.1), (0, .003, 1.2), .178*k, .176*k, .78), ('chest', 'chest', (0, .002, 1.25), (0, .004, 1.37), .178*k, .186*k, .83), ('chest', 'chest', (-.165, .008, 1.452), (.165, .008, 1.452), .1*k, .1*k, 1.05), ('chest', 'chest', (0, .014, 1.49), (0, .016, 1.6), .105, .06, 1.0)]
+    for s, n in ((1, 'L'), (-1, 'R')):
+        P = lambda d, y=0: tuple(ap(n, (SX*s, y, SZ - d)))
+        C += [('arm' + n, 'arm' + n, P(-.012), P(.05), .082*k, .076*k, 1.08), ('arm' + n, 'arm' + n, P(.05), P(UA - .03), .066*k, .056*k, 1.05), ('fore' + n, 'fore' + n, P(UA - .02, .006), P(UA + .04, .004), .064*k, .062*k, 1.05), ('fore' + n, 'fore' + n, P(UA + .04), P(UA + FA - .02), .06*k, .042, 1.0)]
+        C += [('thigh' + n, 'thigh' + n, (.108*s, .006, .9), (.121*s, 0, .7), .124*(1.05 if g else 1), .138*(1.05 if g else 1), 1.12)]
+    return C
+def solver():  # build the small C cloth solver next to this file on first use
+    import subprocess, ctypes, tempfile; c = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cloth.c'); so = os.path.join(tempfile.gettempdir(), 'astro_cloth.so'); subprocess.check_call(['gcc', '-O3', '-march=native', '-ffast-math', '-shared', '-fPIC', '-o', so, c, '-lm']); return ctypes.CDLL(so)
+def drape(g, Ms, G, wind):
+    """run the cloth over the bone matrices Ms (tools/blender/cloth.c); returns the rest net, faces and every frame relative to the chest"""
+    import ctypes; L = solver(); jr, v, F = jersey(g); N = len(v); gi = {q.index: q.name for q in jr.vertex_groups}; skb = np.zeros((N, 4), np.int32); skw = np.zeros((N, 4), np.float32); pin = np.zeros(N, np.float32)
+    for i, p in enumerate(jr.data.vertices):
+        k = 0
+        for q in p.groups:
+            nm = gi[q.group]
+            if nm == 'pin': pin[i] = q.weight
+            elif q.weight > 0: skb[i, k] = BN.index(nm); skw[i, k] = q.weight; k += 1
+    bpy.data.objects.remove(jr); E = {}; add = lambda a, b, c: E.setdefault((min(a, b), max(a, b)), c); tri = []; nb = [set() for _ in range(N)]
+    for f in F:
+        for i in range(4): add(f[i], f[(i + 1) % 4], 0); nb[f[i]].add(f[(i + 1) % 4]); nb[f[(i + 1) % 4]].add(f[i])
+        tri += [(f[0], f[1], f[2]), (f[0], f[2], f[3])]
+    for f in F: add(f[0], f[2], 2e-6); add(f[1], f[3], 2e-6)
+    for a in range(N):  # bending: every other knot along the thread
+        for b in nb[a]:
+            for c in nb[b]:
+                if c != a:
+                    d1, d2 = v[b] - v[a], v[c] - v[b]
+                    if d1 @ d2 > .8*np.linalg.norm(d1)*np.linalg.norm(d2): add(a, c, 6e-6)
+    rng = np.random.default_rng(1); con = np.array(list(E)); C = np.array(list(E.values()), np.float32); o = rng.permutation(len(con)); con = con[o].astype(np.int32); C = C[o]; Ln = np.linalg.norm(v[con[:, 0]] - v[con[:, 1]], axis=1).astype(np.float32)
+    B = np.array([[np.array(m[b] @ REST[b].inverted())[:3] for b in BN] for m in Ms], np.float32); co = colliders(g); cb = np.array([(BN.index(c[0]), BN.index(c[1])) for c in co], np.int32); cg = np.array([[*c[2], *c[3], c[4], c[5], c[6]] for c in co], np.float32)
+    sh = np.full(N, .0012, np.float32); on = np.array([on_sleeve(p) for p in v]); slv = (on | (v[:, 2] > 1.31)).astype(np.int32); b = ~on; sh[b] = .0008 + .001*np.clip((1.15 - v[b, 2])/.25, 0, 1); out = np.zeros((len(Ms), N, 3), np.float32); P = lambda a: np.ascontiguousarray(a).ctypes.data_as(ctypes.c_void_p); fl = ctypes.c_float; R = np.array(v, np.float32)
+    for sd, n in ((1, 'L'), (-1, 'R')):  # sleeves are cut a little longer than his arms, so a bent elbow never hauls the body up
+        ax = np.array(AR[n] @ Vector((0, 0, -1))); d = (R - np.array([SX*sd, 0, SZ])) @ ax; m = on & (R[:, 0]*sd > 0); R[m] -= np.outer(SLACK*np.clip(d[m]/.5, 0, 1), ax)
+    R = np.ascontiguousarray(R, np.float32);  Ga = np.array(G, np.float32); Wa = np.array(wind, np.float32); T = np.array(tri, np.int32); B = np.ascontiguousarray(B)
+    import time; t = time.time(); L.run(N, len(Ms), len(BN), len(co), len(con), P(R), P(B), P(con), P(Ln), P(C), P(skb), P(skw), P(pin), P(sh), P(slv), P(cb), P(cg), P(Ga), P(Wa), 24, fl(.007), fl(.017), fl(.1), fl(.3), fl(.8), P(T), len(T), P(out)); print('cloth', N, 'verts', len(Ms), 'frames', round(time.time() - t, 1), 's'); sys.stdout.flush()
+    rel = []
+    for f, m in enumerate(Ms): q = np.array((m['chest'] @ REST['chest'].inverted()).inverted()); rel.append(out[f] @ q[:3, :3].T + q[:3, 3])
+    return v, F, np.array(rel, np.float32)
+WARM, REL = 40, 24
+def mixM(A, B, t):
+    o = {}
+    for b in A: la, qa, _ = A[b].decompose(); lb, qb, _ = B[b].decompose(); o[b] = Matrix.Translation(la.lerp(lb, t)) @ qa.slerp(qb, t).to_matrix().to_4x4()
+    return o
+def timeline(fr, t0, warm=True):
+    """frames in his own moving space (no travel), with the pull he would feel as gravity"""
+    N = len(fr); pos = np.array([r[1] if isinstance(r, tuple) else (0, 0) for r in fr], float); Ms = []
+    for r in fr: Ms.append(world((r[0], (0, 0), r[2]) if isinstance(r, tuple) else r))
+    v = np.gradient(pos, axis=0)*FPS; a = np.gradient(v, axis=0)*FPS; a = np.array([np.convolve(a[:, i], np.ones(5)/5, 'same') for i in (0, 1)]).T; return Ms, [(-.7*x[0], -.7*x[1], -9.81) for x in a], [(-w[0], -w[1], 0) for w in v]
+
 # ------------------------------------------------ posing
 V3 = lambda x, f, z: Vector((x, -f, z))  # his left, forward, up
 def frame(d, front):  # turns a part that hangs down and faces forward so it points along d with its front toward `front`
     Z = -d.normalized(); Y = -(front - front.dot(Z)*Z); Y.normalize(); X = Y.cross(Z); return Matrix((X, Y, Z)).transposed()
 def ik(a, c, l1, l2, pole):
-    d = c - a; D = max(.05, min(d.length, (l1 + l2)*.999)); u = d.normalized(); x = (l1*l1 - l2*l2 + D*D)/(2*D); h = math.sqrt(max(0, l1*l1 - x*x)); p = (pole - pole.dot(u)*u).normalized(); m = a + u*x + p*h; return m, a + u*D
+    d = c - a; D = max(.05, min(d.length, (l1 + l2)*.998)); u = d.normalized(); x = (l1*l1 - l2*l2 + D*D)/(2*D); h = math.sqrt(max(0, l1*l1 - x*x)); p = (pole - pole.dot(u)*u).normalized(); m = a + u*x + p*h; return m, a + u*D
 RX = lambda a: Matrix.Rotation(a, 3, 'X'); RY = lambda a: Matrix.Rotation(a, 3, 'Y'); RZ = lambda a: Matrix.Rotation(a, 3, 'Z')
+def turn(f, d):  # hand turned so its grip runs along the shaft (thumb side toward the blade) while the knuckles stay as close to the forearm line as they can
+    e = f - f.dot(d)*d; e = e.normalized() if e.length > 1e-4 else Vector((0, 0, -1)); return frame(e*math.cos(BETA) + d*math.sin(BETA), d*math.cos(BETA) - e*math.sin(BETA))
+def grab(sh, G, d, pole, s):  # reach so the fist closes round the shaft at G
+    off = Vector((GRIP[0]*s, GRIP[1], GRIP[2])); wr = G.copy(); R = None
+    for _ in range(12):
+        el, w2 = ik(sh, wr, UA, FA, pole); R = turn((w2 - el).normalized(), d); wr = wr.lerp(G - R @ off, .7)
+    el, w2 = ik(sh, wr, UA, FA, pole); return el, w2, R, w2 + R @ off
 def solve(p):
-    """p: local pose numbers -> {bone: 4x4 in armature space}. pitch leans forward, roll leans to his left, yaw turns to his left"""
+    """p: local pose numbers -> {bone: 4x4 in armature space}. pitch leans forward, roll leans to his left, yaw turns to his left.
+    The stick is placed first, then each hand is closed round it."""
     M = {}; put = lambda b, pos, R: M.__setitem__(b, Matrix.Translation(pos) @ R.to_4x4() @ Matrix.Translation(-Vector(J[b])) @ REST[b])
     H = V3(p['hx'], p['hf'], p['hz']); Rh = RZ(p['hyaw']) @ RX(p['hpitch']) @ RY(p['hroll']); at = lambda b, o, par, R: o + R @ (Vector(J[b]) - Vector(J[par]))
     put('root', Vector((0, 0, 0)), Matrix.Identity(3)); put('hips', H, Rh)
@@ -235,15 +388,27 @@ def solve(p):
     for s, n in ((1, 'L'), (-1, 'R')):
         F = p['f' + n]; hip = at('thigh' + n, H, 'hips', Rh); Rf = RZ(F[3]) @ RY(F[5]) @ RX(F[4]); foot = V3(*F[:3]); ank = foot + Rf @ Vector((0, 0, .16)); fw = RZ(F[3]*.45 + p['hyaw']*.4) @ V3(p['kn']*s, 1, 0)
         kn, an = ik(hip, ank, LEN['thigh'], LEN['shin'], fw); put('thigh' + n, hip, frame(kn - hip, fw)); put('shin' + n, kn, frame(an - kn, fw)); put('foot' + n, an, Rf)
-        sh = at('arm' + n, ch, 'chest', Rc); h = V3(*p['h' + n][:3]) if n == 'L' else V3(*p['hR'][:3]).lerp(top + dn*p['gr'] + Vector((0, 0, .04)), p['two']); w = p['h' + n][3]; pole = Rc @ V3(.5*s*w, -.75, -.8); el, wr = ik(sh, h, LEN['arm'], LEN['fore'], pole)
-        put('arm' + n, sh, frame(el - sh, -pole)); Rfo = frame(wr - el, -pole); put('fore' + n, el, Rfo); 
-        if n == 'L':
-            d = V3(*p['sd']).normalized(); top = wr + (wr - el).normalized()*.07; fl = Vector((d.x, d.y, 0)); LS = 1.33 if not GOALIE else .92
-            if p['ice'] > .01 and fl.length > .01:  # lean it so the blade just touches
-                c = min(.985, max(.1, (top.z - .012)/LS)); g = fl.normalized()*math.sqrt(1 - c*c) + Vector((0, 0, -c)); d = d.lerp(g, p['ice']).normalized()
-            dn = d; st = (top, frame(d, V3(*p['sf'])))
-        put('hand' + n, wr, Rfo)
-    put('stick', *st); return M
+    # stick: top-hand grip point and which way the shaft runs
+    LS = (.95 if GOALIE else 1.335); top = V3(*p['hL'][:3]); d = V3(*p['sd']).normalized(); sh = {n: at('arm' + n, ch, 'chest', Rc) for n in 'LR'}
+    pole = {n: Rc @ V3(.7*(1 if n == 'L' else -1)*p['h' + n][3], -.75, -.8) for n in 'LR'}
+    for _ in range(3):
+        fl = Vector((d.x, d.y, 0))
+        if p['ice'] > .01 and fl.length > .01:  # lean it so the blade just touches
+            c = min(.985, max(.1, (top.z - .012)/LS)); g = fl.normalized()*math.sqrt(1 - c*c) + Vector((0, 0, -c)); d = d.lerp(g, p['ice']).normalized()
+        el, wr, Rg, G = grab(sh['L'], top, d, pole['L'], 1); top = G  # if he can't reach, the stick comes to him
+    put('armL', sh['L'], frame(el - sh['L'], -pole['L']) @ AR['L'].transposed()); put('foreL', el, frame(wr - el, -pole['L']) @ AR['L'].transposed()); put('handL', wr, Rg @ AR['L'].transposed())
+    h = V3(*p['hR'][:3]); a = sh['R']; el, wr = ik(a, h, UA, FA, pole['R']); Rf = frame(wr - el, V3(.35, 1, -.2)); w = S(p['two'])
+    if w > 0:
+        def miss(gr): r = grab(a, top + d*gr, d, pole['R'], -1); return r, (r[3] - top - d*gr).length
+        lo, hi = .2, p['gr']; (r2, ms), gr = miss(hi), hi
+        if ms > .003:  # slide the lower hand up the shaft until he can really reach it
+            for _ in range(9): gr = (lo + hi)/2; r2, ms = miss(gr); lo, hi = (gr, hi) if ms < .003 else (lo, gr)
+        e2, w2, R2, G2 = r2
+        solve.gr = gr; q = Rf.to_quaternion().slerp(R2.to_quaternion(), w); el, wr = ik(a, wr.lerp(w2, w), UA, FA, pole['R']); Rf = q.to_matrix(); solve.miss = ms if w > .99 else 0
+    else: solve.miss = 0
+    put('armR', a, frame(el - a, -pole['R']) @ AR['R'].transposed()); put('foreR', el, frame(wr - el, -pole['R']) @ AR['R'].transposed()); put('handR', wr, Rf @ AR['R'].transposed())
+    put('stick', top, frame(d, V3(*p['sf']))); return M
+
 GOALIE = False
 def lerp(a, b, t):
     if isinstance(a, (tuple, list)): return tuple(x + (y - x)*t for x, y in zip(a, b))
@@ -251,7 +416,7 @@ def lerp(a, b, t):
 def blend(A, B, t): return {k: lerp(A[k], B[k], t) for k in A}
 D0 = dict(hx=0, hf=0, hz=.98, hyaw=0, hpitch=0, hroll=0, tyaw=0, tpitch=.06, troll=0, nyaw=0, npitch=.0, nroll=0, two=0, gr=.5, ice=0, kn=.1)
 def stand(t):  # tall, two hands on the stick, breathing
-    b = math.sin(t*2.2); return dict(D0, hz=.965 + b*.003, hf=-.02, tpitch=.1 + b*.012, npitch=-.02, nyaw=.0, fL=(.17, .02, 0, .22, 0, 0), fR=(-.17, -.02, 0, -.22, 0, 0), hL=(.17, .25, 1.04 + b*.006, 1), hR=(-.16, .3, .86, 1), sd=(-.5, .62, -1), sf=(-.5, .62, .2), two=1, gr=.44, ice=1)
+    b = math.sin(t*2.2); return dict(D0, hz=.955 + b*.003, hf=-.03, tyaw=.12, troll=-.05, tpitch=.17 + b*.012, npitch=-.02, nyaw=.0, fL=(.17, .02, 0, .22, 0, 0), fR=(-.17, -.02, 0, -.22, 0, 0), hL=(.12, .27, 1.17 + b*.005, 1.1), hR=(-.16, .3, .86, 1), sd=(-.6, .42, -1), sf=(-.6, .42, .2), two=1, gr=.36, ice=1)
 def walk(ph):  # heavy walk on the rubber mat; one cycle = two steps
     a = 2*math.pi*ph; p = dict(D0, hz=.972 - .014*math.cos(2*a), hx=.022*math.sin(a), hroll=.05*math.sin(a), hyaw=.07*math.cos(a), tyaw=-.09*math.cos(a), troll=-.04*math.sin(a), tpitch=.1, npitch=.02 + .02*math.cos(2*a))
     def foot(s, u):
@@ -259,7 +424,7 @@ def walk(ph):  # heavy walk on the rubber mat; one cycle = two steps
         if u < .6: v = u/.6; return (.1*s, .25 - .5*v, 0, .1*s, 0 if v < .8 else .5*(v - .8)*2, 0)
         v = (u - .6)/.4; return (.1*s, -.25 + .5*S(v), .1*math.sin(math.pi*v), .1*s, .4*(1 - v)*math.cos(v*2) - .12*math.sin(math.pi*v), 0)
     p['fL'], p['fR'] = foot(1, ph), foot(-1, ph + .5); w = math.cos(a)
-    p.update(hL=(.27, .1 - .1*w, .93, .8), hR=(-.33, .02 + .19*w, .9, .7), sd=(-.12, .8, -.9), sf=(-.12, 1, .2), ice=1); return p
+    p.update(hL=(.25, .3 - .07*w, 1.06, .9), hR=(-.33, .02 + .19*w, .9, .7), sd=(-.16, .9, -.8), sf=(-.16, 1, .2), ice=1); return p
 def stride(ph, pw):  # forward stride, pw = how hard he pushes. Left foot pushes during the first half
     p = dict(D0); a = 2*math.pi*ph
     def foot(s, u):
@@ -272,7 +437,7 @@ def stride(ph, pw):  # forward stride, pw = how hard he pushes. Left foot pushes
     p['hR'] = (-.3 + .16*q*pw, .12 + .24*pw + .3*q*pw, .93 + .07*pw + .05*q*pw, 1); p['hL'] = (.33 + .1*q*pw, .24 + .24*pw - .2*q*pw, .94 + .04*pw - .04*q, 1); p.update(sd=(-.12 - .2*q*pw, .95, -.8), sf=(-.12 - .2*q*pw, 1, .2)); return p
 def glide(): p = stride(0, .55); p.update(fL=(.15, .1, 0, .1, 0, 0), fR=(-.15, -.05, 0, -.1, 0, 0), hz=.86, hx=0, hroll=0, troll=0, tyaw=0, hyaw=0, tpitch=.42, hR=(-.32, .3, .98, 1), hL=(.33, .32, .95, 1), sd=(-.2, .95, -.8), sf=(-.2, 1, .2)); return p
 def stop():  # sideways to where he was going (that way is his right), sat back, both edges digging
-    return dict(D0, hz=.7, hx=.2, hf=-.12, hroll=.3, hpitch=.34, hyaw=-.12, tyaw=-.5, tpitch=.5, troll=.1, nyaw=-1.0, npitch=.1, nroll=0, fL=(.02, -.1, 0, .05, 0, .42), fR=(-.36, .1, 0, -.02, 0, .42), hL=(.3, .38, .82, 1), hR=(-.3, .42, .8, 1), sd=(-.75, .75, -.8), sf=(-.75, .75, .2), two=1, gr=.5, ice=1, kn=.0)
+    return dict(D0, hz=.7, hx=.2, hf=-.12, hroll=.3, hpitch=.34, hyaw=-.12, tyaw=-.2, tpitch=.6, troll=.02, nyaw=-1.0, npitch=.1, nroll=0, fL=(.02, -.1, 0, .05, 0, .42), fR=(-.36, .1, 0, -.02, 0, .42), hL=(.08, .42, 1.0, 1.1), hR=(-.3, .42, .8, 1), sd=(-.6, .75, -.8), sf=(-.6, .75, .2), two=1, gr=.4, ice=1, kn=.0)
 def lift(t): p = stand(t); p.update(hL=(.42, .42, 1.3, .8), hR=(-.33, .1, .92, .9), sd=(.42, 1, .25), sf=(0, .3, 1), two=0, ice=0, tpitch=.02, npitch=-.08); return p
 def salute(t):
     b = math.sin(t*5); p = stand(t); p.update(hL=(.36, .1, 1.93, .5), hR=(-.33, .1, .92, .9), two=0, ice=0, sd=(.1 + .06*b, .16, 1), sf=(-.3, 1, 0), tpitch=-.06, npitch=-.16, troll=-.05, nyaw=.12, hz=.97); return p
@@ -306,22 +471,46 @@ def show(f):
     if q > 3.7: p = blend(p, stand(t), S((q - 3.7)/.42))
     d = .02; hd = math.atan2(side(y - d) - side(y), d) if t < T_STOP else 0
     return p, (side(y), y), -(-hd) + turn, hd
-def tap(f, n): a = 2*math.pi*f/n; p = stand(a*.9); k = max(0, math.sin(a*2)); p.update(hL=(.2, .28, 1.0 + .07*k, 1), ice=1 - .5*k, hz=.95 + .008*math.sin(a*2), tpitch=.16, nyaw=.45, npitch=.05, tyaw=.1); return p
-def record(name, frames, fn):
+def tap(f, n): a = 2*math.pi*f/n; p = stand(a*.9); p = dict(p, fL=(.17, .02, 0, .22, 0, 0), hf=-.02); k = max(0, math.sin(a*2)); p.update(hL=(.12, .27, 1.16 + .04*k, 1.1), ice=1 - .5*k, hz=.95 + .006*math.sin(a*2), tpitch=.14 + .008*math.sin(a), npitch=.05, nyaw=.45, tyaw=.1); return p
+def world(r):
+    p, pos, yaw = (r[0], r[1], r[2]) if isinstance(r, tuple) else (r, (0, 0), 0); W = Matrix.Translation((pos[0], pos[1], 0)) @ Matrix.Rotation(yaw, 4, 'Z'); return {b: W @ m for b, m in solve(p).items()}
+def record(name, Ms):  # a clip from a list of bone matrices
     a = bpy.data.actions.new(name); arm.animation_data_create(); arm.animation_data.action = a; last = {}
     for b in arm.pose.bones: b.rotation_mode = 'QUATERNION'
-    for f in range(frames + 1):
-        r = fn(f); p, pos, yaw = (r[0], r[1], r[2]) if isinstance(r, tuple) else (r, (0, 0), 0); M = solve(p); W = Matrix.Translation((pos[0], pos[1], 0)) @ Matrix.Rotation(yaw, 4, 'Z')
-        M = {b: W @ m for b, m in M.items()}
+    for f, M in enumerate(Ms):
         for b in J:
             pb = arm.pose.bones[b]; q = PAR[b]; L = (REST[b].inverted() @ M[b]) if not q else ((M[q] @ (REST[q].inverted() @ REST[b])).inverted() @ M[b]); lo, ro, _ = L.decompose()
             if b in last and last[b].dot(ro) < 0: ro = -ro
             last[b] = ro.copy(); pb.rotation_quaternion = ro; pb.location = lo; pb.keyframe_insert('rotation_quaternion', frame=f)
-            if b in ('root', 'hips', 'stick', 'spine', 'chest', 'head') or b[:4] in ('foot', 'hand', 'fore', 'shin') or b[:3] == 'arm' or b[:5] == 'thigh':
-                if b in ('root', 'hips', 'stick'): pb.keyframe_insert('location', frame=f)
-    tr = arm.animation_data.nla_tracks.new(); tr.name = name; tr.strips.new(name, 0, a); arm.animation_data.action = None
+            if b in ('root', 'hips', 'stick') or name == 'sim': pb.keyframe_insert('location', frame=f)
+    return a
+
+import struct, gzip
+for g, t in ((0, 's'), (1, 'g')):
+    K, KC, KS, KH = Kit(), Kit(), Kit(), Kit(); legs(K, g); helmet(KH, g, KC, KS); stick(K, g); fist(K, 1, 'L', not g or True)
+    if g: goaliekit(K)
+    else: fist(K, -1, 'R')
+    bake(K, 'body_' + t); bake(KH, 'helm_' + t); bake(KC, 'cage_' + t); bake(KS, 'mask_' + t)
+K = Kit(); undershirt(K, 1); bake(K, 'neck_dark'); K = Kit(); undershirt(K, 0); bake(K, 'neck_real'); head()
+def pack(name, P, k):
+    """principal shapes of the moving cloth: mean + k shapes (8 bit) and one row of weights a frame"""
+    n, N, _ = P.shape; X = P.reshape(n, -1).astype(np.float64); mu = X.mean(0); Y = X - mu; w, U = np.linalg.eigh(Y @ Y.T); o = np.argsort(-w)[:k]; U = U[:, o]; B = U.T @ Y; sc = np.abs(B).max(1); q = np.round(B/sc[:, None]*127).astype(np.int8); W = (U*sc/127).astype(np.float32); E = np.abs(mu + W @ q.astype(np.float64) - X).reshape(n, N, 3); print(name, 'shapes', k, 'error mm: mean', round(E.mean()*1000, 2), 'worst', round(E.max()*1000, 1)); return mu.astype(np.float32), q, W
+out = {}; clips = {}
+for g, t in ((0, 's'), (1, 'g')):
+    GOALIE = bool(g); A, GA, WA = timeline([show(f) for f in range(int(DUR*FPS) + 1)], 0); T, GT, WT = timeline([tap(f, 48) for f in range(48)], 0); rest = {b: REST[b].copy() for b in J}; z, o = (0, 0, -9.81), (0, 0, 0); tail = REL + 48 + 48 + 12
+    Ms = [mixM(rest, A[0], S(f/(WARM - 12))) for f in range(WARM)] + A + [mixM(A[-1], T[0], S(f/REL)) for f in range(REL)] + T + T + T[:12]
+    v, F, P = drape(g, Ms, [z]*WARM + GA + [z]*tail, [o]*WARM + WA + [o]*tail); nA = len(A); sh = P[WARM:WARM + nA]; b0 = WARM + nA + REL + 48; tp = P[b0:b0 + 48].copy(); nx = P[b0 + 48:b0 + 60]
+    for i in range(12): k = S((i + .5)/12); tp[i] = nx[i]*(1 - k) + tp[i]*k
+    tri = np.array([(f[0], f[1], f[2]) for f in F] + [(f[0], f[2], f[3]) for f in F], np.uint16); out[t] = (v.astype(np.float32), tri, pack('show ' + t, sh[::2], 72), pack('tap ' + t, tp[::2], 10)); clips[t] = (A, T)
+for t in 'sg':
+    v, tri, sh, tp = out[t]
+    for nm, (mu, q, W) in (('jersey-' + t, sh), ('jersey-tap-' + t, tp)): h = np.array([len(v), len(tri), q.shape[0], W.shape[0]], np.uint32); b = h.tobytes() + v.tobytes() + mu.tobytes() + W.tobytes() + tri.tobytes() + q.tobytes(); open(os.path.join(OUT, nm + '.bin'), 'wb').write(b); gzip.GzipFile(os.path.join(OUT, nm + '.bin.gz'), 'wb', 9, mtime=0).write(b); print(nm, len(b)//1024, 'KB ->', os.path.getsize(os.path.join(OUT, nm + '.bin.gz'))//1024)
+def travel(ms, fr): return [{b: Matrix.Translation((r[1][0], r[1][1], 0)) @ m for b, m in M.items()} for M, r in zip(ms, fr)]
 bpy.context.scene.render.fps = FPS
-record('show', int(DUR*FPS), show); record('tap', 48, lambda f: tap(f, 48))
+for t in 'sg':  # his own clip for each kit: the goalie's stick is shorter, so his hands ride lower
+    GOALIE = t == 'g'; A, T = clips[t]
+    for nm, ms in (('show_' + t, travel(A, [show(f) for f in range(len(A))])), ('tap_' + t, T + T[:1])): a = record(nm, ms); tr = arm.animation_data.nla_tracks.new(); tr.name = nm; tr.strips.new(nm, 0, a); arm.animation_data.action = None
 [setattr(b, 'location', (0, 0, 0)) or setattr(b, 'rotation_quaternion', (1, 0, 0, 0)) for b in arm.pose.bones]
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'skater.glb'), export_format='GLB', export_animation_mode='NLA_TRACKS', export_skins=True, export_yup=True, export_force_sampling=True, export_optimize_animation_size=True, export_def_bones=False, export_texcoords=True, export_normals=True)
-print('SKATER OK', sum(len(o.data.vertices) for o in bpy.data.objects if o.type == 'MESH'), os.path.getsize(os.path.join(OUT, 'skater.glb'))//1024, 'KB', 'stop at', [round(v, 2) for v in (side(PATH[-1][0]), PATH[-1][0])], 'ice at', round(PATH[int(T_ICE*FPS)][0], 2))
+print('SKATER OK', sum(len(o.data.vertices) for o in bpy.data.objects if o.type == 'MESH'), os.path.getsize(os.path.join(OUT, 'skater.glb'))//1024, 'KB')
+
