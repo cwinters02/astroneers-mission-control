@@ -99,7 +99,7 @@ def legs(K, g):
         for y0, l in ((-.115, .036), (.045, .036)): blob(K, (.12*s, y0, .066), (.017, l, .026), WHITE + '|plastic', B, (4, 3), None, 18, 10)
         blob(K, (.12*s, -.04, .047), (.012, .142, .011), WHITE + '|plastic', B, (6, 4), None, 20, 8); blob(K, (.12*s, -.043, .02), (.0022, .152, .02), STEEL + '|steel', B, (5, 6), None, 24, 8); blob(K, (.12*s, .03, .13), (.0455, .05, .009), RED + '|boot', B, (3, 3), None, 20, 8)
     blob(K, (0, .008, .965), (.186*(1.05 if g else 1), .15*(1.05 if g else 1), .165), (BLUE if g else RED) + '|nylon', 'hips', (2.6, 2.3), None, 36, 18)
-def fist(K, s, n, cuff=True):
+def fist(K, s, n, cuff=True, butt=False):
     """a hockey glove closed round the shaft: padded back of the hand, four fingers wrapped under it, thumb over the top"""
     H, F = 'hand' + n, 'fore' + n; i0 = len(K.v); wz = SZ - UA - FA; X = SX*s; col, dk = BLUE + '|leather', DBLUE + '|leather'
     gv = Vector((0, -math.cos(BETA), -math.sin(BETA))); G = Vector((X + GRIP[0]*s, GRIP[1], wz + GRIP[2])); out = Vector((s, 0, 0)); dn = gv.cross(out)*s; dn = dn if dn.z < 0 else -dn
@@ -119,6 +119,7 @@ def fist(K, s, n, cuff=True):
         for k in range(3 if r == 0 else 4):
             m = 3 if r == 0 else 4; y = (k - (m - 1)/2)*(2*w/m); blob(K, Vector((X + .016*s, 0, wz + z)) + R @ Vector((0, y, 0)), (.029, w/m*.97, h*1.06), col, H, (4, 3.4), R, 16, 10)
     blob(K, (X - .002*s, .002, wz - .03), (.037, .05, .05), col, H, (3.2, 3), None, 18, 12)
+    if butt: blob(K, G - gv*.064 + out*.004 - dn*.004, (.036, .02, .036), col, H, (2.8, 2.6), Matrix.Rotation(-BETA, 3, 'X'), 22, 14)  # heel of the glove closed over the butt end
     if cuff:  # flared cuff over the sleeve end
         cw = lambda x, y, z: mix(H, F, (z - wz + .012)/.04)
         loft(K, [(wz - .03, X, .0, .042, .052), (wz + .004, X, 0, .051, .06), (wz + .03, X, 0, .057, .065), (wz + .06, X, 0, .063, .071), (wz + .092, X, 0, .068, .076), (wz + .1, X, 0, .066, .073), (wz + .092, X, 0, .059, .066), (wz + .05, X, 0, .05, .057)][:6], lambda z, a: (CREAM if .034 < z - wz < .044 else RED if z - wz > .044 else BLUE) + '|leather', cw, (wz + .034, wz + .044), n=16, seg=26, e=2.7)
@@ -203,8 +204,8 @@ def stick(K, g):
             for j in range(M): f = (i*(M + 1) + j, i*(M + 1) + j + 1, o + i*(M + 1) + j + 1, o + i*(M + 1) + j); fs.append(f if i == 0 else f[::-1]); cs.append(tape(L*i/N))
         K.add(vs, fs, cs, [{'stick': 1}]*len(vs))
     if not g:
-        blob(K, (x, y, z0 + .088), (.0155, .0195, .02), WHITE + '|tape', 'stick', (3, 3), None, 16, 10)
-        lf([(.085, 0, 0, .0125, .017), (-.12, 0, 0, .0125, .017), (-.125, 0, 0, .0105, .015), (-1.22, 0, 0, .0105, .015), (-1.275, 0, -.006, .0095, .018)], lambda q: WHITE + '|tape' if q > -.122 else (CREAM + '|comp' if -.52 < q < -.5 or -.96 < q < -.94 else RED + '|comp' if q > -1.05 else INK + '|comp'), cu=(-.122, -.5, -.52, -.94, -.96, -1.05), n=16)
+        blob(K, (x, y, z0 + .052), (.0155, .0195, .016), WHITE + '|tape', 'stick', (3, 3), None, 16, 10)
+        lf([(.05, 0, 0, .0125, .017), (-.12, 0, 0, .0125, .017), (-.125, 0, 0, .0105, .015), (-1.22, 0, 0, .0105, .015), (-1.275, 0, -.006, .0095, .018)], lambda q: WHITE + '|tape' if q > -.122 else (CREAM + '|comp' if -.52 < q < -.5 or -.96 < q < -.94 else RED + '|comp' if q > -1.05 else INK + '|comp'), cu=(-.122, -.5, -.52, -.94, -.96, -1.05), n=16)
         blade(.315, .055, .074, .80, Vector((x, y - .006, z0 - 1.297)), -.03, .0052, lambda d: WHITE + '|tape' if d > .03 else INK + '|comp')
     else:
         blob(K, (x, y, z0 + .52), (.0155, .0195, .018), WHITE + '|tape', 'stick', (3, 3), None, 16, 10); lf([(.52, 0, 0, .0125, .017), (.3, 0, 0, .0105, .015), (-.02, 0, 0, .0115, .017), (-.075, 0, 0, .0125, .046), (-.12, 0, 0, .0125, .047), (-.78, 0, 0, .0125, .047), (-.85, 0, -.014, .012, .056)], lambda q: WHITE + '|tape' if q > .36 else (CREAM + '|comp' if q > -.1 or -.5 < q < -.44 else BLUE + '|comp' if q > -.74 else CREAM + '|comp'), cu=(.36, -.1, -.44, -.5, -.74), n=26)
@@ -336,13 +337,13 @@ def jersey(g):
         else: W.append(torsoW(*p)); pin[i] = S((p[2] - 1.5)/.05)*S((.17 - math.hypot(p[0], p[1]))/.05)  # collar stays round the neck
     o = simple('jersey', v.tolist(), F, W); q = o.vertex_groups.new(name='pin'); [q.add([i], float(x), 'REPLACE') for i, x in enumerate(pin)]; return o, v, F
 VOX = .021
-BN = list(J); SLACK = .008
+BN = list(J); SLACK = .0
 def colliders(g):
     """rounded, slightly flattened capsules: (bone, bone, from, to, radius, radius, depth/width)"""
     k = 1.12 if g else 1; C = [('hips', 'hips', (0, .008, .9), (0, .006, 1.03), .21*k, .204*k, .82), ('spine', 'spine', (0, 0, 1.08), (0, -.004, 1.2), .202*k, .2*k, .83), ('chest', 'chest', (0, -.006, 1.25), (0, -.006, 1.36), .202*k, .206*k, .88), ('chest', 'chest', (-.165, .004, 1.435), (.165, .004, 1.435), .118*k, .118*k, 1.18), ('chest', 'chest', (0, .016, 1.48), (0, .018, 1.6), .135, .074, .95)]
     for s, n in ((1, 'L'), (-1, 'R')):
         P = lambda d, y=0: tuple(ap(n, (SX*s, y, SZ - d)))
-        C += [('arm' + n, 'arm' + n, P(-.012), P(.05), .094*k, .088*k, 1.1), ('arm' + n, 'arm' + n, P(.05), P(UA - .03), .082*k, .074*k, 1.06), ('fore' + n, 'fore' + n, P(UA - .02, .006), P(UA + .04, .004), .078*k, .074*k, 1.05), ('fore' + n, 'fore' + n, P(UA + .04), P(UA + FA - .02), .07*k, .046, 1.0)]
+        C += [('arm' + n, 'arm' + n, P(-.012), P(.05), .094*k, .088*k, 1.1), ('arm' + n, 'arm' + n, P(.05), P(UA - .03), .082*k, .074*k, 1.06), ('fore' + n, 'fore' + n, P(UA - .02, .006), P(UA + .04, .004), .07*k, .066*k, 1.05), ('fore' + n, 'fore' + n, P(UA + .04), P(UA + FA - .02), .062*k, .044, 1.0)]
         C += [('thigh' + n, 'thigh' + n, (.108*s, .006, .9), (.121*s, 0, .7), .13*(1.05 if g else 1), .143*(1.05 if g else 1), 1.13)]
     return C
 def solver():  # build the small C cloth solver next to this file on first use
@@ -427,8 +428,10 @@ def solve(p):
     w2h = 0 if GOALIE else S(p['two'])
     for _ in range(16):
         if w2h > 0:  # both hands on it, a forearm apart: the right shoulder rolls toward the stick, and the stick comes in until he can hold it properly
-            low_ = top + d*p['gr']; v_ = low_ - sh['R']; ex = v_.length - (UA + FA + .035)
-            if ex > 0: u_ = v_.normalized(); top = top - Vector((u_.x*1.5, u_.y*.25, u_.z*.8))*ex*w2h
+            gq = p['gr']
+            while gq > .24 and (top + d*gq - sh['R']).length > UA + FA + .035: gq -= .01
+            low_ = top + d*gq; v_ = low_ - sh['R']; ex = v_.length - (UA + FA + .035)
+            if ex > 0: u_ = v_.normalized(); top = top - Vector((u_.x*.8, u_.y*.6, u_.z*1.0))*ex*w2h
         fl = Vector((d.x, d.y, 0))
         if p['ice'] > .01 and fl.length > .01:  # lean it so the blade just touches
             c = min(.985, max(.1, (top.z - .012)/LS)); g = fl.normalized()*math.sqrt(1 - c*c) + Vector((0, 0, -c)); d = d.lerp(g, p['ice']).normalized()
@@ -453,15 +456,15 @@ def lerp(a, b, t):
 def blend(A, B, t): return {k: lerp(A[k], B[k], t) for k in A}
 D0 = dict(hx=0, hf=0, hz=.98, hyaw=0, hpitch=0, hroll=0, tyaw=0, tpitch=.06, troll=0, nyaw=0, npitch=.0, nroll=0, two=0, gr=.5, ice=0, kn=.1)
 def stand(t):  # tall, two hands on the stick, breathing
-    b = math.sin(t*2.2); return dict(D0, hz=.915 + b*.003, hf=-.07, hpitch=.14, tyaw=.34, troll=-.08, tpitch=.4 + b*.012, npitch=.0, nyaw=.0, fL=(.17, .02, 0, .22, 0, 0), fR=(-.17, -.02, 0, -.22, 0, 0), hL=(.25, .3, .985 + b*.005, 1.0), hR=(-.36, .3, .98, 1), sd=(-.62, .62, -1), sf=(-.62, .62, .2), two=1, gr=.33, ice=1)
+    b = math.sin(t*2.2); return dict(D0, hz=.915 + b*.003, hf=-.07, hpitch=.14, tyaw=.42, troll=-.17, tpitch=.48 + b*.012, npitch=.0, nyaw=.0, fL=(.17, .02, 0, .22, 0, 0), fR=(-.17, -.02, 0, -.22, 0, 0), hL=(.33, .16, .93 + b*.005, .8), hR=(-.36, .3, .98, 1), sd=(-.78, .6, -.9), sf=(-.78, .6, .2), two=1, gr=.33, ice=1)
 def walk(ph):  # heavy walk on the rubber mat; one cycle = two steps
-    a = 2*math.pi*ph; p = dict(D0, hz=.972 - .014*math.cos(2*a), hx=.022*math.sin(a), hroll=.05*math.sin(a), hyaw=.07*math.cos(a), tyaw=.26 - .06*math.cos(a), troll=-.05 - .03*math.sin(a), tpitch=.27, npitch=.02 + .02*math.cos(2*a))
+    a = 2*math.pi*ph; p = dict(D0, hz=.972 - .014*math.cos(2*a), hx=.022*math.sin(a), hroll=.05*math.sin(a), hyaw=.07*math.cos(a), tyaw=.32 - .06*math.cos(a), troll=-.12 - .03*math.sin(a), tpitch=.34, npitch=.02 + .02*math.cos(2*a))
     def foot(s, u):
         u %= 1
         if u < .6: v = u/.6; return (.1*s, .25 - .5*v, 0, .1*s, 0 if v < .8 else .5*(v - .8)*2, 0)
         v = (u - .6)/.4; return (.1*s, -.25 + .5*S(v), .1*math.sin(math.pi*v), .1*s, .4*(1 - v)*math.cos(v*2) - .12*math.sin(math.pi*v), 0)
     p['fL'], p['fR'] = foot(1, ph), foot(-1, ph + .5); w = math.cos(a)
-    p.update(two=1, gr=.33, hL=(.25 + .015*w, .32 - .03*w, .99 + .012*math.cos(2*a), 1.1), hR=(-.33, .02 + .19*w, .9, .7), sd=(-.5 - .05*w, .8, -.8), sf=(-.5, .8, .2), ice=1); return p
+    p.update(two=1, gr=.33, hL=(.33 + .01*w, .14 - .025*w, .95 + .012*math.cos(2*a), 1.1), hR=(-.33, .02 + .19*w, .9, .7), sd=(-.72 - .04*w, .66, -.55), sf=(-.72, .66, .2), ice=1 if GOALIE else 0); return p
 def stride(ph, pw):  # forward stride, pw = how hard he pushes. Left foot pushes during the first half
     p = dict(D0); a = 2*math.pi*ph
     def foot(s, u):
@@ -471,10 +474,11 @@ def stride(ph, pw):  # forward stride, pw = how hard he pushes. Left foot pushes
     p['fL'], p['fR'] = foot(1, ph), foot(-1, ph + .5); q = math.sin(a)  # q>0 while the left pushes: weight goes over the right
     p.update(kn=.02, ice=1, hz=.79 + .17*(1 - pw) + .022*math.cos(2*a), hx=-.085*q*pw, hf=-.05*pw, hyaw=-.16*q*pw, hroll=-.07*q*pw, hpitch=.34*pw, tpitch=.12 + .66*pw, tyaw=.2*q*pw, troll=-.1*q*pw, npitch=.02 + .06*pw, nyaw=.03*q, nroll=-.02*q)
     # both hands stay on the stick and it swings side to side with the stride, blade ahead of him
-    p['hR'] = (-.3 + .16*q*pw, .12 + .24*pw + .3*q*pw, .93 + .07*pw + .05*q*pw, 1); p['hL'] = (.17 + .11*q*pw, .36 + .2*pw - .07*q*pw, .95 - .03*pw + .02*q, 1.2); p.update(two=1, gr=.37, sd=(-.5 + .22*q*pw, .85, -.8), sf=(-.5 + .22*q*pw, .85, .2)); return p
-def glide(): p = stride(0, .55); p.update(fL=(.15, .1, 0, .1, 0, 0), fR=(-.15, -.05, 0, -.1, 0, 0), hz=.86, hx=0, hroll=0, troll=0, tyaw=0, hyaw=0, tpitch=.42, hR=(-.32, .3, .98, 1), hL=(.17, .46, .95, 1.2), sd=(-.5, .85, -.8), sf=(-.5, .85, .2), two=1, gr=.37); return p
+    p['hR'] = (-.3 + .16*q*pw, .12 + .24*pw + .3*q*pw, .93 + .07*pw + .05*q*pw, 1); p['hL'] = (.32 + .05*q*pw, .15 + .15*pw - .05*q*pw, .93 - .03*pw + .015*q, .8); p.update(two=1, gr=.35, sd=(-.62 + .16*q*pw, .85, -.8), sf=(-.62 + .16*q*pw, .85, .2)); return p
+def step(): p = stride(0, .3); p.update(fR=(-.06, .2, 0, -.05, 0, 0), fL=(.12, -.34, .12, .12, .55, 0), hz=.91, hx=-.04, hf=0, hyaw=0, hroll=-.03, hpitch=.12, tpitch=.34, tyaw=.3, troll=-.12, npitch=.06, nyaw=0, hL=(.33, .17, .95, .8), sd=(-.72, .66, -.6), sf=(-.72, .66, .2), ice=1 if GOALIE else 0); return p
+def glide(): p = stride(0, .55); p.update(fL=(.15, .1, 0, .1, 0, 0), fR=(-.15, -.05, 0, -.1, 0, 0), hz=.86, hx=0, hroll=0, troll=0, tyaw=0, hyaw=0, tpitch=.42, hR=(-.32, .3, .98, 1), hL=(.28, .28, .92, .8), sd=(-.5, .85, -.8), sf=(-.5, .85, .2), two=1, gr=.37); return p
 def stop():  # sideways to where he was going (that way is his right), sat back, both edges digging
-    return dict(D0, hz=.7, hx=.2, hf=-.12, hroll=.3, hpitch=.34, hyaw=-.12, tyaw=-.2, tpitch=.6, troll=.02, nyaw=-1.0, npitch=.1, nroll=0, fL=(.02, -.1, 0, .05, 0, .42), fR=(-.36, .1, 0, -.02, 0, .42), hL=(.08, .42, 1.0, 1.1), hR=(-.3, .42, .8, 1), sd=(-.6, .75, -.8), sf=(-.6, .75, .2), two=1, gr=.37, ice=1, kn=.0)
+    return dict(D0, hz=.7, hx=.2, hf=-.12, hroll=.3, hpitch=.34, hyaw=-.12, tyaw=-.2, tpitch=.6, troll=.02, nyaw=-1.0, npitch=.1, nroll=0, fL=(.02, -.1, 0, .05, 0, .42), fR=(-.36, .1, 0, -.02, 0, .42), hL=(.22, .3, .88, .8), hR=(-.3, .42, .8, 1), sd=(-.6, .75, -.8), sf=(-.6, .75, .2), two=1, gr=.37, ice=1, kn=.0)
 def lift(t): p = stand(t); p.update(hL=(.42, .42, 1.3, .8), hR=(-.36, .16, .9, .9), sd=(.42, 1, .25), sf=(0, .3, 1), two=0, ice=0, tpitch=.1, hpitch=.05, npitch=-.08); return p
 def salute(t):
     b = math.sin(t*5); p = stand(t); p.update(hL=(.38, .14, 1.9, .5), hR=(-.36, .16, .9, .9), two=0, ice=0, sd=(.1 + .06*b, .16, 1), sf=(-.3, 1, 0), tpitch=.02, hpitch=0, npitch=-.14, troll=-.05, nyaw=.12, hz=.97); return p
@@ -494,9 +498,10 @@ def side(y):  # a gentle S so he isn't on rails
     d = max(0, -y); return .95*math.sin(d*.27)*S(d/3)*(1 - S((d - 17)/5))
 PATH = path()
 def show(f):
-    t = f/FPS; y, ph = PATH[f]; ph2 = (ph - PATH[int((T_ICE)*FPS)][1]) + .02
+    t = f/FPS; y, ph = PATH[f]; ph2 = (ph - PATH[int((T_ICE + .3)*FPS)][1]) + .52
     p = walk(ph)
-    if t > T_ICE - .22: p = blend(p, stride(ph2, .55 + .45*S((t - T_ICE)/.8)), S((t - T_ICE + .22)/.36))
+    if t > T_ICE - .24: p = blend(p, step(), S((t - T_ICE + .24)/.3))
+    if t > T_ICE + .28: p = blend(p, stride(max(.5, ph2), .5 + .5*S((t - T_ICE - .28)/.8)), S((t - T_ICE - .28)/.34))
     if t > T_STOP - .5: p = blend(p, glide(), S((t - T_STOP + .5)/.34))
     turn = 0
     if t > T_STOP - .12: k = S((t - T_STOP + .12)/.3); p = blend(p, stop(), k); turn = 1.42*k
@@ -508,7 +513,7 @@ def show(f):
     if q > 3.7: p = blend(p, stand(t), S((q - 3.7)/.42))
     d = .02; hd = math.atan2(side(y - d) - side(y), d) if t < T_STOP else 0
     return p, (side(y), y), -(-hd) + turn, hd
-def tap(f, n): a = 2*math.pi*f/n; p = stand(a*.9); p = dict(p, fL=(.17, .02, 0, .22, 0, 0), hf=-.02); k = max(0, math.sin(a*2)); p.update(hL=(.25, .3, .985 + .04*k, 1.0), ice=1 - .5*k, hz=.915 + .006*math.sin(a*2), tpitch=.4 + .008*math.sin(a), npitch=.05, nyaw=.45, tyaw=.34); return p
+def tap(f, n): a = 2*math.pi*f/n; p = stand(a*.9); p = dict(p, fL=(.17, .02, 0, .22, 0, 0), hf=-.02); k = max(0, math.sin(a*2)); p.update(hL=(.33, .16, .93 + .03*k, .8), ice=1 - .5*k, hz=.915 + .006*math.sin(a*2), tpitch=.46 + .008*math.sin(a), npitch=.05, nyaw=.45, tyaw=.42); return p
 def world(r):
     p, pos, yaw = (r[0], r[1], r[2]) if isinstance(r, tuple) else (r, (0, 0), 0); W = Matrix.Translation((pos[0], pos[1], 0)) @ Matrix.Rotation(yaw, 4, 'Z'); return {b: W @ m for b, m in solve(p).items()}
 def record(name, Ms):  # a clip from a list of bone matrices
@@ -524,7 +529,7 @@ def record(name, Ms):  # a clip from a list of bone matrices
 
 import struct, gzip
 for g, t in ((0, 's'), (1, 'g')):
-    K, KC, KS, KH = Kit(), Kit(), Kit(), Kit(); legs(K, g); helmet(KH, g, KC, KS); stick(K, g); fist(K, 1, 'L', not g or True)
+    K, KC, KS, KH = Kit(), Kit(), Kit(), Kit(); legs(K, g); helmet(KH, g, KC, KS); stick(K, g); fist(K, 1, 'L', True, not g)
     if g: goaliekit(K)
     else: fist(K, -1, 'R')
     bake(K, 'body_' + t); bake(KH, 'helm_' + t); bake(KC, 'cage_' + t); bake(KS, 'mask_' + t)
