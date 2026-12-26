@@ -66,6 +66,23 @@ if what in ('all', 'voice'):
     for i in map(int, os.environ.get('NOS', ' '.join(map(str, range(1, 100)))).split()): pa('no-%d' % i, [(('Number, ' if i in (70, 80, 88, 90) else 'Number ') + (ones[i] if i < 20 else tens[i//10] + ('-' + ones[i % 10] if i % 10 else '')) + '!', .9 if i in (70, 80, 88, 90) else .96)])
     print(D)
 
+if what in ('all', 'crowd'):  # crowd.mp3: a full building made of real-sounding voices. Hundreds of separate yells, near and far, over a roar; its own file so it plays with any song and keeps going until the walk out is closed
+    T_ = kokoro(); L_ = 29.; n = int(SR*L_); tm = np.arange(n)/SR; lv = np.interp(tm, [0, .8, 2.3, 2.55, 3.6, 4.9, 6.3, 6.65, 7.6, 7.95, 8.5, 11, 14, 20, 27, 29], [.3, .42, .62, 1.25, 1.05, .72, .72, 1.1, .8, 1.6, 1.5, 1.2, .95, .7, .55, 0]); clips = []
+    vs = T_.get_voices(); vs = [vs[i] for i in rng.permutation(len(vs))[:34]]
+    for v in vs:
+        for w_ in ('Wooo!', 'Yeaaah!', "Let's go!", 'Woo hoo!', 'Ahhhh!', 'Come on boys!'):
+            if rng.random() < .3: continue
+            try: x = shout(T_, w_, v, rng.uniform(.75, 1.05), hold=rng.uniform(.1, .7), semi=rng.uniform(2, 6), lift=rng.uniform(0, 4))
+            except Exception: continue
+            if len(x) > 4000: x = np.tanh(2.6*x/np.abs(x).max()); k = min(1500, len(x)//4); x[:k] *= np.linspace(0, 1, k); x[-k:] *= np.linspace(1, 0, k); clips.append(filt(x, 260, 5200))
+    print(len(clips), 'yells'); far = [filt(x, 300, 1900) for x in clips]; o = np.zeros((n + SR*3, 2)); w = np.zeros(n + SR*3); cdf = np.cumsum(lv**1.6); cdf /= cdf[-1]
+    for i in range(2600):
+        near = i < 230; x = (clips if near else far)[rng.integers(len(clips))]; q = rng.uniform(.84, 1.22); x = np.interp(np.arange(0, len(x) - 1, q), np.arange(len(x)), x); at = int(np.searchsorted(cdf, rng.random())); at = max(0, at - int(rng.uniform(0, .25)*SR)); x = x[:n - at]; g = (rng.uniform(.05, .13) if near else rng.uniform(.03, .075))*(.5 + .5*lv[min(n - 1, at)]); p = rng.uniform(.08, .92); o[at:at + len(x), 0] += x*g*(1 - p); o[at:at + len(x), 1] += x*g*p; w[at:at + len(x)] += x*g*(.35 if near else .9)
+    o = o[:n]; o += .5*room(w[:n], 2.1, 1, 4600)[:n] - .5*w[:n, None]
+    for c in (0, 1): z = rng.standard_normal(n); sl = np.clip(1 + .5*filt(rng.standard_normal(n), None, 4)*100, .6, 1.5); o[:, c] += (filt(z, 350, 1200) + .55*filt(z, 1200, 3000) + .16*filt(z, 3000, 7000))*lv*sl*.1
+    for at in np.arange(NAME_ := 8.4, 26, 1.02): t = np.arange(int(SR*.12))/SR; [o.__setitem__((slice(i0 := int((at + rng.normal(0, .035))*SR), i0 + len(t)), slice(None)), o[i0:i0 + len(t)] + (filt(rng.standard_normal(len(t))*np.exp(-t*45), 700, 5000)*.05)[:, None]*[1 - p, p]) for p in rng.uniform(.1, .9, 34)]  # clapping along
+    o *= .5/np.quantile(np.abs(o), .999); save('crowd', np.tanh(o*1.25)*.8, 96); print('crowd', os.path.getsize(os.path.join(OUT, 'crowd.mp3'))//1024, 'KB')
+
 if what in ('all', 'bed'):
     ICE, STOP, NAME, END = 2.45, 6.55, 7.9, 15.0; N = int(SR*END); mix = np.zeros((N, 2)); wet = np.zeros(N); B = (STOP - ICE)/10  # 146 beats a minute
     def put(x, t, g=1, pan=0, send=.0):
@@ -141,6 +158,10 @@ if what in ('all', 'bed'):
       lead([(0, E4, 1.5), (1.5, G4, .5), (2, B4, 2), (4, D5, 1), (5, B4, 1), (6, A4, 1), (7, B4, 1), (8, E5, 2), (10, D5, 1), (11, B4, 1), (12, A4, .5), (12.5, B4, .5), (13, D5, 1), (14, E5, 4)], NAME)
       for b_ in range(1, 14, 2): yell(HEY, NAME + b_*B - .03, .26)
       z = NAME + 14*B; put(boom(3), z, .95, 0, .3); put(crash(), z, .5, 0, .3); put(kick(), z, .8); gtr(E, z, 2.4, .2); yell(HEY, z - .02, .4)
+    elif os.environ.get('STYLE') == 'crowd':  # bed-fx.mp3: hits, horn, skates, no music, for when someone plays his own song
+      put(boom(), ICE, .5, 0, .25); put(crash(), ICE, .2, -.2, .2); horn(ICE, 1.0, .07); put(boom(3), NAME, .6, 0, .3); put(crash(), NAME, .24, .2, .25); horn(NAME, 2.0, .09)
+      for i, at in enumerate((2.62, 3.3, 3.88, 4.42, 4.94, 5.45)): t = tt(.34); put(filt(rng.standard_normal(len(t)), 1800, 8000)*np.sin(np.pi*np.minimum(1, t/.34))**1.5*(1 + .5*np.sin(2*np.pi*31*t)), at, .1, (-1)**i*.3, .15)
+      t = tt(1.0); put(filt(rng.standard_normal(len(t)), 900, 9000)*np.minimum(1, t*9)*np.exp(-np.maximum(0, t - .2)*5.2), STOP - .22, .4, 0, .25)
     else:
       # ---- "Launch Sequence": ChatGPT's original arena trance track (138 beats a minute, D minor; chat "Create Trance Soundtrack and Announcer Lines"), with our crowd, chants, skates and extra hits on top
       B = 60/138; f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src', 'launch_sequence.flac'); tr = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)[:N]; mix[:len(tr)] += tr*1.0
@@ -155,7 +176,8 @@ if what in ('all', 'bed'):
         w = rng.standard_normal(N); cr = 1.0*filt(w, 380, 1100) + .6*filt(w, 1100, 2700) + .22*filt(w, 2700, 6000); slow = 1 + .5*filt(rng.standard_normal(N), None, 5)*90
         v = np.zeros(N)
         for _ in range(46): f = rng.uniform(210, 560); wob = np.cumsum(f*(1 + .035*np.sin(2*np.pi*rng.uniform(.3, 1.4)*T + rng.uniform(0, 6))))/SR; am = np.clip(np.sin(2*np.pi*rng.uniform(.12, .5)*T + rng.uniform(0, 6)), 0, 1); v += am*(np.sin(2*np.pi*wob) + .5*np.sin(4*np.pi*wob) + .3*np.sin(6*np.pi*wob))
-        mix[:, c] += (cr*.34*np.clip(slow, .5, 1.6) + filt(v, 300, 2600)*.0095)*lv*(.62 if os.environ.get('STYLE') == 'rock' else .42)
+        if os.environ.get('STYLE') == 'rock': mix[:, c] += (cr*.34*np.clip(slow, .5, 1.6) + filt(v, 300, 2600)*.0095)*lv*(.62 if os.environ.get('STYLE') == 'rock' else .42)
     for at, f0, p in ((3.0, 2300, .6), (6.9, 2600, -.5), (8.5, 2450, .3), (9.6, 2700, -.7), (11.2, 2350, .5)): t = tt(.55); q = np.cumsum(f0*(1 + .22*np.sin(np.pi*np.minimum(1, t/.5))))/SR; put(np.sin(2*np.pi*q)*np.sin(np.pi*t/.55)**.6, at, .022, p, .8)
     R = room(wet, 1.9, 1, 5000); R[:len(wet)] -= wet[:, None]; mix += .34*R[:N]; fade = np.clip((END - .1 - T)/2.2, 0, 1)**1.4; mix *= fade[:, None]
+    if os.environ.get('STYLE') == 'crowd': save('bed-fx', np.tanh(mix*.62), 112); sys.exit()
     mix = np.tanh(mix*1.05/np.quantile(np.abs(mix), .9995)*(1.45 if os.environ.get('STYLE') == 'rock' else 1.05))*.9; save('bed', mix, 160); print('bed', os.path.getsize(os.path.join(OUT, 'bed.mp3'))//1024, 'KB')
