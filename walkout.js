@@ -7,7 +7,7 @@ import * as SK from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export const END=11,ICE=2.45,STOP=6.55,NAME=7.9;
 const C={cream:'#f3eed2',red:'#d3222f',navy:'#0b1230',blue:'#2360b5'},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),S=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
-const V_='?v=6';async function glb(u){const L=new GLTFLoader();if('DecompressionStream' in window)try{const r=await fetch(u+'.gz'+V_);if(r.ok){const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return await L.parseAsync(b,'')}}catch(e){}return L.loadAsync(u+V_)}
+const V_='?v=7';async function glb(u){const L=new GLTFLoader();if('DecompressionStream' in window)try{const r=await fetch(u+'.gz'+V_);if(r.ok){const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return await L.parseAsync(b,'')}}catch(e){}return L.loadAsync(u+V_)}
 let _glb=null;export const preload=()=>_glb||(_glb=glb('models/skater.glb').catch(e=>{_glb=null;throw e}));
 const cv=(w,h,f,fl)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(fl)t.flipY=false;return t};
 const DISP='"Barlow Condensed","Oswald","Arial Narrow",Impact,sans-serif';

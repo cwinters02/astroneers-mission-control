@@ -210,10 +210,11 @@ def helmet(K, g, KC, KS):
     up = Vector((0, 0, HD)); moved(K, lambda p: p + up, i0); moved(KC, lambda p: p + up, c0); moved(KS, lambda p: p + up, s0)
 def undershirt(K, dark):  # what shows inside the V of the jersey
     loft(K, [(1.4, 0, -.004, .13, .1), (1.46, 0, 0, .105, .09)] + ([(1.52, 0, .004, .074, .076), (1.56, 0, .008, .064, .068), (1.62, 0, .01, .06, .064)] if dark else [(1.495, 0, .004, .085, .08)]), lambda z, a: '#0b0e16|cloth', lambda x, y, z: mix('chest', 'head', (z - 1.53)/.1), n=10, seg=28, e=2.1)
-def stick(K, g):
+def stick(K, g):  # Moose's own sticks, from his in-game pictures (img/players): solid red skater stick, dark just above the blade; goalie stick blue from the shaft through the heel. Cream tape on the grip and blade
+    TP = '#e9dfc0|tape'; TL = '#b9ab86|tape'; wrapped = lambda d, w=.021: TL if d % w < .0036 else TP
     x, y, z0 = J['stick']; lf = lambda P, c, w=None, cu=(), n=6, e=5: loft(K, [(z0 + p[0], x + p[1], y + p[2], p[3], p[4]) for p in P], lambda z, a: c(z - z0), lambda *_: {'stick': 1}, [z0 + q for q in cu], n=n, seg=16, e=e)
     def blade(L, h0, h1, lr, top, curve, th, tape):  # a real curved, tapered blade with a rounded toe
-        LR = Matrix.Rotation(lr, 3, 'X'); vs, fs, cs = [], [], []; N, M = 34, 8
+        LR = Matrix.Rotation(lr, 3, 'X'); vs, fs, cs = [], [], []; N, M = 90, 8
         for sd in (1, -1):
             for i in range(N + 1):
                 d = L*i/N; h = (h0 + (h1 - h0)*S(d/L*1.3))*(1 if d < L - .035 else math.sqrt(max(.02, 1 - ((d - L + .035)/.037)**2))); mid = h1*.5*(1 if d < L - .035 else 1)
@@ -228,23 +229,23 @@ def stick(K, g):
             for j in range(M): f = (i*(M + 1) + j, i*(M + 1) + j + 1, o + i*(M + 1) + j + 1, o + i*(M + 1) + j); fs.append(f if i == 0 else f[::-1]); cs.append(tape(L*i/N))
         K.add(vs, fs, cs, [{'stick': 1}]*len(vs))
     if not g:
-        blob(K, (x, y, z0 + .052), (.0155, .0195, .016), WHITE + '|tape', 'stick', (3, 3), None, 16, 10)
-        lf([(.05, 0, 0, .0125, .017), (-.12, 0, 0, .0125, .017), (-.125, 0, 0, .0105, .015), (-1.22, 0, 0, .0105, .015), (-1.275, 0, -.006, .0095, .018)], lambda q: WHITE + '|tape' if q > -.122 else (CREAM + '|comp' if -.52 < q < -.5 or -.96 < q < -.94 else RED + '|comp' if q > -1.05 else INK + '|comp'), cu=(-.122, -.5, -.52, -.94, -.96, -1.05), n=16)
-        blade(.315, .055, .074, .80, Vector((x, y - .006, z0 - 1.297)), -.03, .0052, lambda d: WHITE + '|tape' if d > .03 else INK + '|comp')
+        blob(K, (x, y, z0 + .052), (.0155, .0195, .016), TP, 'stick', (3, 3), None, 16, 10)
+        lf([(.05, 0, 0, .0125, .017), (-.12, 0, 0, .0125, .017), (-.125, 0, 0, .0105, .015), (-1.22, 0, 0, .0105, .015), (-1.275, 0, -.006, .0095, .018)], lambda q: wrapped(q + 1, .018) if q > -.122 else RED + '|comp' if q > -1.17 else INK + '|comp', cu=(-.122, -1.17), n=300)
+        blade(.315, .055, .074, .80, Vector((x, y - .006, z0 - 1.297)), -.03, .0052, lambda d: wrapped(d) if d > .012 else INK + '|comp')
     else:
-        blob(K, (x, y, z0 + .52), (.0155, .0195, .018), WHITE + '|tape', 'stick', (3, 3), None, 16, 10); lf([(.52, 0, 0, .0125, .017), (.3, 0, 0, .0105, .015), (-.02, 0, 0, .0115, .017), (-.075, 0, 0, .0125, .046), (-.12, 0, 0, .0125, .047), (-.74, 0, 0, .0125, .047)], lambda q: WHITE + '|tape' if q > .36 else (CREAM + '|comp' if q > -.1 or -.5 < q < -.44 else BLUE + '|comp' if q > -.74 else CREAM + '|comp'), cu=(.36, -.1, -.44, -.5, -.74), n=26)
+        blob(K, (x, y, z0 + .52), (.0155, .0195, .018), TP, 'stick', (3, 3), None, 16, 10); lf([(.52, 0, 0, .0125, .017), (.33, 0, 0, .0125, .017), (.325, 0, 0, .0105, .015), (-.02, 0, 0, .0115, .017), (-.075, 0, 0, .0125, .046), (-.12, 0, 0, .0125, .047), (-.74, 0, 0, .0125, .047)], lambda q: wrapped(q + 1, .018) if q > .328 else BLUE + '|comp', cu=(.328,), n=300)
         # paddle, heel and blade are one piece: a flat plate swept down the paddle, round the heel and out to the toe
         lie = .42; dr = Vector((0, -math.cos(lie), -math.sin(lie))); C = Vector((x, y, z0 - .866 + .012*math.tan(lie))); fi = math.pi/2 - lie; R_ = .062; T_ = R_*math.tan(fi/2); A0 = C + Vector((0, 0, T_)); o_ = A0 + Vector((0, -R_, 0)); path = [(A0 + Vector((0, 0, q)), Vector((0, 0, -1)), 0) for q in (z0 - .7395 - A0.z, .02)]
         for i in range(13): a = fi*i/12; path.append((o_ + Vector((0, R_*math.cos(a), -R_*math.sin(a))), Vector((0, -math.sin(a), -math.cos(a))), 0))
         LB = .4 - .012/math.cos(lie) - T_
-        for i in range(1, 37): path.append((C + dr*(T_ + LB*(1 - (1 - i/36)**1.5)), dr, LB*(1 - (1 - i/36)**1.5)))
+        for i in range(1, 97): path.append((C + dr*(T_ + LB*i/96), dr, LB*i/96))
         vs, fs, cs = [], [], []; M = 12; n_ = len(path)
         for i, (p, d, l) in enumerate(path):
             wd = Vector((1, 0, 0)).cross(d); f = l/LB; hw = .047 + .0055*S(max(0, (i - 2)/12)); hw *= 1 if l < LB - .04 else math.sqrt(max(.03, 1 - ((l - LB + .04)/.0405)**2)); th = .0125 + (.0072 - .0125)*S((i - 2)/12) - .0034*f
-            for k in range(2*M): a = 2*math.pi*k/(2*M); c_, s_ = math.cos(a), math.sin(a); vs.append(tuple(p + wd*hw*math.copysign(abs(c_)**.4, c_) + Vector((th*math.copysign(abs(s_)**.55, s_) + .02*f**2.2, 0, 0))))
+            for k in range(2*M): a = 2*math.pi*k/(2*M); c_, s_ = math.cos(a), math.sin(a); vs.append(tuple(p + wd*hw*math.copysign(abs(c_)**.4, c_) + Vector((th*math.copysign(abs(s_)**(.4 + .15*S((i - 2)/12)), s_) + .02*f**2.2, 0, 0))))
         for i in range(n_ - 1):
-            for k in range(2*M): fs.append((i*2*M + k, i*2*M + (k + 1) % (2*M), (i + 1)*2*M + (k + 1) % (2*M), (i + 1)*2*M + k)); cs.append(WHITE + '|tape' if path[i][2] > .025 else CREAM + '|comp')
-        fs += [tuple(range(2*M))[::-1], tuple(range((n_ - 1)*2*M, n_*2*M))]; cs += [CREAM + '|comp', WHITE + '|tape']; K.add(vs, fs, cs, [{'stick': 1}]*len(vs))
+            for k in range(2*M): fs.append((i*2*M + k, i*2*M + (k + 1) % (2*M), (i + 1)*2*M + (k + 1) % (2*M), (i + 1)*2*M + k)); cs.append(wrapped(path[i][2]) if path[i][2] > .012 else BLUE + '|comp')
+        fs += [tuple(range(2*M))[::-1], tuple(range((n_ - 1)*2*M, n_*2*M))]; cs += [BLUE + '|comp', TP]; K.add(vs, fs, cs, [{'stick': 1}]*len(vs))
 def goaliekit(K):
     for s, n in ((1, 'L'), (-1, 'R')):
         C, T, F_ = 'shin' + n, 'thigh' + n, 'foot' + n; x = .132*s; i0 = len(K.v)
