@@ -81,3 +81,38 @@ reset(); BX, VL, VD = mat('bx', '#1d2f66'), mat('vel', '#b52733'), mat('veld', '
 bevelbox('base', 1.7, 1.1, .55, BX, (0, 0, .28), .08); bevelbox('cush', 1.46, .9, .2, VL, (0, -.02, .56), .08); bevelbox('slot', .8, .16, .1, VD, (0, -.05, .66), .03)
 bevelbox('lid', 1.7, .3, 1.15, BX, (0, .62, 1.05), .08); bevelbox('lidin', 1.46, .1, .92, VL, (0, .43, 1.05), .06); box('trim_light', 1.72, .03, .05, mat('g', GOLD), (0, -.56, .5))
 export('ringbox.glb')
+
+# ---- a player walking away from us, two steps (name and number go on in the page). No face, so it can be any of the crew
+def walker(step, goalie, fn):
+    reset(); B, BD, R_, C_, K, SV = mat('b', '#2f6fb0'), mat('bd', '#1f4f86'), mat('r', REDC), mat('c', CRM), mat('k', '#1d2747'), mat('sv', '#c3cbdb')
+    def squash(o, y=.62): o.scale[1] = y; return o
+    for sx in (-1, 1):
+        up = .2 if sx == step else 0; back = -.16 if sx == step else .1; x = .42*sx*(1.12 if goalie else 1)
+        bevelbox('boot', .4, .74, .3, K, (x*1.06, back + .08, .3 + up), .1); bevelbox('heel', .38, .36, .5, K, (x*1.06, back - .06, .5 + up), .1); bevelbox('blade', .1, .84, .16, SV, (x*1.06, back + .08, .08 + up), .03)
+        tube('sock', [(x*1.05, back, .62 + up), (x*1.04, back + .0, 1.15 + up), (x, .02, 1.95 + up*.4)], [.17, .27, .25], B, 18)
+        for z, m in ((1.0, C_), (1.14, R_), (1.28, C_)): squash(turn('sockband', [(.0, 0), (.325, 0), (.325, .13), (0, .13)], m, (x*1.045, back*.8, z + up)), 1)
+        tube('thigh', [(x, 0, 1.75 + up*.4), (x*.98, 0, 2.2), (x*.8, 0, 2.7)], [.34, .39, .43], R_, 20); bevelbox('pantstripe', .06, .3, .7, C_, (x + .38*sx, 0, 2.2), .02)
+        if goalie:
+            bevelbox('pad', .72, .34, 2.1, C_, (x*1.12, .22, 1.25 + up), .12); bevelbox('padwing', .16, .4, 1.95, B, (x*1.12 + .36*sx, .16, 1.25 + up), .06)
+            for z in (.85, 1.6): bevelbox('strap', .7, .08, .1, K, (x*1.1, back*.6 - .3, z + up), .03)
+    squash(turn('hips', [(0, 0), (.68, 0), (.72, .3), (.66, .5), (0, .5)], R_, (0, 0, 2.45)), .62)
+    W = 1.0 if goalie else .9
+    t = squash(turn('torso', [(0, 0), (.84*W, 0), (.8*W, .3), (.84*W, .8), (.92*W, 1.25), (.8*W, 1.5), (.42, 1.68), (0, 1.7)], B, (0, 0, 2.62)), .58)
+    for z0, h, m, r in ((0, .13, R_, .865), (.13, .07, C_, .85), (.2, .13, R_, .84), (.33, .07, C_, .83)): squash(turn('hemband', [(0, 0), (r*W, 0), (r*W, h), (0, h)], m, (0, 0, 2.62 + z0)), .59)
+    squash(turn('yoke', [(0, 0), (.93*W, 0), (.83*W, .24), (.45, .43), (0, .45)], R_, (0, 0, 3.88)), .6)
+    squash(turn('collar', [(0, 0), (.34, 0), (.3, .14), (0, .14)], C_, (0, 0, 4.26)), .8)
+    for sx in (-1, 1):
+        sw = .12*sx*step; P = [(.78*W*sx, 0, 3.9), (1.06*W*sx, -.02 + sw, 3.34), (1.14*W*sx, .04 + sw*2, 2.88), (1.1*W*sx, .16 + sw*2, 2.48)]
+        tube('sleeve', P, [.34, .31, .27, .24], B, 20); sphere('shoulder', .4, R_, (.76*W*sx, 0, 3.93), 28, (1, .98, .86))
+        for (z, m, r) in ((3.2, C_, .35), (3.08, R_, .345), (2.96, C_, .34)): turn('armband', [(0, 0), (r, 0), (r, .11), (0, .11)], m, (1.1*W*sx, .0 + sw*1.5, z - .05))
+        if goalie and sx == 1: bevelbox('blocker', .5, .2, .84, C_, (1.24*W, .02 + sw*2, 2.3), .08); bevelbox('blockin', .36, .22, .6, B, (1.24*W, -.01 + sw*2, 2.3), .06)
+        elif goalie: sphere('catcher', .42, C_, (-1.22*W, .1 + sw*2, 2.24), 24, (.95, .6, 1.08)); sphere('catchin', .3, BD, (-1.24*W, -.08 + sw*2, 2.22), 20, (.95, .5, 1.05))
+        else: bevelbox('glove', .36, .4, .46, B, (1.0*sx, .18 + sw*2, 2.26), .12); bevelbox('glovecuff', .5, .52, .18, R_, (1.0*sx, .16 + sw*2, 2.5), .06)
+    if goalie: tube('gstick', [(1.24, .1, 2.8), (1.34, .1, 1.7), (1.42, .1, .7)], [.06, .06, .08], C_, 10); bevelbox('gpaddle', .26, .07, 1.2, C_, (1.38, .1, .8), .03); bevelbox('gblade', .8, .08, .26, C_, (1.6, .1, .24), .05)
+    else: [None for _ in hstick((.95, .3, 3.3), (1.34, .3, .16), (1, 0, .1), R_, C_, .055)]
+    HM = C_ if goalie else B
+    sphere('neck', .24, K, (0, .02, 4.44), 20, (1, .9, .9)); sphere('helmet', .43, HM, (0, .02, 4.8), 40, (.9, 1.04, 1.0)); squash(turn('helmrim', [(0, 0), (.41, 0), (.42, .16), (0, .16)], HM, (0, 0, 4.47)), 1.05)
+    for x in (-.2, 0, .2): tube('ridge', [(x, -.4 + abs(x)*.35, 4.66), (x*.9, -.4 + abs(x)*.3, 4.86), (x*.7, -.27, 5.1)], [.035, .045, .03], R_ if goalie else BD, 10)
+    plate('hstrap', [(-.4, 0), (.4, 0), (.4, .07), (-.4, .07)], .12, K, (0, -.35, 4.5))
+    export(fn)
+for g, n in ((0, 'walk'), (1, 'walkg')): walker(1, g, n + '1.glb'); walker(-1, g, n + '2.glb')
