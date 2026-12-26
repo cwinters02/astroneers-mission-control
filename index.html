@@ -7833,9 +7833,18 @@ let _psw=false;
 const _blk=e=>{if(document.body.classList.contains('psw-lock'))e.preventDefault()};addEventListener('wheel',_blk,{passive:false});addEventListener('touchmove',_blk,{passive:false});
 addEventListener('keydown',e=>{if(document.body.classList.contains('psw-lock')&&/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key))e.preventDefault()});
 function pswLock(on){document.body.classList.toggle('psw-lock',on);document.documentElement.classList.toggle('psw-lock',on);if(!on)clearTimeout(pswLock._t);else pswLock._t=setTimeout(()=>pswLock(false),16000)}
+/* background redraws (crew picks and votes arriving, fresh stats) wait until a show is over: a redraw swaps out the very cards being delivered.
+   A tap on the page still wins: the show stops and the page does what was asked */
+let _pswLate=false,_pswOwn=false,_tapAt=0;
+document.addEventListener('click',e=>{if(e.isTrusted)_tapAt=Date.now()},true);
+{const _R=render;render=keep=>{if(keep&&_psw&&!_pswOwn){if(Date.now()-_tapAt>400){_pswLate=true;return}pswStop()}_R(keep)};
+ const _L=pswLock;pswLock=on=>{_L(on);if(!on&&_pswLate){_pswLate=false;setTimeout(()=>{if(_psw)_pswLate=true;else render(true)},60)}}}
+/* anything playing or open that a reload would cut off */
+const showBusy=()=>_psw||!!document.querySelector('.pdrop,.pov,.shov,.tun,.lked,.cov');
 /* first time you open the Players page: the rocket comes down and drops off the player's cards */
 let _pEntry='';
-function pswEntry(){if(_psw||curTab()!=='players'||S.pmode!=='player'||(FX&&FX.rm)||_pswSeen.has(S.sel))return;const key=S.sel+'|'+location.hash;if(_pEntry===key)return;_pEntry=key;
+let _pTry=0;
+function pswEntry(){/* the cards can load a moment after the stats: wait for them, up to 4 seconds */if(!CARDS.length&&_pTry<20&&curTab()==='players'){_pTry++;setTimeout(pswEntry,200);return}if(_psw||curTab()!=='players'||S.pmode!=='player'||(FX&&FX.rm)||_pswSeen.has(S.sel))return;const key=S.sel+'|'+location.hash;if(_pEntry===key)return;_pEntry=key;
   setTimeout(()=>{if(_psw||curTab()!=='players')return;const t=pswTarget();if(!t)return;const r=t.getBoundingClientRect();if(r.top>innerHeight*1.6)return;
     _psw=true;_pswSeen.add(S.sel);pswFrame(t);document.body.classList.add('psw-run');pswLock(true);rocketDeliver(t,[t],()=>{_psw=false;document.body.classList.remove('psw-run');pswLock(false)})},450)}
 addEventListener('hashchange',()=>{if(curTab()!=='players'){_pEntry='';pswStop()}});
@@ -7846,7 +7855,7 @@ function pswUfo(){return `<div class="m3d" data-m="ufo" data-w="150" data-h="150
 function pswRocket(){return `<svg viewBox="-24 -26 48 52" width="70" height="76"><g transform="rotate(90)"><path d="M0 -20C8 -12 9 4 6 14H-6C-9 4 -8 -12 0 -20Z" fill="#f3eed2" stroke="#0b1230" stroke-width="2.5"/><circle cx="0" cy="-4" r="3.6" fill="#2f6fe4" stroke="#0b1230" stroke-width="2"/><path d="M-6 6L-12 16L-6 14ZM6 6L12 16L6 14Z" fill="#e0313f" stroke="#0b1230" stroke-width="2"/><path class="flame" d="M-4 15Q0 32 4 15Z" fill="#f2c14e" stroke="#0b1230" stroke-width="1.5"/></g></svg>`}
 /* the black hole + UFO + rocket show plays once for each player's page per visit (changing tabs and coming back doesn't replay it), and the Replay button plays it on demand.
    A visit starts when the site loads, or when you come back after 20 minutes away. Phones keep a browser tab open for days, so "once per tab" meant it never played again */
-const PSW_AWAY=20*6e4,_pswSeen=new Set();let _pswHid=0;
+const PSW_AWAY=20*6e4,_pswSeen=new Set((()=>{/* only filled when the site reloaded itself for a new version */try{const v=JSON.parse(sessionStorage.getItem('amc-pswseen')||'[]');sessionStorage.removeItem('amc-pswseen');return Array.isArray(v)?v:[]}catch(e){return []}})());let _pswHid=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){_pswHid=Date.now();return}if(!_pswHid||Date.now()-_pswHid<PSW_AWAY)return;_pswHid=0;_pswSeen.clear();_pEntry='';if(!document.querySelector('.pdrop,.pov,.shov'))pswEntry()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-psel]');if(!b||_psw||b.dataset.pswGo)return;if(b.dataset.psel===S.sel||(FX&&FX.rm)||S.pmode!=='player'||_pswSeen.has(b.dataset.psel))return;
   if(!pswTarget())return;e.preventDefault();e.stopImmediatePropagation();pswRun(b)},true);
@@ -7858,7 +7867,7 @@ function pswRun(b){let old=pswTarget();if(!old)return;_psw=true;_pswSeen.add(b?b
   const ov=document.createElement('div');ov.className='psw';ov.innerHTML=`<div class="psw-ufo" style="left:${cx-75}px;top:${uy}px">${pswUfo()}</div><div class="psw-beam" style="left:${cx-60}px;top:${uy+70}px;height:${r.height+80}px;width:120px"></div>`;document.body.appendChild(ov);
   requestAnimationFrame(()=>{ov.classList.add('on');old.style.transition='transform .75s cubic-bezier(.5,0,.8,.4),opacity .75s';old.style.transformOrigin='50% 0';old.style.transform=`translateY(${-Math.min(170,r.top-uy+30)}px) scale(.1)`;old.style.opacity='0'});
   const y0=scrollY,fin=()=>{if(!ov.isConnected)return;closeHole(hl);setTimeout(()=>{ov.remove();_psw=false;document.body.classList.remove('psw-run');pswLock(false)},500)};
-  setTimeout(()=>{if(!ov.isConnected)return;if(b){b.dataset.pswGo='1';b.click();delete b.dataset.pswGo}if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:'instant'});
+  setTimeout(()=>{if(!ov.isConnected)return;if(b){b.dataset.pswGo='1';_pswOwn=true;try{b.click()}finally{_pswOwn=false}delete b.dataset.pswGo}if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:'instant'});
     const nw=pswTarget();if(nw){nw.style.transition='none';nw.style.transform='';nw.style.opacity='0';}
     /* the UFO, card on board, gets pulled across into the black hole, spinning smaller and smaller */
     const beam=ov.querySelector('.psw-beam'),uf=ov.querySelector('.psw-ufo');if(beam){beam.style.transition='opacity .2s';beam.style.opacity='0';beam.style.animation='none'}
@@ -7968,7 +7977,7 @@ function getJson(f,must){const c=new AbortController(),t=setTimeout(()=>c.abort(
 const LOADMS=(()=>{try{return Number(sessionStorage.getItem('amc-load-ms'))||20000}catch(e){return 20000}})();/* amc-load-ms: shorter limit for tests */
 let _loadN=0;
 function load(){const my=++_loadN;
-  getJson('cards.json').then(c=>{if(c&&Array.isArray(c.cards)&&c.cards.length){CGIFTS=Array.isArray(c.gifts)?c.gifts:[];CMIX=c.mix&&typeof c.mix==='object'?c.mix:{};CRESET=c.reset&&typeof c.reset==='object'?c.reset:{};const fresh=!CARDS.length;CARDS=c.cards.map(x=>x.u?{...x,img:x.img+'?u='+x.u,hd:x.hd&&x.hd+'?u='+x.u}:x);setTimeout(()=>{try{packDrop()}catch(e){}},1200);cardsSync();if(fresh&&S.tab==='players'&&S.pmode==='cards')render(true)}});
+  getJson('cards.json').then(c=>{if(c&&Array.isArray(c.cards)&&c.cards.length){CGIFTS=Array.isArray(c.gifts)?c.gifts:[];CMIX=c.mix&&typeof c.mix==='object'?c.mix:{};CRESET=c.reset&&typeof c.reset==='object'?c.reset:{};const fresh=!CARDS.length;CARDS=c.cards.map(x=>x.u?{...x,img:x.img+'?u='+x.u,hd:x.hd&&x.hd+'?u='+x.u}:x);setTimeout(()=>{try{packDrop()}catch(e){}},1200);cardsSync();if(fresh&&S.tab==='players')render(true)}});
   return Promise.all([getJson('data.json',true),getJson('matches.json',true),...['reports','season','shotcharts','legacy','careerlog','wrapped','grades'].map(f=>getJson(f+'.json'))]).then(([d,m,r,se,sc,lg,cl,ws,gl])=>{
     if(gl)GLOCK=gl;
     if(my!==_loadN)return;if(!d||!Array.isArray(d.members)||!m||!Array.isArray(m.matches))throw new Error('bad data');
@@ -8073,7 +8082,7 @@ navHtml();officeInit();
 let _updBusy=false;
 async function checkUpdate(){if(_updBusy||document.getElementById('wrapOv')||S.officeOpen)return;_updBusy=true;
   try{const u=location.pathname,r=await fetch(u,{method:'HEAD',cache:'no-store'}),lm=r.ok&&r.headers.get('last-modified'),mine=Date.parse(document.lastModified),now=lm&&Date.parse(lm);
-    if(now&&mine&&now-mine>1500&&sessionStorage.getItem('amc-upd')!==lm){sessionStorage.setItem('amc-upd',lm);await fetch(u,{cache:'reload'}).then(x=>x.text());if(!document.getElementById('wrapOv')&&!S.officeOpen)location.reload()}}catch(e){}finally{_updBusy=false}}
+    if(now&&mine&&now-mine>1500&&sessionStorage.getItem('amc-upd')!==lm){sessionStorage.setItem('amc-upd',lm);await fetch(u,{cache:'reload'}).then(x=>x.text());while(showBusy())await new Promise(q=>setTimeout(q,600));if(!document.getElementById('wrapOv')&&!S.officeOpen){try{sessionStorage.setItem('amc-pswseen',JSON.stringify([..._pswSeen]))}catch(e){}location.reload()}}}catch(e){}finally{_updBusy=false}}
 setTimeout(checkUpdate,1200);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});$('#refreshBtn').addEventListener('click',checkUpdate);
 const btn=$('#refreshBtn');
 btn.addEventListener('click',()=>{btn.classList.add('spin');loadUi().finally(()=>setTimeout(()=>btn.classList.remove('spin'),500))});
