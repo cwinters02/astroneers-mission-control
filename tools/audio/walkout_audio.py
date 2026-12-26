@@ -36,13 +36,13 @@ def squash(a, lo, hi, drive=1.6):  # even it out, then push it
 if what in ('all', 'voice'):
     T = kokoro(); PA, TV = 'am_michael', 'am_fenrir'; D = {}
     def pa(name, parts, gap=.05):  # arena speakers
-        a = np.concatenate([np.concatenate([shout(T, *(p[0], PA, p[1]), hold=p[2] if len(p) > 2 else 0, semi=-.6, lift=p[3] if len(p) > 3 else 0, where=p[4] if len(p) > 4 else .45), np.zeros(int(SR*gap))]) for p in parts]); a = squash(a, 105, 7000, 1.7); a = a + .45*filt(a, 1500, 4500); D[name] = round(len(a)/SR, 2); y = room(a*.6, 1.5, .24); save(name, y*.85/np.abs(y).max(), 64)
+        a = np.concatenate([np.concatenate([shout(T, *(p[0], PA, p[1]), hold=p[2] if len(p) > 2 else 0, semi=-.6, lift=p[3] if len(p) > 3 else 0, where=p[4] if len(p) > 4 else .45, wide=p[5] if len(p) > 5 else 1.25), np.zeros(int(SR*gap))]) for p in parts]); a = squash(a, 105, 7000, 1.7); a = a + .45*filt(a, 1500, 4500); D[name] = round(len(a)/SR, 2); y = room(a*.6, 1.5, .24); save(name, y*.85/np.abs(y).max(), 64)
     def tv(name, text, speed=1.0):  # the broadcast booth: close headset mic, hardly any room
         a = squash(shout(T, text, TV, speed, semi=1.2, wide=1.5), 170, 6500, 1.5); a = a + .3*filt(a, 2200, 5000); D[name] = round(len(a)/SR, 2); y = room(a*.6, .5, .05); y = np.concatenate([y, np.zeros((len(a) + int(1.8*SR) - len(y), 2))]); save(name, y*.8/np.abs(y).max(), 64)
     pa('intro', [('Here come your Astroneers!', .92, .45, 2)])
     for k, t in dict(center='Starting at center!', leftWing='Starting at left wing!', rightWing='Starting at right wing!', defenseMen='Starting on defense!', goalie='Starting in goal!').items(): pa('pos-' + k, [(t, .95)])
     # each name in one breath (cut into words it stops sounding like a name). No "the Second" for Moose, Connor's call
-    pa('name-moose', [('Moose McBroom!', .8, .62, 3, .45)]); pa('name-flappy', [('Flappy Beef!', .8, .95, 3)]); pa('name-gordy', [('Gordy Mapple-toes!', .84, .7, 3), ('Junior!', .9, .12, 1)]); pa('name-gumbo', [('Gumbo Slice!', .82, .8, 3), ('Junior!', .9, .12, 1)])
+    pa('name-moose', [('Moose McBroom!', .9, .3, 2, .45, 1.15)]); pa('name-flappy', [('Flappy Beef!', .8, .95, 3)]); pa('name-gordy', [('Gordy Mapple-toes!', .84, .7, 3), ('Junior!', .9, .12, 1)]); pa('name-gumbo', [('Gumbo Slice!', .82, .8, 3), ('Junior!', .9, .12, 1)])
     tv('tv-roar', 'Oh, listen to this building!')
     for k, t in dict(moose='The Moose is loose, and this place is going crazy!', flappy="Flappy's on the ice, and the roof is coming off!", gordy='Gordy is here, and everybody is on their feet!', gumbo="Gumbo's ready! Hang on to your seats!").items(): tv('tv-' + k, t)
     ones = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); tens = '- - twenty thirty forty fifty sixty seventy eighty ninety'.split()
