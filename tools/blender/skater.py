@@ -489,7 +489,7 @@ def grab(sh, G, d, pole, s):  # reach so the fist closes round the shaft at G
 def solve(p):
     """p: local pose numbers -> {bone: 4x4 in armature space}. pitch leans forward, roll leans to his left, yaw turns to his left.
     The stick is placed first, then each hand is closed round it."""
-    if GOALIE: p = dict(p, hz=p['hz'] - .035, fL=(p['fL'][0] + .055,) + tuple(p['fL'][1:]), fR=(p['fR'][0] - .055,) + tuple(p['fR'][1:]), hR=(min(p['hR'][0] - .1, -.45), max(p['hR'][1], .32), max(p['hR'][2], 1.0), 1))
+    if GOALIE: p = dict(p, hz=p['hz'] - .035, fL=(p['fL'][0] + .055,) + tuple(p['fL'][1:]), fR=(p['fR'][0] - .055,) + tuple(p['fR'][1:]))
     M = {}; put = lambda b, pos, R: M.__setitem__(b, Matrix.Translation(pos) @ R.to_4x4() @ Matrix.Translation(-Vector(J[b])) @ REST[b])
     H = V3(p['hx'], p['hf'], p['hz']); Rh = RZ(p['hyaw']) @ RX(p['hpitch']) @ RY(p['hroll']); at = lambda b, o, par, R: o + R @ (Vector(J[b]) - Vector(J[par]))
     put('root', Vector((0, 0, 0)), Matrix.Identity(3)); put('hips', H, Rh)
@@ -517,7 +517,9 @@ def solve(p):
             c = min(.985, max(.1, (top.z - .012)/LS)); g = fl.normalized()*math.sqrt(1 - c*c) + Vector((0, 0, -c)); d = d.lerp(g, p['ice']).normalized()
         el, wr, Rg, G = grab(sh['L'], top, d, pole['L'], 1); top = G  # if he can't reach, the stick comes to him
     put('armL', sh['L'], frame(el - sh['L'], -pole['L']) @ AR['L'].transposed()); put('foreL', el, frame(wr - el, -pole['L']) @ AR['L'].transposed()); put('handL', wr, Rg @ AR['L'].transposed())
-    h = V3(*p['hR'][:3]); a = sh['R']; el, wr = ik(a, h, UA, FA, pole['R']); Rf = frame(V3(-.3, .5, -.75), V3(-.9, .3, 0)) if GOALIE else frame(wr - el, V3(.35, 1, -.2)); w = 0 if GOALIE else S(p['two'])
+    h = V3(*p['hR'][:3]); a = sh['R']
+    if GOALIE: gl = p['gl']; Rg_ = RZ(p['tyaw']*.5); h = a + Rg_ @ V3(*gl[0:3]); pole['R'] = Rg_ @ V3(*gl[9:12])
+    el, wr = ik(a, h, UA, FA, pole['R']); Rf = frame(Rg_ @ V3(*gl[3:6]), Rg_ @ V3(*gl[6:9])) if GOALIE else frame(wr - el, V3(.35, 1, -.2)); w = 0 if GOALIE else S(p['two'])
     if w > 0:
         def miss(gr): r = grab(a, top + d*gr, d, pole['R'], -1); return r, (r[3] - top - d*gr).length
         lo, hi = .16, p['gr']; (r2, ms), gr = miss(hi), hi
@@ -577,6 +579,24 @@ def path():
 def side(y):  # a gentle S so he isn't on rails
     d = max(0, -y); return .95*math.sin(d*.27)*S(d/3)*(1 - S((d - 17)/5))
 PATH = path()
+# the catching glove. Each pose: where the wrist is from his shoulder, which way the fingers point, which way the thumb points, which way the elbow hangs (his left, forward, up)
+G90 = (-.19, .3, -.17, -.42, .32, .85, .78, .1, .6, -.55, -.35, -1)  # ready: elbow bent about 90 degrees, glove open to the shooter, fingers up
+GLOW = (-.17, .29, -.23, -.5, .55, .62, .7, .1, .7, -.5, -.4, -1)  # the same, carried a little lower while he walks
+GTOP = (-.13, .13, .53, -.12, .3, 1, 1, .12, .1, -1, .1, -.25)  # overhead, picking it out of the air
+GOUT = (-.44, .24, .2, -.85, .35, .5, .5, .12, .9, -.7, -.3, -.8)  # on the way down, swung out wide
+def keyed(K, t):  # smooth path through timed poses
+    if t <= K[0][0]: return K[0][1]
+    for i in range(len(K) - 1):
+        if t < K[i + 1][0]:
+            t0, a = K[i]; t1, b = K[i + 1]; pa = K[i - 1] if i else K[i]; nx = K[i + 2] if i + 2 < len(K) else K[i + 1]; h = t1 - t0; u = (t - t0)/h; u2, u3 = u*u, u*u*u
+            m0 = [(y - x)/max(1e-6, t1 - pa[0]) for x, y in zip(pa[1], b)] if i else [0]*len(a); m1 = [(y - x)/max(1e-6, nx[0] - t0) for x, y in zip(a, nx[1])] if i + 2 < len(K) else [0]*len(a)
+            return tuple((2*u3 - 3*u2 + 1)*x + (u3 - 2*u2 + u)*h*p + (3*u2 - 2*u3)*y + (u3 - u2)*h*q for x, y, p, q in zip(a, b, m0, m1))
+    return K[-1][1]
+def nudge(P, dx, df, dz, tip=0): return (P[0] + dx, P[1] + df, P[2] + dz, P[3] - tip, P[4], P[5]) + tuple(P[6:])
+def glove(t, ph):  # the whole entrance: carried in the tunnel, one practice snag up the ice, then the big one on his name
+    a = 2*math.pi*ph; k = S((t - T_ICE + .2)/.5)*(1 - S((t - T_STOP + .3)/.5)); w = .02*math.sin(a) if t < T_ICE else .035*math.sin(a)*k; q = T_STOP
+    P = keyed([(0, GLOW), (T_ICE - .3, GLOW), (T_ICE + .35, G90), (3.75, G90), (4.12, GTOP), (4.22, GTOP), (4.5, GOUT), (4.85, G90), (q + .75, G90), (q + 1.22, GTOP), (q + 1.36, GTOP), (q + 1.68, GOUT), (q + 2.1, G90), (DUR, G90)], t)
+    b = math.sin(t*2.2)*S((t - q - 1.9)/.6); return nudge(P, -.4*w, .5*w, w + .012*b, w + .05*b)
 def show(f):
     t = f/FPS; y, ph = PATH[f]; ph2 = (ph - PATH[int((T_ICE + .3)*FPS)][1]) + .52
     p = walk(ph)
@@ -591,9 +611,13 @@ def show(f):
     if q > 2.02: p = blend(p, salute(t), S((q - 2.02)/.36))
     if q > 3.4: p = blend(p, lift(t), S((q - 3.4)/.36))
     if q > 3.7: p = blend(p, stand(t), S((q - 3.7)/.42))
+    if GOALIE: p = dict(p, gl=glove(t, ph))
     d = .02; hd = math.atan2(side(y - d) - side(y), d) if t < T_STOP else 0
     return p, (side(y), y), -(-hd) + turn, hd
-def tap(f, n): a = 2*math.pi*f/n; p = stand(a*.9); p = dict(p, fL=(.17, .02, 0, .22, 0, 0), hf=-.02); k = max(0, math.sin(a*2)); p.update(hL=(.33, .16, .93 + .03*k, .8), ice=1 - .5*k, hz=.915 + .006*math.sin(a*2), tpitch=.46 + .008*math.sin(a), npitch=.05, nyaw=.45, tyaw=.42); return p
+def tap(f, n):
+    a = 2*math.pi*f/n; p = stand(a*.9); p = dict(p, fL=(.17, .02, 0, .22, 0, 0), hf=-.02); k = max(0, math.sin(a*2)); p.update(hL=(.33, .16, .93 + .03*k, .8), ice=1 - .5*k, hz=.915 + .006*math.sin(a*2), tpitch=.46 + .008*math.sin(a), npitch=.05, nyaw=.45, tyaw=.42)
+    if GOALIE: g_ = .5 - .5*math.cos(a); p['gl'] = nudge(G90, -.05*math.sin(a)*g_, .03*g_, .085*g_, .18*g_)  # keeps working the glove while he taps the stick
+    return p
 def world(r):
     p, pos, yaw = (r[0], r[1], r[2]) if isinstance(r, tuple) else (r, (0, 0), 0); W = Matrix.Translation((pos[0], pos[1], 0)) @ Matrix.Rotation(yaw, 4, 'Z'); return {b: W @ m for b, m in solve(p).items()}
 def record(name, Ms):  # a clip from a list of bone matrices
