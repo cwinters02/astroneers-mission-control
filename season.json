@@ -26,6 +26,11 @@
       "name": "Gordy Mapletoes",
       "num": 62,
       "era": "NHL 26"
+    },
+    {
+      "name": "Gumbo Slice",
+      "num": 1,
+      "era": "NHL 26"
     }
   ],
   "captains": {
@@ -46,7 +51,8 @@
   },
   "numbers": {
     "astroneer_moose": 42,
-    "astroneer_flappy": 80
+    "astroneer_flappy": 80,
+    "astroneer_gumbo": 16
   },
   "eliteMaxDiv": 5,
   "portraits": {
